@@ -903,6 +903,40 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           }}
         />
       )}
+      {editingBlock && editingBlock.type === "social_link" && (
+        <SocialLinkDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "image_gallery" && (
+        <ImageGalleryDialog
+          open
+          block={editingBlock}
+          bioPageId={bioPageId}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "map_address" && (
+        <MapAddressDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -910,6 +944,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 function BlockTypeIcon({ type }: { type: BlockType }) {
   if (type === "link_button") return <Link2 className="h-4 w-4 text-primary shrink-0" />;
   if (type === "heading") return <Type className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "paragraph") return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "social_link") return <Share2 className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "image_gallery") return <ImageIcon className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "map_address") return <MapPin className="h-4 w-4 text-primary shrink-0" />;
   return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
 }
 
