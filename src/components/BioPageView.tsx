@@ -28,6 +28,8 @@ export type BioViewData = {
   show_adult_warning?: boolean | null;
   show_verified_icon?: boolean | null;
   show_share_button?: boolean | null;
+  show_header?: boolean | null;
+  show_footer?: boolean | null;
 };
 
 type Props = {
