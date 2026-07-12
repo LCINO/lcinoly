@@ -126,6 +126,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_link_for_redirect: {
+        Args: { p_short_code: string }
+        Returns: {
+          expires_at: string
+          is_active: boolean
+          original_url: string
+        }[]
+      }
       increment_link_click: {
         Args: { _short_code: string }
         Returns: undefined
