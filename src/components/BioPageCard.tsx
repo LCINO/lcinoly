@@ -165,6 +165,26 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const previewRootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedBlockId) return;
+    const t = window.setTimeout(() => setSelectedBlockId(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [selectedBlockId]);
+
+  const selectBlockInPreview = (id: string) => {
+    setSelectedBlockId(id);
+    // Defer to next frame so the highlight class is applied before scroll.
+    requestAnimationFrame(() => {
+      const root = previewRootRef.current;
+      if (!root) return;
+      const el = root.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(id)}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const previewUsername = state.username.trim() || "your-username";
