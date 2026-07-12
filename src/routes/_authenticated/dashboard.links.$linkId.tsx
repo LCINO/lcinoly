@@ -410,6 +410,19 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
+      {link && link !== "missing" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <DeviceBreakdownCard
+            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
+            compact
+          />
+          <TopCountriesCard
+            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
+            compact
+          />
+        </div>
+      )}
+
       <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle>Recent Clicks</CardTitle>
