@@ -1254,3 +1254,343 @@ function ToggleRow({ label, checked, onChange }: { label: string; checked: boole
     </div>
   );
 }
+
+const MAX_GALLERY_IMAGES = 10;
+const MAX_GALLERY_BYTES = 5 * 1024 * 1024;
+const ADDRESS_MAX = 200;
+const CUSTOM_ICON_MAX = 40;
+
+function SocialLinkDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initialCfg = (block?.config as SocialLinkConfig | undefined) ?? undefined;
+  const [platform, setPlatform] = useState<SocialPlatform | null>(initialCfg?.platform ?? null);
+  const [url, setUrl] = useState(initialCfg?.url ?? "");
+  const [customLabel, setCustomLabel] = useState(initialCfg?.custom_icon_label ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const meta = platform ? socialPlatformMeta(platform) : null;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!platform) { setError("Pick a platform first."); return; }
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) { setError("Enter a URL or address."); return; }
+    if (platform === "email") {
+      const bare = trimmedUrl.replace(/^mailto:/i, "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bare)) { setError("Enter a valid email address."); return; }
+    } else if (platform === "whatsapp") {
+      const digits = trimmedUrl.replace(/[^\d]/g, "");
+      if (!/^https?:\/\//i.test(trimmedUrl) && digits.length < 6) { setError("Enter a phone number with country code, or a wa.me link."); return; }
+    }
+    const cfg: SocialLinkConfig = {
+      platform,
+      url: trimmedUrl,
+      custom_icon_label: platform === "custom" ? (customLabel.trim() || null) : null,
+    };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({
+      id: tempId(),
+      type: "social_link",
+      config: cfg,
+      display_order: 0,
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit social link" : "Add social link"}</DialogTitle>
+          <DialogDescription>
+            Pick a platform, then enter the URL or address. Social icons render as a single row on your bio page.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-2">
+            <Label>Platform</Label>
+            <div className="grid grid-cols-5 gap-2">
+              {SOCIAL_PLATFORMS.map((p) => {
+                const Icon = p.icon;
+                const active = platform === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPlatform(p.id)}
+                    aria-label={p.label}
+                    title={p.label}
+                    className={`flex h-12 items-center justify-center rounded-md border-2 transition ${
+                      active ? "border-primary bg-primary/10" : "border-border/60 hover:border-border"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {platform === "custom" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="sl-custom-label">Icon label</Label>
+              <Input
+                id="sl-custom-label"
+                value={customLabel}
+                onChange={(e) => setCustomLabel(e.target.value.slice(0, CUSTOM_ICON_MAX))}
+                placeholder="e.g. My website"
+                maxLength={CUSTOM_ICON_MAX}
+              />
+            </div>
+          )}
+
+          {meta && (
+            <div className="space-y-1.5">
+              <Label htmlFor="sl-url">{meta.inputLabel}</Label>
+              <Input
+                id="sl-url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={meta.urlPlaceholder}
+                inputMode={platform === "email" ? "email" : platform === "whatsapp" ? "tel" : "url"}
+              />
+            </div>
+          )}
+
+          {error && <p className="text-sm text-destructive">{error}</p>}
+
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!platform || !url.trim()}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ImageGalleryDialog({
+  open,
+  block,
+  bioPageId,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  bioPageId: string;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const { user } = useAuth();
+  const editing = !!block;
+  const initial = ((block?.config as ImageGalleryConfig | undefined)?.image_urls ?? []).filter(
+    (u) => typeof u === "string" && u.trim().length > 0,
+  );
+  const [urls, setUrls] = useState<string[]>(initial);
+  const [uploading, setUploading] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+
+  async function onFiles(files: FileList | null) {
+    if (!files || !user) return;
+    const slots = MAX_GALLERY_IMAGES - urls.length;
+    if (slots <= 0) {
+      toast.error(`Maximum ${MAX_GALLERY_IMAGES} images per gallery.`);
+      return;
+    }
+    const arr = Array.from(files).slice(0, slots);
+    setUploading(true);
+    const added: string[] = [];
+    for (const file of arr) {
+      if (file.size > MAX_GALLERY_BYTES) { toast.error(`${file.name}: too large (max 5MB)`); continue; }
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { toast.error(`${file.name}: use jpg, png, webp or gif`); continue; }
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${user.id}/gallery-${bioPageId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("bio-backgrounds").upload(path, file, { upsert: true });
+      if (error) { toast.error(error.message || `Failed to upload ${file.name}`); continue; }
+      const { data } = supabase.storage.from("bio-backgrounds").getPublicUrl(path);
+      added.push(data.publicUrl);
+    }
+    setUrls((prev) => [...prev, ...added]);
+    setUploading(false);
+  }
+
+  function removeAt(i: number) {
+    setUrls((prev) => prev.filter((_, idx) => idx !== i));
+  }
+  function onImgDragStart(i: number) { setDragIdx(i); }
+  function onImgDragOver(e: React.DragEvent, i: number) {
+    e.preventDefault();
+    if (dragIdx === null || dragIdx === i) return;
+    setUrls((prev) => {
+      const next = [...prev];
+      const [m] = next.splice(dragIdx, 1);
+      next.splice(i, 0, m);
+      return next;
+    });
+    setDragIdx(i);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (urls.length === 0) { toast.error("Add at least one image."); return; }
+    const cfg: ImageGalleryConfig = { image_urls: urls };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "image_gallery", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit image gallery" : "Add image gallery"}</DialogTitle>
+          <DialogDescription>
+            Upload up to {MAX_GALLERY_IMAGES} images. Drag thumbnails to reorder.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="flex items-center gap-2">
+            <label className="inline-flex">
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }}
+              />
+              <Button asChild type="button" variant="outline" size="sm" disabled={uploading || urls.length >= MAX_GALLERY_IMAGES}>
+                <span>
+                  {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                  Upload images
+                </span>
+              </Button>
+            </label>
+            <span className="text-xs text-muted-foreground">
+              {urls.length}/{MAX_GALLERY_IMAGES}
+            </span>
+          </div>
+          {urls.length > 0 && (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {urls.map((u, i) => (
+                <div
+                  key={`${u}-${i}`}
+                  draggable
+                  onDragStart={() => onImgDragStart(i)}
+                  onDragOver={(e) => onImgDragOver(e, i)}
+                  onDragEnd={() => setDragIdx(null)}
+                  className={`relative aspect-square overflow-hidden rounded-md border border-border/60 bg-muted ${dragIdx === i ? "opacity-60" : ""}`}
+                >
+                  <img src={u} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removeAt(i)}
+                    aria-label="Remove image"
+                    className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF, up to 5MB each.</p>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={urls.length === 0 || uploading}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function MapAddressDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initial = (block?.config as MapAddressConfig | undefined) ?? undefined;
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const [label, setLabel] = useState(initial?.label ?? "");
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const a = address.trim();
+    if (!a) return;
+    const cfg: MapAddressConfig = { address: a, label: label.trim() || null };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "map_address", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit map address" : "Add map address"}</DialogTitle>
+          <DialogDescription>
+            Embeds a Google Map for the given address — no API key required.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="ma-address">Address</Label>
+            <Input
+              id="ma-address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value.slice(0, ADDRESS_MAX))}
+              placeholder="123 Main St, Dhaka, Bangladesh"
+              maxLength={ADDRESS_MAX}
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ma-label">Label (optional)</Label>
+            <Input
+              id="ma-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value.slice(0, LABEL_MAX))}
+              placeholder="e.g. Visit our office"
+              maxLength={LABEL_MAX}
+            />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!address.trim()}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
