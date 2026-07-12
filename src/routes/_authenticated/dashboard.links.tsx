@@ -271,7 +271,7 @@ function LinksPage() {
               filtered.map((l) => {
                 const shortUrl = buildShortUrl(l.short_code);
                 return (
-                  <TableRow key={l.id}>
+                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <a
