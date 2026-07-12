@@ -15,6 +15,7 @@ import {
   ToggleLeft,
   ToggleRight,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -66,6 +67,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { TagBadge, TagInput } from "@/components/TagInput";
+import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
@@ -137,6 +139,17 @@ function LinksPage() {
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+
+  const reloadLinks = async () => {
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("links")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (!error) setLinks(data ?? []);
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -220,15 +233,22 @@ function LinksPage() {
   };
 
   return (
+    <>
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Your Links</h2>
           <p className="text-sm text-muted-foreground">Manage all your short links.</p>
         </div>
-        <Button asChild>
-          <RouterLink to="/dashboard">Create new</RouterLink>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setBulkOpen(true)}>
+            <Upload className="mr-2 h-4 w-4" />
+            Import CSV
+          </Button>
+          <Button asChild>
+            <RouterLink to="/dashboard">Create new</RouterLink>
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -553,6 +573,16 @@ function LinksPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+
+    {user && (
+      <BulkImportDialog
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        userId={user.id}
+        onImported={reloadLinks}
+      />
+    )}
+    </>
   );
 }
 
