@@ -257,11 +257,9 @@ export function BulkImportDialog({
     // safety re-check for bulk-imported links could be added later.
     const toInsert = valid.map((r) => {
       let code = r.alias;
+      const requested = code;
       if (!code || usedCodes.has(code)) {
-        if (code && takenAliases.has(code)) autoAliased++;
-        else if (!code) {
-          /* silently auto-generated because none was provided */
-        }
+        if (requested) autoAliased++; // user asked for alias but it clashed
         do {
           code = generateShortCode();
         } while (usedCodes.has(code));
@@ -271,7 +269,7 @@ export function BulkImportDialog({
         user_id: userId,
         original_url: r.url,
         short_code: code,
-        custom_alias: !!r.alias && code === r.alias,
+        custom_alias: !!requested && code === requested,
         title: r.title || null,
         tags: r.tags,
         is_safe: true,
