@@ -33,6 +33,7 @@ import {
 const NAV = [
   { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, match: "exact" as const },
   { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
+  { label: "Bio Page", to: "/dashboard/bio" as const, icon: Contact, match: "prefix" as const },
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
