@@ -769,13 +769,19 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     onDragStart={() => onDragStart(idx)}
                     onDragOver={(e) => onDragOver(e, idx)}
                     onDragEnd={onDragEnd}
-                    className={`flex items-center gap-2 rounded-md border border-border/60 bg-card px-2.5 py-2 ${dragIndex === idx ? "opacity-60" : ""}`}
+                    onClick={() => selectBlockInPreview(b.id)}
+                    className={`flex cursor-pointer items-center gap-2 rounded-md border bg-card px-2.5 py-2 transition-colors ${
+                      selectedBlockId === b.id
+                        ? "border-primary ring-1 ring-primary/40"
+                        : "border-border/60 hover:border-border"
+                    } ${dragIndex === idx ? "opacity-60" : ""}`}
                   >
                     <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab shrink-0" />
                     <BlockTypeIcon type={b.type} />
                     <div className="min-w-0 flex-1">
                       <BlockPreviewLine block={b} />
                     </div>
+
                     <Button
                       size="icon"
                       type="button"
