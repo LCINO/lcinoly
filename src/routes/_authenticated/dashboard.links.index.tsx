@@ -668,7 +668,7 @@ function EditDialog({
       setErrors(next);
       return;
     }
-    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.success) return;
+    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.ok) return;
 
     setSaving(true);
 
