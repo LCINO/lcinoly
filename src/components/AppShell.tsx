@@ -7,9 +7,11 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -27,6 +29,15 @@ const NAV = [
   { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
+];
+
+const ADMIN_NAV = [
+  {
+    label: "Rate limits",
+    to: "/dashboard/admin/rate-limits" as const,
+    icon: ShieldCheck,
+    match: "prefix" as const,
+  },
 ];
 
 function pageTitle(pathname: string): string {
