@@ -1137,6 +1137,9 @@ function BlockTypeIcon({ type }: { type: BlockType }) {
   if (type === "embed_code") return <Code2 className="h-4 w-4 text-primary shrink-0" />;
   if (type === "kofi_donation") return <Coffee className="h-4 w-4 text-primary shrink-0" />;
   if (type === "paypal_donation") return <HandCoins className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "email_capture") return <Mail className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "rss_feed") return <Rss className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "youtube_videos") return <Youtube className="h-4 w-4 text-primary shrink-0" />;
   return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
 }
 
