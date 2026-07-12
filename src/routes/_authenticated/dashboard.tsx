@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
-    meta: [{ title: "Dashboard — Shortly" }],
+    meta: [{ title: "Dashboard — Lcinoly" }],
   }),
   component: DashboardPage,
 });

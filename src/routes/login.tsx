@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Login — Shortly" },
+      { title: "Login — Lcinoly" },
       { name: "description", content: "Sign in to your URL shortener account." },
     ],
   }),
