@@ -25,6 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { BioPageCard } from "@/components/BioPageCard";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   head: () => ({ meta: [{ title: "Settings — Lcinoly" }] }),
@@ -198,6 +199,10 @@ function SettingsPage() {
           </form>
         </CardContent>
       </Card>
+
+      <BioPageCard />
+
+
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
