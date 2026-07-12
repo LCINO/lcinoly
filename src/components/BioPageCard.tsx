@@ -64,9 +64,19 @@ import {
   type SocialPlatform,
   type ImageGalleryConfig,
   type MapAddressConfig,
+  type EmbedCodeConfig,
+  type KofiDonationConfig,
+  type PaypalDonationConfig,
   SOCIAL_PLATFORMS,
   socialPlatformMeta,
   detectEmbedType,
+  normalizeDonationHandle,
+  isValidDonationHandle,
+  EMBED_DEFAULT_HEIGHT,
+  EMBED_MIN_HEIGHT,
+  EMBED_MAX_HEIGHT,
+  KOFI_DEFAULT_LABEL,
+  PAYPAL_DEFAULT_LABEL,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
 
