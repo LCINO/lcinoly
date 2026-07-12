@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -239,6 +240,10 @@ function AnalyticsPage() {
           )}
         </CardContent>
       </Card>
+
+      <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+
+
 
 
       <Card className="premium-card bg-card border-0">
