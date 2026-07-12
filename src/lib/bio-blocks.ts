@@ -96,6 +96,9 @@ export type BioBlock = {
     | SocialLinkConfig
     | ImageGalleryConfig
     | MapAddressConfig
+    | EmbedCodeConfig
+    | KofiDonationConfig
+    | PaypalDonationConfig
     | Record<string, unknown>;
   display_order: number;
   // Populated only for link_button blocks:
