@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/analytics")({
   component: AnalyticsPage,
 });
 
-type Range = "7" | "30" | "90";
+type Range = "7" | "14" | "30" | "90";
 
 type LinkLite = {
   id: string;
