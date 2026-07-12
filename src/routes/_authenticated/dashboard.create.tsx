@@ -543,7 +543,54 @@ function CreateLinkPage() {
               </p>
             </div>
 
-            <Button type="submit" disabled={submitting || checkingSafety} className="h-11">
+            <div className="space-y-2">
+              <Label htmlFor="tags">Tags (optional)</Label>
+              <TagInput id="tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
+              <p className="text-xs text-muted-foreground">
+                Use tags to organize and filter your links.
+              </p>
+            </div>
+
+            <div className="space-y-2 rounded-lg border border-border/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <Label htmlFor="password-toggle" className="cursor-pointer">
+                    Password protect this link
+                  </Label>
+                </div>
+                <Switch
+                  id="password-toggle"
+                  checked={passwordEnabled}
+                  onCheckedChange={(v) => {
+                    setPasswordEnabled(v);
+                    if (!v) {
+                      setPassword("");
+                      setPasswordError(null);
+                    }
+                  }}
+                />
+              </div>
+              {passwordEnabled && (
+                <div className="space-y-1 pt-1">
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="At least 4 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!passwordError}
+                    className="h-10 rounded-lg"
+                  />
+                  {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    Visitors must enter this password before being redirected. Stored as a secure hash.
+                  </p>
+                </div>
+              )}
+            </div>
+
               {checkingSafety ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
