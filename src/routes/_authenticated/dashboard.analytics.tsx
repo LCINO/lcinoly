@@ -190,6 +190,7 @@ function AnalyticsPage() {
           <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
             <TabsList>
               <TabsTrigger value="7">7 days</TabsTrigger>
+              <TabsTrigger value="14">14 days</TabsTrigger>
               <TabsTrigger value="30">30 days</TabsTrigger>
               <TabsTrigger value="90">90 days</TabsTrigger>
             </TabsList>
