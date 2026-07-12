@@ -20,7 +20,7 @@ import {
   Code2,
   Coffee,
   HandCoins,
-  Info,
+  
   Mail,
   Rss,
   Youtube,
