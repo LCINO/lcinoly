@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
+import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
