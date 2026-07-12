@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Loader2, User as UserIcon, KeyRound, AlertTriangle } from "lucide-react";
+import { Loader2, User as UserIcon, KeyRound, AlertTriangle, CreditCard } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { deleteAccount } from "@/lib/account.functions";
