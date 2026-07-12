@@ -28,6 +28,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { buildShortUrl } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
