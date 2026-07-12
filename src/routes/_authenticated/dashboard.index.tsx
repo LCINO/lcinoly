@@ -1,7 +1,17 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Link2, MousePointerClick, Plus, Power } from "lucide-react";
+import { Copy, LineChart as LineChartIcon, Link2, MousePointerClick, Plus, Power } from "lucide-react";
 import { toast } from "sonner";
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
@@ -15,6 +25,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
