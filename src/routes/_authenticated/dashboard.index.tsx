@@ -28,6 +28,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { buildShortUrl } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,8 @@ type LinkRow = {
 
 function DashboardPage() {
   const { user } = useAuth();
+  const { data: profile } = useProfile();
+  const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "friend";
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
   const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
@@ -197,7 +200,7 @@ function DashboardPage() {
             <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               Welcome back,{" "}
               <span className="gradient-text">
-                {user?.email?.split("@")[0] ?? "friend"}
+                {displayName}
               </span>
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
