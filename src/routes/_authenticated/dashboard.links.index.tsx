@@ -15,6 +15,7 @@ import {
   ToggleLeft,
   ToggleRight,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
