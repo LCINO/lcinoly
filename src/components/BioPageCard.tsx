@@ -747,6 +747,21 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   >
                     <AlignLeft className="mr-2 h-4 w-4" /> Paragraph
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("social_link"); }}
+                  >
+                    <Share2 className="mr-2 h-4 w-4" /> Social Link
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("image_gallery"); }}
+                  >
+                    <ImageIcon className="mr-2 h-4 w-4" /> Image Gallery
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("map_address"); }}
+                  >
+                    <MapPin className="mr-2 h-4 w-4" /> Map Address
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
