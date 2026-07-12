@@ -290,6 +290,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const avatarUrl = profile?.avatar_url || undefined;
   const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
 
+  useEffect(() => {
+    if (user) void maybeLogInstalledVisit();
+  }, [user]);
+
   const handleSignOut = async () => {
     await signOut();
     navigate({ to: "/login", replace: true });
