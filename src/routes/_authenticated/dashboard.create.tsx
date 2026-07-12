@@ -185,12 +185,36 @@ function CreateLinkPage() {
     setExpiryError(null);
     setSafetyError(null);
     setPasswordError(null);
+    setBackup1Error(null);
+    setBackup2Error(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
       setUrlError(parsedUrl.error.issues[0].message);
       return;
+    }
+
+    // Validate optional backup URLs using the same schema.
+    let backup1: string | null = null;
+    let backup2: string | null = null;
+    if (backupUrl1.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl1);
+      if (!p.success) {
+        setBackup1Error(p.error.issues[0].message);
+        setBackupsOpen(true);
+        return;
+      }
+      backup1 = p.data;
+    }
+    if (backupUrl2.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl2);
+      if (!p.success) {
+        setBackup2Error(p.error.issues[0].message);
+        setBackupsOpen(true);
+        return;
+      }
+      backup2 = p.data;
     }
 
     // Duplicate URL guard — non-blocking. If a duplicate is detected and the
