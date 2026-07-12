@@ -51,6 +51,8 @@ export type Database = {
       }
       links: {
         Row: {
+          backup_url_1: string | null
+          backup_url_2: string | null
           click_count: number
           created_at: string
           custom_alias: boolean
@@ -68,6 +70,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          backup_url_1?: string | null
+          backup_url_2?: string | null
           click_count?: number
           created_at?: string
           custom_alias?: boolean
@@ -85,6 +89,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          backup_url_1?: string | null
+          backup_url_2?: string | null
           click_count?: number
           created_at?: string
           custom_alias?: boolean
@@ -239,6 +245,8 @@ export type Database = {
       get_link_for_redirect: {
         Args: { p_short_code: string }
         Returns: {
+          backup_url_1: string
+          backup_url_2: string
           expires_at: string
           has_password: boolean
           is_active: boolean

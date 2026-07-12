@@ -37,7 +37,37 @@ async function hashKey(key: string): Promise<string> {
     .join("");
 }
 
-async function logAndRedirect(shortCode: string, url: string, ipHash: string | undefined) {
+async function checkUrlLive(url: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.functions.invoke("check-url-live", {
+      body: { url },
+    });
+    if (error) {
+      console.warn("[shortCode] check-url-live error:", error);
+      return false;
+    }
+    return !!(data && data.live === true);
+  } catch (err) {
+    console.warn("[shortCode] check-url-live threw:", err);
+    return false;
+  }
+}
+
+// Walks the primary + backup URLs in order and returns the first that
+// check-url-live says is reachable. Returns null if all candidates fail.
+async function resolveLiveUrl(candidates: Array<string | null | undefined>): Promise<string | null> {
+  for (const c of candidates) {
+    if (!c || typeof c !== "string") continue;
+    const trimmed = c.trim();
+    if (!trimmed) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const live = await checkUrlLive(trimmed);
+    if (live) return trimmed;
+  }
+  return null;
+}
+
+async function logClick(shortCode: string, ipHash: string | undefined) {
   try {
     const { error: logError } = await supabase.rpc("log_click", {
       _short_code: shortCode,
@@ -50,7 +80,23 @@ async function logAndRedirect(shortCode: string, url: string, ipHash: string | u
   } catch (err) {
     console.error("[shortCode] log_click threw:", err);
   }
-  window.location.replace(url);
+}
+
+// Resolves the best URL from the fallback chain, logs the click, and
+// redirects. If nothing in the chain is reachable, redirects visitors to
+// the app homepage instead of showing an error.
+async function resolveAndRedirect(
+  shortCode: string,
+  candidates: Array<string | null | undefined>,
+  ipHash: string | undefined,
+) {
+  const target = await resolveLiveUrl(candidates);
+  await logClick(shortCode, ipHash);
+  if (target) {
+    window.location.replace(target);
+  } else {
+    window.location.replace("/");
+  }
 }
 
 function ShortCodeRedirect() {
