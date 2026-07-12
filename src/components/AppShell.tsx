@@ -335,6 +335,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               All systems normal
             </span>
+            <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
