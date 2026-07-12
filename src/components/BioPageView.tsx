@@ -68,7 +68,10 @@ type Props = {
   /** When true, disables click-through, view logging, and interstitials. */
   previewMode?: boolean;
   scale?: number;
+  /** Editor-driven highlight: outlines and identifies the matching block. */
+  highlightedBlockId?: string | null;
 };
+
 
 function bgStyle(p: BioViewData): React.CSSProperties {
   const bg = p.background_color || "#FFFFFF";
