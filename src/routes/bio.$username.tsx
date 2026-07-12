@@ -70,6 +70,8 @@ function BioPage() {
         show_adult_warning: first.show_adult_warning,
         show_verified_icon: first.show_verified_icon,
         show_share_button: first.show_share_button,
+        show_header: (first as unknown as { show_header?: boolean }).show_header,
+        show_footer: (first as unknown as { show_footer?: boolean }).show_footer,
         facebook_pixel_id: first.facebook_pixel_id,
         google_analytics_id: first.google_analytics_id,
       });
