@@ -80,6 +80,7 @@ function CreateLinkPage() {
   const [safetyError, setSafetyError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
+  const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
