@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
 import {
   BarChart3,
   Contact,
@@ -40,7 +41,7 @@ const NAV = [
 
 const ADMIN_NAV: Array<{
   label: string;
-  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles";
+  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles" | "/dashboard/admin/pwa";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
 }> = [
@@ -54,6 +55,12 @@ const ADMIN_NAV: Array<{
     label: "Roles",
     to: "/dashboard/admin/roles",
     icon: Users,
+    match: "prefix",
+  },
+  {
+    label: "PWA analytics",
+    to: "/dashboard/admin/pwa",
+    icon: Sparkles,
     match: "prefix",
   },
 ];
