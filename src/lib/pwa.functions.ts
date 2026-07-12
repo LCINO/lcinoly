@@ -30,7 +30,7 @@ export const getPwaAnalytics = createServerFn({ method: "POST" })
     days: Math.min(365, Math.max(1, Math.floor(input.days))),
   }))
   .handler(async ({ data, context }) => {
-    await assertAdminOn(context);
+    await assertAdmin(context);
     const end = new Date();
     const start = new Date(end.getTime() - data.days * 86400 * 1000);
     const startIso = start.toISOString();
@@ -66,7 +66,7 @@ export const exportPwaEventsCsv = createServerFn({ method: "POST" })
     days: Math.min(365, Math.max(1, Math.floor(input.days ?? 90))),
   }))
   .handler(async ({ data, context }) => {
-    await assertAdminOn(context);
+    await assertAdmin(context);
     const since = new Date(Date.now() - data.days * 86400 * 1000).toISOString();
 
     const { data: rows, error } = await context.supabase
