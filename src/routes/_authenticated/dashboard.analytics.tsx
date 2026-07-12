@@ -169,7 +169,7 @@ function AnalyticsPage() {
         <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
 
-      <Card className="premium-card bg-card">
+      <Card className="premium-card bg-card border-0">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-2">
@@ -241,7 +241,7 @@ function AnalyticsPage() {
       </Card>
 
 
-      <Card className="premium-card bg-card">
+      <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle>Top Performing Links</CardTitle>
           <CardDescription>Your 5 most-clicked links.</CardDescription>
