@@ -1,15 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, ExternalLink, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import {
   type BioBlock,
   type LinkButtonConfig,
   type TextBlockConfig,
+  type SocialLinkConfig,
+  type ImageGalleryConfig,
+  type MapAddressConfig,
   embedSrcFor,
   embedAspectClass,
   linkButtonLabel,
+  socialPlatformMeta,
+  socialHref,
+  mapEmbedSrc,
 } from "@/lib/bio-blocks";
 
 export type BioViewData = {
@@ -153,6 +165,142 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     );
   }
 
+  /** A pill/circle icon button rendering a single social_link block. */
+  function SocialIcon({ block }: { block: BioBlock }) {
+    const cfg = block.config as SocialLinkConfig;
+    const meta = socialPlatformMeta(cfg.platform);
+    const Icon = meta.icon;
+    const href = socialHref(cfg);
+    const label =
+      cfg.platform === "custom"
+        ? (cfg.custom_icon_label ?? "").trim() || meta.label
+        : meta.label;
+    return (
+      <a
+        href={previewMode ? undefined : href}
+        onClick={linkClick}
+        target={cfg.platform === "email" ? undefined : "_blank"}
+        rel="noopener noreferrer"
+        aria-label={label}
+        title={label}
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${GLASS}`}
+        style={textShadow}
+      >
+        <Icon className="h-5 w-5" />
+      </a>
+    );
+  }
+
+  function SocialRow({ items }: { items: BioBlock[] }) {
+    const visible = items.filter((b) => ((b.config as SocialLinkConfig).url ?? "").trim().length > 0);
+    if (visible.length === 0) return null;
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {visible.map((b) => (
+          <SocialIcon key={b.id} block={b} />
+        ))}
+      </div>
+    );
+  }
+
+  function GalleryView({ block }: { block: BioBlock }) {
+    const cfg = block.config as ImageGalleryConfig;
+    const urls = (cfg.image_urls ?? []).filter((u) => typeof u === "string" && u.trim().length > 0);
+    const [api, setApi] = useState<CarouselApi | null>(null);
+    const [selected, setSelected] = useState(0);
+    useEffect(() => {
+      if (!api) return;
+      const onSel = () => setSelected(api.selectedScrollSnap());
+      onSel();
+      api.on("select", onSel);
+      api.on("reInit", onSel);
+      return () => {
+        api.off("select", onSel);
+        api.off("reInit", onSel);
+      };
+    }, [api]);
+    if (urls.length === 0) return null;
+    return (
+      <div className="w-full">
+        <Carousel setApi={setApi} opts={{ loop: urls.length > 1 }} className="w-full">
+          <CarouselContent>
+            {urls.map((url, i) => (
+              <CarouselItem key={`${url}-${i}`}>
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/25 bg-black/10">
+                  <img
+                    src={url}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {urls.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={() => api?.scrollPrev()}
+                className="absolute left-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition hover:bg-black/70 sm:inline-flex"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={() => api?.scrollNext()}
+                className="absolute right-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition hover:bg-black/70 sm:inline-flex"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
+        </Carousel>
+        {urls.length > 1 && (
+          <div className="mt-2 flex items-center justify-center gap-1.5">
+            {urls.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Go to image ${i + 1}`}
+                onClick={() => api?.scrollTo(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === selected ? "w-5 bg-current opacity-90" : "w-1.5 bg-current opacity-40"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function MapView({ block }: { block: BioBlock }) {
+    const cfg = block.config as MapAddressConfig;
+    const address = (cfg.address ?? "").trim();
+    if (!address) return null;
+    const label = (cfg.label ?? "").trim();
+    return (
+      <div className={`overflow-hidden rounded-2xl ${GLASS} !hover:scale-100`}>
+        {label && (
+          <div className="border-b border-white/20 px-4 py-2 text-sm font-medium" style={textShadow}>
+            {label}
+          </div>
+        )}
+        <iframe
+          src={mapEmbedSrc(address)}
+          title={label || address}
+          className="block w-full border-0"
+          style={{ height: 250 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+    );
+  }
+
   /** Render a single content block. `variant` controls link-button styling. */
   function BlockView({
     block,
@@ -178,6 +326,17 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
           {text}
         </p>
       );
+    }
+    if (block.type === "image_gallery") {
+      return <GalleryView block={block} />;
+    }
+    if (block.type === "map_address") {
+      return <MapView block={block} />;
+    }
+    if (block.type === "social_link") {
+      // social_link is rendered inside a SocialRow — this fallback path
+      // (used only if not grouped) still renders a single icon.
+      return <SocialRow items={[block]} />;
     }
     if (block.type === "link_button") {
       const cfg = block.config as LinkButtonConfig;
@@ -258,6 +417,31 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     return null;
   }
 
+  /**
+   * Group consecutive social_link blocks so they render as a single icon row,
+   * matching the common social-icons pattern.
+   */
+  type StreamItem = { kind: "block"; block: BioBlock } | { kind: "socials"; items: BioBlock[]; key: string };
+  function groupStream(list: BioBlock[]): StreamItem[] {
+    const out: StreamItem[] = [];
+    let bucket: BioBlock[] = [];
+    const flush = () => {
+      if (bucket.length === 0) return;
+      out.push({ kind: "socials", items: bucket, key: `socials-${bucket[0].id}` });
+      bucket = [];
+    };
+    for (const b of list) {
+      if (b.type === "social_link") {
+        bucket.push(b);
+      } else {
+        flush();
+        out.push({ kind: "block", block: b });
+      }
+    }
+    flush();
+    return out;
+  }
+
   function BlockStream({
     variant,
     gridFor,
@@ -281,11 +465,22 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
         );
         cluster = [];
       };
+      let socialBucket: BioBlock[] = [];
+      const flushSocial = () => {
+        if (socialBucket.length === 0) return;
+        out.push(<SocialRow key={`socials-${socialBucket[0].id}`} items={socialBucket} />);
+        socialBucket = [];
+      };
       for (const b of gridFor) {
         if (b.type === "link_button") {
+          flushSocial();
           cluster.push(b);
+        } else if (b.type === "social_link") {
+          flush();
+          socialBucket.push(b);
         } else {
           flush();
+          flushSocial();
           out.push(
             <div key={b.id}>
               <BlockView block={b} variant="grid" />
@@ -294,6 +489,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
         }
       }
       flush();
+      flushSocial();
       return <div className="space-y-4">{out}</div>;
     }
 
@@ -301,7 +497,18 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       // Stack template: link buttons overlap slightly; text blocks reset the stack.
       const nodes: React.ReactNode[] = [];
       let linkIndex = 0;
-      for (const b of blocks) {
+      const items = groupStream(blocks);
+      for (const it of items) {
+        if (it.kind === "socials") {
+          linkIndex = 0;
+          nodes.push(
+            <div key={it.key} className="mt-4">
+              <SocialRow items={it.items} />
+            </div>,
+          );
+          continue;
+        }
+        const b = it.block;
         if (b.type === "link_button") {
           const overlap = linkIndex > 0 ? -12 : 0;
           nodes.push(
@@ -326,31 +533,35 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     }
 
     if (variant === "minimal-text") {
+      const items = groupStream(blocks);
       return (
         <div className="space-y-4">
-          {blocks.map((b) => {
-            if (b.type === "link_button") {
-              return (
-                <div key={b.id}>
-                  <BlockView block={b} variant="minimal-text" />
-                </div>
-              );
-            }
-            return <BlockView key={b.id} block={b} variant="minimal-text" />;
-          })}
+          {items.map((it) =>
+            it.kind === "socials" ? (
+              <SocialRow key={it.key} items={it.items} />
+            ) : (
+              <BlockView key={it.block.id} block={it.block} variant="minimal-text" />
+            ),
+          )}
         </div>
       );
     }
 
     // default: "button"
+    const items = groupStream(blocks);
     return (
       <div className="space-y-3">
-        {blocks.map((b) => (
-          <BlockView key={b.id} block={b} variant="button" />
-        ))}
+        {items.map((it) =>
+          it.kind === "socials" ? (
+            <SocialRow key={it.key} items={it.items} />
+          ) : (
+            <BlockView key={it.block.id} block={it.block} variant="button" />
+          ),
+        )}
       </div>
     );
   }
+
 
   function renderTemplate() {
     if (template === "list") {

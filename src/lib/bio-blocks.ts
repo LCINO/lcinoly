@@ -1,7 +1,27 @@
 // Shared types and helpers for the bio-page block system.
 // Public consumers (bio page + editor preview) render from these types.
 
-export type BlockType = "link_button" | "heading" | "paragraph";
+import {
+  Facebook,
+  Instagram,
+  Twitter,
+  Youtube,
+  Linkedin,
+  Music2,
+  MessageCircle,
+  Send,
+  Mail,
+  Link as LinkIcon,
+  type LucideIcon,
+} from "lucide-react";
+
+export type BlockType =
+  | "link_button"
+  | "heading"
+  | "paragraph"
+  | "social_link"
+  | "image_gallery"
+  | "map_address";
 
 export type EmbedType = "youtube" | "spotify" | "vimeo";
 
@@ -15,11 +35,44 @@ export type TextBlockConfig = {
   text?: string | null;
 };
 
+export type SocialPlatform =
+  | "facebook"
+  | "instagram"
+  | "twitter"
+  | "youtube"
+  | "linkedin"
+  | "tiktok"
+  | "whatsapp"
+  | "telegram"
+  | "email"
+  | "custom";
+
+export type SocialLinkConfig = {
+  platform: SocialPlatform;
+  url: string;
+  custom_icon_label?: string | null;
+};
+
+export type ImageGalleryConfig = {
+  image_urls: string[];
+};
+
+export type MapAddressConfig = {
+  address: string;
+  label?: string | null;
+};
+
 /** Fully-hydrated block used by both editor preview and public renderer. */
 export type BioBlock = {
   id: string;
   type: BlockType;
-  config: LinkButtonConfig | TextBlockConfig | Record<string, unknown>;
+  config:
+    | LinkButtonConfig
+    | TextBlockConfig
+    | SocialLinkConfig
+    | ImageGalleryConfig
+    | MapAddressConfig
+    | Record<string, unknown>;
   display_order: number;
   // Populated only for link_button blocks:
   link_short_code?: string | null;
@@ -68,7 +121,6 @@ export function embedSrcFor(embed: EmbedType, rawUrl: string): string | null {
       return `https://www.youtube.com/embed/${encodeURIComponent(id)}`;
     }
     if (embed === "spotify") {
-      // Path like /track/{id}, /playlist/{id}, /album/{id}, /episode/{id}, /show/{id}
       const parts = u.pathname.split("/").filter(Boolean);
       if (parts.length < 2) return null;
       const [kind, id] = parts;
@@ -76,7 +128,6 @@ export function embedSrcFor(embed: EmbedType, rawUrl: string): string | null {
       return `https://open.spotify.com/embed/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
     }
     if (embed === "vimeo") {
-      // https://vimeo.com/{id} or https://player.vimeo.com/video/{id}
       const parts = u.pathname.split("/").filter(Boolean);
       const id = parts[parts.length - 1];
       if (!id || !/^\d+$/.test(id)) return null;
@@ -107,4 +158,48 @@ export function linkButtonLabel(b: BioBlock): string {
   } catch {
     return url || "Link";
   }
+}
+
+/** Social platform metadata: icon + human label. */
+export const SOCIAL_PLATFORMS: Array<{
+  id: SocialPlatform;
+  label: string;
+  icon: LucideIcon;
+  urlPlaceholder: string;
+  inputLabel: string;
+}> = [
+  { id: "facebook", label: "Facebook", icon: Facebook, urlPlaceholder: "https://facebook.com/yourhandle", inputLabel: "Facebook profile URL" },
+  { id: "instagram", label: "Instagram", icon: Instagram, urlPlaceholder: "https://instagram.com/yourhandle", inputLabel: "Instagram profile URL" },
+  { id: "twitter", label: "Twitter / X", icon: Twitter, urlPlaceholder: "https://twitter.com/yourhandle", inputLabel: "Twitter / X profile URL" },
+  { id: "youtube", label: "YouTube", icon: Youtube, urlPlaceholder: "https://youtube.com/@yourchannel", inputLabel: "YouTube channel URL" },
+  { id: "linkedin", label: "LinkedIn", icon: Linkedin, urlPlaceholder: "https://linkedin.com/in/yourhandle", inputLabel: "LinkedIn profile URL" },
+  { id: "tiktok", label: "TikTok", icon: Music2, urlPlaceholder: "https://tiktok.com/@yourhandle", inputLabel: "TikTok profile URL" },
+  { id: "whatsapp", label: "WhatsApp", icon: MessageCircle, urlPlaceholder: "e.g. 15551234567 (with country code)", inputLabel: "WhatsApp number" },
+  { id: "telegram", label: "Telegram", icon: Send, urlPlaceholder: "https://t.me/yourhandle", inputLabel: "Telegram profile URL" },
+  { id: "email", label: "Email", icon: Mail, urlPlaceholder: "you@example.com", inputLabel: "Email address" },
+  { id: "custom", label: "Custom", icon: LinkIcon, urlPlaceholder: "https://example.com", inputLabel: "Website URL" },
+];
+
+export function socialPlatformMeta(p: SocialPlatform) {
+  return SOCIAL_PLATFORMS.find((s) => s.id === p) ?? SOCIAL_PLATFORMS[SOCIAL_PLATFORMS.length - 1];
+}
+
+/** Build the actual href for a social_link (mailto, wa.me, or direct URL). */
+export function socialHref(cfg: SocialLinkConfig): string {
+  const raw = (cfg.url ?? "").trim();
+  if (!raw) return "#";
+  if (cfg.platform === "email") {
+    return raw.startsWith("mailto:") ? raw : `mailto:${raw}`;
+  }
+  if (cfg.platform === "whatsapp") {
+    if (/^https?:\/\//i.test(raw)) return raw;
+    const digits = raw.replace(/[^\d]/g, "");
+    return digits ? `https://wa.me/${digits}` : "#";
+  }
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+}
+
+/** Google Maps embed URL without an API key. */
+export function mapEmbedSrc(address: string): string {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 }
