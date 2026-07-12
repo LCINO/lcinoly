@@ -10,6 +10,7 @@ import {
   FolderPlus,
   Folder,
   Info,
+  Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,6 +73,7 @@ type BioPage = {
   folder_id: string | null;
   created_at: string;
   link_count: number;
+  hits: number;
 };
 
 function BioListPage() {
@@ -106,19 +108,24 @@ function BioListPage() {
 
     const pageIds = (bp ?? []).map((p) => p.id);
     const counts = new Map<string, number>();
+    const hits = new Map<string, number>();
     if (pageIds.length > 0) {
-      const { data: links } = await supabase
-        .from("bio_links")
-        .select("bio_page_id")
-        .in("bio_page_id", pageIds);
+      const [{ data: links }, { data: viewRows }] = await Promise.all([
+        supabase.from("bio_links").select("bio_page_id").in("bio_page_id", pageIds),
+        supabase.rpc("get_bio_page_view_counts", { _bio_page_ids: pageIds }),
+      ]);
       for (const row of links ?? []) {
         counts.set(row.bio_page_id, (counts.get(row.bio_page_id) ?? 0) + 1);
+      }
+      for (const row of (viewRows ?? []) as Array<{ bio_page_id: string; total: number }>) {
+        hits.set(row.bio_page_id, Number(row.total));
       }
     }
     setPages(
       (bp ?? []).map((p) => ({
         ...p,
         link_count: counts.get(p.id) ?? 0,
+        hits: hits.get(p.id) ?? 0,
       })),
     );
     setFolders((fs ?? []) as Folder[]);
@@ -268,9 +275,14 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
               {page.display_name || page.bio_text || "No description"}
             </CardDescription>
           </div>
-          <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
-            {page.link_count} {page.link_count === 1 ? "link" : "links"}
-          </span>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+              <Eye className="h-3 w-3" /> {page.hits}
+            </span>
+            <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+              {page.link_count} {page.link_count === 1 ? "link" : "links"}
+            </span>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 pt-0">

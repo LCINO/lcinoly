@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AlertCircle, Loader2, ExternalLink } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { BioPageView, type BioViewData, type BioViewLink } from "@/components/BioPageView";
 
 export const Route = createFileRoute("/bio/$username")({
   head: ({ params }) => ({
@@ -17,16 +17,14 @@ export const Route = createFileRoute("/bio/$username")({
   component: BioPage,
 });
 
-type Row = {
-  display_name: string | null;
-  avatar_url: string | null;
-  bio_text: string | null;
-  username: string | null;
+type Row = BioViewData & {
   link_id: string | null;
   link_title: string | null;
   short_code: string | null;
   original_url: string | null;
   display_order: number | null;
+  facebook_pixel_id: string | null;
+  google_analytics_id: string | null;
 };
 
 function domainOf(url: string | null): string {
@@ -41,15 +39,8 @@ function domainOf(url: string | null): string {
 function BioPage() {
   const { username } = Route.useParams();
   const [status, setStatus] = useState<"loading" | "ok" | "missing">("loading");
-  const [profile, setProfile] = useState<{
-    display_name: string | null;
-    avatar_url: string | null;
-    bio_text: string | null;
-    username: string;
-  } | null>(null);
-  const [links, setLinks] = useState<
-    Array<{ short_code: string; title: string; original_url: string }>
-  >([]);
+  const [profile, setProfile] = useState<(BioViewData & { facebook_pixel_id: string | null; google_analytics_id: string | null }) | null>(null);
+  const [links, setLinks] = useState<BioViewLink[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,20 +48,29 @@ function BioPage() {
       const { data, error } = await supabase.rpc("get_bio_page", { _username: username });
       if (cancelled) return;
       const rows = (data ?? []) as Row[];
-      if (error || rows.length === 0) {
+      if (error || rows.length === 0 || !rows[0].username) {
         setStatus("missing");
         return;
       }
       const first = rows[0];
-      if (!first.username) {
-        setStatus("missing");
-        return;
-      }
       setProfile({
         display_name: first.display_name,
         avatar_url: first.avatar_url,
         bio_text: first.bio_text,
         username: first.username,
+        theme_preset: first.theme_preset,
+        background_color: first.background_color,
+        gradient_color: first.gradient_color,
+        background_image_url: first.background_image_url,
+        text_color: first.text_color,
+        font_family: first.font_family,
+        display_template: first.display_template,
+        show_cookie_consent: first.show_cookie_consent,
+        show_adult_warning: first.show_adult_warning,
+        show_verified_icon: first.show_verified_icon,
+        show_share_button: first.show_share_button,
+        facebook_pixel_id: first.facebook_pixel_id,
+        google_analytics_id: first.google_analytics_id,
       });
       const linkRows = rows
         .filter((r) => r.short_code && r.link_id)
@@ -79,17 +79,64 @@ function BioPage() {
           title: r.link_title || domainOf(r.original_url),
           original_url: r.original_url ?? "",
         }));
-      if (linkRows.length === 0) {
-        setStatus("missing");
-        return;
-      }
       setLinks(linkRows);
       setStatus("ok");
+
+      // Log the view (fire-and-forget)
+      void supabase.rpc("log_bio_page_view", { _username: username });
     })();
     return () => {
       cancelled = true;
     };
   }, [username]);
+
+  // Inject Facebook Pixel + GA4 scripts only when IDs present
+  useEffect(() => {
+    if (!profile) return;
+    const cleanups: Array<() => void> = [];
+
+    const fbId = profile.facebook_pixel_id?.trim();
+    if (fbId) {
+      const s = document.createElement("script");
+      s.id = "bio-fb-pixel";
+      s.async = true;
+      s.innerHTML = `
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', ${JSON.stringify(fbId)});
+fbq('track', 'PageView');`;
+      document.head.appendChild(s);
+      cleanups.push(() => s.remove());
+    }
+
+    const gaId = profile.google_analytics_id?.trim();
+    if (gaId) {
+      const s1 = document.createElement("script");
+      s1.id = "bio-ga-loader";
+      s1.async = true;
+      s1.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+      document.head.appendChild(s1);
+      const s2 = document.createElement("script");
+      s2.id = "bio-ga-init";
+      s2.innerHTML = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(gaId)});`;
+      document.head.appendChild(s2);
+      cleanups.push(() => {
+        s1.remove();
+        s2.remove();
+      });
+    }
+
+    return () => {
+      for (const c of cleanups) c();
+    };
+  }, [profile?.facebook_pixel_id, profile?.google_analytics_id]);
 
   if (status === "loading") {
     return (
@@ -99,7 +146,7 @@ function BioPage() {
     );
   }
 
-  if (status === "missing" || !profile) {
+  if (status === "missing" || !profile || links.length === 0) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
         <div className="max-w-md text-center">
@@ -120,43 +167,12 @@ function BioPage() {
     );
   }
 
-  const initial = (profile.display_name || profile.username || "?").slice(0, 1).toUpperCase();
-
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-10 sm:py-14">
-      <div className="mx-auto w-full max-w-[480px] space-y-8">
-        <div className="flex flex-col items-center text-center">
-          <Avatar className="h-24 w-24 border border-border/60 shadow-sm">
-            <AvatarImage src={profile.avatar_url ?? undefined} alt={profile.display_name ?? profile.username} />
-            <AvatarFallback className="text-2xl">{initial}</AvatarFallback>
-          </Avatar>
-          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
-            {profile.display_name || `@${profile.username}`}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
-          {profile.bio_text && (
-            <p className="mt-3 text-sm text-foreground/80 whitespace-pre-line">{profile.bio_text}</p>
-          )}
-        </div>
-
-        <ul className="space-y-3">
-          {links.map((l) => (
-            <li key={l.short_code}>
-              <a
-                href={`/${encodeURIComponent(l.short_code)}`}
-                className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card px-5 py-4 text-center text-sm font-medium text-foreground shadow-sm transition hover:border-primary/60 hover:bg-primary/5 hover:shadow-md"
-              >
-                <span className="flex-1 truncate">{l.title}</span>
-                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <p className="text-center text-xs text-muted-foreground">
-          Powered by <Link to="/" className="underline underline-offset-2 hover:text-foreground">Lcinoly</Link>
-        </p>
-      </div>
+    <div className="min-h-[calc(100vh-3.5rem)]">
+      <BioPageView profile={profile} links={links} />
+      <p className="py-4 text-center text-xs opacity-60">
+        Powered by <Link to="/" className="underline underline-offset-2">Lcinoly</Link>
+      </p>
     </div>
   );
 }
