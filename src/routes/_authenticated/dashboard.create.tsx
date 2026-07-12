@@ -108,6 +108,10 @@ function CreateLinkPage() {
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
+  const [tags, setTags] = useState<string[]>([]);
+  const [passwordEnabled, setPasswordEnabled] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
