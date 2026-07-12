@@ -24,7 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const MAX_ROWS = 500;
 const BATCH_SIZE = 100;
-const ALIAS_RE = /^[a-zA-Z0-9-]+$/;
+import { validateAlias, normalizeAlias } from "@/lib/short-code";
 const URL_RE = /^https?:\/\/.+/i;
 
 const ALPHABET =
@@ -162,18 +162,16 @@ export function BulkImportDialog({
         const parsed: ParsedRow[] = data.map((raw, idx) => {
           const url = pickColumn(raw, ["url"]).trim();
           const title = pickColumn(raw, ["title"]).trim().slice(0, 200);
-          const alias = pickColumn(raw, ["alias", "custom_alias", "short_code"]).trim();
+          const rawAlias = pickColumn(raw, ["alias", "custom_alias", "short_code"]).trim();
+          const alias = rawAlias ? normalizeAlias(rawAlias) : "";
           const tags = parseTags(pickColumn(raw, ["tags", "tag"]));
 
           let error: string | null = null;
           const urlErr = validateUrl(url);
           if (urlErr) error = urlErr;
           else if (alias) {
-            if (alias.length < 3 || alias.length > 32) {
-              error = "Alias must be 3-32 characters";
-            } else if (!ALIAS_RE.test(alias)) {
-              error = "Alias can only contain letters, numbers, and hyphens";
-            }
+            const v = validateAlias(alias);
+            if (!v.ok) error = v.error;
           }
 
           return {

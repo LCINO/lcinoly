@@ -68,6 +68,7 @@ import {
 } from "@/components/ui/popover";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
+import { validateAlias } from "@/lib/short-code";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
@@ -108,12 +109,7 @@ const urlSchema = z
     }
   }, "Enter a valid URL");
 
-const shortCodeSchema = z
-  .string()
-  .trim()
-  .min(3, "Must be at least 3 characters")
-  .max(32, "Must be at most 32 characters")
-  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
+// Alias validation lives in @/lib/short-code (validateAlias).
 
 const titleSchema = z.string().trim().max(200, "Title is too long");
 
@@ -641,8 +637,8 @@ function EditDialog({
     if (!parsedUrl.success) next.url = parsedUrl.error.issues[0].message;
     const parsedTitle = titleSchema.safeParse(title);
     if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
-    const parsedCode = shortCodeSchema.safeParse(shortCode);
-    if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
+    const parsedCode = validateAlias(shortCode);
+    if (!parsedCode.ok) next.code = parsedCode.error;
     let backup1: string | null = null;
     let backup2: string | null = null;
     if (backupUrl1.trim().length > 0) {
@@ -672,16 +668,16 @@ function EditDialog({
       setErrors(next);
       return;
     }
-    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.success) return;
+    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.ok) return;
 
     setSaving(true);
 
     // Uniqueness check when short_code changed
-    if (parsedCode.data !== row.short_code) {
+    if (parsedCode.value !== row.short_code) {
       const { data: existing, error: checkErr } = await supabase
         .from("links")
         .select("id")
-        .eq("short_code", parsedCode.data)
+        .eq("short_code", parsedCode.value)
         .neq("id", row.id)
         .maybeSingle();
       if (checkErr) {
@@ -724,8 +720,8 @@ function EditDialog({
       .update({
         original_url: parsedUrl.data,
         title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
-        short_code: parsedCode.data,
-        custom_alias: parsedCode.data !== row.short_code ? true : undefined,
+        short_code: parsedCode.value,
+        custom_alias: parsedCode.value !== row.short_code ? true : undefined,
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,

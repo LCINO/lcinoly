@@ -43,12 +43,7 @@ const urlSchema = z
     }
   }, "Enter a valid URL");
 
-const aliasSchema = z
-  .string()
-  .trim()
-  .min(3, "Alias must be at least 3 characters")
-  .max(32, "Alias must be at most 32 characters")
-  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
+import { validateAlias } from "@/lib/short-code";
 
 const ALPHABET =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -278,12 +273,12 @@ function CreateLinkPage() {
     const isCustom = alias.trim().length > 0;
 
     if (isCustom) {
-      const parsedAlias = aliasSchema.safeParse(alias);
-      if (!parsedAlias.success) {
-        setAliasError(parsedAlias.error.issues[0].message);
+      const parsedAlias = validateAlias(alias);
+      if (!parsedAlias.ok) {
+        setAliasError(parsedAlias.error);
         return;
       }
-      shortCode = parsedAlias.data;
+      shortCode = parsedAlias.value;
 
       const { data: existing, error: checkErr } = await supabase
         .from("links")
