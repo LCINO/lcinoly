@@ -39,6 +39,7 @@ async function hashKey(key: string): Promise<string> {
 function ShortCodeRedirect() {
   const { shortCode } = Route.useParams();
   const [status, setStatus] = useState<Status>("loading");
+  const [retryAfter, setRetryAfter] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
