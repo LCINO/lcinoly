@@ -272,6 +272,27 @@ function LinkDetailPage() {
                   <span className="font-medium text-foreground">Original:</span> {link.original_url}
                 </span>
               </p>
+              {(link.backup_url_1 || link.backup_url_2) && (
+                <div className="space-y-1 rounded-lg border border-border/60 bg-muted/30 p-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                    <Link2 className="h-3.5 w-3.5 text-primary" />
+                    Backup URLs
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                      +{[link.backup_url_1, link.backup_url_2].filter((u) => u && u.trim().length > 0).length}
+                    </span>
+                  </div>
+                  {link.backup_url_1 && (
+                    <p className="text-sm text-muted-foreground break-all">
+                      <span className="font-medium text-foreground">1.</span> {link.backup_url_1}
+                    </p>
+                  )}
+                  {link.backup_url_2 && (
+                    <p className="text-sm text-muted-foreground break-all">
+                      <span className="font-medium text-foreground">2.</span> {link.backup_url_2}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
                 <span>
                   <span className="font-medium text-foreground">Created:</span>{" "}
