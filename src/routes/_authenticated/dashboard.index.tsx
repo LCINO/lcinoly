@@ -64,7 +64,8 @@ type LinkRow = {
 
 function DashboardPage() {
   const { user } = useAuth();
-  const [links, setLinks] = useState<LinkRow[] | null>(null);
+  const { data: profile } = useProfile();
+  const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "friend";
   const [range, setRange] = useState<"7" | "14" | "30">("14");
   const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
 
