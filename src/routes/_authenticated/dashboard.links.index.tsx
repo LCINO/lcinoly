@@ -70,6 +70,8 @@ type LinkRow = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  favicon_url: string | null;
+  expires_at: string | null;
 };
 
 const urlSchema = z
