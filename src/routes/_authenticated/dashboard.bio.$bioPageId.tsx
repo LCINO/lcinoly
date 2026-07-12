@@ -54,7 +54,10 @@ function BioEditPage() {
       </div>
 
       <BioPageCard bioPageId={bioPageId} />
-      <BioSubscribersPanel bioPageId={bioPageId} />
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6">
+        <BioSubscribersPanel bioPageId={bioPageId} />
+      </div>
+
     </div>
   );
 }
