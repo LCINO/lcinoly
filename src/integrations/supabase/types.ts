@@ -285,26 +285,41 @@ export type Database = {
       }
       clicks: {
         Row: {
+          browser: string | null
+          city: string | null
           clicked_at: string
+          country: string | null
+          device_type: string | null
           id: string
           ip_hash: string | null
           link_id: string
+          os: string | null
           referrer: string | null
           user_agent: string | null
         }
         Insert: {
+          browser?: string | null
+          city?: string | null
           clicked_at?: string
+          country?: string | null
+          device_type?: string | null
           id?: string
           ip_hash?: string | null
           link_id: string
+          os?: string | null
           referrer?: string | null
           user_agent?: string | null
         }
         Update: {
+          browser?: string | null
+          city?: string | null
           clicked_at?: string
+          country?: string | null
+          device_type?: string | null
           id?: string
           ip_hash?: string | null
           link_id?: string
+          os?: string | null
           referrer?: string | null
           user_agent?: string | null
         }
@@ -688,15 +703,30 @@ export type Database = {
         }[]
       }
       log_bio_page_view: { Args: { _username: string }; Returns: undefined }
-      log_click: {
-        Args: {
-          _ip_hash?: string
-          _referrer?: string
-          _short_code: string
-          _user_agent?: string
-        }
-        Returns: undefined
-      }
+      log_click:
+        | {
+            Args: {
+              _ip_hash?: string
+              _referrer?: string
+              _short_code: string
+              _user_agent?: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _ip_hash?: string
+              _referrer?: string
+              _short_code: string
+              _user_agent?: string
+              p_browser?: string
+              p_city?: string
+              p_country?: string
+              p_device_type?: string
+              p_os?: string
+            }
+            Returns: undefined
+          }
       pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       subscribe_bio_page: {
