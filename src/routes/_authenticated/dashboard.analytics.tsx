@@ -291,28 +291,38 @@ function AnalyticsPage() {
   );
 }
 
+const TONES: Record<string, string> = {
+  primary: "bg-primary/10 text-primary",
+  emerald: "bg-emerald-500/10 text-emerald-600",
+  violet: "bg-violet-500/10 text-violet-600",
+  amber: "bg-amber-500/10 text-amber-600",
+};
+
 function SummaryCard({
   label,
   value,
-  icon,
+  icon: Icon,
+  tone = "primary",
 }: {
   label: string;
   value: number | undefined;
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ className?: string }>;
+  tone?: keyof typeof TONES;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        {icon}
-      </CardHeader>
-      <CardContent>
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardContent className="p-5">
+        <div className={cn("mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl", TONES[tone])}>
+          <Icon className="h-5 w-5" />
+        </div>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         {value === undefined ? (
-          <Skeleton className="h-8 w-16" />
+          <Skeleton className="mt-2 h-8 w-16" />
         ) : (
-          <div className="text-3xl font-semibold tabular-nums">{value.toLocaleString()}</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums">{value.toLocaleString()}</div>
         )}
       </CardContent>
     </Card>
   );
 }
+
