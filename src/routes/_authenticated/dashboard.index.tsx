@@ -1,7 +1,17 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Link2, MousePointerClick, Plus, Power } from "lucide-react";
+import { Copy, LineChart as LineChartIcon, Link2, MousePointerClick, Plus, Power } from "lucide-react";
 import { toast } from "sonner";
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
@@ -15,6 +25,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
@@ -35,6 +50,8 @@ type LinkRow = {
 function DashboardPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkRow[] | null>(null);
+  const [range, setRange] = useState<"7" | "14" | "30">("14");
+  const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -66,6 +83,68 @@ function DashboardPage() {
       active: links.filter((l) => l.is_active).length,
     };
   }, [links]);
+
+  // Top 5 links by click_count — shown as individual series in the chart.
+  const topLinks = useMemo(() => {
+    if (!links) return null;
+    return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
+  }, [links]);
+
+  // Time series: clicks per day for top links + total across all links.
+  useEffect(() => {
+    if (!links || !topLinks) return;
+    if (links.length === 0) {
+      setSeries([]);
+      return;
+    }
+    let cancelled = false;
+    setSeries(null);
+    const days = parseInt(range, 10);
+    const since = new Date();
+    since.setHours(0, 0, 0, 0);
+    since.setDate(since.getDate() - (days - 1));
+
+    (async () => {
+      const { data, error } = await supabase
+        .from("clicks")
+        .select("link_id, clicked_at")
+        .in("link_id", links.map((l) => l.id))
+        .gte("clicked_at", since.toISOString())
+        .limit(10000);
+      if (cancelled) return;
+      const topIds = new Set(topLinks.map((l) => l.id));
+      const rows: Array<Record<string, number | string>> = [];
+      const idx = new Map<string, number>();
+      for (let i = 0; i < days; i++) {
+        const d = new Date(since);
+        d.setDate(since.getDate() + i);
+        const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+        const row: Record<string, number | string> = { date: key, Total: 0 };
+        for (const l of topLinks) row[l.short_code] = 0;
+        idx.set(key, rows.length);
+        rows.push(row);
+      }
+      if (!error && data) {
+        for (const c of data) {
+          const d = new Date(c.clicked_at);
+          d.setHours(0, 0, 0, 0);
+          const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+          const i = idx.get(key);
+          if (i === undefined) continue;
+          const row = rows[i];
+          row.Total = (row.Total as number) + 1;
+          if (topIds.has(c.link_id)) {
+            const sc = topLinks.find((l) => l.id === c.link_id)?.short_code;
+            if (sc) row[sc] = (row[sc] as number) + 1;
+          }
+        }
+      }
+      setSeries(rows);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [links, topLinks, range]);
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
@@ -115,6 +194,84 @@ function DashboardPage() {
           tone="violet"
         />
       </div>
+
+      <Card className="rounded-xl border-border/60 shadow-sm">
+        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <LineChartIcon className="h-5 w-5 text-primary" /> Clicks over time
+            </CardTitle>
+            <CardDescription>
+              Daily click totals for all your links, plus your top 5 individually.
+            </CardDescription>
+          </div>
+          <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
+            <TabsList>
+              <TabsTrigger value="7">7d</TabsTrigger>
+              <TabsTrigger value="14">14d</TabsTrigger>
+              <TabsTrigger value="30">30d</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
+        <CardContent>
+          {!series ? (
+            <Skeleton className="h-[280px] w-full" />
+          ) : series.length === 0 || !topLinks || topLinks.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              No click data yet. Share a link to see activity here.
+            </p>
+          ) : (
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
+                  <YAxis
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--color-background)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line
+                    type="monotone"
+                    dataKey="Total"
+                    stroke="var(--color-primary)"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
+                  {topLinks.map((l, i) => (
+                    <Line
+                      key={l.id}
+                      type="monotone"
+                      dataKey={l.short_code}
+                      stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
+                      strokeWidth={1.75}
+                      dot={false}
+                    />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
@@ -192,6 +349,9 @@ function DashboardPage() {
     </div>
   );
 }
+
+
+const SERIES_COLORS = ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
 
 const TONES: Record<string, string> = {
   primary: "bg-primary/10 text-primary",
