@@ -697,6 +697,63 @@ function EditDialog({
             {errors.code && <p className="text-sm text-destructive">{errors.code}</p>}
             <p className="text-xs text-muted-foreground">Letters, numbers, and hyphens only.</p>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-tags">Tags</Label>
+            <TagInput id="edit-tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
+          </div>
+          <div className="space-y-2 rounded-lg border border-border/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-muted-foreground" />
+                <Label className="cursor-pointer">Password protection</Label>
+              </div>
+              <Switch
+                checked={pwMode === "keep" || pwMode === "set"}
+                onCheckedChange={(v) => {
+                  if (v) {
+                    setPwMode(row?.password_hash ? "keep" : "set");
+                  } else {
+                    setPwMode(row?.password_hash ? "remove" : "new");
+                    setPassword("");
+                  }
+                  setErrors((e) => ({ ...e, password: undefined }));
+                }}
+              />
+            </div>
+            {(pwMode === "keep" || pwMode === "set") && (
+              <>
+                {row?.password_hash && pwMode === "keep" && (
+                  <button
+                    type="button"
+                    className="text-xs text-primary hover:underline"
+                    onClick={() => setPwMode("set")}
+                  >
+                    Change password
+                  </button>
+                )}
+                {pwMode === "set" && (
+                  <div className="space-y-1">
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder={row?.password_hash ? "Enter new password" : "At least 4 characters"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      aria-invalid={!!errors.password}
+                    />
+                    {errors.password && (
+                      <p className="text-sm text-destructive">{errors.password}</p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+            {pwMode === "remove" && (
+              <p className="text-xs text-muted-foreground">
+                Password protection will be removed when you save.
+              </p>
+            )}
+          </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>
