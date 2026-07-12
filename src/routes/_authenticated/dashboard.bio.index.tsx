@@ -184,7 +184,7 @@ function BioListPage() {
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
         </div>
-      ) : pages.length === 0 ? (
+      ) : pages.length === 0 && folders.length === 0 ? (
         <Card className="rounded-xl border-dashed">
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
