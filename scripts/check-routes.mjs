@@ -48,12 +48,25 @@ for (const f of files) {
   map.get(id).push(rel);
 }
 
+// A bare `foo.tsx` is a layout (not a leaf) when any sibling extends its path,
+// e.g. `foo.index.tsx` or `foo.bar.tsx`. In that case it legitimately shares
+// its route ID with `foo.index.tsx` and is not a conflict.
+function isLayoutFile(relPath, allRels) {
+  const base = relPath.replace(/\.(tsx?|jsx?)$/, "");
+  const prefix = base + ".";
+  return allRels.some((r) => r !== relPath && r.startsWith(prefix));
+}
+const allRels = files.map((f) => relative(ROOT, f).replace(/\\/g, "/"));
+
 let conflicts = 0;
 for (const [id, arr] of map) {
-  if (arr.length > 1) {
+  if (arr.length <= 1) continue;
+  // Filter out layout files that legitimately share the ID with their index leaf.
+  const leaves = arr.filter((rel) => !isLayoutFile(rel, allRels));
+  if (leaves.length > 1) {
     conflicts++;
     console.error(`\n[route-check] Duplicate route path "${id}":`);
-    for (const a of arr) console.error(`  - src/routes/${a}`);
+    for (const a of leaves) console.error(`  - src/routes/${a}`);
   }
 }
 
