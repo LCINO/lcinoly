@@ -73,6 +73,7 @@ type BioPage = {
   folder_id: string | null;
   created_at: string;
   link_count: number;
+  hits: number;
 };
 
 function BioListPage() {
