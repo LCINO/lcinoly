@@ -21,7 +21,10 @@ export type BlockType =
   | "paragraph"
   | "social_link"
   | "image_gallery"
-  | "map_address";
+  | "map_address"
+  | "embed_code"
+  | "kofi_donation"
+  | "paypal_donation";
 
 export type EmbedType = "youtube" | "spotify" | "vimeo";
 
@@ -61,6 +64,27 @@ export type MapAddressConfig = {
   address: string;
   label?: string | null;
 };
+
+export type EmbedCodeConfig = {
+  html: string;
+  height?: number | null;
+};
+
+export type KofiDonationConfig = {
+  kofi_username: string;
+  button_label?: string | null;
+};
+
+export type PaypalDonationConfig = {
+  paypal_username: string;
+  button_label?: string | null;
+};
+
+export const KOFI_DEFAULT_LABEL = "Support me on Ko-fi";
+export const PAYPAL_DEFAULT_LABEL = "Donate via PayPal";
+export const EMBED_DEFAULT_HEIGHT = 400;
+export const EMBED_MIN_HEIGHT = 80;
+export const EMBED_MAX_HEIGHT = 1200;
 
 /** Fully-hydrated block used by both editor preview and public renderer. */
 export type BioBlock = {
