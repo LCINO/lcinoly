@@ -596,6 +596,10 @@ export type Database = {
         Args: { _short_code: string }
         Returns: undefined
       }
+      is_short_code_available: {
+        Args: { _code: string; _exclude_link_id?: string }
+        Returns: boolean
+      }
       is_username_available: {
         Args: { _exclude_bio_page_id?: string; _username: string }
         Returns: boolean
