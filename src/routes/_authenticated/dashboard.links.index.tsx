@@ -896,15 +896,5 @@ function EditDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-
-    {user && (
-      <BulkImportDialog
-        open={bulkOpen}
-        onOpenChange={setBulkOpen}
-        userId={user.id}
-        onImported={reloadLinks}
-      />
-    )}
-    </>
   );
 }
