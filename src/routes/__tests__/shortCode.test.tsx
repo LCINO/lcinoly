@@ -38,7 +38,7 @@ vi.mock("@tanstack/react-router", () => ({
 import { Route } from "@/routes/$shortCode";
 
 function renderComponent() {
-  const Component = Route.component as React.FC;
+  const Component = (Route as unknown as { component: React.FC }).component;
   return render(<Component />);
 }
 
