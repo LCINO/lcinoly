@@ -21,6 +21,10 @@ import {
   Coffee,
   HandCoins,
   Info,
+  Mail,
+  Rss,
+  Youtube,
+  Download,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -69,6 +73,9 @@ import {
   type EmbedCodeConfig,
   type KofiDonationConfig,
   type PaypalDonationConfig,
+  type EmailCaptureConfig,
+  type RssFeedConfig,
+  type YoutubeVideosConfig,
   SOCIAL_PLATFORMS,
   socialPlatformMeta,
   detectEmbedType,
@@ -79,6 +86,8 @@ import {
   EMBED_MAX_HEIGHT,
   KOFI_DEFAULT_LABEL,
   PAYPAL_DEFAULT_LABEL,
+  EMAIL_CAPTURE_DEFAULT_HEADING,
+  EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
 
@@ -797,6 +806,27 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     <Code2 className="mr-2 h-4 w-4" /> Embed Code
                     <Info className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Only paste embed code from sources you trust." />
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("rss_feed"); }}
+                  >
+                    <Rss className="mr-2 h-4 w-4" /> RSS Feed
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("youtube_videos"); }}
+                  >
+                    <Youtube className="mr-2 h-4 w-4" /> YouTube Videos
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Audience
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("email_capture"); }}
+                  >
+                    <Mail className="mr-2 h-4 w-4" /> Email Capture
+                  </DropdownMenuItem>
+
 
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -955,6 +985,30 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
       )}
+      {addingType === "email_capture" && (
+        <EmailCaptureDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "rss_feed" && (
+        <RssFeedDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "youtube_videos" && (
+        <YoutubeVideosDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
 
       {editingBlock && editingBlock.type === "link_button" && (
         <LinkButtonDialog
@@ -1036,6 +1090,39 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           }}
         />
       )}
+      {editingBlock && editingBlock.type === "email_capture" && (
+        <EmailCaptureDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "rss_feed" && (
+        <RssFeedDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "youtube_videos" && (
+        <YoutubeVideosDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1050,6 +1137,9 @@ function BlockTypeIcon({ type }: { type: BlockType }) {
   if (type === "embed_code") return <Code2 className="h-4 w-4 text-primary shrink-0" />;
   if (type === "kofi_donation") return <Coffee className="h-4 w-4 text-primary shrink-0" />;
   if (type === "paypal_donation") return <HandCoins className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "email_capture") return <Mail className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "rss_feed") return <Rss className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "youtube_videos") return <Youtube className="h-4 w-4 text-primary shrink-0" />;
   return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
 }
 
@@ -1121,6 +1211,38 @@ function BlockPreviewLine({ block }: { block: EditorBlock }) {
         <p className="truncate text-sm font-medium">Embed code</p>
         <p className="truncate text-xs text-muted-foreground">
           {chars === 0 ? "empty" : `${chars} chars`} · sandboxed iframe
+        </p>
+      </>
+    );
+  }
+  if (block.type === "email_capture") {
+    const cfg = block.config as EmailCaptureConfig;
+    const h = (cfg.heading ?? "").trim() || EMAIL_CAPTURE_DEFAULT_HEADING;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{h}</p>
+        <p className="truncate text-xs text-muted-foreground">Email capture</p>
+      </>
+    );
+  }
+  if (block.type === "rss_feed") {
+    const cfg = block.config as RssFeedConfig;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{(cfg.heading ?? "").trim() || "RSS feed"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          RSS · {(cfg.feed_url ?? "").trim() || <span className="italic">no URL</span>}
+        </p>
+      </>
+    );
+  }
+  if (block.type === "youtube_videos") {
+    const cfg = block.config as YoutubeVideosConfig;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{(cfg.heading ?? "").trim() || "YouTube videos"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          YouTube · {(cfg.channel_id_or_handle ?? "").trim() || <span className="italic">no channel</span>}
         </p>
       </>
     );
@@ -1917,3 +2039,220 @@ function DonationDialog({
   );
 }
 
+
+function EmailCaptureDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initial = (block?.config as EmailCaptureConfig | undefined) ?? undefined;
+  const [heading, setHeading] = useState(initial?.heading ?? "");
+  const [buttonLabel, setButtonLabel] = useState(initial?.button_label ?? "");
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const cfg: EmailCaptureConfig = {
+      heading: heading.trim() || null,
+      button_label: buttonLabel.trim() || null,
+    };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "email_capture", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit email capture" : "Add email capture"}</DialogTitle>
+          <DialogDescription>
+            Collect visitor emails on your bio page. View them in the Subscribers section below.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="ec-heading">Heading (optional)</Label>
+            <Input
+              id="ec-heading"
+              value={heading}
+              onChange={(e) => setHeading(e.target.value.slice(0, 120))}
+              placeholder={EMAIL_CAPTURE_DEFAULT_HEADING}
+              maxLength={120}
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ec-btn">Button label (optional)</Label>
+            <Input
+              id="ec-btn"
+              value={buttonLabel}
+              onChange={(e) => setButtonLabel(e.target.value.slice(0, 40))}
+              placeholder={EMAIL_CAPTURE_DEFAULT_BUTTON}
+              maxLength={40}
+            />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit">{editing ? "Save" : "Add"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RssFeedDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initial = (block?.config as RssFeedConfig | undefined) ?? undefined;
+  const [feedUrl, setFeedUrl] = useState(initial?.feed_url ?? "");
+  const [heading, setHeading] = useState(initial?.heading ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const url = feedUrl.trim();
+    if (!/^https?:\/\//i.test(url)) {
+      setError("Enter a valid feed URL starting with http:// or https://");
+      return;
+    }
+    const cfg: RssFeedConfig = { feed_url: url, heading: heading.trim() || null };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "rss_feed", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit RSS feed" : "Add RSS feed"}</DialogTitle>
+          <DialogDescription>
+            The latest 10 items from any RSS or Atom feed URL.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="rss-url">Feed URL</Label>
+            <Input
+              id="rss-url"
+              value={feedUrl}
+              onChange={(e) => setFeedUrl(e.target.value)}
+              placeholder="https://example.com/feed.xml"
+              inputMode="url"
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="rss-heading">Heading (optional)</Label>
+            <Input
+              id="rss-heading"
+              value={heading}
+              onChange={(e) => setHeading(e.target.value.slice(0, 120))}
+              placeholder="Latest posts"
+              maxLength={120}
+            />
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!feedUrl.trim()}>{editing ? "Save" : "Add"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function YoutubeVideosDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initial = (block?.config as YoutubeVideosConfig | undefined) ?? undefined;
+  const [channel, setChannel] = useState(initial?.channel_id_or_handle ?? "");
+  const [heading, setHeading] = useState(initial?.heading ?? "");
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const c = channel.trim();
+    if (!c) return;
+    const cfg: YoutubeVideosConfig = { channel_id_or_handle: c, heading: heading.trim() || null };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "youtube_videos", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit YouTube videos" : "Add YouTube videos"}</DialogTitle>
+          <DialogDescription>
+            Shows the latest 6 videos from a YouTube channel. Requires the YOUTUBE_DATA_API_KEY secret to be configured.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="yt-channel">Channel ID or @handle</Label>
+            <Input
+              id="yt-channel"
+              value={channel}
+              onChange={(e) => setChannel(e.target.value.slice(0, 120))}
+              placeholder="@mkbhd  or  UCBJycsmduvYEL83R_U4JriQ"
+              maxLength={120}
+              autoFocus
+            />
+            <p className="text-xs text-muted-foreground">
+              Paste the channel's @handle (from the URL) or the raw channel ID (starts with UC).
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="yt-heading">Heading (optional)</Label>
+            <Input
+              id="yt-heading"
+              value={heading}
+              onChange={(e) => setHeading(e.target.value.slice(0, 120))}
+              placeholder="Latest videos"
+              maxLength={120}
+            />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!channel.trim()}>{editing ? "Save" : "Add"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

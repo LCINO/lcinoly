@@ -136,6 +136,35 @@ export type Database = {
           },
         ]
       }
+      bio_page_subscribers: {
+        Row: {
+          bio_page_id: string
+          email: string
+          id: string
+          subscribed_at: string
+        }
+        Insert: {
+          bio_page_id: string
+          email: string
+          id?: string
+          subscribed_at?: string
+        }
+        Update: {
+          bio_page_id?: string
+          email?: string
+          id?: string
+          subscribed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bio_page_subscribers_bio_page_id_fkey"
+            columns: ["bio_page_id"]
+            isOneToOne: false
+            referencedRelation: "bio_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bio_page_views: {
         Row: {
           bio_page_id: string
@@ -590,6 +619,10 @@ export type Database = {
         Returns: undefined
       }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
+      subscribe_bio_page: {
+        Args: { _email: string; _ip_hash?: string; _username: string }
+        Returns: string
+      }
       verify_link_password: {
         Args: { _password: string; _short_code: string }
         Returns: string

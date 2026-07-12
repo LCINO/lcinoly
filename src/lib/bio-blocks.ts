@@ -24,7 +24,28 @@ export type BlockType =
   | "map_address"
   | "embed_code"
   | "kofi_donation"
-  | "paypal_donation";
+  | "paypal_donation"
+  | "email_capture"
+  | "rss_feed"
+  | "youtube_videos";
+
+export type EmailCaptureConfig = {
+  heading?: string | null;
+  button_label?: string | null;
+};
+
+export type RssFeedConfig = {
+  feed_url: string;
+  heading?: string | null;
+};
+
+export type YoutubeVideosConfig = {
+  channel_id_or_handle: string;
+  heading?: string | null;
+};
+
+export const EMAIL_CAPTURE_DEFAULT_HEADING = "Subscribe for updates";
+export const EMAIL_CAPTURE_DEFAULT_BUTTON = "Subscribe";
 
 export type EmbedType = "youtube" | "spotify" | "vimeo";
 

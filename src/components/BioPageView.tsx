@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, ChevronLeft, ChevronRight, Coffee, ExternalLink, HandCoins, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, Coffee, ExternalLink, HandCoins, Loader2, Mail, Rss, Share2, Youtube } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Carousel,
   CarouselContent,
@@ -19,11 +21,16 @@ import {
   type EmbedCodeConfig,
   type KofiDonationConfig,
   type PaypalDonationConfig,
+  type EmailCaptureConfig,
+  type RssFeedConfig,
+  type YoutubeVideosConfig,
   EMBED_DEFAULT_HEIGHT,
   EMBED_MIN_HEIGHT,
   EMBED_MAX_HEIGHT,
   KOFI_DEFAULT_LABEL,
   PAYPAL_DEFAULT_LABEL,
+  EMAIL_CAPTURE_DEFAULT_HEADING,
+  EMAIL_CAPTURE_DEFAULT_BUTTON,
   embedSrcFor,
   embedAspectClass,
   linkButtonLabel,
@@ -312,6 +319,244 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     );
   }
 
+  function EmailCaptureView({ block }: { block: BioBlock }) {
+    const cfg = block.config as EmailCaptureConfig;
+    const heading = (cfg.heading ?? "").trim() || EMAIL_CAPTURE_DEFAULT_HEADING;
+    const btnLabel = (cfg.button_label ?? "").trim() || EMAIL_CAPTURE_DEFAULT_BUTTON;
+    const [email, setEmail] = useState("");
+    const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+    const [error, setError] = useState<string | null>(null);
+
+    async function submit(e: React.FormEvent) {
+      e.preventDefault();
+      if (previewMode) return;
+      setError(null);
+      const val = email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        setError("Please enter a valid email address.");
+        return;
+      }
+      setStatus("loading");
+      let ipHash: string | null = null;
+      try {
+        // Non-secure per-visitor identifier for rate limiting.
+        const key = `bio-visitor-hash`;
+        let v = localStorage.getItem(key);
+        if (!v) {
+          v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          localStorage.setItem(key, v);
+        }
+        ipHash = v;
+      } catch {
+        /* ignore */
+      }
+      const { data, error: rpcErr } = await supabase.rpc("subscribe_bio_page", {
+        _username: profile.username,
+        _email: val,
+        _ip_hash: ipHash ?? undefined,
+      });
+      if (rpcErr) {
+        setStatus("idle");
+        setError("Could not subscribe. Try again in a moment.");
+        return;
+      }
+      const result = data as string | null;
+      if (result === "ok") {
+        setStatus("success");
+        return;
+      }
+      setStatus("idle");
+      if (result === "invalid_email") setError("Please enter a valid email address.");
+      else if (result === "already_subscribed") setError("You're already subscribed.");
+      else if (result === "rate_limited") setError("Too many attempts. Try again later.");
+      else setError("Could not subscribe. Try again in a moment.");
+    }
+
+    return (
+      <div className={`w-full rounded-2xl p-5 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+        <div className="flex items-center gap-2" style={textShadow}>
+          <Mail className="h-4 w-4 opacity-80" />
+          <h3 className="text-sm font-semibold">{heading}</h3>
+        </div>
+        {status === "success" ? (
+          <p className="mt-3 text-sm opacity-90" style={textShadow}>
+            Thanks for subscribing!
+          </p>
+        ) : (
+          <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <Input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={status === "loading" || previewMode}
+              className="bg-white/70 text-black placeholder:text-black/50 border-white/40"
+            />
+            <Button
+              type="submit"
+              disabled={status === "loading" || previewMode}
+              className="shrink-0"
+            >
+              {status === "loading" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {btnLabel}
+            </Button>
+          </form>
+        )}
+        {error && (
+          <p className="mt-2 text-xs text-red-200" style={textShadow}>{error}</p>
+        )}
+      </div>
+    );
+  }
+
+  function RssFeedView({ block }: { block: BioBlock }) {
+    const cfg = block.config as RssFeedConfig;
+    const feedUrl = (cfg.feed_url ?? "").trim();
+    const heading = (cfg.heading ?? "").trim();
+    const [items, setItems] = useState<Array<{ title: string; link: string; pubDate: string; description: string }>>([]);
+    const [state, setState] = useState<"loading" | "ok" | "error" | "empty">("loading");
+
+    useEffect(() => {
+      if (!feedUrl) { setState("empty"); return; }
+      if (previewMode) { setState("empty"); return; }
+      let cancelled = false;
+      (async () => {
+        const { data, error } = await supabase.functions.invoke("fetch-rss-feed", {
+          body: { feed_url: feedUrl },
+        });
+        if (cancelled) return;
+        if (error) { setState("error"); return; }
+        const list = (data as { items?: typeof items })?.items ?? [];
+        if (list.length === 0) { setState("empty"); return; }
+        setItems(list);
+        setState("ok");
+      })();
+      return () => { cancelled = true; };
+    }, [feedUrl]);
+
+    const fmt = (raw: string) => {
+      const t = raw ? new Date(raw) : null;
+      if (!t || isNaN(t.getTime())) return "";
+      return t.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    };
+
+    return (
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+        <div className="mb-2 flex items-center gap-2" style={textShadow}>
+          <Rss className="h-4 w-4 opacity-80" />
+          <h3 className="text-sm font-semibold">{heading || "Latest posts"}</h3>
+        </div>
+        {previewMode ? (
+          <p className="text-xs opacity-70" style={textShadow}>Preview — feed items load on your live page.</p>
+        ) : state === "loading" ? (
+          <div className="flex items-center gap-2 text-xs opacity-80" style={textShadow}>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading feed…
+          </div>
+        ) : state === "error" ? (
+          <p className="text-xs opacity-70" style={textShadow}>Couldn't load feed right now.</p>
+        ) : state === "empty" ? (
+          <p className="text-xs opacity-70" style={textShadow}>No items to show.</p>
+        ) : (
+          <ul className="space-y-2">
+            {items.map((it, i) => (
+              <li key={`${it.link}-${i}`} className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 transition hover:bg-white/20">
+                <a
+                  href={it.link || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                  style={textShadow}
+                >
+                  <p className="text-sm font-medium leading-snug line-clamp-2">{it.title || it.link}</p>
+                  {it.description && (
+                    <p className="mt-0.5 line-clamp-2 text-xs opacity-80">{it.description}</p>
+                  )}
+                  {it.pubDate && (
+                    <p className="mt-0.5 text-[10px] uppercase tracking-wide opacity-60">{fmt(it.pubDate)}</p>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  function YoutubeVideosView({ block }: { block: BioBlock }) {
+    const cfg = block.config as YoutubeVideosConfig;
+    const channel = (cfg.channel_id_or_handle ?? "").trim();
+    const heading = (cfg.heading ?? "").trim();
+    const [videos, setVideos] = useState<Array<{ videoId: string; title: string; thumbnailUrl: string; publishedAt: string }>>([]);
+    const [state, setState] = useState<"loading" | "ok" | "error" | "empty">("loading");
+
+    useEffect(() => {
+      if (!channel) { setState("empty"); return; }
+      if (previewMode) { setState("empty"); return; }
+      let cancelled = false;
+      (async () => {
+        const { data, error } = await supabase.functions.invoke("fetch-youtube-videos", {
+          body: { channel },
+        });
+        if (cancelled) return;
+        if (error) { setState("error"); return; }
+        const list = (data as { videos?: typeof videos })?.videos ?? [];
+        if (list.length === 0) { setState("empty"); return; }
+        setVideos(list);
+        setState("ok");
+      })();
+      return () => { cancelled = true; };
+    }, [channel]);
+
+    return (
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+        <div className="mb-3 flex items-center gap-2" style={textShadow}>
+          <Youtube className="h-4 w-4 opacity-80" />
+          <h3 className="text-sm font-semibold">{heading || "Latest videos"}</h3>
+        </div>
+        {previewMode ? (
+          <p className="text-xs opacity-70" style={textShadow}>Preview — videos load on your live page.</p>
+        ) : state === "loading" ? (
+          <div className="flex items-center gap-2 text-xs opacity-80" style={textShadow}>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading videos…
+          </div>
+        ) : state === "error" ? (
+          <p className="text-xs opacity-70" style={textShadow}>Couldn't load videos.</p>
+        ) : state === "empty" ? (
+          <p className="text-xs opacity-70" style={textShadow}>No videos to show.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {videos.map((v) => (
+              <a
+                key={v.videoId}
+                href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block overflow-hidden rounded-lg border border-white/20 bg-black/20 transition hover:bg-white/10"
+                style={textShadow}
+              >
+                <div className="aspect-video w-full overflow-hidden">
+                  <img
+                    src={v.thumbnailUrl}
+                    alt=""
+                    className="h-full w-full object-cover transition group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
+                <p className="line-clamp-2 px-2 py-1.5 text-[11px] font-medium leading-snug">
+                  {v.title}
+                </p>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   /** Render a single content block. `variant` controls link-button styling. */
   function BlockView({
     block,
@@ -348,6 +593,15 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       // social_link is rendered inside a SocialRow — this fallback path
       // (used only if not grouped) still renders a single icon.
       return <SocialRow items={[block]} />;
+    }
+    if (block.type === "email_capture") {
+      return <EmailCaptureView block={block} />;
+    }
+    if (block.type === "rss_feed") {
+      return <RssFeedView block={block} />;
+    }
+    if (block.type === "youtube_videos") {
+      return <YoutubeVideosView block={block} />;
     }
     if (block.type === "embed_code") {
       const cfg = block.config as EmbedCodeConfig;
