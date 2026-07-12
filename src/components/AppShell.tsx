@@ -103,7 +103,47 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </ul>
+
+        {isAdmin ? (
+          <>
+            <p className="mb-3 mt-6 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+              Admin
+            </p>
+            <ul className="space-y-1">
+              {ADMIN_NAV.map((item, i) => {
+                const active =
+                  item.match === "exact"
+                    ? pathname === item.to
+                    : pathname === item.to || pathname.startsWith(item.to + "/");
+                const Icon = item.icon;
+                return (
+                  <li key={`${item.label}-${i}`}>
+                    <Link
+                      to={item.to}
+                      onClick={onNavigate}
+                      className={cn(
+                        "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "h-[18px] w-[18px] shrink-0",
+                          active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                        )}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : null}
       </nav>
+
 
       <div className="border-t p-3">
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
