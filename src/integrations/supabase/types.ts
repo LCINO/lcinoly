@@ -126,7 +126,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_link_click: {
+        Args: { _short_code: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
