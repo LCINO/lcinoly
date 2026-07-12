@@ -320,6 +320,16 @@ function LinkDetailPage() {
                   level="M"
                   includeMargin={false}
                 />
+                {/* Hidden high-resolution canvas used for download only. */}
+                <div aria-hidden className="sr-only pointer-events-none">
+                  <QRCodeCanvas
+                    id="link-qr-code-hires"
+                    value={shortUrl}
+                    size={1024}
+                    level="H"
+                    includeMargin
+                  />
+                </div>
               </div>
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground max-w-sm">
