@@ -306,8 +306,10 @@ function ChartBlock({
               <XAxis dataKey="bucket" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip
-                cursor={{ fill: "rgba(0,0,0,0.04)" }}
-                contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                cursor={chartTooltipCursor}
+                contentStyle={chartTooltipContentStyle}
+                labelStyle={chartTooltipLabelStyle}
+                itemStyle={chartTooltipItemStyle}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="allowed" stackId="a" fill="hsl(var(--primary))" name="Allowed" />
