@@ -1,0 +1,39 @@
+export type BioThemePreset = {
+  id: string;
+  label: string;
+  background_color: string;
+  gradient_color: string | null;
+  text_color: string;
+};
+
+export const BIO_THEME_PRESETS: BioThemePreset[] = [
+  { id: "light", label: "Light", background_color: "#FFFFFF", gradient_color: null, text_color: "#0F172A" },
+  { id: "dark", label: "Dark", background_color: "#0F172A", gradient_color: "#1E293B", text_color: "#F8FAFC" },
+  { id: "warm", label: "Warm", background_color: "#FEF3C7", gradient_color: "#FCA5A5", text_color: "#7C2D12" },
+  { id: "cool", label: "Cool", background_color: "#DBEAFE", gradient_color: "#A5B4FC", text_color: "#1E3A8A" },
+  { id: "mint", label: "Mint", background_color: "#D1FAE5", gradient_color: "#6EE7B7", text_color: "#064E3B" },
+  { id: "sunset", label: "Sunset", background_color: "#FDE68A", gradient_color: "#F472B6", text_color: "#831843" },
+];
+
+export const BIO_FONT_OPTIONS = [
+  "Google Sans",
+  "Inter",
+  "Roboto",
+  "Poppins",
+  "Montserrat",
+  "Playfair Display",
+  "Georgia",
+  "Arial",
+  "Helvetica",
+  "system-ui",
+] as const;
+
+export const BIO_TEMPLATES = [
+  { id: "centered", label: "Centered" },
+  { id: "list", label: "List" },
+] as const;
+
+export function findPreset(id: string | null | undefined): BioThemePreset | null {
+  if (!id) return null;
+  return BIO_THEME_PRESETS.find((p) => p.id === id) ?? null;
+}
