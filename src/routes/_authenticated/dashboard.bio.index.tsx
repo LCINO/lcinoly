@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsExemptFromLimits } from "@/hooks/use-is-exempt-from-limits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,10 +76,12 @@ type BioPage = {
 
 function BioListPage() {
   const { user } = useAuth();
+  const isExempt = useIsExemptFromLimits();
   const [loading, setLoading] = useState(true);
   const [pages, setPages] = useState<BioPage[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [maxPages, setMaxPages] = useState<number>(1);
+
 
   const reload = async () => {
     if (!user) return;
@@ -128,7 +131,7 @@ function BioListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const atLimit = pages.length >= maxPages;
+  const atLimit = !isExempt && pages.length >= maxPages;
 
   const grouped = new Map<string, BioPage[]>();
   // Seed every known folder so empty ones still appear as sections.
