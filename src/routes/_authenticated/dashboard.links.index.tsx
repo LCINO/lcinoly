@@ -655,6 +655,18 @@ function EditDialog({
       if (!p.success) next.backup2 = p.error.issues[0].message;
       else backup2 = p.data;
     }
+    // Expiry validation
+    let expiresIso: string | null = null;
+    if (expiresAt.trim().length > 0) {
+      const d = new Date(expiresAt);
+      if (Number.isNaN(d.getTime())) {
+        next.expires = "Enter a valid expiry date/time.";
+      } else if (d.getTime() <= Date.now()) {
+        next.expires = "Expiry must be in the future.";
+      } else {
+        expiresIso = d.toISOString();
+      }
+    }
     if (Object.keys(next).length > 0) {
       if (next.backup1 || next.backup2) setBackupsOpen(true);
       setErrors(next);
