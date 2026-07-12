@@ -10,9 +10,12 @@ const PWA_EVENTS = [
 ] as const;
 export type PwaEvent = (typeof PWA_EVENTS)[number];
 
-async function assertAdminOn(ctx: { supabase: any; userId: string }) {
-  const { data, error } = await ctx.supabase.rpc("has_role", {
-    _user_id: ctx.userId,
+async function assertAdmin(context: {
+  supabase: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> };
+  userId: string;
+}) {
+  const { data, error } = await context.supabase.rpc("has_role", {
+    _user_id: context.userId,
     _role: "admin",
   });
   if (error || data !== true) {
