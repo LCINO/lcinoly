@@ -342,7 +342,7 @@ function SummaryCard({
         {value === undefined ? (
           <Skeleton className="mt-2 h-8 w-16" />
         ) : (
-          <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-white">
+          <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
             {value.toLocaleString()}
           </div>
         )}

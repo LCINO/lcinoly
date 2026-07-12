@@ -194,7 +194,7 @@ function DashboardPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-[11px] font-medium text-foreground/80 backdrop-blur">
               <Sparkles className="h-3 w-3" /> Premium Dashboard
             </span>
-            <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+            <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               Welcome back,{" "}
               <span className="gradient-text">
                 {user?.email?.split("@")[0] ?? "friend"}
@@ -456,7 +456,7 @@ function ProUpsell() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-white shadow-inner">
             <Sparkles className="h-4 w-4" />
           </span>
-          <CardTitle className="text-lg text-white">Go Pro</CardTitle>
+          <CardTitle className="text-lg text-foreground">Go Pro</CardTitle>
         </div>
         <CardDescription className="text-muted-foreground">
           Unlock the full power of Lcinoly.
@@ -493,12 +493,12 @@ function ProUpsell() {
           ))}
         </ul>
         <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-bold text-white">$12</span>
+          <span className="text-3xl font-bold text-foreground">$12</span>
           <span className="text-sm text-muted-foreground">/ month</span>
         </div>
         <Button
           asChild
-          className="w-full bg-white text-slate-900 font-semibold hover:bg-white/90 hover:-translate-y-0.5 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-semibold hover:-translate-y-0.5 transition-all shadow-lg"
         >
           <RouterLink to="/dashboard/settings">
             <Sparkles className="mr-1.5 h-4 w-4" />
@@ -569,7 +569,7 @@ function SummaryCard({
         {value === undefined ? (
           <Skeleton className="mt-2 h-9 w-24" />
         ) : (
-          <div className="mt-1 text-4xl font-bold tabular-nums tracking-tight text-white">
+          <div className="mt-1 text-4xl font-bold tabular-nums tracking-tight text-foreground">
             {value.toLocaleString()}
           </div>
         )}
