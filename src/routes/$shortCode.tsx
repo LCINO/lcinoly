@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 // Reserved static routes are matched before this dynamic route, so /login,
 // /signup, /dashboard, /forgot-password, /reset-password still work.
 export const Route = createFileRoute("/$shortCode")({
-  ssr: false,
   component: ShortCodeRedirect,
 });
 
