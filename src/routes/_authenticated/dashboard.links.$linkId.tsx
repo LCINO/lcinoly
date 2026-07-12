@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DeviceBreakdownCard, TopCountriesCard } from "@/components/ClickBreakdowns";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
   head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
@@ -408,6 +409,19 @@ function LinkDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {link && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <DeviceBreakdownCard
+            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
+            compact
+          />
+          <TopCountriesCard
+            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
+            compact
+          />
+        </div>
+      )}
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>

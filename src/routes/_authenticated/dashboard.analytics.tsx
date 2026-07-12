@@ -14,6 +14,12 @@ import {
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
+import {
+  BrowserBreakdownCard,
+  DeviceBreakdownCard,
+  OSBreakdownCard,
+  TopCountriesCard,
+} from "@/components/ClickBreakdowns";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -30,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/analytics")({
   component: AnalyticsPage,
 });
 
-type Range = "7" | "30" | "90";
+type Range = "7" | "14" | "30" | "90";
 
 type LinkLite = {
   id: string;
@@ -184,6 +190,7 @@ function AnalyticsPage() {
           <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
             <TabsList>
               <TabsTrigger value="7">7 days</TabsTrigger>
+              <TabsTrigger value="14">14 days</TabsTrigger>
               <TabsTrigger value="30">30 days</TabsTrigger>
               <TabsTrigger value="90">90 days</TabsTrigger>
             </TabsList>
@@ -238,6 +245,26 @@ function AnalyticsPage() {
       </Card>
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+
+      {(() => {
+        const scope = {
+          linkIds: links ? links.map((l) => l.id) : null,
+          days: parseInt(range, 10),
+        };
+        return (
+          <>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <DeviceBreakdownCard scope={scope} />
+              <TopCountriesCard scope={scope} />
+            </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <BrowserBreakdownCard scope={scope} />
+              <OSBreakdownCard scope={scope} />
+            </div>
+          </>
+        );
+      })()}
+
 
 
 
