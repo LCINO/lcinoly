@@ -140,5 +140,11 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: "Google Sans", "Product Sans", "Hind Siliguri", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  :lang(bn) {
+    font-family: "Hind Siliguri", "Google Sans", -apple-system, sans-serif;
   }
 }
