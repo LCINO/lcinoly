@@ -181,7 +181,14 @@ function CreateLinkPage() {
       return;
     }
 
-    // Primary check: Google Safe Browsing (remote). Runs FIRST so canonical
+    // Duplicate URL guard — non-blocking. If a duplicate is detected and the
+    // user hasn't explicitly chosen "Create new link anyway", surface the
+    // warning card and stop. Users can override by clicking that button.
+    if (duplicate && !duplicateOverride) {
+      toast.error("You already have a short link for this URL. Use the warning above to reuse or override.");
+      return;
+    }
+
     // test URLs and Google-flagged destinations always reach the real API.
     // Fails open on service errors — the local heuristic below still applies.
     setCheckingSafety(true);
