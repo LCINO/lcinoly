@@ -416,9 +416,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
 
   return (
-    <div className="space-y-6">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6 lg:items-start">
+      <div className="min-w-0 space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
+
         <Card className="rounded-xl border-border/60">
           <CardContent className="flex items-center gap-3 py-4">
             <Eye className="h-5 w-5 text-primary" />
