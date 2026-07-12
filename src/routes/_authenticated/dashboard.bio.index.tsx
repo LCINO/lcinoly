@@ -131,10 +131,18 @@ function BioListPage() {
   const atLimit = pages.length >= maxPages;
 
   const grouped = new Map<string, BioPage[]>();
+  // Seed every known folder so empty ones still appear as sections.
+  for (const f of folders) grouped.set(f.id, []);
+  grouped.set(NO_FOLDER, []);
   for (const p of pages) {
     const key = p.folder_id ?? NO_FOLDER;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(p);
+  }
+  // Hide the Uncategorized bucket only when there's nothing in it AND
+  // the user has at least one folder to show.
+  if ((grouped.get(NO_FOLDER)?.length ?? 0) === 0 && folders.length > 0) {
+    grouped.delete(NO_FOLDER);
   }
 
   return (
