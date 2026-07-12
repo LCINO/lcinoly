@@ -162,7 +162,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
 
-  const [pickerOpen, setPickerOpen] = useState(false);
+  
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
 
