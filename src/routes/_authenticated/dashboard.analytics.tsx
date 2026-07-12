@@ -252,7 +252,7 @@ function AnalyticsPage() {
       </Card>
 
 
-      <Card>
+      <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle>Top Performing Links</CardTitle>
           <CardDescription>Your 5 most-clicked links.</CardDescription>
