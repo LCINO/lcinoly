@@ -77,19 +77,27 @@ function SettingsPage() {
     e.preventDefault();
     if (!user) return;
     setSavingProfile(true);
-    const { error } = await supabase
+    const payload = {
+      user_id: user.id,
+      display_name: displayName.trim() || null,
+      avatar_url: avatarUrl.trim() || null,
+    };
+    const { data, error } = await supabase
       .from("profiles")
-      .upsert(
-        {
-          user_id: user.id,
-          display_name: displayName.trim() || null,
-          avatar_url: avatarUrl.trim() || null,
-        },
-        { onConflict: "user_id" },
-      );
+      .upsert(payload, { onConflict: "user_id" })
+      .select("display_name, avatar_url")
+      .maybeSingle();
     setSavingProfile(false);
-    if (error) toast.error(error.message);
-    else toast.success("Profile updated");
+    if (error) {
+      console.error("[settings] profile upsert failed", error);
+      toast.error(error.message || "Failed to save profile");
+      return;
+    }
+    if (data) {
+      setDisplayName(data.display_name ?? "");
+      setAvatarUrl(data.avatar_url ?? "");
+    }
+    toast.success("Profile updated");
   }
 
   async function updatePassword(e: React.FormEvent) {
@@ -143,7 +151,7 @@ function SettingsPage() {
           <CardDescription>How you appear across the app.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={saveProfile} className="space-y-4">
+          <form onSubmit={saveProfile} noValidate className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" value={user?.email ?? ""} disabled />
@@ -163,7 +171,8 @@ function SettingsPage() {
               <Label htmlFor="avatarUrl">Avatar URL</Label>
               <Input
                 id="avatarUrl"
-                type="url"
+                type="text"
+                inputMode="url"
                 value={avatarUrl}
                 onChange={(e) => setAvatarUrl(e.target.value)}
                 placeholder="https://…"
