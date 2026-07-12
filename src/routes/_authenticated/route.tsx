@@ -4,7 +4,6 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated")({
-  ssr: false,
   component: AuthGate,
 });
 
