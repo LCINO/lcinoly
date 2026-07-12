@@ -398,6 +398,8 @@ function CreateLinkPage() {
         password_hash: passwordHash,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        fb_pixel_id: fbPixelValue,
+        google_ads_id: googleAdsValue,
       })
       .select("id, short_code, original_url, created_at")
       .single();
