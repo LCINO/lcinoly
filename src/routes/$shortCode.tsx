@@ -69,16 +69,20 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
 }
 
 async function logClick(shortCode: string, ipHash: string | undefined) {
+  // Route through the log-click-advanced Edge Function so UA parsing and
+  // geo lookup happen server-side (never trust client-supplied values).
+  // The function fails open, so redirect logging never blocks navigation.
   try {
-    await supabase.rpc("log_click", {
-      _short_code: shortCode,
-      _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
-      _referrer:
-        typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
-      _ip_hash: ipHash,
+    await supabase.functions.invoke("log-click-advanced", {
+      body: {
+        short_code: shortCode,
+        referrer:
+          typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
+        ip_hash: ipHash,
+      },
     });
   } catch (err) {
-    console.error("[shortCode] log_click threw:", err);
+    console.error("[shortCode] log-click-advanced invoke failed:", err);
   }
 }
 
