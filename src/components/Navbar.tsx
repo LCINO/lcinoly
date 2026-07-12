@@ -12,14 +12,18 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useBioHeaderHidden } from "@/lib/bio-chrome";
 
 export function Navbar() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const bioHeaderHidden = useBioHeaderHidden();
 
   // Authenticated dashboard area uses its own sidebar shell.
   if (pathname.startsWith("/dashboard")) return null;
+  // Public bio pages can opt out of the top chrome.
+  if (bioHeaderHidden) return null;
 
   const handleSignOut = async () => {
     await signOut();
