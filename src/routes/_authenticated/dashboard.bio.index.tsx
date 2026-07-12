@@ -76,10 +76,12 @@ type BioPage = {
 
 function BioListPage() {
   const { user } = useAuth();
+  const isExempt = useIsExemptFromLimits();
   const [loading, setLoading] = useState(true);
   const [pages, setPages] = useState<BioPage[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [maxPages, setMaxPages] = useState<number>(1);
+
 
   const reload = async () => {
     if (!user) return;
