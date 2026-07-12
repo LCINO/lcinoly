@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      bio_links: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          link_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          link_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          link_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bio_links_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clicks: {
         Row: {
           clicked_at: string
@@ -118,27 +150,33 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio_text: string | null
           created_at: string
           display_name: string | null
           id: string
           updated_at: string
           user_id: string
+          username: string | null
         }
         Insert: {
           avatar_url?: string | null
+          bio_text?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           updated_at?: string
           user_id: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bio_text?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           updated_at?: string
           user_id?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -244,6 +282,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      get_bio_page: {
+        Args: { _username: string }
+        Returns: {
+          avatar_url: string
+          bio_text: string
+          display_name: string
+          display_order: number
+          link_id: string
+          link_title: string
+          original_url: string
+          short_code: string
+          username: string
+        }[]
+      }
       get_create_rate_retry_seconds: {
         Args: { _action_type: string; _window_seconds: number }
         Returns: number
@@ -278,6 +330,7 @@ export type Database = {
         Args: { _short_code: string }
         Returns: undefined
       }
+      is_username_available: { Args: { _username: string }; Returns: boolean }
       list_admin_users: {
         Args: never
         Returns: {
