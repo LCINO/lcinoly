@@ -189,6 +189,7 @@ function CreateLinkPage() {
       return;
     }
 
+    // Primary safety check: Google Safe Browsing (remote). Runs FIRST so canonical
     // test URLs and Google-flagged destinations always reach the real API.
     // Fails open on service errors — the local heuristic below still applies.
     setCheckingSafety(true);
