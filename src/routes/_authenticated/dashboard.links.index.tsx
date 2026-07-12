@@ -849,6 +849,20 @@ function EditDialog({
               </div>
             )}
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-expires">Expires at (optional)</Label>
+            <Input
+              id="edit-expires"
+              type="datetime-local"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+              aria-invalid={!!errors.expires}
+            />
+            {errors.expires && <p className="text-sm text-destructive">{errors.expires}</p>}
+            <p className="text-xs text-muted-foreground">
+              After this time the short link will stop redirecting. Leave blank for no expiry.
+            </p>
+          </div>
           <div className="space-y-2 rounded-lg border border-border/60 p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
