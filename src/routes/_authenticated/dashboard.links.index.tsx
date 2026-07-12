@@ -144,7 +144,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -645,7 +645,7 @@ function EditDialog({
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
       .single();
     setSaving(false);
 
