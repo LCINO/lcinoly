@@ -82,6 +82,8 @@ type LinkRow = {
   created_at: string;
   favicon_url: string | null;
   expires_at: string | null;
+  tags: string[];
+  password_hash: string | null;
 };
 
 const urlSchema = z
