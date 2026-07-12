@@ -84,7 +84,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
