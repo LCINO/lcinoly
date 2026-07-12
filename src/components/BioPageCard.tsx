@@ -1090,6 +1090,39 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           }}
         />
       )}
+      {editingBlock && editingBlock.type === "email_capture" && (
+        <EmailCaptureDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "rss_feed" && (
+        <RssFeedDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && editingBlock.type === "youtube_videos" && (
+        <YoutubeVideosDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
