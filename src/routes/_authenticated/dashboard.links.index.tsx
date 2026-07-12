@@ -246,7 +246,81 @@ function LinksPage() {
             <SelectItem value="disabled">Disabled</SelectItem>
           </SelectContent>
         </Select>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+              disabled={availableTags.length === 0}
+            >
+              <TagIcon className="mr-2 h-4 w-4" />
+              Tags
+              {tagFilter.length > 0 && (
+                <Badge variant="secondary" className="ml-2 px-1.5">
+                  {tagFilter.length}
+                </Badge>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 p-2">
+            {availableTags.length === 0 ? (
+              <p className="p-2 text-xs text-muted-foreground">No tags yet.</p>
+            ) : (
+              <div className="space-y-1">
+                {availableTags.map((t) => {
+                  const checked = tagFilter.includes(t);
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted ${
+                        checked ? "bg-muted" : ""
+                      }`}
+                      onClick={() =>
+                        setTagFilter((prev) =>
+                          prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
+                        )
+                      }
+                    >
+                      <TagBadge tag={t} />
+                      <span className="text-xs text-muted-foreground">
+                        {checked ? "✓" : ""}
+                      </span>
+                    </button>
+                  );
+                })}
+                {tagFilter.length > 0 && (
+                  <button
+                    type="button"
+                    className="mt-1 w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
+                    onClick={() => setTagFilter([])}
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            )}
+          </PopoverContent>
+        </Popover>
       </div>
+
+      {tagFilter.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Filtering by:</span>
+          {tagFilter.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTagFilter((prev) => prev.filter((x) => x !== t))}
+              className="inline-flex items-center gap-1"
+            >
+              <TagBadge tag={t} />
+              <X className="h-3 w-3 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+      )}
+
 
       <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
         <Table>
