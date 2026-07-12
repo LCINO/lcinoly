@@ -1,5 +1,5 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor } from "@/components/chart-tooltip-style";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
@@ -14,7 +14,7 @@ import {
 import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAdminGate } from "@/hooks/use-admin-gate";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +27,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export const Route = createFileRoute("/_authenticated/dashboard/admin/rate-limits")({
+export const Route = createFileRoute("/_authenticated/_admin/dashboard/admin/rate-limits")({
   head: () => ({ meta: [{ title: "Rate limits — Admin" }] }),
   component: AdminRateLimitsPage,
 });
@@ -53,11 +53,9 @@ const LABELS: Record<Setting["key"], { title: string; description: string }> = {
 };
 
 function AdminRateLimitsPage() {
-  const gate = useAdminGate();
   const [rows, setRows] = useState<Setting[] | null>(null);
 
   useEffect(() => {
-    if (gate !== "ok") return;
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
@@ -75,30 +73,7 @@ function AdminRateLimitsPage() {
     return () => {
       cancelled = true;
     };
-  }, [gate]);
-
-  if (gate === "loading") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="mt-4 h-40 w-full" />
-      </div>
-    );
-  }
-
-  if (gate === "denied") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-sm text-muted-foreground">
-          Redirecting to your{" "}
-          <Link to="/dashboard" className="text-primary underline">
-            dashboard
-          </Link>
-          …
-        </p>
-      </div>
-    );
-  }
+  }, []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
