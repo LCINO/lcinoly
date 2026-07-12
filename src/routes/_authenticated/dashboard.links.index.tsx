@@ -690,18 +690,16 @@ function EditDialog({
 
     // Uniqueness check when short_code changed
     if (parsedCode.value !== row.short_code) {
-      const { data: existing, error: checkErr } = await supabase
-        .from("links")
-        .select("id")
-        .eq("short_code", parsedCode.value)
-        .neq("id", row.id)
-        .maybeSingle();
+      const { data: available, error: checkErr } = await supabase.rpc(
+        "is_short_code_available",
+        { _code: parsedCode.value, _exclude_link_id: row.id },
+      );
       if (checkErr) {
         setSaving(false);
         toast.error("Could not verify alias availability");
         return;
       }
-      if (existing) {
+      if (available === false) {
         setSaving(false);
         setErrors({ code: "This alias is already in use, please choose another." });
         return;
