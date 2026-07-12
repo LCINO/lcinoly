@@ -604,7 +604,8 @@ function EditDialog({
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string }>({});
+  const [expiresAt, setExpiresAt] = useState(""); // datetime-local
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -618,6 +619,16 @@ function EditDialog({
       setBackupUrl1(row.backup_url_1 ?? "");
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
+      if (row.expires_at) {
+        // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
+        const d = new Date(row.expires_at);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        setExpiresAt(
+          `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        );
+      } else {
+        setExpiresAt("");
+      }
       setErrors({});
     }
   }, [row]);
@@ -643,6 +654,18 @@ function EditDialog({
       const p = urlSchema.safeParse(backupUrl2);
       if (!p.success) next.backup2 = p.error.issues[0].message;
       else backup2 = p.data;
+    }
+    // Expiry validation
+    let expiresIso: string | null = null;
+    if (expiresAt.trim().length > 0) {
+      const d = new Date(expiresAt);
+      if (Number.isNaN(d.getTime())) {
+        next.expires = "Enter a valid expiry date/time.";
+      } else if (d.getTime() <= Date.now()) {
+        next.expires = "Expiry must be in the future.";
+      } else {
+        expiresIso = d.toISOString();
+      }
     }
     if (Object.keys(next).length > 0) {
       if (next.backup1 || next.backup2) setBackupsOpen(true);
@@ -706,6 +729,7 @@ function EditDialog({
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        expires_at: expiresIso,
         ...passwordPayload,
         updated_at,
       })
@@ -824,6 +848,20 @@ function EditDialog({
                 </p>
               </div>
             )}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-expires">Expires at (optional)</Label>
+            <Input
+              id="edit-expires"
+              type="datetime-local"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+              aria-invalid={!!errors.expires}
+            />
+            {errors.expires && <p className="text-sm text-destructive">{errors.expires}</p>}
+            <p className="text-xs text-muted-foreground">
+              After this time the short link will stop redirecting. Leave blank for no expiry.
+            </p>
           </div>
           <div className="space-y-2 rounded-lg border border-border/60 p-3">
             <div className="flex items-center justify-between gap-2">
