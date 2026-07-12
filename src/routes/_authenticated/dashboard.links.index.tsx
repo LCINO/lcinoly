@@ -729,6 +729,7 @@ function EditDialog({
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        expires_at: expiresIso,
         ...passwordPayload,
         updated_at,
       })
