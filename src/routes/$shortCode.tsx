@@ -33,13 +33,27 @@ function ShortCodeRedirect() {
         return;
       }
 
-      // Fire-and-forget atomic log (increments click_count and inserts a
-      // detailed click row). Do not block the redirect on it.
-      supabase.rpc("log_click", {
-        _short_code: shortCode,
-        _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
-        _referrer: typeof document !== "undefined" ? document.referrer : undefined,
-      });
+      // Atomically increment click_count and insert a clicks row. MUST be
+      // awaited before navigation — otherwise window.location.replace cancels
+      // the in-flight fetch and the RPC never reaches Supabase (the original
+      // bug: zero trace of log_click in Postgres logs).
+      try {
+        const { error: logError } = await supabase.rpc("log_click", {
+          _short_code: shortCode,
+          _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
+          _referrer:
+            typeof document !== "undefined" && document.referrer
+              ? document.referrer
+              : undefined,
+        });
+        if (logError) {
+          console.error("[shortCode] log_click RPC failed:", logError);
+        }
+      } catch (err) {
+        console.error("[shortCode] log_click threw:", err);
+      }
+
+      if (cancelled) return;
 
       // Full page navigation to an external URL.
       window.location.replace(row.original_url);
