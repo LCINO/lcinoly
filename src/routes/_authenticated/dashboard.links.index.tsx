@@ -224,7 +224,7 @@ function LinksPage() {
         </Select>
       </div>
 
-      <div className="rounded-xl border border-border/60 bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/60">
