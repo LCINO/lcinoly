@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
+import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
