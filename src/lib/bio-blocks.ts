@@ -230,3 +230,31 @@ export function socialHref(cfg: SocialLinkConfig): string {
 export function mapEmbedSrc(address: string): string {
   return `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 }
+
+/**
+ * Normalize a donation-style username: strip surrounding whitespace,
+ * a leading @, and any pasted `ko-fi.com/`, `paypal.me/`, `https://…/`
+ * prefix, leaving just the handle.
+ */
+export function normalizeDonationHandle(raw: string): string {
+  let s = (raw ?? "").trim();
+  s = s.replace(/^https?:\/\//i, "");
+  s = s.replace(/^(www\.)?(ko-fi\.com|paypal\.me|paypal\.com\/paypalme)\//i, "");
+  s = s.replace(/^@/, "");
+  s = s.split(/[/?#]/)[0];
+  return s;
+}
+
+/** Validate a donation username: 1–64 chars, letters/digits/`_.-` only. */
+export function isValidDonationHandle(raw: string): boolean {
+  return /^[A-Za-z0-9_.-]{1,64}$/.test(raw);
+}
+
+export function kofiHref(username: string): string {
+  return `https://ko-fi.com/${encodeURIComponent(username)}`;
+}
+
+export function paypalHref(username: string): string {
+  return `https://paypal.me/${encodeURIComponent(username)}`;
+}
+
