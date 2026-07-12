@@ -170,8 +170,8 @@ gtag('config', ${JSON.stringify(gaId)});`;
   return (
     <div className="min-h-[calc(100vh-3.5rem)]">
       <BioPageView profile={profile} links={links} />
-      <p className="py-4 text-center text-xs opacity-60">
-        Powered by <Link to="/" className="underline underline-offset-2">Lcinoly</Link>
+      <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
+        Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
       </p>
     </div>
   );

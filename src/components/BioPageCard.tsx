@@ -432,7 +432,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
                 <div className="space-y-2">
                   <Label>Layout template</Label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     {BIO_TEMPLATES.map((t) => (
                       <button
                         key={t.id}
@@ -441,19 +441,43 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                         className={`rounded-lg border-2 p-3 text-left transition ${state.display_template === t.id ? "border-primary ring-2 ring-primary/30" : "border-border/60"}`}
                       >
                         <div className="mb-2 flex h-16 items-center justify-center rounded bg-muted">
-                          {t.id === "centered" ? (
+                          {t.id === "centered" && (
                             <div className="flex flex-col items-center gap-1">
                               <div className="h-4 w-4 rounded-full bg-foreground/40" />
                               <div className="h-1.5 w-10 rounded bg-foreground/30" />
                               <div className="h-1.5 w-8 rounded bg-foreground/20" />
                             </div>
-                          ) : (
+                          )}
+                          {t.id === "list" && (
                             <div className="flex w-full items-center gap-2 px-3">
                               <div className="h-4 w-4 rounded-full bg-foreground/40" />
                               <div className="space-y-1">
                                 <div className="h-1.5 w-12 rounded bg-foreground/30" />
                                 <div className="h-1.5 w-8 rounded bg-foreground/20" />
                               </div>
+                            </div>
+                          )}
+                          {t.id === "grid" && (
+                            <div className="grid grid-cols-2 gap-1">
+                              <div className="h-4 w-4 rounded bg-foreground/30" />
+                              <div className="h-4 w-4 rounded bg-foreground/30" />
+                              <div className="h-4 w-4 rounded bg-foreground/30" />
+                              <div className="h-4 w-4 rounded bg-foreground/30" />
+                            </div>
+                          )}
+                          {t.id === "card-stack" && (
+                            <div className="relative h-10 w-14">
+                              <div className="absolute left-0 top-0 h-4 w-14 rounded bg-foreground/40" />
+                              <div className="absolute left-0 top-3 h-4 w-14 rounded bg-foreground/30" />
+                              <div className="absolute left-0 top-6 h-4 w-14 rounded bg-foreground/20" />
+                            </div>
+                          )}
+                          {t.id === "minimal" && (
+                            <div className="flex flex-col gap-1.5">
+                              <div className="h-1 w-14 rounded bg-foreground/40" />
+                              <div className="h-[2px] w-10 bg-foreground/30" />
+                              <div className="h-[2px] w-8 bg-foreground/30" />
+                              <div className="h-[2px] w-12 bg-foreground/30" />
                             </div>
                           )}
                         </div>

@@ -11,7 +11,14 @@ import {
   Folder,
   Info,
   Eye,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -227,8 +234,14 @@ function BioListPage() {
                 <div key={folderId} className="space-y-3">
                   <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Folder className="h-4 w-4" />
-                    {name}
+                    <span>{name}</span>
                     <span className="text-xs">({items.length})</span>
+                    {folderId !== NO_FOLDER && (
+                      <FolderMenu
+                        folder={{ id: folderId, name }}
+                        onChanged={() => void reload()}
+                      />
+                    )}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {items.map((p) => (
@@ -538,5 +551,154 @@ function CreateBioPageDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FolderMenu({
+  folder,
+  onChanged,
+}: {
+  folder: { id: string; name: string };
+  onChanged: () => void;
+}) {
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [name, setName] = useState(folder.name);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const rename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === folder.name) {
+      setRenameOpen(false);
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("bio_folders")
+      .update({ name: trimmed })
+      .eq("id", folder.id);
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to rename folder");
+      return;
+    }
+    toast.success("Folder renamed");
+    setRenameOpen(false);
+    onChanged();
+  };
+
+  const remove = async () => {
+    setDeleting(true);
+    // Move contained bio pages to Uncategorized first, then delete folder.
+    const { error: updErr } = await supabase
+      .from("bio_pages")
+      .update({ folder_id: null })
+      .eq("folder_id", folder.id);
+    if (updErr) {
+      setDeleting(false);
+      toast.error(updErr.message || "Failed to move bio pages");
+      return;
+    }
+    const { error: delErr } = await supabase
+      .from("bio_folders")
+      .delete()
+      .eq("id", folder.id);
+    setDeleting(false);
+    setDeleteOpen(false);
+    if (delErr) {
+      toast.error(delErr.message || "Failed to delete folder");
+      return;
+    }
+    toast.success("Folder deleted");
+    onChanged();
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            aria-label={`Manage folder ${folder.name}`}
+          >
+            <MoreVertical className="h-3.5 w-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setName(folder.name);
+              setRenameOpen(true);
+            }}
+          >
+            <Pencil className="mr-2 h-4 w-4" /> Rename folder
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={(e) => {
+              e.preventDefault();
+              setDeleteOpen(true);
+            }}
+          >
+            <Trash2 className="mr-2 h-4 w-4" /> Delete folder
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename folder</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={rename} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={`rename-${folder.id}`}>Folder name</Label>
+              <Input
+                id={`rename-${folder.id}`}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={60}
+                autoFocus
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={saving || !name.trim()}>
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bio pages in this folder will move to Uncategorized, they will not be deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void remove();
+              }}
+              disabled={deleting}
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
