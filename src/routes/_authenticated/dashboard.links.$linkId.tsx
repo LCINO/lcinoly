@@ -37,6 +37,8 @@ type LinkFull = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  expires_at: string | null;
+  favicon_url: string | null;
 };
 
 type ClickRow = {
