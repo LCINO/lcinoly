@@ -349,6 +349,89 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       // (used only if not grouped) still renders a single icon.
       return <SocialRow items={[block]} />;
     }
+    if (block.type === "embed_code") {
+      const cfg = block.config as EmbedCodeConfig;
+      const html = (cfg.html ?? "").trim();
+      if (!html) return null;
+      const rawH = typeof cfg.height === "number" ? cfg.height : EMBED_DEFAULT_HEIGHT;
+      const h = Math.max(EMBED_MIN_HEIGHT, Math.min(EMBED_MAX_HEIGHT, rawH || EMBED_DEFAULT_HEIGHT));
+      // Wrap the pasted markup in a minimal HTML doc so pasted <script>
+      // tags execute inside the iframe (never in the parent page).
+      const srcDoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0;padding:0;background:transparent;color:inherit;font-family:system-ui,sans-serif}body{overflow:auto}img,iframe,video{max-width:100%}</style></head><body>${html}</body></html>`;
+      return (
+        <div className="w-full overflow-hidden rounded-2xl border border-white/25 bg-black/10 backdrop-blur-md shadow-[0_4px_20px_-6px_rgba(0,0,0,0.25)]">
+          <iframe
+            srcDoc={srcDoc}
+            title="Embedded content"
+            className="block w-full border-0"
+            style={{ height: h }}
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      );
+    }
+    if (block.type === "kofi_donation" || block.type === "paypal_donation") {
+      const isKofi = block.type === "kofi_donation";
+      const cfg = block.config as KofiDonationConfig | PaypalDonationConfig;
+      const handle = isKofi
+        ? (cfg as KofiDonationConfig).kofi_username
+        : (cfg as PaypalDonationConfig).paypal_username;
+      const clean = (handle ?? "").trim();
+      if (!isValidDonationHandle(clean)) return null;
+      const href = previewMode ? undefined : isKofi ? kofiHref(clean) : paypalHref(clean);
+      const defaultLabel = isKofi ? KOFI_DEFAULT_LABEL : PAYPAL_DEFAULT_LABEL;
+      const label = (cfg.button_label ?? "").trim() || defaultLabel;
+      const Icon = isKofi ? Coffee : HandCoins;
+
+      if (variant === "grid") {
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={linkClick}
+            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
+            style={textShadow}
+          >
+            <Icon className="h-5 w-5 opacity-80" />
+            <span className="line-clamp-2 leading-tight">{label}</span>
+          </a>
+        );
+      }
+      if (variant === "minimal-text") {
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={linkClick}
+            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
+            style={textShadow}
+          >
+            <Icon className="h-4 w-4 opacity-70" />
+            <span>{label}</span>
+          </a>
+        );
+      }
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={linkClick}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
+          style={textShadow}
+        >
+          <span className="flex items-center gap-2.5">
+            <Icon className="h-4 w-4 shrink-0 opacity-80" />
+            <span className="flex-1 truncate">{label}</span>
+          </span>
+          <ExternalLink className="h-4 w-4 shrink-0 opacity-70" />
+        </a>
+      );
+    }
     if (block.type === "link_button") {
       const cfg = block.config as LinkButtonConfig;
       const label = linkButtonLabel(block);
