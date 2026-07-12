@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Trash2, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useAdminGate } from "@/hooks/use-admin-gate";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +39,6 @@ type AdminUser = {
 };
 
 function AdminRolesPage() {
-  const gate = useAdminGate();
   const { user } = useAuth();
   const [admins, setAdmins] = useState<AdminUser[] | null>(null);
   const [email, setEmail] = useState("");
@@ -58,9 +57,8 @@ function AdminRolesPage() {
   };
 
   useEffect(() => {
-    if (gate !== "ok") return;
     load();
-  }, [gate]);
+  }, []);
 
   const handleGrant = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,29 +98,6 @@ function AdminRolesPage() {
     setRevokeTarget(null);
     await load();
   };
-
-  if (gate === "loading") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="mt-4 h-40 w-full" />
-      </div>
-    );
-  }
-
-  if (gate === "denied") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-sm text-muted-foreground">
-          Redirecting to your{" "}
-          <Link to="/dashboard" className="text-primary underline">
-            dashboard
-          </Link>
-          …
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
