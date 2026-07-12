@@ -92,12 +92,6 @@ const AuthenticatedDashboardLinksLinkIdRoute =
     path: '/$linkId',
     getParentRoute: () => AuthenticatedDashboardLinksRoute,
   } as any)
-const AuthenticatedDashboardSettingsRoute =
-  AuthenticatedDashboardSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
