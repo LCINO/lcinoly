@@ -215,7 +215,7 @@ function LinkDetailPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle>{link ? (link.title?.trim() || link.short_code) : <Skeleton className="h-6 w-40" />}</CardTitle>
           <CardDescription>Link details</CardDescription>
@@ -301,7 +301,7 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <QrCode className="h-5 w-5" /> QR Code
@@ -346,7 +346,7 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="premium-card bg-card border-0">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-2">
@@ -386,7 +386,7 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle>Recent Clicks</CardTitle>
           <CardDescription>The 10 most recent visits to this link.</CardDescription>
