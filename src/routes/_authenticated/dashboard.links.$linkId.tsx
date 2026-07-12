@@ -1,6 +1,7 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, MousePointerClick } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, MousePointerClick, QrCode } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
 import {
   Bar,
   BarChart,
@@ -19,6 +20,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
+  head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
+  component: LinkDetailPage,
+});
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
   head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
