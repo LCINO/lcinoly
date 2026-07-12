@@ -179,6 +179,7 @@ function CreateLinkPage() {
     setAliasError(null);
     setExpiryError(null);
     setSafetyError(null);
+    setPasswordError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
