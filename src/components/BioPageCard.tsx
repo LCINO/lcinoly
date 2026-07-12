@@ -1215,6 +1215,38 @@ function BlockPreviewLine({ block }: { block: EditorBlock }) {
       </>
     );
   }
+  if (block.type === "email_capture") {
+    const cfg = block.config as EmailCaptureConfig;
+    const h = (cfg.heading ?? "").trim() || EMAIL_CAPTURE_DEFAULT_HEADING;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{h}</p>
+        <p className="truncate text-xs text-muted-foreground">Email capture</p>
+      </>
+    );
+  }
+  if (block.type === "rss_feed") {
+    const cfg = block.config as RssFeedConfig;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{(cfg.heading ?? "").trim() || "RSS feed"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          RSS · {(cfg.feed_url ?? "").trim() || <span className="italic">no URL</span>}
+        </p>
+      </>
+    );
+  }
+  if (block.type === "youtube_videos") {
+    const cfg = block.config as YoutubeVideosConfig;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{(cfg.heading ?? "").trim() || "YouTube videos"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          YouTube · {(cfg.channel_id_or_handle ?? "").trim() || <span className="italic">no channel</span>}
+        </p>
+      </>
+    );
+  }
   if (block.type === "kofi_donation" || block.type === "paypal_donation") {
     const isKofi = block.type === "kofi_donation";
     const cfg = block.config as KofiDonationConfig | PaypalDonationConfig;
