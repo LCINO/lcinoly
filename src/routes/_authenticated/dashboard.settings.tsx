@@ -100,6 +100,7 @@ function SettingsPage() {
       setDisplayName(data.display_name ?? "");
       setAvatarUrl(data.avatar_url ?? "");
     }
+    await invalidateProfile();
     toast.success("Profile updated");
   }
 
