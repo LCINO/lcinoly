@@ -162,13 +162,35 @@ function LinkDetailPage() {
   };
 
   const handleDownloadQr = () => {
-    const canvas = document.getElementById("link-qr-code") as HTMLCanvasElement | null;
-    if (!canvas || !link || link === "missing") return;
-    const dataUrl = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = dataUrl;
-    a.download = `${link.short_code}-qr.png`;
-    a.click();
+    if (!link || link === "missing") return;
+    const canvas = document.getElementById("link-qr-code-hires") as HTMLCanvasElement | null;
+    if (!canvas) {
+      toast.error("QR code isn't ready yet");
+      return;
+    }
+    const filename = `${link.short_code}-qr.png`;
+    const finish = (href: string, revoke?: () => void) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (revoke) setTimeout(revoke, 0);
+    };
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          finish(canvas.toDataURL("image/png"));
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        finish(url, () => URL.revokeObjectURL(url));
+      }, "image/png");
+    } else {
+      finish(canvas.toDataURL("image/png"));
+    }
   };
 
   if (link === "missing") {
@@ -298,6 +320,16 @@ function LinkDetailPage() {
                   level="M"
                   includeMargin={false}
                 />
+                {/* Hidden high-resolution canvas used for download only. */}
+                <div aria-hidden className="sr-only pointer-events-none">
+                  <QRCodeCanvas
+                    id="link-qr-code-hires"
+                    value={shortUrl}
+                    size={1024}
+                    level="H"
+                    includeMargin
+                  />
+                </div>
               </div>
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground max-w-sm">
