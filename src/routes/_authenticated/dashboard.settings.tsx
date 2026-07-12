@@ -67,7 +67,11 @@ function SettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+    // Depend on user id, not the user object — the auth context re-creates
+    // user on every token refresh, which would otherwise re-run this effect
+    // and overwrite unsaved edits with the DB values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
