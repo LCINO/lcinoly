@@ -68,12 +68,14 @@ function ShortCodeRedirect() {
       }
       if (cancelled) return;
 
-      // Rate limit: at most 60 redirects per minute per client key.
+      // Rate limit: thresholds come from rate_limit_settings (admin-adjustable).
       if (ipHash) {
+        const rlSetting = await getRateLimitSetting("redirect");
+        if (cancelled) return;
         const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
           _ip_hash: ipHash,
-          _max_actions: 60,
-          _window_seconds: 60,
+          _max_actions: rlSetting.max_actions,
+          _window_seconds: rlSetting.window_seconds,
         });
         if (cancelled) return;
         if (allowed === false) {
