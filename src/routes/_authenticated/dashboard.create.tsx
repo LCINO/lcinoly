@@ -314,6 +314,26 @@ function CreateLinkPage() {
       return;
     }
 
+
+    // Password hashing (server-side RPC). Never store plain password.
+    let passwordHash: string | null = null;
+    if (passwordEnabled) {
+      if (password.length < 4) {
+        setSubmitting(false);
+        setPasswordError("Password must be at least 4 characters");
+        return;
+      }
+      const { data: hashed, error: hashErr } = await supabase.rpc("hash_link_password", {
+        _password: password,
+      });
+      if (hashErr || !hashed) {
+        setSubmitting(false);
+        setPasswordError(hashErr?.message ?? "Could not hash password");
+        return;
+      }
+      passwordHash = hashed as string;
+    }
+
     const { data, error } = await supabase
       .from("links")
       .insert({
@@ -326,6 +346,8 @@ function CreateLinkPage() {
         click_count: 0,
         expires_at: expiresIso,
         favicon_url: faviconUrlFor(parsedUrl.data),
+        tags,
+        password_hash: passwordHash,
       })
       .select("id, short_code, original_url, created_at")
       .single();
