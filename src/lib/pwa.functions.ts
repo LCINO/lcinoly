@@ -10,14 +10,15 @@ const PWA_EVENTS = [
 ] as const;
 export type PwaEvent = (typeof PWA_EVENTS)[number];
 
-type AuthedContext = Parameters<Parameters<ReturnType<typeof createServerFn>["middleware"]>[0][number]["server"]>[0] extends never
-  ? never
-  : never;
-// Fall back to a minimal shape — the real ctx is typed by requireSupabaseAuth at each callsite.
-async function assertAdmin(context: {
-  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => Promise<{ data: boolean | null; error: unknown }> };
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+type AuthedContext = {
+  supabase: SupabaseClient<Database>;
   userId: string;
-}) {
+};
+
+async function assertAdmin(context: AuthedContext) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -26,8 +27,6 @@ async function assertAdmin(context: {
     throw new Response("Forbidden", { status: 403 });
   }
 }
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-type _UnusedAuthedContext = AuthedContext;
 
 /** Total counts + daily time-series + return rates for the admin dashboard. */
 export const getPwaAnalytics = createServerFn({ method: "POST" })
