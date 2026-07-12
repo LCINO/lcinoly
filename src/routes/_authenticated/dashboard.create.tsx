@@ -68,6 +68,38 @@ type LinkRow = {
   created_at: string;
 };
 
+// Normalize URLs for duplicate comparison:
+// - lowercase scheme + host, strip default ports and "www."
+// - keep pathname/query exact, but drop a single trailing slash on non-root paths
+// - drop the URL fragment (# hash)
+// Falls back to a case-insensitive trim if URL parsing fails.
+function normalizeUrlForDuplicateCheck(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const u = new URL(trimmed);
+    const scheme = u.protocol.toLowerCase();
+    let host = u.hostname.toLowerCase();
+    if (host.startsWith("www.")) host = host.slice(4);
+    const isDefaultPort =
+      (scheme === "http:" && (u.port === "" || u.port === "80")) ||
+      (scheme === "https:" && (u.port === "" || u.port === "443"));
+    const port = isDefaultPort ? "" : `:${u.port}`;
+    let pathname = u.pathname || "/";
+    if (pathname.length > 1 && pathname.endsWith("/")) pathname = pathname.slice(0, -1);
+    return `${scheme}//${host}${port}${pathname}${u.search}`;
+  } catch {
+    return trimmed.toLowerCase();
+  }
+}
+
+type DuplicateHit = {
+  id: string;
+  short_code: string;
+  original_url: string;
+  created_at: string;
+};
+
 function CreateLinkPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
