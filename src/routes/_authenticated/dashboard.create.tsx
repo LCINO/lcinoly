@@ -79,6 +79,7 @@ function CreateLinkPage() {
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [safetyError, setSafetyError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
 
@@ -108,12 +109,36 @@ function CreateLinkPage() {
       return;
     }
 
-    // Malicious URL check
+    // Malicious URL check (local heuristic)
     const safety = checkUrlSafety(parsedUrl.data);
     if (!safety.safe) {
       setSafetyError(safety.reason);
       return;
     }
+
+    // Google Safe Browsing check (remote). Fails open on service errors.
+    setCheckingSafety(true);
+    try {
+      const { data: sbData, error: sbErr } = await supabase.functions.invoke(
+        "check-url-safety",
+        { body: { url: parsedUrl.data } },
+      );
+      if (!sbErr && sbData && sbData.safe === false) {
+        setCheckingSafety(false);
+        const threat = String(sbData.threatType ?? "UNKNOWN")
+          .toLowerCase()
+          .replace(/_/g, " ");
+        setSafetyError(
+          `This URL was flagged as potentially unsafe (detected: ${threat}) and cannot be shortened. If you believe this is a mistake, please contact support.`,
+        );
+        return;
+      }
+    } catch (err) {
+      // Fail open — do not block on transient errors.
+      console.warn("Safe Browsing check failed, proceeding:", err);
+    }
+    setCheckingSafety(false);
+
 
     // Expiry
     let expiresIso: string | null = null;
@@ -340,8 +365,13 @@ function CreateLinkPage() {
               </p>
             </div>
 
-            <Button type="submit" disabled={submitting} className="h-11">
-              {submitting ? (
+            <Button type="submit" disabled={submitting || checkingSafety} className="h-11">
+              {checkingSafety ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Checking URL safety…
+                </>
+              ) : submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Creating…
@@ -350,6 +380,7 @@ function CreateLinkPage() {
                 "Create Short Link"
               )}
             </Button>
+
           </form>
 
           {lastCreated && (
