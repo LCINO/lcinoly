@@ -54,6 +54,7 @@ function BioEditPage() {
       </div>
 
       <BioPageCard bioPageId={bioPageId} />
+      <BioSubscribersPanel bioPageId={bioPageId} />
     </div>
   );
 }
