@@ -676,6 +676,9 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show adult content warning" checked={state.show_adult_warning} onChange={(v) => patch({ show_adult_warning: v })} />
                 <ToggleRow label="Show verified badge" checked={state.show_verified_icon} onChange={(v) => patch({ show_verified_icon: v })} />
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
+                <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
+                <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
+
               </CollapsibleContent>
             </Collapsible>
 
