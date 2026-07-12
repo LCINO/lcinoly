@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
 import type { BioBlock } from "@/lib/bio-blocks";
+import { setBioHeaderHidden } from "@/lib/bio-chrome";
 
 export const Route = createFileRoute("/bio/$username")({
   head: ({ params }) => ({
@@ -69,6 +70,8 @@ function BioPage() {
         show_adult_warning: first.show_adult_warning,
         show_verified_icon: first.show_verified_icon,
         show_share_button: first.show_share_button,
+        show_header: (first as unknown as { show_header?: boolean }).show_header,
+        show_footer: (first as unknown as { show_footer?: boolean }).show_footer,
         facebook_pixel_id: first.facebook_pixel_id,
         google_analytics_id: first.google_analytics_id,
       });
@@ -141,9 +144,20 @@ gtag('config', ${JSON.stringify(gaId)});`;
     };
   }, [profile?.facebook_pixel_id, profile?.google_analytics_id]);
 
+  const hideHeader = profile?.show_header === false;
+  const hideFooter = profile?.show_footer === false;
+
+  // Toggle the global Navbar visibility for this page only.
+  useEffect(() => {
+    setBioHeaderHidden(hideHeader);
+    return () => setBioHeaderHidden(false);
+  }, [hideHeader]);
+
+  const minH = hideHeader ? "min-h-screen" : "min-h-[calc(100vh-3.5rem)]";
+
   if (status === "loading") {
     return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
+      <div className={`flex ${minH} items-center justify-center`}>
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
@@ -151,7 +165,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
 
   if (status === "missing" || !profile) {
     return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+      <div className={`flex ${minH} items-center justify-center px-4`}>
         <div className="max-w-md text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
             <AlertCircle className="h-6 w-6 text-destructive" />
@@ -171,11 +185,15 @@ gtag('config', ${JSON.stringify(gaId)});`;
   }
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)]">
-      <BioPageView profile={profile} blocks={blocks} />
-      <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
-        Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
-      </p>
+    <div className={`flex flex-col ${minH}`}>
+      <div className="flex-1">
+        <BioPageView profile={profile} blocks={blocks} />
+      </div>
+      {!hideFooter && (
+        <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
+          Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
+        </p>
+      )}
     </div>
   );
 }

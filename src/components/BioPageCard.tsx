@@ -86,6 +86,8 @@ type BioState = {
   show_adult_warning: boolean;
   show_verified_icon: boolean;
   show_share_button: boolean;
+  show_header: boolean;
+  show_footer: boolean;
 };
 
 type EditorBlock = BioBlock;
@@ -109,6 +111,8 @@ const DEFAULTS: BioState = {
   show_adult_warning: false,
   show_verified_icon: false,
   show_share_button: true,
+  show_header: true,
+  show_footer: true,
 };
 
 function tempId(): string {
@@ -177,6 +181,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_adult_warning: !!p.show_adult_warning,
         show_verified_icon: !!p.show_verified_icon,
         show_share_button: p.show_share_button !== false,
+        show_header: (p as { show_header?: boolean }).show_header !== false,
+        show_footer: (p as { show_footer?: boolean }).show_footer !== false,
       });
       setInitialUsername(p.username);
       setFolders((fs ?? []) as Folder[]);
@@ -300,6 +306,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_adult_warning: state.show_adult_warning,
         show_verified_icon: state.show_verified_icon,
         show_share_button: state.show_share_button,
+        show_header: state.show_header,
+        show_footer: state.show_footer,
       } as never)
       .eq("id", bioPageId);
     setSavingProfile(false);
@@ -668,6 +676,9 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show adult content warning" checked={state.show_adult_warning} onChange={(v) => patch({ show_adult_warning: v })} />
                 <ToggleRow label="Show verified badge" checked={state.show_verified_icon} onChange={(v) => patch({ show_verified_icon: v })} />
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
+                <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
+                <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
+
               </CollapsibleContent>
             </Collapsible>
 
