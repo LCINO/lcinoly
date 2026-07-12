@@ -619,6 +619,7 @@ function EditDialog({
       setErrors(next);
       return;
     }
+    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.success) return;
 
     setSaving(true);
 
