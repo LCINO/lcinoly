@@ -132,7 +132,7 @@ function SettingsPage() {
       await deleteAccountFn();
       await supabase.auth.signOut();
       toast.success("Account deleted");
-      navigate({ to: "/auth", replace: true });
+      navigate({ to: "/login", replace: true });
     } catch (err) {
       setDeleting(false);
       toast.error(err instanceof Error ? err.message : "Failed to delete account");
