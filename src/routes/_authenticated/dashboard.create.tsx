@@ -43,12 +43,7 @@ const urlSchema = z
     }
   }, "Enter a valid URL");
 
-const aliasSchema = z
-  .string()
-  .trim()
-  .min(3, "Alias must be at least 3 characters")
-  .max(32, "Alias must be at most 32 characters")
-  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
+import { validateAlias } from "@/lib/short-code";
 
 const ALPHABET =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
