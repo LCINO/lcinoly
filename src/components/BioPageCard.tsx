@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Link2,
   Loader2,
@@ -165,6 +165,26 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const previewRootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedBlockId) return;
+    const t = window.setTimeout(() => setSelectedBlockId(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [selectedBlockId]);
+
+  const selectBlockInPreview = (id: string) => {
+    setSelectedBlockId(id);
+    // Defer to next frame so the highlight class is applied before scroll.
+    requestAnimationFrame(() => {
+      const root = previewRootRef.current;
+      if (!root) return;
+      const el = root.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(id)}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const previewUsername = state.username.trim() || "your-username";
@@ -749,13 +769,19 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     onDragStart={() => onDragStart(idx)}
                     onDragOver={(e) => onDragOver(e, idx)}
                     onDragEnd={onDragEnd}
-                    className={`flex items-center gap-2 rounded-md border border-border/60 bg-card px-2.5 py-2 ${dragIndex === idx ? "opacity-60" : ""}`}
+                    onClick={() => selectBlockInPreview(b.id)}
+                    className={`flex cursor-pointer items-center gap-2 rounded-md border bg-card px-2.5 py-2 transition-colors ${
+                      selectedBlockId === b.id
+                        ? "border-primary ring-1 ring-primary/40"
+                        : "border-border/60 hover:border-border"
+                    } ${dragIndex === idx ? "opacity-60" : ""}`}
                   >
                     <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab shrink-0" />
                     <BlockTypeIcon type={b.type} />
                     <div className="min-w-0 flex-1">
                       <BlockPreviewLine block={b} />
                     </div>
+
                     <Button
                       size="icon"
                       type="button"
@@ -805,7 +831,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <CardDescription className="text-xs">Reflects your unsaved changes in real time.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-lg border border-border/60 bg-background flex flex-col">
+            <div ref={previewRootRef} className="rounded-lg border border-border/60 bg-background flex flex-col">
               {state.show_header && (
                 <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
@@ -822,6 +848,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
                 <BioPageView
                   previewMode
+                  highlightedBlockId={selectedBlockId}
+
                   profile={{
                     display_name: state.display_name || null,
                     avatar_url: state.avatar_url || null,

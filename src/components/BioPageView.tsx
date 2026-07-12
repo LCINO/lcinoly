@@ -68,7 +68,10 @@ type Props = {
   /** When true, disables click-through, view logging, and interstitials. */
   previewMode?: boolean;
   scale?: number;
+  /** Editor-driven highlight: outlines and identifies the matching block. */
+  highlightedBlockId?: string | null;
 };
+
 
 function bgStyle(p: BioViewData): React.CSSProperties {
   const bg = p.background_color || "#FFFFFF";
@@ -94,7 +97,7 @@ const GLASS =
   "backdrop-blur-md bg-white/15 border border-white/25 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.25)] transition duration-200 hover:bg-white/25 hover:scale-[1.02] hover:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.35)] active:scale-[0.98]";
 const AVATAR_RING = "ring-2 ring-white/50 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4)]";
 
-export function BioPageView({ profile, blocks, previewMode = false, scale }: Props) {
+export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId }: Props) {
   const [adultAccepted, setAdultAccepted] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(false);
   const template = profile.display_template || "centered";
@@ -790,6 +793,22 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     return out;
   }
 
+  function wrapBlock(id: string, node: React.ReactNode, extraClass = ""): React.ReactNode {
+    const ring =
+      highlightedBlockId === id
+        ? "ring-2 ring-primary ring-offset-2 ring-offset-transparent"
+        : "";
+    return (
+      <div
+        key={id}
+        data-block-id={id}
+        className={`rounded-2xl transition-shadow ${ring} ${extraClass}`.trim()}
+      >
+        {node}
+      </div>
+    );
+  }
+
   function BlockStream({
     variant,
     gridFor,
@@ -806,9 +825,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
         if (cluster.length === 0) return;
         out.push(
           <div key={`grid-${out.length}`} className="grid grid-cols-2 gap-3">
-            {cluster.map((b) => (
-              <BlockView key={b.id} block={b} variant="grid" />
-            ))}
+            {cluster.map((b) =>
+              wrapBlock(b.id, <BlockView block={b} variant="grid" />),
+            )}
           </div>,
         );
         cluster = [];
@@ -816,7 +835,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       let socialBucket: BioBlock[] = [];
       const flushSocial = () => {
         if (socialBucket.length === 0) return;
-        out.push(<SocialRow key={`socials-${socialBucket[0].id}`} items={socialBucket} />);
+        out.push(
+          wrapBlock(socialBucket[0].id, <SocialRow items={socialBucket} />),
+        );
         socialBucket = [];
       };
       for (const b of gridFor) {
@@ -829,11 +850,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
         } else {
           flush();
           flushSocial();
-          out.push(
-            <div key={b.id}>
-              <BlockView block={b} variant="grid" />
-            </div>,
-          );
+          out.push(wrapBlock(b.id, <BlockView block={b} variant="grid" />));
         }
       }
       flush();
@@ -851,7 +868,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
           linkIndex = 0;
           nodes.push(
             <div key={it.key} className="mt-4">
-              <SocialRow items={it.items} />
+              {wrapBlock(it.items[0].id, <SocialRow items={it.items} />)}
             </div>,
           );
           continue;
@@ -864,7 +881,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
               key={b.id}
               style={{ marginTop: overlap, zIndex: 1000 - linkIndex, position: "relative" }}
             >
-              <BlockView block={b} variant="stack" />
+              {wrapBlock(b.id, <BlockView block={b} variant="stack" />)}
             </div>,
           );
           linkIndex++;
@@ -872,7 +889,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
           linkIndex = 0;
           nodes.push(
             <div key={b.id} className="mt-4">
-              <BlockView block={b} variant="stack" />
+              {wrapBlock(b.id, <BlockView block={b} variant="stack" />)}
             </div>,
           );
         }
@@ -885,11 +902,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       return (
         <div className="space-y-4">
           {items.map((it) =>
-            it.kind === "socials" ? (
-              <SocialRow key={it.key} items={it.items} />
-            ) : (
-              <BlockView key={it.block.id} block={it.block} variant="minimal-text" />
-            ),
+            it.kind === "socials"
+              ? wrapBlock(it.items[0].id, <SocialRow items={it.items} />)
+              : wrapBlock(it.block.id, <BlockView block={it.block} variant="minimal-text" />),
           )}
         </div>
       );
@@ -900,14 +915,13 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
     return (
       <div className="space-y-3">
         {items.map((it) =>
-          it.kind === "socials" ? (
-            <SocialRow key={it.key} items={it.items} />
-          ) : (
-            <BlockView key={it.block.id} block={it.block} variant="button" />
-          ),
+          it.kind === "socials"
+            ? wrapBlock(it.items[0].id, <SocialRow items={it.items} />)
+            : wrapBlock(it.block.id, <BlockView block={it.block} variant="button" />),
         )}
       </div>
     );
+
   }
 
 
