@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
-    meta: [{ title: "Forgot password — Shortly" }],
+    meta: [{ title: "Forgot password — Lcinoly" }],
   }),
   component: ForgotPasswordPage,
 });

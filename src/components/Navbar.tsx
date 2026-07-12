@@ -28,7 +28,7 @@ export function Navbar() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Link2 className="h-5 w-5 text-primary" />
-          <span>Shortly</span>
+          <span>Lcinoly</span>
         </Link>
 
         <nav className="flex items-center gap-2">
