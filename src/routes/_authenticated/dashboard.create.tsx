@@ -220,6 +220,22 @@ function CreateLinkPage() {
       backup2 = p.data;
     }
 
+    // Retargeting pixels — optional. Validate format if provided.
+    const fbCheck = validateFbPixelId(fbPixelId);
+    if (!fbCheck.ok) {
+      setFbPixelError(fbCheck.error);
+      setPixelsOpen(true);
+      return;
+    }
+    const gaCheck = validateGoogleAdsId(googleAdsId);
+    if (!gaCheck.ok) {
+      setGoogleAdsError(gaCheck.error);
+      setPixelsOpen(true);
+      return;
+    }
+    const fbPixelValue = fbCheck.value;
+    const googleAdsValue = gaCheck.value;
+
     // Duplicate URL guard — non-blocking. If a duplicate is detected and the
     // user hasn't explicitly chosen "Create new link anyway", surface the
     // warning card and stop. Users can override by clicking that button.
