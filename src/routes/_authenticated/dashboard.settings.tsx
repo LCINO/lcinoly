@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useInvalidateProfile } from "@/hooks/use-profile";
 import { deleteAccount } from "@/lib/account.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ function SettingsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const deleteAccountFn = useServerFn(deleteAccount);
+  const invalidateProfile = useInvalidateProfile();
 
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -98,6 +100,7 @@ function SettingsPage() {
       setDisplayName(data.display_name ?? "");
       setAvatarUrl(data.avatar_url ?? "");
     }
+    await invalidateProfile();
     toast.success("Profile updated");
   }
 

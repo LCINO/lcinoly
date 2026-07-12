@@ -1,3 +1,4 @@
+import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Link2, MousePointerClick, Power, TrendingUp } from "lucide-react";
@@ -220,13 +221,10 @@ function AnalyticsPage() {
                     tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <Tooltip
-                    contentStyle={{
-                      background: "var(--color-background)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: 12,
-                      fontSize: 12,
-                      boxShadow: "0 20px 40px -20px rgb(0 0 0 / 0.5)",
-                    }}
+                    cursor={chartTooltipCursor}
+                    contentStyle={chartTooltipContentStyle}
+                    labelStyle={chartTooltipLabelStyle}
+                    itemStyle={chartTooltipItemStyle}
                   />
                   <Area
                     type="monotone"
