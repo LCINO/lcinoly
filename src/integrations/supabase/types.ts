@@ -60,7 +60,9 @@ export type Database = {
           is_active: boolean
           is_safe: boolean
           original_url: string
+          password_hash: string | null
           short_code: string
+          tags: string[]
           title: string | null
           updated_at: string
           user_id: string
@@ -75,7 +77,9 @@ export type Database = {
           is_active?: boolean
           is_safe?: boolean
           original_url: string
+          password_hash?: string | null
           short_code: string
+          tags?: string[]
           title?: string | null
           updated_at?: string
           user_id: string
@@ -90,7 +94,9 @@ export type Database = {
           is_active?: boolean
           is_safe?: boolean
           original_url?: string
+          password_hash?: string | null
           short_code?: string
+          tags?: string[]
           title?: string | null
           updated_at?: string
           user_id?: string
@@ -234,6 +240,7 @@ export type Database = {
         Args: { p_short_code: string }
         Returns: {
           expires_at: string
+          has_password: boolean
           is_active: boolean
           original_url: string
         }[]
@@ -250,6 +257,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      hash_link_password: { Args: { _password: string }; Returns: string }
       increment_link_click: {
         Args: { _short_code: string }
         Returns: undefined
@@ -272,6 +280,10 @@ export type Database = {
         Returns: undefined
       }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
+      verify_link_password: {
+        Args: { _password: string; _short_code: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin"
