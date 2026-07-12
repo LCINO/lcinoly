@@ -410,7 +410,7 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      {link && link !== "missing" && (
+      {link && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <DeviceBreakdownCard
             scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
