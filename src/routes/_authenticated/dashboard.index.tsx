@@ -50,6 +50,8 @@ type LinkRow = {
 function DashboardPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkRow[] | null>(null);
+  const [range, setRange] = useState<"7" | "14" | "30">("14");
+  const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -81,6 +83,68 @@ function DashboardPage() {
       active: links.filter((l) => l.is_active).length,
     };
   }, [links]);
+
+  // Top 5 links by click_count — shown as individual series in the chart.
+  const topLinks = useMemo(() => {
+    if (!links) return null;
+    return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
+  }, [links]);
+
+  // Time series: clicks per day for top links + total across all links.
+  useEffect(() => {
+    if (!links || !topLinks) return;
+    if (links.length === 0) {
+      setSeries([]);
+      return;
+    }
+    let cancelled = false;
+    setSeries(null);
+    const days = parseInt(range, 10);
+    const since = new Date();
+    since.setHours(0, 0, 0, 0);
+    since.setDate(since.getDate() - (days - 1));
+
+    (async () => {
+      const { data, error } = await supabase
+        .from("clicks")
+        .select("link_id, clicked_at")
+        .in("link_id", links.map((l) => l.id))
+        .gte("clicked_at", since.toISOString())
+        .limit(10000);
+      if (cancelled) return;
+      const topIds = new Set(topLinks.map((l) => l.id));
+      const rows: Array<Record<string, number | string>> = [];
+      const idx = new Map<string, number>();
+      for (let i = 0; i < days; i++) {
+        const d = new Date(since);
+        d.setDate(since.getDate() + i);
+        const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+        const row: Record<string, number | string> = { date: key, Total: 0 };
+        for (const l of topLinks) row[l.short_code] = 0;
+        idx.set(key, rows.length);
+        rows.push(row);
+      }
+      if (!error && data) {
+        for (const c of data) {
+          const d = new Date(c.clicked_at);
+          d.setHours(0, 0, 0, 0);
+          const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+          const i = idx.get(key);
+          if (i === undefined) continue;
+          const row = rows[i];
+          row.Total = (row.Total as number) + 1;
+          if (topIds.has(c.link_id)) {
+            const sc = topLinks.find((l) => l.id === c.link_id)?.short_code;
+            if (sc) row[sc] = (row[sc] as number) + 1;
+          }
+        }
+      }
+      setSeries(rows);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [links, topLinks, range]);
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
