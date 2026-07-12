@@ -350,6 +350,9 @@ function DashboardPage() {
   );
 }
 
+
+const SERIES_COLORS = ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
+
 const TONES: Record<string, string> = {
   primary: "bg-primary/10 text-primary",
   emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
