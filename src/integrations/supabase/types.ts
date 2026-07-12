@@ -180,6 +180,8 @@ export type Database = {
           id: string
           show_adult_warning: boolean
           show_cookie_consent: boolean
+          show_footer: boolean
+          show_header: boolean
           show_share_button: boolean
           show_verified_icon: boolean
           text_color: string | null
@@ -205,6 +207,8 @@ export type Database = {
           id?: string
           show_adult_warning?: boolean
           show_cookie_consent?: boolean
+          show_footer?: boolean
+          show_header?: boolean
           show_share_button?: boolean
           show_verified_icon?: boolean
           text_color?: string | null
@@ -230,6 +234,8 @@ export type Database = {
           id?: string
           show_adult_warning?: boolean
           show_cookie_consent?: boolean
+          show_footer?: boolean
+          show_header?: boolean
           show_share_button?: boolean
           show_verified_icon?: boolean
           text_color?: string | null
@@ -498,6 +504,8 @@ export type Database = {
           short_code: string
           show_adult_warning: boolean
           show_cookie_consent: boolean
+          show_footer: boolean
+          show_header: boolean
           show_share_button: boolean
           show_verified_icon: boolean
           text_color: string
