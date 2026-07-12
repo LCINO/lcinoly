@@ -1,14 +1,13 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Copy, Link2, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Link2, MousePointerClick, Plus, Power } from "lucide-react";
 import { toast } from "sonner";
-import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -24,79 +23,51 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: DashboardPage,
 });
 
-const urlSchema = z
-  .string()
-  .trim()
-  .min(1, "URL is required")
-  .max(2048, "URL is too long")
-  .regex(/^https?:\/\/.+/i, "URL must start with http:// or https://")
-  .refine((v) => {
-    try {
-      new URL(v);
-      return true;
-    } catch {
-      return false;
-    }
-  }, "Enter a valid URL");
-
-const aliasSchema = z
-  .string()
-  .trim()
-  .min(3, "Alias must be at least 3 characters")
-  .max(32, "Alias must be at most 32 characters")
-  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
-
-const ALPHABET =
-  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-function generateShortCode(length = 6): string {
-  let out = "";
-  const array = new Uint32Array(length);
-  crypto.getRandomValues(array);
-  for (let i = 0; i < length; i++) {
-    out += ALPHABET[array[i] % ALPHABET.length];
-  }
-  return out;
-}
-
 type LinkRow = {
   id: string;
   short_code: string;
   original_url: string;
+  is_active: boolean;
+  click_count: number;
   created_at: string;
 };
 
 function DashboardPage() {
   const { user } = useAuth();
-  const [url, setUrl] = useState("");
-  const [alias, setAlias] = useState("");
-  const [urlError, setUrlError] = useState<string | null>(null);
-  const [aliasError, setAliasError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
-  const [links, setLinks] = useState<LinkRow[]>([]);
-  const [loadingLinks, setLoadingLinks] = useState(true);
-
-  const fetchLinks = async () => {
-    if (!user) return;
-    const { data, error } = await supabase
-      .from("links")
-      .select("id, short_code, original_url, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(20);
-    if (error) {
-      toast.error("Failed to load your links");
-    } else {
-      setLinks(data ?? []);
-    }
-    setLoadingLinks(false);
-  };
+  const [links, setLinks] = useState<LinkRow[] | null>(null);
 
   useEffect(() => {
-    fetchLinks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, original_url, is_active, click_count, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) {
+        toast.error("Failed to load your links");
+        setLinks([]);
+      } else {
+        setLinks(data ?? []);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id]);
+
+  const summary = useMemo(() => {
+    if (!links) return null;
+    return {
+      total: links.length,
+      totalClicks: links.reduce((s, l) => s + l.click_count, 0),
+      active: links.filter((l) => l.is_active).length,
+    };
+  }, [links]);
+
+  const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
   const handleCopy = async (code: string) => {
     try {
@@ -107,210 +78,90 @@ function DashboardPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    setUrlError(null);
-    setAliasError(null);
-
-    const parsedUrl = urlSchema.safeParse(url);
-    if (!parsedUrl.success) {
-      setUrlError(parsedUrl.error.issues[0].message);
-      return;
-    }
-
-    let shortCode: string;
-    const isCustom = alias.trim().length > 0;
-
-    if (isCustom) {
-      const parsedAlias = aliasSchema.safeParse(alias);
-      if (!parsedAlias.success) {
-        setAliasError(parsedAlias.error.issues[0].message);
-        return;
-      }
-      shortCode = parsedAlias.data;
-
-      const { data: existing, error: checkErr } = await supabase
-        .from("links")
-        .select("id")
-        .eq("short_code", shortCode)
-        .maybeSingle();
-      if (checkErr) {
-        toast.error("Could not verify alias availability");
-        return;
-      }
-      if (existing) {
-        setAliasError("This alias is already in use, please choose another.");
-        return;
-      }
-    } else {
-      // Retry a few times in the (very unlikely) case of a random collision
-      let attempts = 0;
-      let candidate = generateShortCode();
-      while (attempts < 5) {
-        const { data: existing } = await supabase
-          .from("links")
-          .select("id")
-          .eq("short_code", candidate)
-          .maybeSingle();
-        if (!existing) break;
-        candidate = generateShortCode();
-        attempts++;
-      }
-      shortCode = candidate;
-    }
-
-    setSubmitting(true);
-    const { data, error } = await supabase
-      .from("links")
-      .insert({
-        user_id: user.id,
-        original_url: parsedUrl.data,
-        short_code: shortCode,
-        custom_alias: isCustom,
-        is_active: true,
-        click_count: 0,
-      })
-      .select("id, short_code, original_url, created_at")
-      .single();
-    setSubmitting(false);
-
-    if (error || !data) {
-      if (error?.code === "23505") {
-        setAliasError("This alias is already in use, please choose another.");
-      } else {
-        toast.error(error?.message ?? "Failed to create short link");
-      }
-      return;
-    }
-
-    setLastCreated(data);
-    setUrl("");
-    setAlias("");
-    toast.success("Short link created");
-    setLinks((prev) => [data, ...prev]);
-  };
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
-      <Card className="rounded-xl border-border/60 shadow-sm">
-        <CardHeader>
-          <CardTitle>Create a short link</CardTitle>
-          <CardDescription>
-            Paste a long URL and optionally pick a custom alias.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="long-url">Long URL</Label>
-              <Input
-                id="long-url"
-                type="url"
-                placeholder="https://example.com/very/long/path"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                aria-invalid={!!urlError}
-              />
-              {urlError && (
-                <p className="text-sm text-destructive">{urlError}</p>
-              )}
-            </div>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            An overview of your short links and recent activity.
+          </p>
+        </div>
+        <Button asChild size="lg" className="h-11 shadow-sm">
+          <RouterLink to="/dashboard/create">
+            <Plus className="mr-2 h-4 w-4" />
+            New Link
+          </RouterLink>
+        </Button>
+      </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="alias">Custom alias (optional)</Label>
-              <Input
-                id="alias"
-                type="text"
-                placeholder="my-link"
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                aria-invalid={!!aliasError}
-              />
-              {aliasError && (
-                <p className="text-sm text-destructive">{aliasError}</p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Leave blank to auto-generate. Letters, numbers, hyphens only.
-              </p>
-            </div>
-
-            <Button type="submit" disabled={submitting}>
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating…
-                </>
-              ) : (
-                "Create Short Link"
-              )}
-            </Button>
-          </form>
-
-          {lastCreated && (
-            <div className="mt-6 rounded-md border bg-muted/40 p-4">
-              <p className="text-sm text-muted-foreground">Your short link</p>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <a
-                  href={buildShortUrl(lastCreated.short_code)}
-                  className="truncate font-medium text-primary hover:underline"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {buildShortUrl(lastCreated.short_code)}
-                </a>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopy(lastCreated.short_code)}
-                >
-                  <Copy className="mr-2 h-4 w-4" />
-                  Copy
-                </Button>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <SummaryCard
+          label="Total Links"
+          value={summary?.total}
+          icon={Link2}
+          tone="primary"
+        />
+        <SummaryCard
+          label="Total Clicks"
+          value={summary?.totalClicks}
+          icon={MousePointerClick}
+          tone="emerald"
+        />
+        <SummaryCard
+          label="Active Links"
+          value={summary?.active}
+          icon={Power}
+          tone="violet"
+        />
+      </div>
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
-            <CardTitle>Your links</CardTitle>
-            <CardDescription>Most recently created.</CardDescription>
+            <CardTitle className="text-lg">Recent links</CardTitle>
+            <CardDescription>Your most recently created short links.</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <RouterLink to="/dashboard/analytics">Analytics</RouterLink>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <RouterLink to="/dashboard/links">Manage all</RouterLink>
-            </Button>
-          </div>
+          <Button asChild variant="outline" size="sm">
+            <RouterLink to="/dashboard/links">Manage all</RouterLink>
+          </Button>
         </CardHeader>
         <CardContent>
-          {loadingLinks ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading…
+          {recent === null ? (
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-14 w-full rounded-lg" />
+              ))}
             </div>
-          ) : links.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No links yet. Create your first one above.
-            </p>
+          ) : recent.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/30 py-12 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <Link2 className="h-6 w-6 text-primary" />
+              </div>
+              <p className="font-medium">No links yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create your first short link to get started.
+              </p>
+              <Button asChild size="sm" className="mt-4">
+                <RouterLink to="/dashboard/create">
+                  <Plus className="mr-2 h-4 w-4" />
+                  New Link
+                </RouterLink>
+              </Button>
+            </div>
           ) : (
-            <ul className="divide-y">
-              {links.map((l) => (
+            <ul className="divide-y divide-border/60">
+              {recent.map((l) => (
                 <li
                   key={l.id}
-                  className="flex items-center justify-between gap-3 py-3"
+                  className="flex items-center justify-between gap-3 py-3.5"
                 >
                   <div className="min-w-0 flex-1">
                     <a
                       href={buildShortUrl(l.short_code)}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-1 font-medium text-primary hover:underline"
+                      className="flex items-center gap-1.5 font-medium text-primary hover:underline"
                     >
                       <Link2 className="h-3.5 w-3.5" />
                       {buildShortUrl(l.short_code)}
@@ -319,14 +170,19 @@ function DashboardPage() {
                       {l.original_url}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => handleCopy(l.short_code)}
-                    aria-label="Copy short link"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <span className="hidden text-xs tabular-nums text-muted-foreground sm:inline">
+                      {l.click_count} clicks
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleCopy(l.short_code)}
+                      aria-label="Copy short link"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -334,5 +190,48 @@ function DashboardPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+const TONES: Record<string, string> = {
+  primary: "bg-primary/10 text-primary",
+  emerald: "bg-emerald-500/10 text-emerald-600",
+  violet: "bg-violet-500/10 text-violet-600",
+};
+
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone = "primary",
+}: {
+  label: string;
+  value: number | undefined;
+  icon: React.ComponentType<{ className?: string }>;
+  tone?: keyof typeof TONES;
+}) {
+  return (
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardContent className="p-6">
+        <div
+          className={cn(
+            "mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl",
+            TONES[tone],
+          )}
+        >
+          <Icon className="h-5 w-5" />
+        </div>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {label}
+        </p>
+        {value === undefined ? (
+          <Skeleton className="mt-2 h-8 w-20" />
+        ) : (
+          <div className="mt-1 text-3xl font-semibold tabular-nums">
+            {value.toLocaleString()}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
