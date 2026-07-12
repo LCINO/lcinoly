@@ -116,6 +116,11 @@ function CreateLinkPage() {
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [safetyError, setSafetyError] = useState<string | null>(null);
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [backupUrl1, setBackupUrl1] = useState("");
+  const [backupUrl2, setBackupUrl2] = useState("");
+  const [backup1Error, setBackup1Error] = useState<string | null>(null);
+  const [backup2Error, setBackup2Error] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
