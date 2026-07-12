@@ -1725,3 +1725,195 @@ function MapAddressDialog({
     </Dialog>
   );
 }
+
+const EMBED_HTML_MAX = 20000;
+const DONATION_BUTTON_LABEL_MAX = 80;
+
+function EmbedCodeDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const initial = (block?.config as EmbedCodeConfig | undefined) ?? undefined;
+  const [html, setHtml] = useState(initial?.html ?? "");
+  const [heightStr, setHeightStr] = useState(
+    typeof initial?.height === "number" ? String(initial.height) : String(EMBED_DEFAULT_HEIGHT),
+  );
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = html.trim();
+    if (!trimmed) return;
+    const parsed = parseInt(heightStr, 10);
+    const height = Number.isFinite(parsed)
+      ? Math.max(EMBED_MIN_HEIGHT, Math.min(EMBED_MAX_HEIGHT, parsed))
+      : EMBED_DEFAULT_HEIGHT;
+    const cfg: EmbedCodeConfig = { html: trimmed, height };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: "embed_code", config: cfg, display_order: 0 });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit embed code" : "Add embed code"}</DialogTitle>
+          <DialogDescription>
+            Paste any embed code (iframe, script widget, etc.). This will render in an isolated sandbox for security.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="ec-html">Embed code</Label>
+            <Textarea
+              id="ec-html"
+              value={html}
+              onChange={(e) => setHtml(e.target.value.slice(0, EMBED_HTML_MAX))}
+              placeholder={`<iframe src="https://www.youtube.com/embed/..." ...></iframe>`}
+              rows={8}
+              className="font-mono text-xs"
+              maxLength={EMBED_HTML_MAX}
+              autoFocus
+            />
+            <p className="text-xs text-muted-foreground">
+              {html.length}/{EMBED_HTML_MAX} · Only paste embed code from sources you trust.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ec-height">Height (px, optional)</Label>
+            <Input
+              id="ec-height"
+              type="number"
+              inputMode="numeric"
+              min={EMBED_MIN_HEIGHT}
+              max={EMBED_MAX_HEIGHT}
+              value={heightStr}
+              onChange={(e) => setHeightStr(e.target.value)}
+              placeholder={String(EMBED_DEFAULT_HEIGHT)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Between {EMBED_MIN_HEIGHT} and {EMBED_MAX_HEIGHT} pixels. Default {EMBED_DEFAULT_HEIGHT}.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!html.trim()}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DonationDialog({
+  open,
+  kind,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  kind: "kofi_donation" | "paypal_donation";
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const isKofi = kind === "kofi_donation";
+  const initial = block?.config as KofiDonationConfig | PaypalDonationConfig | undefined;
+  const initialHandle = initial
+    ? isKofi
+      ? (initial as KofiDonationConfig).kofi_username
+      : (initial as PaypalDonationConfig).paypal_username
+    : "";
+  const [handle, setHandle] = useState(initialHandle ?? "");
+  const [label, setLabel] = useState(initial?.button_label ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const cleaned = normalizeDonationHandle(handle);
+  const preview = isKofi
+    ? `https://ko-fi.com/${cleaned || "username"}`
+    : `https://paypal.me/${cleaned || "username"}`;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!isValidDonationHandle(cleaned)) {
+      setError("Enter a valid username (letters, numbers, dashes, dots or underscores).");
+      return;
+    }
+    const trimmedLabel = label.trim().slice(0, DONATION_BUTTON_LABEL_MAX);
+    const cfg: KofiDonationConfig | PaypalDonationConfig = isKofi
+      ? { kofi_username: cleaned, button_label: trimmedLabel || null }
+      : { paypal_username: cleaned, button_label: trimmedLabel || null };
+    if (editing && block) {
+      onSubmit({ ...block, config: cfg });
+      return;
+    }
+    onSubmit({ id: tempId(), type: kind, config: cfg, display_order: 0 });
+  }
+
+  const helperText = isKofi
+    ? "Your Ko-fi page URL is ko-fi.com/[username]"
+    : "Your link will be paypal.me/[username]";
+  const inputLabel = isKofi ? "Ko-fi username" : "PayPal.me username";
+  const defaultLabel = isKofi ? KOFI_DEFAULT_LABEL : PAYPAL_DEFAULT_LABEL;
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {editing ? `Edit ${isKofi ? "Ko-fi" : "PayPal"} donation` : `Add ${isKofi ? "Ko-fi" : "PayPal"} donation`}
+          </DialogTitle>
+          <DialogDescription>{helperText}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="dn-handle">{inputLabel}</Label>
+            <Input
+              id="dn-handle"
+              value={handle}
+              onChange={(e) => setHandle(e.target.value.slice(0, 80))}
+              placeholder="yourname"
+              autoFocus
+            />
+            <p className="text-xs text-muted-foreground break-all">
+              Link: <span className="font-medium text-foreground">{preview}</span>
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="dn-label">Button label (optional)</Label>
+            <Input
+              id="dn-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value.slice(0, DONATION_BUTTON_LABEL_MAX))}
+              placeholder={defaultLabel}
+              maxLength={DONATION_BUTTON_LABEL_MAX}
+            />
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!cleaned}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
