@@ -304,16 +304,15 @@ function CreateLinkPage() {
       }
       shortCode = parsedAlias.value;
 
-      const { data: existing, error: checkErr } = await supabase
-        .from("links")
-        .select("id")
-        .eq("short_code", shortCode)
-        .maybeSingle();
+      const { data: available, error: checkErr } = await supabase.rpc(
+        "is_short_code_available",
+        { _code: shortCode },
+      );
       if (checkErr) {
         toast.error("Could not verify alias availability");
         return;
       }
-      if (existing) {
+      if (available === false) {
         setAliasError("This alias is already in use, please choose another.");
         return;
       }
@@ -321,12 +320,10 @@ function CreateLinkPage() {
       let attempts = 0;
       let candidate = generateShortCode();
       while (attempts < 5) {
-        const { data: existing } = await supabase
-          .from("links")
-          .select("id")
-          .eq("short_code", candidate)
-          .maybeSingle();
-        if (!existing) break;
+        const { data: ok } = await supabase.rpc("is_short_code_available", {
+          _code: candidate,
+        });
+        if (ok !== false) break;
         candidate = generateShortCode();
         attempts++;
       }
