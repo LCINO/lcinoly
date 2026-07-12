@@ -1,0 +1,538 @@
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Copy,
+  Inbox,
+  Loader2,
+  Pencil,
+  Search,
+  ToggleLeft,
+  ToggleRight,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { buildShortUrl } from "@/config/app";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+export const Route = createFileRoute("/_authenticated/dashboard/links")({
+  head: () => ({
+    meta: [{ title: "Manage Links — Lcinoly" }],
+  }),
+  component: LinksPage,
+});
+
+type LinkRow = {
+  id: string;
+  short_code: string;
+  original_url: string;
+  title: string | null;
+  is_active: boolean;
+  click_count: number;
+  created_at: string;
+};
+
+const urlSchema = z
+  .string()
+  .trim()
+  .min(1, "URL is required")
+  .max(2048, "URL is too long")
+  .regex(/^https?:\/\/.+/i, "URL must start with http:// or https://")
+  .refine((v) => {
+    try {
+      new URL(v);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Enter a valid URL");
+
+const shortCodeSchema = z
+  .string()
+  .trim()
+  .min(3, "Must be at least 3 characters")
+  .max(32, "Must be at most 32 characters")
+  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
+
+const titleSchema = z.string().trim().max(200, "Title is too long");
+
+function formatDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function LinksPage() {
+  const { user } = useAuth();
+  const [links, setLinks] = useState<LinkRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "disabled">("all");
+
+  const [editing, setEditing] = useState<LinkRow | null>(null);
+  const [deleting, setDeleting] = useState<LinkRow | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) toast.error("Failed to load links");
+      else setLinks(data ?? []);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return links.filter((l) => {
+      if (statusFilter === "active" && !l.is_active) return false;
+      if (statusFilter === "disabled" && l.is_active) return false;
+      if (!q) return true;
+      return (
+        l.short_code.toLowerCase().includes(q) ||
+        l.original_url.toLowerCase().includes(q) ||
+        (l.title ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [links, search, statusFilter]);
+
+  const handleCopy = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(buildShortUrl(code));
+      toast.success("Copied to clipboard");
+    } catch {
+      toast.error("Failed to copy");
+    }
+  };
+
+  const handleToggle = async (row: LinkRow) => {
+    const next = !row.is_active;
+    setLinks((prev) => prev.map((l) => (l.id === row.id ? { ...l, is_active: next } : l)));
+    const { error } = await supabase
+      .from("links")
+      .update({ is_active: next, updated_at: new Date().toISOString() })
+      .eq("id", row.id);
+    if (error) {
+      setLinks((prev) => prev.map((l) => (l.id === row.id ? { ...l, is_active: !next } : l)));
+      toast.error("Failed to update status");
+    } else {
+      toast.success(next ? "Link enabled" : "Link disabled");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleting) return;
+    const id = deleting.id;
+    const { error } = await supabase.from("links").delete().eq("id", id);
+    if (error) {
+      toast.error("Failed to delete link");
+    } else {
+      setLinks((prev) => prev.filter((l) => l.id !== id));
+      toast.success("Link deleted");
+    }
+    setDeleting(null);
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Your Links</h1>
+          <p className="text-sm text-muted-foreground">Manage all your short links.</p>
+        </div>
+        <Button asChild variant="outline">
+          <RouterLink to="/dashboard">Create new</RouterLink>
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search by short code, URL, or title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
+          <SelectTrigger className="sm:w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="disabled">Disabled</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Short link</TableHead>
+              <TableHead>Original URL</TableHead>
+              <TableHead>Title</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Clicks</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  {Array.from({ length: 7 }).map((__, j) => (
+                    <TableCell key={j}>
+                      <Skeleton className="h-4 w-full" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="py-16">
+                  <div className="flex flex-col items-center justify-center text-center">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                      <Inbox className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    {links.length === 0 ? (
+                      <>
+                        <p className="font-medium">You haven't created any links yet</p>
+                        <Button asChild size="sm" className="mt-4">
+                          <RouterLink to="/dashboard">Create your first link</RouterLink>
+                        </Button>
+                      </>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No links match your filters</p>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((l) => {
+                const shortUrl = buildShortUrl(l.short_code);
+                return (
+                  <TableRow key={l.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <a
+                          href={shortUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {shortUrl}
+                        </a>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          onClick={() => handleCopy(l.short_code)}
+                          aria-label="Copy short link"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-[240px]">
+                      <span title={l.original_url} className="block truncate text-sm text-muted-foreground">
+                        {l.original_url}
+                      </span>
+                    </TableCell>
+                    <TableCell className="max-w-[160px]">
+                      <span className="block truncate text-sm">{l.title?.trim() ? l.title : "—"}</span>
+                    </TableCell>
+                    <TableCell>
+                      {l.is_active ? (
+                        <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+                          Active
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">Disabled</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{l.click_count}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {formatDate(l.created_at)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          onClick={() => setEditing(l)}
+                          aria-label="Edit link"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          onClick={() => handleToggle(l)}
+                          aria-label={l.is_active ? "Disable link" : "Enable link"}
+                        >
+                          {l.is_active ? (
+                            <ToggleRight className="h-4 w-4 text-green-600" />
+                          ) : (
+                            <ToggleLeft className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => setDeleting(l)}
+                          aria-label="Delete link"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <EditDialog
+        row={editing}
+        onClose={() => setEditing(null)}
+        onSaved={(updated) => {
+          setLinks((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)));
+          setEditing(null);
+        }}
+      />
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this link?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this link? This action cannot be undone and the short link will stop working immediately.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function EditDialog({
+  row,
+  onClose,
+  onSaved,
+}: {
+  row: LinkRow | null;
+  onClose: () => void;
+  onSaved: (row: LinkRow) => void;
+}) {
+  const [originalUrl, setOriginalUrl] = useState("");
+  const [title, setTitle] = useState("");
+  const [shortCode, setShortCode] = useState("");
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string }>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (row) {
+      setOriginalUrl(row.original_url);
+      setTitle(row.title ?? "");
+      setShortCode(row.short_code);
+      setErrors({});
+    }
+  }, [row]);
+
+  if (!row) return null;
+
+  const handleSave = async () => {
+    const next: typeof errors = {};
+    const parsedUrl = urlSchema.safeParse(originalUrl);
+    if (!parsedUrl.success) next.url = parsedUrl.error.issues[0].message;
+    const parsedTitle = titleSchema.safeParse(title);
+    if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
+    const parsedCode = shortCodeSchema.safeParse(shortCode);
+    if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
+    if (Object.keys(next).length > 0 || !parsedUrl.success || !parsedTitle.success || !parsedCode.success) {
+      setErrors(next);
+      return;
+    }
+
+    setSaving(true);
+
+    // Uniqueness check when short_code changed
+    if (parsedCode.data !== row.short_code) {
+      const { data: existing, error: checkErr } = await supabase
+        .from("links")
+        .select("id")
+        .eq("short_code", parsedCode.data)
+        .neq("id", row.id)
+        .maybeSingle();
+      if (checkErr) {
+        setSaving(false);
+        toast.error("Could not verify alias availability");
+        return;
+      }
+      if (existing) {
+        setSaving(false);
+        setErrors({ code: "This alias is already in use, please choose another." });
+        return;
+      }
+    }
+
+    const updated_at = new Date().toISOString();
+    const { data, error } = await supabase
+      .from("links")
+      .update({
+        original_url: parsedUrl.data,
+        title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
+        short_code: parsedCode.data,
+        custom_alias: parsedCode.data !== row.short_code ? true : undefined,
+        updated_at,
+      })
+      .eq("id", row.id)
+      .select("id, short_code, original_url, title, is_active, click_count, created_at")
+      .single();
+    setSaving(false);
+
+    if (error || !data) {
+      if (error?.code === "23505") {
+        setErrors({ code: "This alias is already in use, please choose another." });
+      } else {
+        toast.error(error?.message ?? "Failed to save changes");
+      }
+      return;
+    }
+
+    toast.success("Link updated");
+    onSaved(data as LinkRow);
+  };
+
+  return (
+    <Dialog open={!!row} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit link</DialogTitle>
+          <DialogDescription>Update your short link details.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="edit-url">Original URL</Label>
+            <Input
+              id="edit-url"
+              type="url"
+              value={originalUrl}
+              onChange={(e) => setOriginalUrl(e.target.value)}
+              aria-invalid={!!errors.url}
+            />
+            {errors.url && <p className="text-sm text-destructive">{errors.url}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-title">Title (optional)</Label>
+            <Input
+              id="edit-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              aria-invalid={!!errors.title}
+            />
+            {errors.title && <p className="text-sm text-destructive">{errors.title}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-code">Short code</Label>
+            <Input
+              id="edit-code"
+              value={shortCode}
+              onChange={(e) => setShortCode(e.target.value)}
+              aria-invalid={!!errors.code}
+            />
+            {errors.code && <p className="text-sm text-destructive">{errors.code}</p>}
+            <p className="text-xs text-muted-foreground">Letters, numbers, and hyphens only.</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving…
+              </>
+            ) : (
+              "Save Changes"
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

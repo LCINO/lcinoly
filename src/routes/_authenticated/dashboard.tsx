@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Copy, Link2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -274,9 +274,14 @@ function DashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Your links</CardTitle>
-          <CardDescription>Most recently created.</CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle>Your links</CardTitle>
+            <CardDescription>Most recently created.</CardDescription>
+          </div>
+          <Button asChild variant="outline" size="sm">
+            <RouterLink to="/dashboard/links">Manage all</RouterLink>
+          </Button>
         </CardHeader>
         <CardContent>
           {loadingLinks ? (
