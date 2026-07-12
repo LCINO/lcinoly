@@ -139,6 +139,17 @@ function LinksPage() {
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+
+  const reloadLinks = async () => {
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("links")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (!error) setLinks(data ?? []);
+  };
 
   useEffect(() => {
     if (!user) return;
