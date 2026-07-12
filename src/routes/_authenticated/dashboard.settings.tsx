@@ -200,6 +200,10 @@ function SettingsPage() {
         </CardContent>
       </Card>
 
+      <BioPageCard />
+
+
+
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-2">
