@@ -825,6 +825,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("email_capture"); }}
                   >
                     <Mail className="mr-2 h-4 w-4" /> Email Capture
+                  </DropdownMenuItem>
+
 
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
