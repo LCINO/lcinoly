@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, ChevronLeft, ChevronRight, Coffee, ExternalLink, HandCoins, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, Coffee, ExternalLink, HandCoins, Loader2, Mail, Rss, Share2, Youtube } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Carousel,
   CarouselContent,
@@ -19,11 +21,16 @@ import {
   type EmbedCodeConfig,
   type KofiDonationConfig,
   type PaypalDonationConfig,
+  type EmailCaptureConfig,
+  type RssFeedConfig,
+  type YoutubeVideosConfig,
   EMBED_DEFAULT_HEIGHT,
   EMBED_MIN_HEIGHT,
   EMBED_MAX_HEIGHT,
   KOFI_DEFAULT_LABEL,
   PAYPAL_DEFAULT_LABEL,
+  EMAIL_CAPTURE_DEFAULT_HEADING,
+  EMAIL_CAPTURE_DEFAULT_BUTTON,
   embedSrcFor,
   embedAspectClass,
   linkButtonLabel,
