@@ -100,6 +100,7 @@ export type Database = {
       rate_limit_logs: {
         Row: {
           action_type: string
+          blocked: boolean
           created_at: string
           id: string
           ip_hash: string | null
@@ -107,6 +108,7 @@ export type Database = {
         }
         Insert: {
           action_type: string
+          blocked?: boolean
           created_at?: string
           id?: string
           ip_hash?: string | null
@@ -114,6 +116,7 @@ export type Database = {
         }
         Update: {
           action_type?: string
+          blocked?: boolean
           created_at?: string
           id?: string
           ip_hash?: string | null
@@ -171,6 +174,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_rate_limit_usage: {
+        Args: { _bucket_seconds: number; _lookback_seconds: number }
+        Returns: {
+          action_type: string
+          allowed_count: number
+          blocked_count: number
+          bucket_start: string
+        }[]
+      }
       check_rate_limit: {
         Args: {
           _action_type: string
@@ -187,6 +199,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      get_create_rate_retry_seconds: {
+        Args: { _action_type: string; _window_seconds: number }
+        Returns: number
+      }
       get_link_for_redirect: {
         Args: { p_short_code: string }
         Returns: {
@@ -195,6 +211,11 @@ export type Database = {
           original_url: string
         }[]
       }
+      get_redirect_rate_retry_seconds: {
+        Args: { _ip_hash: string; _window_seconds: number }
+        Returns: number
+      }
+      grant_admin_by_email: { Args: { _email: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -206,6 +227,14 @@ export type Database = {
         Args: { _short_code: string }
         Returns: undefined
       }
+      list_admin_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          user_id: string
+        }[]
+      }
       log_click: {
         Args: {
           _ip_hash?: string
@@ -215,6 +244,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin"
