@@ -40,11 +40,11 @@ function ShortCodeRedirect() {
       try {
         const { error: logError } = await supabase.rpc("log_click", {
           _short_code: shortCode,
-          _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+          _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
           _referrer:
             typeof document !== "undefined" && document.referrer
               ? document.referrer
-              : null,
+              : undefined,
         });
         if (logError) {
           console.error("[shortCode] log_click RPC failed:", logError);
