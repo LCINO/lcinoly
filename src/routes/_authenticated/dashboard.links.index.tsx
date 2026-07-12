@@ -108,12 +108,7 @@ const urlSchema = z
     }
   }, "Enter a valid URL");
 
-const shortCodeSchema = z
-  .string()
-  .trim()
-  .min(3, "Must be at least 3 characters")
-  .max(32, "Must be at most 32 characters")
-  .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers, and hyphens allowed");
+// Alias validation lives in @/lib/short-code (validateAlias).
 
 const titleSchema = z.string().trim().max(200, "Title is too long");
 
