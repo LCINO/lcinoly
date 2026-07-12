@@ -88,8 +88,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Lcinoly — URL Shortener SaaS" },
       { name: "twitter:description", content: "Shorten, share, and track your links with analytics." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f18dad5b-1360-41a2-89a3-61b0d54839fa" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f18dad5b-1360-41a2-89a3-61b0d54839fa" },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/44ad099c-4689-4a67-8fac-2503e2930cbf/id-preview-119098ae--b69dc170-102c-4670-a051-0b8e6c2b9fe1.lovable.app-1783820415752.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/44ad099c-4689-4a67-8fac-2503e2930cbf/id-preview-119098ae--b69dc170-102c-4670-a051-0b8e6c2b9fe1.lovable.app-1783820415752.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
