@@ -582,6 +582,64 @@ function CreateLinkPage() {
               </p>
             </div>
 
+            <div className="rounded-lg border border-border/60">
+              <button
+                type="button"
+                onClick={() => setBackupsOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                aria-expanded={backupsOpen}
+              >
+                <span className="flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">Add backup URLs (optional)</span>
+                  {(backupUrl1.trim() || backupUrl2.trim()) && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      {[backupUrl1, backupUrl2].filter((v) => v.trim().length > 0).length} set
+                    </span>
+                  )}
+                </span>
+                {backupsOpen ? (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                )}
+              </button>
+              {backupsOpen && (
+                <div className="space-y-4 border-t border-border/60 px-4 py-4">
+                  <p className="text-xs text-muted-foreground">
+                    If the primary URL becomes unreachable, visitors will be redirected to the first working backup URL instead.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="backup-url-1">Backup URL 1</Label>
+                    <Input
+                      id="backup-url-1"
+                      type="url"
+                      placeholder="https://example.com/mirror"
+                      value={backupUrl1}
+                      onChange={(e) => setBackupUrl1(e.target.value)}
+                      aria-invalid={!!backup1Error}
+                      className="h-11 rounded-lg"
+                    />
+                    {backup1Error && <p className="text-sm text-destructive">{backup1Error}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="backup-url-2">Backup URL 2</Label>
+                    <Input
+                      id="backup-url-2"
+                      type="url"
+                      placeholder="https://example.com/mirror-2"
+                      value={backupUrl2}
+                      onChange={(e) => setBackupUrl2(e.target.value)}
+                      aria-invalid={!!backup2Error}
+                      className="h-11 rounded-lg"
+                    />
+                    {backup2Error && <p className="text-sm text-destructive">{backup2Error}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
+
             <div className="space-y-2 rounded-lg border border-border/60 p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
