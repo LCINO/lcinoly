@@ -44,6 +44,7 @@ const urlSchema = z
   }, "Enter a valid URL");
 
 import { validateAlias } from "@/lib/short-code";
+import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 
 const ALPHABET =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
