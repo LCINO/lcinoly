@@ -356,6 +356,15 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       // (used only if not grouped) still renders a single icon.
       return <SocialRow items={[block]} />;
     }
+    if (block.type === "email_capture") {
+      return <EmailCaptureView block={block} />;
+    }
+    if (block.type === "rss_feed") {
+      return <RssFeedView block={block} />;
+    }
+    if (block.type === "youtube_videos") {
+      return <YoutubeVideosView block={block} />;
+    }
     if (block.type === "embed_code") {
       const cfg = block.config as EmbedCodeConfig;
       const html = (cfg.html ?? "").trim();
