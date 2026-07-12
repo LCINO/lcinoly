@@ -1,0 +1,32 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  production-build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Runs the production build. If Vite / TanStack Start fails, the full
+      # stderr + stdout is streamed to the job log and the step exits non-zero,
+      # which fails the workflow. `set -o pipefail` ensures the exit status of
+      # `bun run build` (not `tee`) determines success.
+      - name: Production build (vite build)
+        shell: bash
+        run: |
+          set -o pipefail
+          bun run build 2>&1 | tee build.log
