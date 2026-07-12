@@ -793,6 +793,22 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
     return out;
   }
 
+  function wrapBlock(id: string, node: React.ReactNode, extraClass = ""): React.ReactNode {
+    const ring =
+      highlightedBlockId === id
+        ? "ring-2 ring-primary ring-offset-2 ring-offset-transparent"
+        : "";
+    return (
+      <div
+        key={id}
+        data-block-id={id}
+        className={`rounded-2xl transition-shadow ${ring} ${extraClass}`.trim()}
+      >
+        {node}
+      </div>
+    );
+  }
+
   function BlockStream({
     variant,
     gridFor,
@@ -809,9 +825,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         if (cluster.length === 0) return;
         out.push(
           <div key={`grid-${out.length}`} className="grid grid-cols-2 gap-3">
-            {cluster.map((b) => (
-              <BlockView key={b.id} block={b} variant="grid" />
-            ))}
+            {cluster.map((b) =>
+              wrapBlock(b.id, <BlockView block={b} variant="grid" />),
+            )}
           </div>,
         );
         cluster = [];
@@ -819,7 +835,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       let socialBucket: BioBlock[] = [];
       const flushSocial = () => {
         if (socialBucket.length === 0) return;
-        out.push(<SocialRow key={`socials-${socialBucket[0].id}`} items={socialBucket} />);
+        out.push(
+          wrapBlock(socialBucket[0].id, <SocialRow items={socialBucket} />),
+        );
         socialBucket = [];
       };
       for (const b of gridFor) {
@@ -832,11 +850,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         } else {
           flush();
           flushSocial();
-          out.push(
-            <div key={b.id}>
-              <BlockView block={b} variant="grid" />
-            </div>,
-          );
+          out.push(wrapBlock(b.id, <BlockView block={b} variant="grid" />));
         }
       }
       flush();
@@ -854,7 +868,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           linkIndex = 0;
           nodes.push(
             <div key={it.key} className="mt-4">
-              <SocialRow items={it.items} />
+              {wrapBlock(it.items[0].id, <SocialRow items={it.items} />)}
             </div>,
           );
           continue;
@@ -867,7 +881,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
               key={b.id}
               style={{ marginTop: overlap, zIndex: 1000 - linkIndex, position: "relative" }}
             >
-              <BlockView block={b} variant="stack" />
+              {wrapBlock(b.id, <BlockView block={b} variant="stack" />)}
             </div>,
           );
           linkIndex++;
@@ -875,7 +889,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           linkIndex = 0;
           nodes.push(
             <div key={b.id} className="mt-4">
-              <BlockView block={b} variant="stack" />
+              {wrapBlock(b.id, <BlockView block={b} variant="stack" />)}
             </div>,
           );
         }
@@ -888,11 +902,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       return (
         <div className="space-y-4">
           {items.map((it) =>
-            it.kind === "socials" ? (
-              <SocialRow key={it.key} items={it.items} />
-            ) : (
-              <BlockView key={it.block.id} block={it.block} variant="minimal-text" />
-            ),
+            it.kind === "socials"
+              ? wrapBlock(it.items[0].id, <SocialRow items={it.items} />)
+              : wrapBlock(it.block.id, <BlockView block={it.block} variant="minimal-text" />),
           )}
         </div>
       );
@@ -903,14 +915,13 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
     return (
       <div className="space-y-3">
         {items.map((it) =>
-          it.kind === "socials" ? (
-            <SocialRow key={it.key} items={it.items} />
-          ) : (
-            <BlockView key={it.block.id} block={it.block} variant="button" />
-          ),
+          it.kind === "socials"
+            ? wrapBlock(it.items[0].id, <SocialRow items={it.items} />)
+            : wrapBlock(it.block.id, <BlockView block={it.block} variant="button" />),
         )}
       </div>
     );
+
   }
 
 
