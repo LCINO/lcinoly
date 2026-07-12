@@ -17,7 +17,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useProfile } from "@/hooks/use-profile";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,7 +124,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const isAdmin = useIsAdmin();
-  const initial = user?.email?.charAt(0).toUpperCase() ?? "U";
+  const { data: profile } = useProfile();
+  const displayName = profile?.display_name?.trim() || user?.email || "User";
+  const avatarUrl = profile?.avatar_url || undefined;
+  const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
 
   const handleSignOut = async () => {
     await signOut();
@@ -242,13 +246,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="relative border-t border-white/5 p-3">
         <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/5">
           <Avatar className="h-9 w-9 ring-2 ring-white/10">
+            <AvatarImage src={avatarUrl} alt={displayName} />
             <AvatarFallback className="bg-gradient-to-br from-primary to-primary-glow text-white text-sm font-semibold">
               {initial}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">{user?.email ?? "User"}</p>
-            <p className="text-[11px] text-white/40">Free plan</p>
+            <p className="truncate text-sm font-medium text-white">{displayName}</p>
+            <p className="truncate text-[11px] text-white/40">{profile?.display_name ? user?.email : "Free plan"}</p>
           </div>
           <Button
             size="icon"
@@ -270,7 +275,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const initial = user?.email?.charAt(0).toUpperCase() ?? "U";
+  const { data: profile } = useProfile();
+  const avatarUrl = profile?.avatar_url || undefined;
+  const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
 
   const handleSignOut = async () => {
     await signOut();
@@ -334,6 +341,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-label="Account"
                 >
                   <Avatar className="h-9 w-9">
+                    <AvatarImage src={avatarUrl} alt={profile?.display_name ?? user?.email ?? "Account"} />
                     <AvatarFallback className="bg-gradient-to-br from-primary to-primary-glow text-white text-sm font-semibold">
                       {initial}
                     </AvatarFallback>
