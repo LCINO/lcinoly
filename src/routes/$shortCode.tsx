@@ -38,7 +38,7 @@ function ShortCodeRedirect() {
       supabase.rpc("increment_link_click", { _short_code: shortCode });
 
       // Full page navigation to an external URL.
-      window.location.replace(data.original_url);
+      window.location.replace(row.original_url);
     }
 
     run();
