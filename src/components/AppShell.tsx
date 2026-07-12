@@ -6,7 +6,6 @@ import {
   Link2,
   LogOut,
   Menu,
-  PlusCircle,
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
