@@ -14,34 +14,133 @@ export type Database = {
   }
   public: {
     Tables: {
-      bio_links: {
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value_int: number | null
+          value_text: string | null
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value_int?: number | null
+          value_text?: string | null
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value_int?: number | null
+          value_text?: string | null
+        }
+        Relationships: []
+      }
+      bio_folders: {
         Row: {
           created_at: string
-          display_order: number
           id: string
-          link_id: string
+          name: string
           user_id: string
         }
         Insert: {
           created_at?: string
-          display_order?: number
           id?: string
-          link_id: string
+          name: string
           user_id: string
         }
         Update: {
           created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bio_links: {
+        Row: {
+          bio_page_id: string
+          created_at: string
+          display_order: number
+          id: string
+          link_id: string
+        }
+        Insert: {
+          bio_page_id: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          link_id: string
+        }
+        Update: {
+          bio_page_id?: string
+          created_at?: string
           display_order?: number
           id?: string
           link_id?: string
-          user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bio_links_bio_page_id_fkey"
+            columns: ["bio_page_id"]
+            isOneToOne: false
+            referencedRelation: "bio_pages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bio_links_link_id_fkey"
             columns: ["link_id"]
             isOneToOne: false
             referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bio_pages: {
+        Row: {
+          avatar_url: string | null
+          bio_text: string | null
+          created_at: string
+          display_name: string | null
+          expires_at: string | null
+          folder_id: string | null
+          id: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio_text?: string | null
+          created_at?: string
+          display_name?: string | null
+          expires_at?: string | null
+          folder_id?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          bio_text?: string | null
+          created_at?: string
+          display_name?: string | null
+          expires_at?: string | null
+          folder_id?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bio_pages_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "bio_folders"
             referencedColumns: ["id"]
           },
         ]
@@ -150,33 +249,27 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
-          bio_text: string | null
           created_at: string
           display_name: string | null
           id: string
           updated_at: string
           user_id: string
-          username: string | null
         }
         Insert: {
           avatar_url?: string | null
-          bio_text?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           updated_at?: string
           user_id: string
-          username?: string | null
         }
         Update: {
           avatar_url?: string | null
-          bio_text?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           updated_at?: string
           user_id?: string
-          username?: string | null
         }
         Relationships: []
       }
@@ -330,7 +423,10 @@ export type Database = {
         Args: { _short_code: string }
         Returns: undefined
       }
-      is_username_available: { Args: { _username: string }; Returns: boolean }
+      is_username_available: {
+        Args: { _exclude_bio_page_id?: string; _username: string }
+        Returns: boolean
+      }
       list_admin_users: {
         Args: never
         Returns: {

@@ -1,61 +1,519 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ExternalLink, Contact } from "lucide-react";
+import {
+  Contact,
+  ExternalLink,
+  Plus,
+  Pencil,
+  Trash2,
+  Loader2,
+  FolderPlus,
+  Folder,
+  Info,
+} from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { BioPageCard } from "@/components/BioPageCard";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio")({
-  head: () => ({ meta: [{ title: "Bio Page — Lcinoly" }] }),
-  component: BioPage,
+  head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
+  component: BioListPage,
 });
 
-function BioPage() {
+const USERNAME_RE = /^[a-z0-9-]{3,30}$/;
+const NO_FOLDER = "__none__";
+
+type Folder = { id: string; name: string };
+type BioPage = {
+  id: string;
+  username: string;
+  bio_text: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+  folder_id: string | null;
+  created_at: string;
+  link_count: number;
+};
+
+function BioListPage() {
   const { user } = useAuth();
-  const [username, setUsername] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [pages, setPages] = useState<BioPage[]>([]);
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [maxPages, setMaxPages] = useState<number>(1);
+
+  const reload = async () => {
+    if (!user) return;
+    setLoading(true);
+    const [{ data: bp }, { data: fs }, { data: setting }] = await Promise.all([
+      supabase
+        .from("bio_pages")
+        .select("id, username, bio_text, display_name, avatar_url, folder_id, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("bio_folders")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .order("name", { ascending: true }),
+      supabase
+        .from("app_settings")
+        .select("value_int")
+        .eq("key", "max_bio_pages_per_user")
+        .maybeSingle(),
+    ]);
+
+    const pageIds = (bp ?? []).map((p) => p.id);
+    const counts = new Map<string, number>();
+    if (pageIds.length > 0) {
+      const { data: links } = await supabase
+        .from("bio_links")
+        .select("bio_page_id")
+        .in("bio_page_id", pageIds);
+      for (const row of links ?? []) {
+        counts.set(row.bio_page_id, (counts.get(row.bio_page_id) ?? 0) + 1);
+      }
+    }
+    setPages(
+      (bp ?? []).map((p) => ({
+        ...p,
+        link_count: counts.get(p.id) ?? 0,
+      })),
+    );
+    setFolders((fs ?? []) as Folder[]);
+    setMaxPages(setting?.value_int ?? 1);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("username")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (!cancelled) setUsername(data?.username ?? null);
-    })();
-    return () => {
-      cancelled = true;
-    };
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
+  const atLimit = pages.length >= maxPages;
+
+  const grouped = new Map<string, BioPage[]>();
+  for (const p of pages) {
+    const key = p.folder_id ?? NO_FOLDER;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key)!.push(p);
+  }
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Contact className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Bio Page</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Bio Pages</h2>
             <p className="text-sm text-muted-foreground">
-              Publish a public link-in-bio page with your curated short links.
+              Publish multiple public link-in-bio pages, grouped into folders.
             </p>
           </div>
         </div>
-        {username && (
-          <Button asChild variant="outline" size="sm">
-            <a href={`/bio/${username}`} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              Preview live page
-            </a>
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <FolderDialog onCreated={() => void reload()} />
+          <CreateBioPageDialog
+            folders={folders}
+            disabled={atLimit || loading}
+            onCreated={() => void reload()}
+          />
+        </div>
       </div>
 
-      <BioPageCard />
+      {atLimit && !loading && (
+        <div className="flex items-start gap-2 rounded-md border border-border/60 bg-muted/40 px-4 py-3 text-sm">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+          <p className="text-muted-foreground">
+            You've reached your bio page limit ({maxPages}). Contact support to
+            increase this.
+          </p>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+        </div>
+      ) : pages.length === 0 ? (
+        <Card className="rounded-xl border-dashed">
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Contact className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="font-medium">No bio pages yet</p>
+              <p className="text-sm text-muted-foreground">
+                Create your first bio page to share a public link-in-bio URL.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {[...grouped.entries()]
+            .sort(([a], [b]) => {
+              if (a === NO_FOLDER) return 1;
+              if (b === NO_FOLDER) return -1;
+              const an = folders.find((f) => f.id === a)?.name ?? "";
+              const bn = folders.find((f) => f.id === b)?.name ?? "";
+              return an.localeCompare(bn);
+            })
+            .map(([folderId, items]) => {
+              const name =
+                folderId === NO_FOLDER
+                  ? "Uncategorized"
+                  : folders.find((f) => f.id === folderId)?.name ?? "Folder";
+              return (
+                <div key={folderId} className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                    <Folder className="h-4 w-4" />
+                    {name}
+                    <span className="text-xs">({items.length})</span>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {items.map((p) => (
+                      <BioPageRow
+                        key={p.id}
+                        page={p}
+                        onDeleted={() => void reload()}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      )}
     </div>
+  );
+}
+
+function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void }) {
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    const { error } = await supabase.from("bio_pages").delete().eq("id", page.id);
+    setDeleting(false);
+    setConfirmOpen(false);
+    if (error) {
+      toast.error(error.message || "Failed to delete");
+      return;
+    }
+    toast.success("Bio page deleted");
+    onDeleted();
+  };
+
+  return (
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <CardTitle className="truncate text-base">@{page.username}</CardTitle>
+            <CardDescription className="truncate">
+              {page.display_name || page.bio_text || "No description"}
+            </CardDescription>
+          </div>
+          <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
+            {page.link_count} {page.link_count === 1 ? "link" : "links"}
+          </span>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-2 pt-0">
+        <Button asChild size="sm" variant="outline">
+          <a href={`/bio/${page.username}`} target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="mr-1.5 h-3.5 w-3.5" /> View
+          </a>
+        </Button>
+        <Button asChild size="sm">
+          <RouterLink
+            to="/dashboard/bio/$bioPageId"
+            params={{ bioPageId: page.id }}
+          >
+            <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+          </RouterLink>
+        </Button>
+        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
+          </Button>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this bio page?</AlertDialogTitle>
+              <AlertDialogDescription>
+                @{page.username} and all of its curated links will be removed.
+                This cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => {
+                  e.preventDefault();
+                  void handleDelete();
+                }}
+                disabled={deleting}
+              >
+                {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FolderDialog({ onCreated }: { onCreated: () => void }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !name.trim()) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("bio_folders")
+      .insert({ user_id: user.id, name: name.trim() });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to create folder");
+      return;
+    }
+    toast.success("Folder created");
+    setName("");
+    setOpen(false);
+    onCreated();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <FolderPlus className="mr-1.5 h-4 w-4" /> New folder
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New folder</DialogTitle>
+          <DialogDescription>
+            Folders help you organize your bio pages.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="folder-name">Folder name</Label>
+            <Input
+              id="folder-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Marketing"
+              maxLength={60}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={saving || !name.trim()}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CreateBioPageDialog({
+  folders,
+  disabled,
+  onCreated,
+}: {
+  folders: Folder[];
+  disabled: boolean;
+  onCreated: () => void;
+}) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [username, setUsername] = useState("");
+  const [bioText, setBioText] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [folderId, setFolderId] = useState<string>(NO_FOLDER);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setError(null);
+    const uname = username.trim().toLowerCase();
+    if (!USERNAME_RE.test(uname)) {
+      setError("Username must be 3–30 lowercase letters, numbers, or hyphens.");
+      return;
+    }
+    setSaving(true);
+    const { data: available, error: availErr } = await supabase.rpc(
+      "is_username_available",
+      { _username: uname },
+    );
+    if (availErr) {
+      setSaving(false);
+      setError("Could not check username availability.");
+      return;
+    }
+    if (available === false) {
+      setSaving(false);
+      setError("That username is already taken.");
+      return;
+    }
+    const { error: insErr } = await supabase.from("bio_pages").insert({
+      user_id: user.id,
+      username: uname,
+      bio_text: bioText.trim() || null,
+      display_name: displayName.trim() || null,
+      folder_id: folderId === NO_FOLDER ? null : folderId,
+    });
+    setSaving(false);
+    if (insErr) {
+      setError(insErr.message || "Failed to create bio page");
+      return;
+    }
+    toast.success("Bio page created");
+    setUsername("");
+    setBioText("");
+    setDisplayName("");
+    setFolderId(NO_FOLDER);
+    setOpen(false);
+    onCreated();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" disabled={disabled}>
+          <Plus className="mr-1.5 h-4 w-4" /> Create new bio page
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New bio page</DialogTitle>
+          <DialogDescription>
+            Choose a username; you can add links and details after.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="bp-username">Username</Label>
+            <Input
+              id="bp-username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="your-handle"
+              maxLength={30}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoFocus
+            />
+            <p className="text-xs text-muted-foreground">
+              Public URL: <span className="font-medium text-foreground">/bio/{username.trim() || "your-handle"}</span>
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="bp-display-name">Display name (optional)</Label>
+            <Input
+              id="bp-display-name"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Falls back to your profile name"
+              maxLength={80}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="bp-bio">Bio description (optional)</Label>
+            <Textarea
+              id="bp-bio"
+              rows={2}
+              value={bioText}
+              onChange={(e) => setBioText(e.target.value.slice(0, 160))}
+              maxLength={160}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Folder</Label>
+            <Select value={folderId} onValueChange={setFolderId}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button type="submit" disabled={saving}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
