@@ -10,7 +10,29 @@ export const Route = createFileRoute("/$shortCode")({
   component: ShortCodeRedirect,
 });
 
-type Status = "loading" | "not-found";
+type Status = "loading" | "not-found" | "rate-limited";
+
+function getClientKey(): string | undefined {
+  try {
+    const KEY = "lcinoly_cid";
+    let v = window.localStorage.getItem(KEY);
+    if (!v) {
+      v = crypto.randomUUID();
+      window.localStorage.setItem(KEY, v);
+    }
+    return v;
+  } catch {
+    return undefined;
+  }
+}
+
+async function hashKey(key: string): Promise<string> {
+  const bytes = new TextEncoder().encode(key);
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 function ShortCodeRedirect() {
   const { shortCode } = Route.useParams();
@@ -33,6 +55,32 @@ function ShortCodeRedirect() {
         return;
       }
 
+      // Compute a stable client key hash for rate limiting.
+      let ipHash: string | undefined;
+      const clientKey = getClientKey();
+      if (clientKey) {
+        try {
+          ipHash = await hashKey(clientKey);
+        } catch {
+          ipHash = undefined;
+        }
+      }
+      if (cancelled) return;
+
+      // Rate limit: at most 60 redirects per minute per client key.
+      if (ipHash) {
+        const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
+          _ip_hash: ipHash,
+          _max_actions: 60,
+          _window_seconds: 60,
+        });
+        if (cancelled) return;
+        if (allowed === false) {
+          setStatus("rate-limited");
+          return;
+        }
+      }
+
       // Atomically increment click_count and insert a clicks row. MUST be
       // awaited before navigation — otherwise window.location.replace cancels
       // the in-flight fetch and the RPC never reaches Supabase (the original
@@ -45,6 +93,7 @@ function ShortCodeRedirect() {
             typeof document !== "undefined" && document.referrer
               ? document.referrer
               : undefined,
+          _ip_hash: ipHash,
         });
         if (logError) {
           console.error("[shortCode] log_click RPC failed:", logError);
