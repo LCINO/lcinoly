@@ -100,6 +100,7 @@ function CreateLinkPage() {
     setAliasError(null);
     setExpiryError(null);
     setSafetyError(null);
+    setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
