@@ -1,9 +1,12 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ChevronDown,
+  ChevronRight,
   Copy,
   Eye,
   Inbox,
+  Link2,
   Loader2,
   Lock,
   Pencil,
