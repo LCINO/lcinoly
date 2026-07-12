@@ -143,7 +143,7 @@ function SettingsPage() {
           <CardDescription>How you appear across the app.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={saveProfile} className="space-y-4">
+          <form onSubmit={saveProfile} noValidate className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" value={user?.email ?? ""} disabled />
