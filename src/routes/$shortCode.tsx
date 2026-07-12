@@ -183,6 +183,8 @@ function ShortCodeRedirect() {
         shortCode,
         [row.original_url, row.backup_url_1, row.backup_url_2],
         localIpHash,
+        row.fb_pixel_id,
+        row.google_ads_id,
       );
     }
 
