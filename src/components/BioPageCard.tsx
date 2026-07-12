@@ -1112,6 +1112,7 @@ function BlockPreviewLine({ block }: { block: EditorBlock }) {
         </p>
       </>
     );
+  }
   if (block.type === "embed_code") {
     const cfg = block.config as EmbedCodeConfig;
     const chars = (cfg.html ?? "").trim().length;
