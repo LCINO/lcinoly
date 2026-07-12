@@ -280,46 +280,46 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
 
   return (
     <Card className="rounded-xl border-border/60 shadow-sm">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
+      <CardHeader className="pb-4">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="truncate text-base">@{page.username}</CardTitle>
+            <CardTitle className="truncate text-base sm:text-lg">@{page.username}</CardTitle>
             <CardDescription className="truncate">
               {page.display_name || page.bio_text || "No description"}
             </CardDescription>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
-              <Eye className="h-3 w-3" /> {page.hits}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
+              <Eye className="h-3.5 w-3.5" /> {page.hits}
             </span>
-            <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
               {page.link_count} {page.link_count === 1 ? "link" : "links"}
             </span>
           </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 pt-0">
-        <Button asChild size="sm" variant="outline">
-          <a href={`/bio/${page.username}`} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-1.5 h-3.5 w-3.5" /> View
+        <Button asChild size="default" variant="outline" className="h-10 px-4">
+          <a href={`/${page.username}`} target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="mr-2 h-4 w-4" /> View
           </a>
         </Button>
-        <Button asChild size="sm">
+        <Button asChild size="default" className="h-10 px-4">
           <RouterLink
             to="/dashboard/bio/$bioPageId"
             params={{ bioPageId: page.id }}
           >
-            <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+            <Pencil className="mr-2 h-4 w-4" /> Edit
           </RouterLink>
         </Button>
         <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <Button
-            size="sm"
+            size="default"
             variant="ghost"
-            className="text-destructive hover:text-destructive"
+            className="h-10 px-4 text-destructive hover:text-destructive"
             onClick={() => setConfirmOpen(true)}
           >
-            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
+            <Trash2 className="mr-2 h-4 w-4" /> Delete
           </Button>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -502,7 +502,7 @@ function CreateBioPageDialog({
               autoFocus
             />
             <p className="text-xs text-muted-foreground">
-              Public URL: <span className="font-medium text-foreground">/bio/{username.trim() || "your-handle"}</span>
+              Public URL: <span className="font-medium text-foreground">/{username.trim() || "your-handle"}</span>
             </p>
           </div>
           <div className="space-y-1.5">

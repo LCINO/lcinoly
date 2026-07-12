@@ -11,7 +11,12 @@ import React from "react";
 const rpc = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { rpc: (...args: unknown[]) => rpc(...args) },
+  supabase: {
+    rpc: (...args: unknown[]) => rpc(...args),
+    functions: {
+      invoke: vi.fn(async () => ({ data: { live: true }, error: null })),
+    },
+  },
 }));
 
 vi.mock("@/lib/rate-limit-settings", () => ({

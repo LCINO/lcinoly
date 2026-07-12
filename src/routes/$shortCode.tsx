@@ -7,14 +7,20 @@ import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BioPageView, type BioViewData } from "@/components/BioPageView";
+import type { BioBlock } from "@/lib/bio-blocks";
+import { setBioHeaderHidden } from "@/lib/bio-chrome";
 
 // Reserved static routes are matched before this dynamic route, so /login,
 // /signup, /dashboard, /forgot-password, /reset-password still work.
+//
+// Root-level slug: first tried as a short link redirect; if none matches,
+// tried as a bio-page username; if neither matches we show "not found".
 export const Route = createFileRoute("/$shortCode")({
-  component: ShortCodeRedirect,
+  component: RootSlug,
 });
 
-type Status = "loading" | "not-found" | "rate-limited" | "password";
+type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "rate-limited" | "password" | "bio";
 
 function getClientKey(): string | undefined {
   try {
@@ -43,19 +49,13 @@ async function checkUrlLive(url: string): Promise<boolean> {
     const { data, error } = await supabase.functions.invoke("check-url-live", {
       body: { url },
     });
-    if (error) {
-      console.warn("[shortCode] check-url-live error:", error);
-      return false;
-    }
+    if (error) return false;
     return !!(data && data.live === true);
-  } catch (err) {
-    console.warn("[shortCode] check-url-live threw:", err);
+  } catch {
     return false;
   }
 }
 
-// Walks the primary + backup URLs in order and returns the first that
-// check-url-live says is reachable. Returns null if all candidates fail.
 async function resolveLiveUrl(candidates: Array<string | null | undefined>): Promise<string | null> {
   for (const c of candidates) {
     if (!c || typeof c !== "string") continue;
@@ -70,23 +70,18 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
 
 async function logClick(shortCode: string, ipHash: string | undefined) {
   try {
-    const { error: logError } = await supabase.rpc("log_click", {
+    await supabase.rpc("log_click", {
       _short_code: shortCode,
       _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
       _referrer:
         typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
       _ip_hash: ipHash,
     });
-    if (logError) console.error("[shortCode] log_click RPC failed:", logError);
   } catch (err) {
     console.error("[shortCode] log_click threw:", err);
   }
 }
 
-// Resolves the best URL from the fallback chain, logs the click, fires any
-// configured retargeting pixels, and then redirects. If nothing in the chain
-// is reachable, redirects visitors to the app homepage instead of showing an
-// error.
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -104,9 +99,24 @@ async function resolveAndRedirect(
   }
 }
 
-function ShortCodeRedirect() {
+type BioProfileRow = BioViewData & {
+  facebook_pixel_id: string | null;
+  google_analytics_id: string | null;
+};
+
+type BlockRow = {
+  id: string;
+  block_type: string;
+  config: Record<string, unknown> | null;
+  display_order: number;
+  link_short_code: string | null;
+  link_original_url: string | null;
+  link_title: string | null;
+};
+
+function RootSlug() {
   const { shortCode } = Route.useParams();
-  const [status, setStatus] = useState<Status>("loading");
+  const [status, setStatus] = useState<RedirectStatus>("checking");
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
   const [password, setPassword] = useState("");
@@ -115,77 +125,121 @@ function ShortCodeRedirect() {
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [verifying, setVerifying] = useState(false);
 
+  // Bio page state (only used when status === "bio")
+  const [bioProfile, setBioProfile] = useState<BioProfileRow | null>(null);
+  const [bioBlocks, setBioBlocks] = useState<BioBlock[]>([]);
+
   useEffect(() => {
     let cancelled = false;
 
     async function run() {
+      // 1) Short link redirect lookup
       const { data, error } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
       });
-
       if (cancelled) return;
-
       const row = Array.isArray(data) ? data[0] : null;
 
-      if (error || !row) {
-        setStatus("not-found");
-        return;
-      }
+      if (!error && row) {
+        setStatus("redirect-loading");
 
-      // Compute a stable client key hash for rate limiting.
-      let localIpHash: string | undefined;
-      const clientKey = getClientKey();
-      if (clientKey) {
-        try {
-          localIpHash = await hashKey(clientKey);
-        } catch {
-          localIpHash = undefined;
+        let localIpHash: string | undefined;
+        const clientKey = getClientKey();
+        if (clientKey) {
+          try {
+            localIpHash = await hashKey(clientKey);
+          } catch {
+            localIpHash = undefined;
+          }
         }
-      }
-      if (cancelled) return;
-      setIpHash(localIpHash);
+        if (cancelled) return;
+        setIpHash(localIpHash);
 
-      // Rate limit.
-      if (localIpHash) {
-        const rlSetting = await getRateLimitSetting("redirect");
-        if (cancelled) return;
-        const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
-          _ip_hash: localIpHash,
-          _max_actions: rlSetting.max_actions,
-          _window_seconds: rlSetting.window_seconds,
-        });
-        if (cancelled) return;
-        if (allowed === false) {
-          const { data: retry } = await supabase.rpc(
-            "get_redirect_rate_retry_seconds",
-            { _ip_hash: localIpHash, _window_seconds: rlSetting.window_seconds },
-          );
+        if (localIpHash) {
+          const rlSetting = await getRateLimitSetting("redirect");
           if (cancelled) return;
-          setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
-          setStatus("rate-limited");
+          const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
+            _ip_hash: localIpHash,
+            _max_actions: rlSetting.max_actions,
+            _window_seconds: rlSetting.window_seconds,
+          });
+          if (cancelled) return;
+          if (allowed === false) {
+            const { data: retry } = await supabase.rpc(
+              "get_redirect_rate_retry_seconds",
+              { _ip_hash: localIpHash, _window_seconds: rlSetting.window_seconds },
+            );
+            if (cancelled) return;
+            setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
+            setStatus("rate-limited");
+            return;
+          }
+        }
+
+        if (row.has_password) {
+          setStatus("password");
           return;
         }
-      }
-
-      // Password gate: don't redirect, don't log yet.
-      if (row.has_password) {
-        setStatus("password");
+        if (!row.original_url) {
+          setStatus("not-found");
+          return;
+        }
+        if (cancelled) return;
+        await resolveAndRedirect(
+          shortCode,
+          [row.original_url, row.backup_url_1, row.backup_url_2],
+          localIpHash,
+          row.fb_pixel_id,
+          row.google_ads_id,
+        );
         return;
       }
 
-      if (!row.original_url) {
+      // 2) Bio page lookup
+      const [{ data: pageData, error: pageErr }, { data: blockData }] = await Promise.all([
+        supabase.rpc("get_bio_page", { _username: shortCode }),
+        supabase.rpc("get_bio_page_blocks", { _username: shortCode }),
+      ]);
+      if (cancelled) return;
+      const rows = (pageData ?? []) as Array<BioProfileRow>;
+      if (pageErr || rows.length === 0 || !rows[0]?.username) {
         setStatus("not-found");
         return;
       }
-
-      if (cancelled) return;
-      await resolveAndRedirect(
-        shortCode,
-        [row.original_url, row.backup_url_1, row.backup_url_2],
-        localIpHash,
-        row.fb_pixel_id,
-        row.google_ads_id,
-      );
+      const first = rows[0];
+      setBioProfile({
+        display_name: first.display_name,
+        avatar_url: first.avatar_url,
+        bio_text: first.bio_text,
+        username: first.username,
+        theme_preset: first.theme_preset,
+        background_color: first.background_color,
+        gradient_color: first.gradient_color,
+        background_image_url: first.background_image_url,
+        text_color: first.text_color,
+        font_family: first.font_family,
+        display_template: first.display_template,
+        show_cookie_consent: first.show_cookie_consent,
+        show_adult_warning: first.show_adult_warning,
+        show_verified_icon: first.show_verified_icon,
+        show_share_button: first.show_share_button,
+        show_header: (first as unknown as { show_header?: boolean }).show_header,
+        show_footer: (first as unknown as { show_footer?: boolean }).show_footer,
+        facebook_pixel_id: first.facebook_pixel_id,
+        google_analytics_id: first.google_analytics_id,
+      });
+      const mapped: BioBlock[] = ((blockData ?? []) as BlockRow[]).map((r) => ({
+        id: r.id,
+        type: r.block_type as BioBlock["type"],
+        config: (r.config ?? {}) as BioBlock["config"],
+        display_order: r.display_order,
+        link_short_code: r.link_short_code,
+        link_original_url: r.link_original_url,
+        link_title: r.link_title,
+      }));
+      setBioBlocks(mapped);
+      setStatus("bio");
+      void supabase.rpc("log_bio_page_view", { _username: shortCode });
     }
 
     run();
@@ -193,6 +247,68 @@ function ShortCodeRedirect() {
       cancelled = true;
     };
   }, [shortCode]);
+
+  // Inject FB Pixel / GA4 scripts for bio pages when configured.
+  useEffect(() => {
+    if (status !== "bio" || !bioProfile) return;
+    const cleanups: Array<() => void> = [];
+
+    const fbId = bioProfile.facebook_pixel_id?.trim();
+    if (fbId) {
+      const s = document.createElement("script");
+      s.id = "bio-fb-pixel";
+      s.async = true;
+      s.innerHTML = `
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', ${JSON.stringify(fbId)});
+fbq('track', 'PageView');`;
+      document.head.appendChild(s);
+      cleanups.push(() => s.remove());
+    }
+
+    const gaId = bioProfile.google_analytics_id?.trim();
+    if (gaId) {
+      const s1 = document.createElement("script");
+      s1.id = "bio-ga-loader";
+      s1.async = true;
+      s1.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+      document.head.appendChild(s1);
+      const s2 = document.createElement("script");
+      s2.id = "bio-ga-init";
+      s2.innerHTML = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(gaId)});`;
+      document.head.appendChild(s2);
+      cleanups.push(() => {
+        s1.remove();
+        s2.remove();
+      });
+    }
+
+    return () => {
+      for (const c of cleanups) c();
+    };
+  }, [status, bioProfile?.facebook_pixel_id, bioProfile?.google_analytics_id]);
+
+  const hideBioHeader = status === "bio" && bioProfile?.show_header === false;
+  const hideBioFooter = status === "bio" && bioProfile?.show_footer === false;
+
+  useEffect(() => {
+    setBioHeaderHidden(hideBioHeader);
+    return () => setBioHeaderHidden(false);
+  }, [hideBioHeader]);
+
+  useEffect(() => {
+    if (status === "bio" && bioProfile) {
+      document.title = `@${bioProfile.username} — Bio`;
+    }
+  }, [status, bioProfile?.username]);
 
   const handleSubmitPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,7 +345,7 @@ function ShortCodeRedirect() {
       }
       return;
     }
-    setStatus("loading");
+    setStatus("redirect-loading");
     await resolveAndRedirect(
       shortCode,
       [url, row?.backup_url_1, row?.backup_url_2],
@@ -239,7 +355,7 @@ function ShortCodeRedirect() {
     );
   };
 
-  if (status === "loading") {
+  if (status === "checking" || status === "redirect-loading") {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -315,6 +431,22 @@ function ShortCodeRedirect() {
     );
   }
 
+  if (status === "bio" && bioProfile) {
+    const minH = hideBioHeader ? "min-h-screen" : "min-h-[calc(100vh-3.5rem)]";
+    return (
+      <div className={`flex flex-col ${minH}`}>
+        <div className="flex-1">
+          <BioPageView profile={bioProfile} blocks={bioBlocks} />
+        </div>
+        {!hideBioFooter && (
+          <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
+            Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
       <div className="max-w-md text-center">
@@ -325,8 +457,7 @@ function ShortCodeRedirect() {
           This link doesn't exist or has expired
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          The short link you're looking for might have been removed, expired,
-          or never existed.
+          The short link or bio page you're looking for isn't available.
         </p>
         <div className="mt-6">
           <Button asChild>

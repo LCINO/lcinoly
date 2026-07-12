@@ -121,15 +121,13 @@ export async function ensureLinkForBio(
     };
   }
 
-  // 4) Pick a unique short code.
+  // 4) Pick a unique short code (also avoiding bio-page username collisions).
   let shortCode = generateShortCode();
   for (let attempts = 0; attempts < 5; attempts++) {
-    const { data: taken } = await supabase
-      .from("links")
-      .select("id")
-      .eq("short_code", shortCode)
-      .maybeSingle();
-    if (!taken) break;
+    const { data: ok } = await supabase.rpc("is_short_code_available", {
+      _code: shortCode,
+    });
+    if (ok !== false) break;
     shortCode = generateShortCode();
   }
 

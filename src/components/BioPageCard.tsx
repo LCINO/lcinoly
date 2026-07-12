@@ -9,7 +9,7 @@ import {
   X,
   BarChart3,
   Eye,
-  Plus,
+  
   Type,
   AlignLeft,
   Pencil,
@@ -20,7 +20,7 @@ import {
   Code2,
   Coffee,
   HandCoins,
-  Info,
+  
   Mail,
   Rss,
   Youtube,
@@ -43,14 +43,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -170,7 +162,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
 
-  const [pickerOpen, setPickerOpen] = useState(false);
+  
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
 
@@ -416,9 +408,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
 
   return (
-    <div className="space-y-6">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6 lg:items-start">
+      <div className="min-w-0 space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
+
         <Card className="rounded-xl border-border/60">
           <CardContent className="flex items-center gap-3 py-4">
             <Eye className="h-5 w-5 text-primary" />
@@ -453,7 +447,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               <Label htmlFor="username">Username</Label>
               <Input id="username" value={state.username} onChange={(e) => patch({ username: e.target.value })} placeholder="your-handle" maxLength={30} disabled={loading} aria-invalid={!!usernameError} autoCapitalize="none" autoCorrect="off" />
               <p className="text-xs text-muted-foreground break-all">
-                Your public page: <span className="font-medium text-foreground">{origin}/bio/{previewUsername}</span>
+                Your public page: <span className="font-medium text-foreground">{origin}/{previewUsername}</span>
               </p>
               {usernameError && <p className="text-sm text-destructive">{usernameError}</p>}
             </div>
@@ -633,64 +627,6 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Live preview</Label>
-                  <div className="overflow-hidden rounded-lg border border-border/60 bg-background flex flex-col" style={{ height: 420 }}>
-                    {state.show_header && (
-                      <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-                          <Link2 className="h-3.5 w-3.5 text-primary" />
-                          <span>Lcinoly</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <div className="h-4 w-4 rounded-full bg-muted" />
-                          <div className="h-4 w-4 rounded-full bg-muted" />
-                        </div>
-                      </div>
-                    )}
-                    <div className="flex-1 min-h-0 overflow-hidden">
-                      <BioPageView
-                        previewMode
-                        profile={{
-                          display_name: state.display_name || null,
-                          avatar_url: state.avatar_url || null,
-                          bio_text: state.bio_text || null,
-                          username: previewUsername,
-                          background_color: state.background_color,
-                          gradient_color: state.gradient_color,
-                          background_image_url: state.background_image_url,
-                          text_color: state.text_color,
-                          font_family: state.font_family,
-                          display_template: state.display_template,
-                          show_verified_icon: state.show_verified_icon,
-                          show_share_button: state.show_share_button,
-                        }}
-                        blocks={blocks.length ? blocks : [
-                          {
-                            id: "demo1",
-                            type: "heading",
-                            config: { text: "My links" },
-                            display_order: 0,
-                          },
-                          {
-                            id: "demo2",
-                            type: "link_button",
-                            config: { link_id: null, custom_label: "Example link" },
-                            display_order: 1,
-                            link_short_code: "demo",
-                            link_original_url: "https://example.com",
-                            link_title: "Example link",
-                          },
-                        ]}
-                      />
-                    </div>
-                    {state.show_footer && (
-                      <p className="shrink-0 border-t border-border/60 bg-background py-2 text-center text-[9px] uppercase tracking-widest text-muted-foreground/60">
-                        Powered by Lcinoly
-                      </p>
-                    )}
-                  </div>
-                </div>
               </CollapsibleContent>
             </Collapsible>
 
@@ -742,108 +678,58 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           </form>
 
           {/* Page content — block builder */}
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold">Page content</h3>
-                <p className="text-xs text-muted-foreground">
-                  Build your bio page from stackable blocks — drag to reorder.
-                </p>
-              </div>
-              <DropdownMenu open={pickerOpen} onOpenChange={setPickerOpen}>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" type="button">
-                    <Plus className="mr-1.5 h-4 w-4" /> Add block
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Basics
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("link_button"); }}
-                  >
-                    <Link2 className="mr-2 h-4 w-4" /> Link Button
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("heading"); }}
-                  >
-                    <Type className="mr-2 h-4 w-4" /> Heading
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paragraph"); }}
-                  >
-                    <AlignLeft className="mr-2 h-4 w-4" /> Paragraph
-                  </DropdownMenuItem>
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold">Page content</h3>
+              <p className="text-xs text-muted-foreground">
+                Build your bio page from stackable blocks — drag to reorder.
+              </p>
+            </div>
 
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Media
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("social_link"); }}
-                  >
-                    <Share2 className="mr-2 h-4 w-4" /> Social Link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("image_gallery"); }}
-                  >
-                    <ImageIcon className="mr-2 h-4 w-4" /> Image Gallery
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("map_address"); }}
-                  >
-                    <MapPin className="mr-2 h-4 w-4" /> Map Address
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Embeds
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("embed_code"); }}
-                  >
-                    <Code2 className="mr-2 h-4 w-4" /> Embed Code
-                    <Info className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Only paste embed code from sources you trust." />
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("rss_feed"); }}
-                  >
-                    <Rss className="mr-2 h-4 w-4" /> RSS Feed
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("youtube_videos"); }}
-                  >
-                    <Youtube className="mr-2 h-4 w-4" /> YouTube Videos
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Audience
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("email_capture"); }}
-                  >
-                    <Mail className="mr-2 h-4 w-4" /> Email Capture
-                  </DropdownMenuItem>
-
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Sells &amp; donations
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("kofi_donation"); }}
-                  >
-                    <Coffee className="mr-2 h-4 w-4" /> Ko-fi Donation
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paypal_donation"); }}
-                  >
-                    <HandCoins className="mr-2 h-4 w-4" /> PayPal Donation
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            {/* Always-visible block picker */}
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-4">
+              <BlockPickerSection
+                title="Basics"
+                items={[
+                  { type: "link_button", icon: <Link2 className="h-4 w-4" />, label: "Link Button" },
+                  { type: "heading", icon: <Type className="h-4 w-4" />, label: "Heading" },
+                  { type: "paragraph", icon: <AlignLeft className="h-4 w-4" />, label: "Paragraph" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Media"
+                items={[
+                  { type: "social_link", icon: <Share2 className="h-4 w-4" />, label: "Social Link" },
+                  { type: "image_gallery", icon: <ImageIcon className="h-4 w-4" />, label: "Image Gallery" },
+                  { type: "map_address", icon: <MapPin className="h-4 w-4" />, label: "Map Address" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Embeds"
+                items={[
+                  { type: "embed_code", icon: <Code2 className="h-4 w-4" />, label: "Embed Code" },
+                  { type: "rss_feed", icon: <Rss className="h-4 w-4" />, label: "RSS Feed" },
+                  { type: "youtube_videos", icon: <Youtube className="h-4 w-4" />, label: "YouTube Videos" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Audience"
+                items={[
+                  { type: "email_capture", icon: <Mail className="h-4 w-4" />, label: "Email Capture" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Sells & donations"
+                items={[
+                  { type: "kofi_donation", icon: <Coffee className="h-4 w-4" />, label: "Ko-fi Donation" },
+                  { type: "paypal_donation", icon: <HandCoins className="h-4 w-4" />, label: "PayPal Donation" },
+                ]}
+                onPick={setAddingType}
+              />
             </div>
 
             {loading ? (
@@ -852,7 +738,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               </div>
             ) : blocks.length === 0 ? (
               <div className="rounded-md border border-dashed border-border/60 px-4 py-8 text-center text-sm text-muted-foreground">
-                No blocks yet. Click "Add block" to start.
+                No blocks yet. Pick a block type above to start.
               </div>
             ) : (
               <ul className="space-y-1.5">
@@ -906,6 +792,73 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           </div>
         </CardContent>
       </Card>
+      </div>
+
+      {/* Right column: sticky live preview */}
+      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-4 lg:self-start">
+        <Card className="rounded-xl border-border/60 shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-primary" />
+              <CardTitle className="text-sm">Live preview</CardTitle>
+            </div>
+            <CardDescription className="text-xs">Reflects your unsaved changes in real time.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-hidden rounded-lg border border-border/60 bg-background flex flex-col" style={{ height: 560 }}>
+              {state.show_header && (
+                <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                    <Link2 className="h-3.5 w-3.5 text-primary" />
+                    <span>Lcinoly</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="h-4 w-4 rounded-full bg-muted" />
+                    <div className="h-4 w-4 rounded-full bg-muted" />
+                  </div>
+                </div>
+              )}
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <BioPageView
+                  previewMode
+                  profile={{
+                    display_name: state.display_name || null,
+                    avatar_url: state.avatar_url || null,
+                    bio_text: state.bio_text || null,
+                    username: previewUsername,
+                    background_color: state.background_color,
+                    gradient_color: state.gradient_color,
+                    background_image_url: state.background_image_url,
+                    text_color: state.text_color,
+                    font_family: state.font_family,
+                    display_template: state.display_template,
+                    show_verified_icon: state.show_verified_icon,
+                    show_share_button: state.show_share_button,
+                  }}
+                  blocks={blocks.length ? blocks : [
+                    { id: "demo1", type: "heading", config: { text: "My links" }, display_order: 0 },
+                    {
+                      id: "demo2",
+                      type: "link_button",
+                      config: { link_id: null, custom_label: "Example link" },
+                      display_order: 1,
+                      link_short_code: "demo",
+                      link_original_url: "https://example.com",
+                      link_title: "Example link",
+                    },
+                  ]}
+                />
+              </div>
+              {state.show_footer && (
+                <p className="shrink-0 border-t border-border/60 bg-background py-2 text-center text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  Powered by Lcinoly
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </aside>
+
 
       {/* Add / edit dialogs */}
       {addingType === "link_button" && (
@@ -1123,6 +1076,37 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+function BlockPickerSection({
+  title,
+  items,
+  onPick,
+}: {
+  title: string;
+  items: Array<{ type: BlockType; icon: React.ReactNode; label: string }>;
+  onPick: (t: BlockType) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        {title}
+      </p>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {items.map((it) => (
+          <button
+            key={it.type}
+            type="button"
+            onClick={() => onPick(it.type)}
+            className="flex items-center gap-2 rounded-md border border-border/60 bg-background px-2.5 py-2 text-left text-xs font-medium text-foreground transition hover:border-primary/50 hover:bg-accent hover:text-accent-foreground"
+          >
+            <span className="text-primary">{it.icon}</span>
+            <span className="truncate">{it.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
