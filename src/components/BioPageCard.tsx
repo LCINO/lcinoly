@@ -985,6 +985,30 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
       )}
+      {addingType === "email_capture" && (
+        <EmailCaptureDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "rss_feed" && (
+        <RssFeedDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "youtube_videos" && (
+        <YoutubeVideosDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
 
       {editingBlock && editingBlock.type === "link_button" && (
         <LinkButtonDialog
