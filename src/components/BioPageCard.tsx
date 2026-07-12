@@ -306,6 +306,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_adult_warning: state.show_adult_warning,
         show_verified_icon: state.show_verified_icon,
         show_share_button: state.show_share_button,
+        show_header: state.show_header,
+        show_footer: state.show_footer,
       } as never)
       .eq("id", bioPageId);
     setSavingProfile(false);
