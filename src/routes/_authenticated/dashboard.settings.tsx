@@ -163,7 +163,8 @@ function SettingsPage() {
               <Label htmlFor="avatarUrl">Avatar URL</Label>
               <Input
                 id="avatarUrl"
-                type="url"
+                type="text"
+                inputMode="url"
                 value={avatarUrl}
                 onChange={(e) => setAvatarUrl(e.target.value)}
                 placeholder="https://…"
