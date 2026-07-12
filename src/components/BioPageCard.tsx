@@ -357,6 +357,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     toast.success("Background uploaded — remember to save");
   }
 
+  const editingBlock = useMemo(
+    () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
+    [editingBlockId, blocks],
+  );
+
   if (notFound) {
     return (
       <Card className="rounded-xl border-border/60">
@@ -367,10 +372,6 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     );
   }
 
-  const editingBlock = useMemo(
-    () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
-    [editingBlockId, blocks],
-  );
 
   return (
     <div className="space-y-6">
