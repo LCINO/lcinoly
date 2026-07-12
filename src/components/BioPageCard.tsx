@@ -800,6 +800,73 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           </div>
         </CardContent>
       </Card>
+      </div>
+
+      {/* Right column: sticky live preview */}
+      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-4 lg:self-start">
+        <Card className="rounded-xl border-border/60 shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-primary" />
+              <CardTitle className="text-sm">Live preview</CardTitle>
+            </div>
+            <CardDescription className="text-xs">Reflects your unsaved changes in real time.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-hidden rounded-lg border border-border/60 bg-background flex flex-col" style={{ height: 560 }}>
+              {state.show_header && (
+                <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                    <Link2 className="h-3.5 w-3.5 text-primary" />
+                    <span>Lcinoly</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="h-4 w-4 rounded-full bg-muted" />
+                    <div className="h-4 w-4 rounded-full bg-muted" />
+                  </div>
+                </div>
+              )}
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <BioPageView
+                  previewMode
+                  profile={{
+                    display_name: state.display_name || null,
+                    avatar_url: state.avatar_url || null,
+                    bio_text: state.bio_text || null,
+                    username: previewUsername,
+                    background_color: state.background_color,
+                    gradient_color: state.gradient_color,
+                    background_image_url: state.background_image_url,
+                    text_color: state.text_color,
+                    font_family: state.font_family,
+                    display_template: state.display_template,
+                    show_verified_icon: state.show_verified_icon,
+                    show_share_button: state.show_share_button,
+                  }}
+                  blocks={blocks.length ? blocks : [
+                    { id: "demo1", type: "heading", config: { text: "My links" }, display_order: 0 },
+                    {
+                      id: "demo2",
+                      type: "link_button",
+                      config: { link_id: null, custom_label: "Example link" },
+                      display_order: 1,
+                      link_short_code: "demo",
+                      link_original_url: "https://example.com",
+                      link_title: "Example link",
+                    },
+                  ]}
+                />
+              </div>
+              {state.show_footer && (
+                <p className="shrink-0 border-t border-border/60 bg-background py-2 text-center text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  Powered by Lcinoly
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </aside>
+
 
       {/* Add / edit dialogs */}
       {addingType === "link_button" && (
