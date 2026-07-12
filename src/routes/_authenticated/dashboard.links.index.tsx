@@ -621,6 +621,9 @@ function EditDialog({
       setBackupUrl1(row.backup_url_1 ?? "");
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
+      setFbPixelId(row.fb_pixel_id ?? "");
+      setGoogleAdsId(row.google_ads_id ?? "");
+      setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
