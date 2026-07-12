@@ -186,7 +186,16 @@ function CreateLinkPage() {
     }
     if (allowed === false) {
       setSubmitting(false);
-      toast.error("You're creating links too quickly. Please try again in a bit.");
+      const { data: retry } = await supabase.rpc("get_create_rate_retry_seconds", {
+        _action_type: "create_link",
+        _window_seconds: rlSetting.window_seconds,
+      });
+      const retrySeconds =
+        typeof retry === "number" && retry > 0 ? retry : rlSetting.window_seconds;
+      setRateLimit({ retryAfter: retrySeconds, windowSeconds: rlSetting.window_seconds });
+      toast.error(
+        `Too many links created. Try again in ${formatRetryAfter(retrySeconds)}.`,
+      );
       return;
     }
 
