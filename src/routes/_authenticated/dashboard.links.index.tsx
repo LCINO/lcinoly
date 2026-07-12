@@ -68,6 +68,7 @@ import {
 } from "@/components/ui/popover";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
+import { validateAlias } from "@/lib/short-code";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
