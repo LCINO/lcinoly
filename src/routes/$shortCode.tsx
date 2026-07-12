@@ -83,16 +83,20 @@ async function logClick(shortCode: string, ipHash: string | undefined) {
   }
 }
 
-// Resolves the best URL from the fallback chain, logs the click, and
-// redirects. If nothing in the chain is reachable, redirects visitors to
-// the app homepage instead of showing an error.
+// Resolves the best URL from the fallback chain, logs the click, fires any
+// configured retargeting pixels, and then redirects. If nothing in the chain
+// is reachable, redirects visitors to the app homepage instead of showing an
+// error.
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
   ipHash: string | undefined,
+  fbPixelId?: string | null,
+  googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
   await logClick(shortCode, ipHash);
+  await firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
   } else {
