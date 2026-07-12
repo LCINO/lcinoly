@@ -109,9 +109,106 @@ function AdminRateLimitsPage() {
           />
         ))
       )}
+
+      <BioPageLimitCard />
     </div>
   );
 }
+
+function BioPageLimitCard() {
+  const [value, setValue] = useState<string>("");
+  const [initial, setInitial] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("value_int")
+        .eq("key", "max_bio_pages_per_user")
+        .maybeSingle();
+      if (cancelled) return;
+      const v = data?.value_int ?? 1;
+      setInitial(v);
+      setValue(String(v));
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const dirty = initial !== null && Number(value) !== initial;
+
+  const handleSave = async () => {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n <= 0) {
+      setError("Must be a positive whole number.");
+      return;
+    }
+    setError(null);
+    setSaving(true);
+    const { error: upErr } = await supabase
+      .from("app_settings")
+      .update({ value_int: n })
+      .eq("key", "max_bio_pages_per_user");
+    setSaving(false);
+    if (upErr) {
+      toast.error(upErr.message || "Failed to save");
+      return;
+    }
+    setInitial(n);
+    toast.success("Bio page limit updated");
+  };
+
+  return (
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardHeader>
+        <CardTitle className="text-lg">Max bio pages per user</CardTitle>
+        <CardDescription>
+          Caps how many bio pages any single user can create. Applies to all
+          non-admin users.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="max-w-xs space-y-1.5">
+          <Label htmlFor="max-bio-pages">Limit</Label>
+          <Input
+            id="max-bio-pages"
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            value={value}
+            disabled={loading}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <div className="flex items-center gap-2">
+          <Button onClick={handleSave} disabled={saving || loading || !dirty}>
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save changes
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              if (initial !== null) setValue(String(initial));
+              setError(null);
+            }}
+            disabled={!dirty}
+          >
+            Reset
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 type LookbackKey = "1h" | "24h" | "7d";
 const LOOKBACKS: Record<LookbackKey, { label: string; seconds: number; bucket: number }> = {
