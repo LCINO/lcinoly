@@ -684,108 +684,58 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           </form>
 
           {/* Page content — block builder */}
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold">Page content</h3>
-                <p className="text-xs text-muted-foreground">
-                  Build your bio page from stackable blocks — drag to reorder.
-                </p>
-              </div>
-              <DropdownMenu open={pickerOpen} onOpenChange={setPickerOpen}>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" type="button">
-                    <Plus className="mr-1.5 h-4 w-4" /> Add block
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Basics
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("link_button"); }}
-                  >
-                    <Link2 className="mr-2 h-4 w-4" /> Link Button
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("heading"); }}
-                  >
-                    <Type className="mr-2 h-4 w-4" /> Heading
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paragraph"); }}
-                  >
-                    <AlignLeft className="mr-2 h-4 w-4" /> Paragraph
-                  </DropdownMenuItem>
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold">Page content</h3>
+              <p className="text-xs text-muted-foreground">
+                Build your bio page from stackable blocks — drag to reorder.
+              </p>
+            </div>
 
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Media
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("social_link"); }}
-                  >
-                    <Share2 className="mr-2 h-4 w-4" /> Social Link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("image_gallery"); }}
-                  >
-                    <ImageIcon className="mr-2 h-4 w-4" /> Image Gallery
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("map_address"); }}
-                  >
-                    <MapPin className="mr-2 h-4 w-4" /> Map Address
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Embeds
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("embed_code"); }}
-                  >
-                    <Code2 className="mr-2 h-4 w-4" /> Embed Code
-                    <Info className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Only paste embed code from sources you trust." />
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("rss_feed"); }}
-                  >
-                    <Rss className="mr-2 h-4 w-4" /> RSS Feed
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("youtube_videos"); }}
-                  >
-                    <Youtube className="mr-2 h-4 w-4" /> YouTube Videos
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Audience
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("email_capture"); }}
-                  >
-                    <Mail className="mr-2 h-4 w-4" /> Email Capture
-                  </DropdownMenuItem>
-
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Sells &amp; donations
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("kofi_donation"); }}
-                  >
-                    <Coffee className="mr-2 h-4 w-4" /> Ko-fi Donation
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paypal_donation"); }}
-                  >
-                    <HandCoins className="mr-2 h-4 w-4" /> PayPal Donation
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            {/* Always-visible block picker */}
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-4">
+              <BlockPickerSection
+                title="Basics"
+                items={[
+                  { type: "link_button", icon: <Link2 className="h-4 w-4" />, label: "Link Button" },
+                  { type: "heading", icon: <Type className="h-4 w-4" />, label: "Heading" },
+                  { type: "paragraph", icon: <AlignLeft className="h-4 w-4" />, label: "Paragraph" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Media"
+                items={[
+                  { type: "social_link", icon: <Share2 className="h-4 w-4" />, label: "Social Link" },
+                  { type: "image_gallery", icon: <ImageIcon className="h-4 w-4" />, label: "Image Gallery" },
+                  { type: "map_address", icon: <MapPin className="h-4 w-4" />, label: "Map Address" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Embeds"
+                items={[
+                  { type: "embed_code", icon: <Code2 className="h-4 w-4" />, label: "Embed Code" },
+                  { type: "rss_feed", icon: <Rss className="h-4 w-4" />, label: "RSS Feed" },
+                  { type: "youtube_videos", icon: <Youtube className="h-4 w-4" />, label: "YouTube Videos" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Audience"
+                items={[
+                  { type: "email_capture", icon: <Mail className="h-4 w-4" />, label: "Email Capture" },
+                ]}
+                onPick={setAddingType}
+              />
+              <BlockPickerSection
+                title="Sells & donations"
+                items={[
+                  { type: "kofi_donation", icon: <Coffee className="h-4 w-4" />, label: "Ko-fi Donation" },
+                  { type: "paypal_donation", icon: <HandCoins className="h-4 w-4" />, label: "PayPal Donation" },
+                ]}
+                onPick={setAddingType}
+              />
             </div>
 
             {loading ? (
@@ -794,7 +744,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               </div>
             ) : blocks.length === 0 ? (
               <div className="rounded-md border border-dashed border-border/60 px-4 py-8 text-center text-sm text-muted-foreground">
-                No blocks yet. Click "Add block" to start.
+                No blocks yet. Pick a block type above to start.
               </div>
             ) : (
               <ul className="space-y-1.5">
