@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { chartGridProps } from "@/components/chart-tooltip-style";
 import {
   Area,
   AreaChart,
