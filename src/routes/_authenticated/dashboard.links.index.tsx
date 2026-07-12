@@ -606,6 +606,28 @@ function EditDialog({
     }
 
     const updated_at = new Date().toISOString();
+
+    // Password handling
+    let passwordPayload: { password_hash?: string | null } = {};
+    if (pwMode === "remove") {
+      passwordPayload = { password_hash: null };
+    } else if (pwMode === "set" || pwMode === "new") {
+      if (password.length < 4) {
+        setSaving(false);
+        setErrors({ password: "Password must be at least 4 characters" });
+        return;
+      }
+      const { data: hashed, error: hashErr } = await supabase.rpc("hash_link_password", {
+        _password: password,
+      });
+      if (hashErr || !hashed) {
+        setSaving(false);
+        setErrors({ password: hashErr?.message ?? "Could not hash password" });
+        return;
+      }
+      passwordPayload = { password_hash: hashed as string };
+    }
+
     const { data, error } = await supabase
       .from("links")
       .update({
@@ -613,6 +635,8 @@ function EditDialog({
         title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
         short_code: parsedCode.data,
         custom_alias: parsedCode.data !== row.short_code ? true : undefined,
+        tags,
+        ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
