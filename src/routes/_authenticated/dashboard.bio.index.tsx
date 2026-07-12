@@ -502,7 +502,7 @@ function CreateBioPageDialog({
               autoFocus
             />
             <p className="text-xs text-muted-foreground">
-              Public URL: <span className="font-medium text-foreground">/bio/{username.trim() || "your-handle"}</span>
+              Public URL: <span className="font-medium text-foreground">/{username.trim() || "your-handle"}</span>
             </p>
           </div>
           <div className="space-y-1.5">
