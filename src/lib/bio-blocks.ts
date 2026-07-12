@@ -21,7 +21,10 @@ export type BlockType =
   | "paragraph"
   | "social_link"
   | "image_gallery"
-  | "map_address";
+  | "map_address"
+  | "embed_code"
+  | "kofi_donation"
+  | "paypal_donation";
 
 export type EmbedType = "youtube" | "spotify" | "vimeo";
 
@@ -62,6 +65,27 @@ export type MapAddressConfig = {
   label?: string | null;
 };
 
+export type EmbedCodeConfig = {
+  html: string;
+  height?: number | null;
+};
+
+export type KofiDonationConfig = {
+  kofi_username: string;
+  button_label?: string | null;
+};
+
+export type PaypalDonationConfig = {
+  paypal_username: string;
+  button_label?: string | null;
+};
+
+export const KOFI_DEFAULT_LABEL = "Support me on Ko-fi";
+export const PAYPAL_DEFAULT_LABEL = "Donate via PayPal";
+export const EMBED_DEFAULT_HEIGHT = 400;
+export const EMBED_MIN_HEIGHT = 80;
+export const EMBED_MAX_HEIGHT = 1200;
+
 /** Fully-hydrated block used by both editor preview and public renderer. */
 export type BioBlock = {
   id: string;
@@ -72,6 +96,9 @@ export type BioBlock = {
     | SocialLinkConfig
     | ImageGalleryConfig
     | MapAddressConfig
+    | EmbedCodeConfig
+    | KofiDonationConfig
+    | PaypalDonationConfig
     | Record<string, unknown>;
   display_order: number;
   // Populated only for link_button blocks:
@@ -203,3 +230,31 @@ export function socialHref(cfg: SocialLinkConfig): string {
 export function mapEmbedSrc(address: string): string {
   return `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 }
+
+/**
+ * Normalize a donation-style username: strip surrounding whitespace,
+ * a leading @, and any pasted `ko-fi.com/`, `paypal.me/`, `https://…/`
+ * prefix, leaving just the handle.
+ */
+export function normalizeDonationHandle(raw: string): string {
+  let s = (raw ?? "").trim();
+  s = s.replace(/^https?:\/\//i, "");
+  s = s.replace(/^(www\.)?(ko-fi\.com|paypal\.me|paypal\.com\/paypalme)\//i, "");
+  s = s.replace(/^@/, "");
+  s = s.split(/[/?#]/)[0];
+  return s;
+}
+
+/** Validate a donation username: 1–64 chars, letters/digits/`_.-` only. */
+export function isValidDonationHandle(raw: string): boolean {
+  return /^[A-Za-z0-9_.-]{1,64}$/.test(raw);
+}
+
+export function kofiHref(username: string): string {
+  return `https://ko-fi.com/${encodeURIComponent(username)}`;
+}
+
+export function paypalHref(username: string): string {
+  return `https://paypal.me/${encodeURIComponent(username)}`;
+}
+
