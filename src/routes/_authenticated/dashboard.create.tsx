@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
