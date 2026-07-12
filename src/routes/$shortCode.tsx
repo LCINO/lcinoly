@@ -81,6 +81,13 @@ function ShortCodeRedirect() {
         });
         if (cancelled) return;
         if (allowed === false) {
+          // Ask the server how long until the oldest allowed hit ages out.
+          const { data: retry } = await supabase.rpc(
+            "get_redirect_rate_retry_seconds",
+            { _ip_hash: ipHash, _window_seconds: rlSetting.window_seconds },
+          );
+          if (cancelled) return;
+          setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
           setStatus("rate-limited");
           return;
         }
