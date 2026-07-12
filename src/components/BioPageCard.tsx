@@ -73,6 +73,9 @@ import {
   type EmbedCodeConfig,
   type KofiDonationConfig,
   type PaypalDonationConfig,
+  type EmailCaptureConfig,
+  type RssFeedConfig,
+  type YoutubeVideosConfig,
   SOCIAL_PLATFORMS,
   socialPlatformMeta,
   detectEmbedType,
@@ -83,6 +86,8 @@ import {
   EMBED_MAX_HEIGHT,
   KOFI_DEFAULT_LABEL,
   PAYPAL_DEFAULT_LABEL,
+  EMAIL_CAPTURE_DEFAULT_HEADING,
+  EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
 
