@@ -174,7 +174,11 @@ function ShortCodeRedirect() {
       }
 
       if (cancelled) return;
-      await logAndRedirect(shortCode, row.original_url, localIpHash);
+      await resolveAndRedirect(
+        shortCode,
+        [row.original_url, row.backup_url_1, row.backup_url_2],
+        localIpHash,
+      );
     }
 
     run();
