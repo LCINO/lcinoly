@@ -97,7 +97,7 @@ const GLASS =
   "backdrop-blur-md bg-white/15 border border-white/25 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.25)] transition duration-200 hover:bg-white/25 hover:scale-[1.02] hover:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.35)] active:scale-[0.98]";
 const AVATAR_RING = "ring-2 ring-white/50 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4)]";
 
-export function BioPageView({ profile, blocks, previewMode = false, scale }: Props) {
+export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId }: Props) {
   const [adultAccepted, setAdultAccepted] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(false);
   const template = profile.display_template || "centered";
