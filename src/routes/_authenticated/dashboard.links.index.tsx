@@ -5,11 +5,14 @@ import {
   Eye,
   Inbox,
   Loader2,
+  Lock,
   Pencil,
   Search,
+  Tag as TagIcon,
   ToggleLeft,
   ToggleRight,
   Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
