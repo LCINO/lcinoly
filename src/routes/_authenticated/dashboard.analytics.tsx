@@ -149,45 +149,46 @@ function AnalyticsPage() {
   }, [links]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Analytics</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">Analytics</h2>
           <p className="text-sm text-muted-foreground">Overview of your link performance.</p>
         </div>
-        <Button asChild variant="outline">
-          <RouterLink to="/dashboard">Back to dashboard</RouterLink>
-        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard
           label="Total Links"
           value={summary?.total}
-          icon={<Link2 className="h-4 w-4 text-muted-foreground" />}
+          icon={Link2}
+          tone="primary"
         />
         <SummaryCard
           label="Total Clicks"
           value={summary?.totalClicks}
-          icon={<MousePointerClick className="h-4 w-4 text-muted-foreground" />}
+          icon={MousePointerClick}
+          tone="emerald"
         />
         <SummaryCard
           label="Active Links"
           value={summary?.active}
-          icon={<Power className="h-4 w-4 text-muted-foreground" />}
+          icon={Power}
+          tone="violet"
         />
         <SummaryCard
           label="Clicks Today"
           value={clicksToday ?? undefined}
-          icon={<TrendingUp className="h-4 w-4 text-muted-foreground" />}
+          icon={TrendingUp}
+          tone="amber"
         />
       </div>
 
-      <Card>
+      <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" /> Clicks Over Time
+              <BarChart3 className="h-5 w-5 text-primary" /> Clicks Over Time
             </CardTitle>
             <CardDescription>Daily click totals across all your links.</CardDescription>
           </div>
@@ -205,25 +206,51 @@ function AnalyticsPage() {
           ) : (
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                <AreaChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="clicksFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
+                  <YAxis
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
                   <Tooltip
                     contentStyle={{
-                      background: "hsl(var(--background))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: 6,
+                      background: "var(--color-background)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: 8,
                       fontSize: 12,
+                      boxShadow: "0 4px 12px rgb(0 0 0 / 0.05)",
                     }}
                   />
-                  <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                  <Area
+                    type="monotone"
+                    dataKey="clicks"
+                    stroke="var(--color-primary)"
+                    strokeWidth={2}
+                    fill="url(#clicksFill)"
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           )}
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader>
