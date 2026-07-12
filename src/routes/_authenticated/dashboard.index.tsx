@@ -200,7 +200,7 @@ function DashboardPage() {
             <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               Welcome back,{" "}
               <span className="gradient-text">
-                {user?.email?.split("@")[0] ?? "friend"}
+                {displayName}
               </span>
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
