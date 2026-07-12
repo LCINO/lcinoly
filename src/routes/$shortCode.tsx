@@ -21,22 +21,15 @@ function ShortCodeRedirect() {
     let cancelled = false;
 
     async function run() {
-      const { data, error } = await supabase
-        .from("links")
-        .select("original_url, is_active, expires_at")
-        .eq("short_code", shortCode)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_link_for_redirect", {
+        p_short_code: shortCode,
+      });
 
       if (cancelled) return;
 
-      const now = Date.now();
-      const valid =
-        !error &&
-        data &&
-        data.is_active === true &&
-        (data.expires_at === null || new Date(data.expires_at).getTime() > now);
+      const row = Array.isArray(data) ? data[0] : null;
 
-      if (!valid || !data) {
+      if (error || !row) {
         setStatus("not-found");
         return;
       }
