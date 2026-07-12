@@ -138,6 +138,15 @@ export type Database = {
         Args: { _short_code: string }
         Returns: undefined
       }
+      log_click: {
+        Args: {
+          _ip_hash?: string
+          _referrer?: string
+          _short_code: string
+          _user_agent?: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
