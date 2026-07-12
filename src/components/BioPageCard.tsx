@@ -181,6 +181,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_adult_warning: !!p.show_adult_warning,
         show_verified_icon: !!p.show_verified_icon,
         show_share_button: p.show_share_button !== false,
+        show_header: (p as { show_header?: boolean }).show_header !== false,
+        show_footer: (p as { show_footer?: boolean }).show_footer !== false,
       });
       setInitialUsername(p.username);
       setFolders((fs ?? []) as Folder[]);
