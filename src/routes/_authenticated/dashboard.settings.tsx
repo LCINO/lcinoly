@@ -212,6 +212,30 @@ function SettingsPage() {
         </CardContent>
       </Card>
 
+      <Card className="rounded-xl border-border/60 shadow-sm">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg">Billing</CardTitle>
+            <Badge variant="secondary" className="ml-1">Coming soon</Badge>
+          </div>
+          <CardDescription>
+            Manage your payment methods, invoices, and subscription in the Stripe customer portal.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              Stripe isn't connected yet. Once billing is enabled, you'll be able to open the customer portal from here.
+            </p>
+            <Button variant="outline" disabled>
+              Manage billing
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+
       <Card className="rounded-xl border-destructive/40 shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-2">
