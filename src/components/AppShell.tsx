@@ -285,7 +285,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
+
       {/* Ambient background wash */}
       <div
         aria-hidden
