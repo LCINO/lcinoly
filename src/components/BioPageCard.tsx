@@ -14,7 +14,6 @@ import {
   AlignLeft,
   Pencil,
   Trash2,
-  ExternalLink,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
