@@ -239,9 +239,15 @@ function LinksPage() {
           <h2 className="text-2xl font-semibold tracking-tight">Your Links</h2>
           <p className="text-sm text-muted-foreground">Manage all your short links.</p>
         </div>
-        <Button asChild>
-          <RouterLink to="/dashboard">Create new</RouterLink>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setBulkOpen(true)}>
+            <Upload className="mr-2 h-4 w-4" />
+            Import CSV
+          </Button>
+          <Button asChild>
+            <RouterLink to="/dashboard">Create new</RouterLink>
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
