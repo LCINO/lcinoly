@@ -234,8 +234,14 @@ function BioListPage() {
                 <div key={folderId} className="space-y-3">
                   <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Folder className="h-4 w-4" />
-                    {name}
+                    <span>{name}</span>
                     <span className="text-xs">({items.length})</span>
+                    {folderId !== NO_FOLDER && (
+                      <FolderMenu
+                        folder={{ id: folderId, name }}
+                        onChanged={() => void reload()}
+                      />
+                    )}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {items.map((p) => (
