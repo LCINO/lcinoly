@@ -41,7 +41,6 @@ function createSupabaseClient() {
       ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
     ];
     const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    if (typeof window === "undefined") return {} as any;
     if (!isBrowser) {
       // Route modules can be evaluated while TanStack Start plans the server build.
       // Do not fail that phase if browser-only Supabase config is unavailable there.
