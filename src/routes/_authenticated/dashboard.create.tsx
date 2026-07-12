@@ -591,6 +591,7 @@ function CreateLinkPage() {
               )}
             </div>
 
+            <Button type="submit" disabled={submitting || checkingSafety} className="h-11">
               {checkingSafety ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
