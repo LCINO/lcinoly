@@ -794,8 +794,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       </Card>
       </div>
 
-      {/* Right column: sticky live preview */}
-      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-4 lg:self-start">
+      {/* Right column: sticky live preview (unsticks when taller than viewport) */}
+      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-[min(1rem,calc(100vh-100%-1rem))] lg:self-start">
         <Card className="rounded-xl border-border/60 shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
@@ -805,7 +805,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <CardDescription className="text-xs">Reflects your unsaved changes in real time.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="overflow-hidden rounded-lg border border-border/60 bg-background flex flex-col" style={{ height: 560 }}>
+            <div className="rounded-lg border border-border/60 bg-background flex flex-col">
               {state.show_header && (
                 <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
@@ -818,7 +818,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   </div>
                 </div>
               )}
-              <div className="flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1">
+
                 <BioPageView
                   previewMode
                   profile={{
