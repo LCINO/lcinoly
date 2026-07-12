@@ -76,8 +76,7 @@ function NavItem({
 }) {
   return (
     <Link
-      // @ts-expect-error dynamic string route from typed nav config
-      to={to}
+      to={to as "/dashboard"}
       onClick={onNavigate}
       className={cn(
         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-300",
