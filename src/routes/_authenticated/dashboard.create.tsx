@@ -114,8 +114,48 @@ function CreateLinkPage() {
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateHit | null>(null);
+  const [duplicateOverride, setDuplicateOverride] = useState(false);
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
+
+  // Debounced duplicate lookup: whenever the URL changes and looks valid,
+  // check if the current user already has a short link with the same
+  // (normalized) destination. Shows a non-blocking warning card.
+  useEffect(() => {
+    if (!user) return;
+    setDuplicateOverride(false);
+    const parsed = urlSchema.safeParse(url);
+    if (!parsed.success) {
+      setDuplicate(null);
+      return;
+    }
+    const normalized = normalizeUrlForDuplicateCheck(parsed.data);
+    if (!normalized) {
+      setDuplicate(null);
+      return;
+    }
+    let cancelled = false;
+    const handle = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, original_url, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (cancelled || error || !data) return;
+      const hit =
+        data.find(
+          (row) =>
+            normalizeUrlForDuplicateCheck(row.original_url) === normalized,
+        ) ?? null;
+      setDuplicate(hit);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(handle);
+    };
+  }, [url, user]);
 
   const handleCopy = async (code: string) => {
     try {
