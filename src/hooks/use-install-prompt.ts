@@ -1,5 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
+import { getLastInstallDismissal } from "@/lib/pwa.functions";
+import {
+  logInstallEvent,
+  markDismissedLocally,
+  readLocalDismissedAt,
+  isCooldownActive,
+  isStandalone,
+} from "@/lib/pwa-tracking";
 
 // Chromium's beforeinstallprompt event isn't in lib.dom yet.
 interface BeforeInstallPromptEvent extends Event {
@@ -8,60 +17,43 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
-type InstallEvent =
-  | "prompt_shown"
-  | "prompt_accepted"
-  | "prompt_dismissed"
-  | "installed"
-  | "ios_instructions_shown";
-
-function isStandalone() {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  );
-}
-
 function isIos() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
   return /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
 }
 
-function detectPlatform(): string {
-  if (typeof navigator === "undefined") return "unknown";
-  const ua = navigator.userAgent || "";
-  if (/android/i.test(ua)) return "android";
-  if (/iphone|ipad|ipod/i.test(ua)) return "ios";
-  if (/windows/i.test(ua)) return "windows";
-  if (/mac/i.test(ua)) return "macos";
-  if (/linux/i.test(ua)) return "linux";
-  return "other";
-}
-
-async function logInstallEvent(event: InstallEvent, platform?: string) {
-  try {
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent : null;
-    const { data } = await supabase.auth.getSession();
-    await supabase.from("pwa_install_events").insert({
-      user_id: data.session?.user?.id ?? null,
-      event,
-      platform: platform ?? detectPlatform(),
-      user_agent: ua,
-    });
-  } catch (err) {
-    // Best-effort telemetry; never break the UX.
-    console.warn("Failed to log install event", err);
-  }
-}
-
 export function useInstallPrompt() {
+  const { user } = useAuth();
+  const fetchLastDismissal = useServerFn(getLastInstallDismissal);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [iosEligible, setIosEligible] = useState(false);
+  const [cooldownActive, setCooldownActive] = useState<boolean>(() =>
+    typeof window === "undefined" ? false : isCooldownActive(readLocalDismissedAt()),
+  );
   const promptShownLogged = useRef(false);
   const iosShownLogged = useRef(false);
+
+  // Server-side cooldown lookup for signed-in users (cross-session, cross-device).
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchLastDismissal({})
+      .then((res) => {
+        if (cancelled) return;
+        if (res.lastDismissedAt) {
+          const at = new Date(res.lastDismissedAt);
+          if (isCooldownActive(at)) setCooldownActive(true);
+        }
+      })
+      .catch(() => {
+        /* non-fatal */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, fetchLastDismissal]);
 
   useEffect(() => {
     const standalone = isStandalone();
@@ -69,8 +61,7 @@ export function useInstallPrompt() {
     const ios = isIos() && !standalone;
     setIosEligible(ios);
 
-    // Log iOS "prompt shown" once — this is the point at which the user could install.
-    if (ios && !iosShownLogged.current) {
+    if (ios && !iosShownLogged.current && !cooldownActive) {
       iosShownLogged.current = true;
       void logInstallEvent("ios_instructions_shown", "ios");
     }
@@ -78,7 +69,7 @@ export function useInstallPrompt() {
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      if (!promptShownLogged.current) {
+      if (!promptShownLogged.current && !cooldownActive) {
         promptShownLogged.current = true;
         void logInstallEvent("prompt_shown");
       }
@@ -95,13 +86,17 @@ export function useInstallPrompt() {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [cooldownActive]);
 
   const promptInstall = useCallback(async () => {
     if (!deferredPrompt) return { outcome: "unavailable" as const };
     await deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
+    if (choice.outcome === "dismissed") {
+      markDismissedLocally();
+      setCooldownActive(true);
+    }
     void logInstallEvent(
       choice.outcome === "accepted" ? "prompt_accepted" : "prompt_dismissed",
       choice.platform,
@@ -109,7 +104,20 @@ export function useInstallPrompt() {
     return { outcome: choice.outcome };
   }, [deferredPrompt]);
 
-  const canInstall = !installed && (deferredPrompt !== null || iosEligible);
+  const dismissIos = useCallback(() => {
+    markDismissedLocally();
+    setCooldownActive(true);
+    void logInstallEvent("prompt_dismissed", "ios");
+  }, []);
 
-  return { canInstall, installed, promptInstall, isIos: iosEligible && !deferredPrompt };
+  const canInstall =
+    !installed && !cooldownActive && (deferredPrompt !== null || iosEligible);
+
+  return {
+    canInstall,
+    installed,
+    promptInstall,
+    dismissIos,
+    isIos: iosEligible && !deferredPrompt,
+  };
 }
