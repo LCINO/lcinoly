@@ -143,7 +143,10 @@ function ShortCodeRedirect() {
           </div>
           <h1 className="text-2xl font-semibold text-foreground">Too many redirects</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            You've followed a lot of short links recently. Please wait a minute and try again.
+            You've followed a lot of short links recently.{" "}
+            {retryAfter && retryAfter > 0
+              ? `Please try again in ${formatRetryAfter(retryAfter)}.`
+              : "Please wait a minute and try again."}
           </p>
           <div className="mt-6">
             <Button asChild variant="outline">
