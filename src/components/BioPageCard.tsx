@@ -747,7 +747,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     <Plus className="mr-1.5 h-4 w-4" /> Add block
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Basics
+                  </DropdownMenuLabel>
                   <DropdownMenuItem
                     onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("link_button"); }}
                   >
@@ -763,6 +766,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   >
                     <AlignLeft className="mr-2 h-4 w-4" /> Paragraph
                   </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Media
+                  </DropdownMenuLabel>
                   <DropdownMenuItem
                     onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("social_link"); }}
                   >
@@ -777,6 +785,32 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("map_address"); }}
                   >
                     <MapPin className="mr-2 h-4 w-4" /> Map Address
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Embeds
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("embed_code"); }}
+                  >
+                    <Code2 className="mr-2 h-4 w-4" /> Embed Code
+                    <Info className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Only paste embed code from sources you trust." />
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Sells &amp; donations
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("kofi_donation"); }}
+                  >
+                    <Coffee className="mr-2 h-4 w-4" /> Ko-fi Donation
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paypal_donation"); }}
+                  >
+                    <HandCoins className="mr-2 h-4 w-4" /> PayPal Donation
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
