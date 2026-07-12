@@ -53,7 +53,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const Route = createFileRoute("/_authenticated/dashboard/bio")({
+export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
   component: BioListPage,
 });
