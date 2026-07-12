@@ -131,7 +131,7 @@ function BioListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const atLimit = pages.length >= maxPages;
+  const atLimit = !isExempt && pages.length >= maxPages;
 
   const grouped = new Map<string, BioPage[]>();
   // Seed every known folder so empty ones still appear as sections.
