@@ -247,6 +247,20 @@ function CreateLinkPage() {
         </Button>
       </div>
 
+      {rateLimit ? (
+        <Alert variant="destructive" className="border-amber-500/40 bg-amber-500/5 text-foreground">
+          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <AlertTitle>You've hit the link-creation limit</AlertTitle>
+          <AlertDescription className="text-muted-foreground">
+            You can create another short link in{" "}
+            <span className="font-medium text-foreground">
+              {formatRetryAfter(rateLimit.retryAfter)}
+            </span>
+            . The current cap resets on a rolling {formatRetryAfter(rateLimit.windowSeconds)} window.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">Short link details</CardTitle>
