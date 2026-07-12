@@ -24,7 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const MAX_ROWS = 500;
 const BATCH_SIZE = 100;
-const ALIAS_RE = /^[a-zA-Z0-9-]+$/;
+import { validateAlias, normalizeAlias } from "@/lib/short-code";
 const URL_RE = /^https?:\/\/.+/i;
 
 const ALPHABET =
