@@ -25,6 +25,7 @@ import {
   YAxis,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
+import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { cn } from "@/lib/utils";
@@ -334,6 +335,9 @@ function DashboardPage() {
         {/* Pro upgrade highlight */}
         <ProUpsell />
       </div>
+
+      {/* Monthly clicks */}
+      <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
 
       {/* Recent links */}
       <Card className="premium-card bg-card border-0">
