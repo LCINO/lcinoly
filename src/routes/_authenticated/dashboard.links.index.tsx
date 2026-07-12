@@ -55,7 +55,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/_authenticated/dashboard/links")({
+export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
     meta: [{ title: "Manage Links — Lcinoly" }],
   }),

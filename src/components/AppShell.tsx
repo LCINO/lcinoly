@@ -6,7 +6,6 @@ import {
   Link2,
   LogOut,
   Menu,
-  PlusCircle,
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,11 +23,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const NAV = [
-  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, exact: true },
-  { label: "Create Link", to: "/dashboard" as const, icon: PlusCircle, exact: true },
-  { label: "Links", to: "/dashboard/links" as const, icon: Link2, exact: false },
-  { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, exact: true },
-  { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, exact: true },
+  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, match: "exact" as const },
+  { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
+  { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
+  { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
 
 function pageTitle(pathname: string): string {
@@ -58,9 +56,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <span className="text-lg font-semibold tracking-tight">Lcinoly</span>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
+      <nav className="flex-1 space-y-1.5 px-3 py-5">
         {NAV.map((item, i) => {
-          const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
+          const active =
+            item.match === "exact"
+              ? pathname === item.to
+              : pathname === item.to || pathname.startsWith(item.to + "/");
           const Icon = item.icon;
           return (
             <Link
@@ -68,9 +69,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               to={item.to}
               onClick={onNavigate}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium transition-all",
                 active
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-primary shadow-sm"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >

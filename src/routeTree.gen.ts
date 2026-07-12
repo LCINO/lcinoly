@@ -19,8 +19,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
-import { Route as AuthenticatedDashboardLinksRouteImport } from './routes/_authenticated/dashboard.links'
+import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_authenticated/dashboard.create'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
+import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_authenticated/dashboard.links.index'
 import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
 
 const SignupRoute = SignupRouteImport.update({
@@ -74,10 +75,10 @@ const AuthenticatedDashboardSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardLinksRoute =
-  AuthenticatedDashboardLinksRouteImport.update({
-    id: '/links',
-    path: '/links',
+const AuthenticatedDashboardCreateRoute =
+  AuthenticatedDashboardCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardAnalyticsRoute =
@@ -86,11 +87,17 @@ const AuthenticatedDashboardAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardLinksIndexRoute =
+  AuthenticatedDashboardLinksIndexRouteImport.update({
+    id: '/links/',
+    path: '/links/',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardLinksLinkIdRoute =
   AuthenticatedDashboardLinksLinkIdRouteImport.update({
-    id: '/$linkId',
-    path: '/$linkId',
-    getParentRoute: () => AuthenticatedDashboardLinksRoute,
+    id: '/links/$linkId',
+    path: '/links/$linkId',
+    getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -102,10 +109,11 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
+  '/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,10 +123,11 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
+  '/dashboard/links': typeof AuthenticatedDashboardLinksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,10 +140,11 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/_authenticated/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/_authenticated/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
+  '/_authenticated/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -147,10 +157,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard'
     | '/dashboard/analytics'
-    | '/dashboard/links'
+    | '/dashboard/create'
     | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/links/$linkId'
+    | '/dashboard/links/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -160,10 +171,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard/analytics'
-    | '/dashboard/links'
+    | '/dashboard/create'
     | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/links/$linkId'
+    | '/dashboard/links'
   id:
     | '__root__'
     | '/'
@@ -175,10 +187,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_authenticated/dashboard'
     | '/_authenticated/dashboard/analytics'
-    | '/_authenticated/dashboard/links'
+    | '/_authenticated/dashboard/create'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/links/$linkId'
+    | '/_authenticated/dashboard/links/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -263,11 +276,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/links': {
-      id: '/_authenticated/dashboard/links'
-      path: '/links'
-      fullPath: '/dashboard/links'
-      preLoaderRoute: typeof AuthenticatedDashboardLinksRouteImport
+    '/_authenticated/dashboard/create': {
+      id: '/_authenticated/dashboard/create'
+      path: '/create'
+      fullPath: '/dashboard/create'
+      preLoaderRoute: typeof AuthenticatedDashboardCreateRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/analytics': {
@@ -277,45 +290,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/links/': {
+      id: '/_authenticated/dashboard/links/'
+      path: '/links'
+      fullPath: '/dashboard/links/'
+      preLoaderRoute: typeof AuthenticatedDashboardLinksIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/links/$linkId': {
       id: '/_authenticated/dashboard/links/$linkId'
-      path: '/$linkId'
+      path: '/links/$linkId'
       fullPath: '/dashboard/links/$linkId'
       preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdRouteImport
-      parentRoute: typeof AuthenticatedDashboardLinksRoute
+      parentRoute: typeof AuthenticatedDashboardRoute
     }
   }
 }
 
-interface AuthenticatedDashboardLinksRouteChildren {
-  AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
-}
-
-const AuthenticatedDashboardLinksRouteChildren: AuthenticatedDashboardLinksRouteChildren =
-  {
-    AuthenticatedDashboardLinksLinkIdRoute:
-      AuthenticatedDashboardLinksLinkIdRoute,
-  }
-
-const AuthenticatedDashboardLinksRouteWithChildren =
-  AuthenticatedDashboardLinksRoute._addFileChildren(
-    AuthenticatedDashboardLinksRouteChildren,
-  )
-
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
-  AuthenticatedDashboardLinksRoute: typeof AuthenticatedDashboardLinksRouteWithChildren
+  AuthenticatedDashboardCreateRoute: typeof AuthenticatedDashboardCreateRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
+  AuthenticatedDashboardLinksIndexRoute: typeof AuthenticatedDashboardLinksIndexRoute
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
-    AuthenticatedDashboardLinksRoute:
-      AuthenticatedDashboardLinksRouteWithChildren,
+    AuthenticatedDashboardCreateRoute: AuthenticatedDashboardCreateRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardLinksLinkIdRoute:
+      AuthenticatedDashboardLinksLinkIdRoute,
+    AuthenticatedDashboardLinksIndexRoute:
+      AuthenticatedDashboardLinksIndexRoute,
   }
 
 const AuthenticatedDashboardRouteWithChildren =
