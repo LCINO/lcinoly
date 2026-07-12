@@ -80,12 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Shortly — URL Shortener SaaS" },
+      { title: "Lcinoly — URL Shortener SaaS" },
       { name: "description", content: "Shorten, share, and track your links with analytics." },
-      { property: "og:title", content: "Shortly — URL Shortener SaaS" },
+      { property: "og:title", content: "Lcinoly — URL Shortener SaaS" },
       { property: "og:description", content: "Shorten, share, and track your links with analytics." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Lcinoly — URL Shortener SaaS" },
+      { name: "twitter:description", content: "Shorten, share, and track your links with analytics." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/44ad099c-4689-4a67-8fac-2503e2930cbf/id-preview-119098ae--b69dc170-102c-4670-a051-0b8e6c2b9fe1.lovable.app-1783820415752.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/44ad099c-4689-4a67-8fac-2503e2930cbf/id-preview-119098ae--b69dc170-102c-4670-a051-0b8e6c2b9fe1.lovable.app-1783820415752.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
