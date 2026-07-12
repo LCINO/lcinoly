@@ -673,11 +673,11 @@ function EditDialog({
     setSaving(true);
 
     // Uniqueness check when short_code changed
-    if (parsedCode.data !== row.short_code) {
+    if (parsedCode.value !== row.short_code) {
       const { data: existing, error: checkErr } = await supabase
         .from("links")
         .select("id")
-        .eq("short_code", parsedCode.data)
+        .eq("short_code", parsedCode.value)
         .neq("id", row.id)
         .maybeSingle();
       if (checkErr) {
@@ -720,8 +720,8 @@ function EditDialog({
       .update({
         original_url: parsedUrl.data,
         title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
-        short_code: parsedCode.data,
-        custom_alias: parsedCode.data !== row.short_code ? true : undefined,
+        short_code: parsedCode.value,
+        custom_alias: parsedCode.value !== row.short_code ? true : undefined,
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
