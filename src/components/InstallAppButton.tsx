@@ -25,7 +25,7 @@ export function InstallAppButton({
   size = "sm",
   label = "Install app",
 }: Props) {
-  const { canInstall, promptInstall, isIos } = useInstallPrompt();
+  const { canInstall, promptInstall, isIos, dismissIos } = useInstallPrompt();
   const [iosOpen, setIosOpen] = useState(false);
 
   if (!canInstall) return null;
@@ -41,6 +41,11 @@ export function InstallAppButton({
       toast.message("Install isn't available in this browser right now.");
   };
 
+  const handleIosClose = (open: boolean) => {
+    setIosOpen(open);
+    if (!open) dismissIos();
+  };
+
   return (
     <>
       <Button
@@ -54,7 +59,7 @@ export function InstallAppButton({
         <span className="hidden sm:inline">{label}</span>
       </Button>
 
-      <Dialog open={iosOpen} onOpenChange={setIosOpen}>
+      <Dialog open={iosOpen} onOpenChange={handleIosClose}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Install Lcinoly on your iPhone</DialogTitle>

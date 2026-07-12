@@ -417,6 +417,7 @@ export type Database = {
           event: string
           id: string
           platform: string | null
+          session_id: string | null
           user_agent: string | null
           user_id: string | null
         }
@@ -425,6 +426,7 @@ export type Database = {
           event: string
           id?: string
           platform?: string | null
+          session_id?: string | null
           user_agent?: string | null
           user_id?: string | null
         }
@@ -433,8 +435,30 @@ export type Database = {
           event?: string
           id?: string
           platform?: string | null
+          session_id?: string | null
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      pwa_installed_visits: {
+        Row: {
+          first_seen_at: string
+          id: string
+          user_id: string
+          visited_on: string
+        }
+        Insert: {
+          first_seen_at?: string
+          id?: string
+          user_id: string
+          visited_on?: string
+        }
+        Update: {
+          first_seen_at?: string
+          id?: string
+          user_id?: string
+          visited_on?: string
         }
         Relationships: []
       }
@@ -515,6 +539,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_pwa_daily_events: {
+        Args: { _end: string; _start: string }
+        Returns: {
+          count: number
+          day: string
+          event: string
+        }[]
+      }
+      admin_pwa_event_counts: {
+        Args: { _end: string; _start: string }
+        Returns: {
+          count: number
+          event: string
+        }[]
+      }
+      admin_pwa_return_rates: {
+        Args: never
+        Returns: {
+          installed_users: number
+          rate: number
+          returned_users: number
+          window_days: number
+        }[]
+      }
       admin_rate_limit_usage: {
         Args: { _bucket_seconds: number; _lookback_seconds: number }
         Returns: {
@@ -649,6 +697,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       subscribe_bio_page: {
         Args: { _email: string; _ip_hash?: string; _username: string }

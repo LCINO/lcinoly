@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
 import {
   BarChart3,
   Contact,
@@ -40,7 +41,7 @@ const NAV = [
 
 const ADMIN_NAV: Array<{
   label: string;
-  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles";
+  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles" | "/dashboard/admin/pwa";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
 }> = [
@@ -54,6 +55,12 @@ const ADMIN_NAV: Array<{
     label: "Roles",
     to: "/dashboard/admin/roles",
     icon: Users,
+    match: "prefix",
+  },
+  {
+    label: "PWA analytics",
+    to: "/dashboard/admin/pwa",
+    icon: Sparkles,
     match: "prefix",
   },
 ];
@@ -282,6 +289,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: profile } = useProfile();
   const avatarUrl = profile?.avatar_url || undefined;
   const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
+
+  useEffect(() => {
+    if (user) void maybeLogInstalledVisit();
+  }, [user]);
 
   const handleSignOut = async () => {
     await signOut();
