@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
+import { formatRetryAfter } from "@/lib/format-duration";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,6 +80,7 @@ function CreateLinkPage() {
   const [safetyError, setSafetyError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
+  const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
@@ -97,6 +100,7 @@ function CreateLinkPage() {
     setAliasError(null);
     setExpiryError(null);
     setSafetyError(null);
+    setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
@@ -182,7 +186,16 @@ function CreateLinkPage() {
     }
     if (allowed === false) {
       setSubmitting(false);
-      toast.error("You're creating links too quickly. Please try again in a bit.");
+      const { data: retry } = await supabase.rpc("get_create_rate_retry_seconds", {
+        _action_type: "create_link",
+        _window_seconds: rlSetting.window_seconds,
+      });
+      const retrySeconds =
+        typeof retry === "number" && retry > 0 ? retry : rlSetting.window_seconds;
+      setRateLimit({ retryAfter: retrySeconds, windowSeconds: rlSetting.window_seconds });
+      toast.error(
+        `Too many links created. Try again in ${formatRetryAfter(retrySeconds)}.`,
+      );
       return;
     }
 
@@ -233,6 +246,20 @@ function CreateLinkPage() {
           Back
         </Button>
       </div>
+
+      {rateLimit ? (
+        <Alert variant="destructive" className="border-amber-500/40 bg-amber-500/5 text-foreground">
+          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <AlertTitle>You've hit the link-creation limit</AlertTitle>
+          <AlertDescription className="text-muted-foreground">
+            You can create another short link in{" "}
+            <span className="font-medium text-foreground">
+              {formatRetryAfter(rateLimit.retryAfter)}
+            </span>
+            . The current cap resets on a rolling {formatRetryAfter(rateLimit.windowSeconds)} window.
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>

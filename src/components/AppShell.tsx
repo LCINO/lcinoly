@@ -8,6 +8,7 @@ import {
   Menu,
   Settings,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -33,7 +34,7 @@ const NAV = [
 
 const ADMIN_NAV: Array<{
   label: string;
-  to: "/dashboard/admin/rate-limits";
+  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
 }> = [
@@ -41,6 +42,12 @@ const ADMIN_NAV: Array<{
     label: "Rate limits",
     to: "/dashboard/admin/rate-limits",
     icon: ShieldCheck,
+    match: "prefix",
+  },
+  {
+    label: "Roles",
+    to: "/dashboard/admin/roles",
+    icon: Users,
     match: "prefix",
   },
 ];

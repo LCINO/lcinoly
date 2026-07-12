@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
+import { formatRetryAfter } from "@/lib/format-duration";
 import { Button } from "@/components/ui/button";
 
 // Reserved static routes are matched before this dynamic route, so /login,
@@ -38,6 +39,7 @@ async function hashKey(key: string): Promise<string> {
 function ShortCodeRedirect() {
   const { shortCode } = Route.useParams();
   const [status, setStatus] = useState<Status>("loading");
+  const [retryAfter, setRetryAfter] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +81,13 @@ function ShortCodeRedirect() {
         });
         if (cancelled) return;
         if (allowed === false) {
+          // Ask the server how long until the oldest allowed hit ages out.
+          const { data: retry } = await supabase.rpc(
+            "get_redirect_rate_retry_seconds",
+            { _ip_hash: ipHash, _window_seconds: rlSetting.window_seconds },
+          );
+          if (cancelled) return;
+          setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
           setStatus("rate-limited");
           return;
         }
@@ -134,7 +143,10 @@ function ShortCodeRedirect() {
           </div>
           <h1 className="text-2xl font-semibold text-foreground">Too many redirects</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            You've followed a lot of short links recently. Please wait a minute and try again.
+            You've followed a lot of short links recently.{" "}
+            {retryAfter && retryAfter > 0
+              ? `Please try again in ${formatRetryAfter(retryAfter)}.`
+              : "Please wait a minute and try again."}
           </p>
           <div className="mt-6">
             <Button asChild variant="outline">

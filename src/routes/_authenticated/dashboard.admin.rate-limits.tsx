@@ -1,9 +1,19 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin } from "@/hooks/use-is-admin";
+import { useAdminGate } from "@/hooks/use-admin-gate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,11 +52,11 @@ const LABELS: Record<Setting["key"], { title: string; description: string }> = {
 };
 
 function AdminRateLimitsPage() {
-  const isAdmin = useIsAdmin();
-  const navigate = useNavigate();
+  const gate = useAdminGate();
   const [rows, setRows] = useState<Setting[] | null>(null);
 
   useEffect(() => {
+    if (gate !== "ok") return;
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
@@ -64,9 +74,9 @@ function AdminRateLimitsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [gate]);
 
-  if (isAdmin === null) {
+  if (gate === "loading") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <Skeleton className="h-8 w-40" />
@@ -75,31 +85,22 @@ function AdminRateLimitsPage() {
     );
   }
 
-  if (!isAdmin) {
+  if (gate === "denied") {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <Card className="rounded-xl border-border/60">
-          <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-              <ShieldOff className="h-6 w-6 text-destructive" />
-            </div>
-            <h1 className="text-xl font-semibold">Admins only</h1>
-            <p className="max-w-md text-sm text-muted-foreground">
-              You don't have permission to view this page. If you should, ask
-              an existing admin to grant you the <code>admin</code> role in{" "}
-              <code>user_roles</code>.
-            </p>
-            <Button variant="outline" onClick={() => navigate({ to: "/dashboard" })}>
-              Back to dashboard
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <p className="text-sm text-muted-foreground">
+          Redirecting to your{" "}
+          <Link to="/dashboard" className="text-primary underline">
+            dashboard
+          </Link>
+          …
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
           <ShieldCheck className="h-6 w-6 text-primary" /> Rate limits
@@ -109,6 +110,8 @@ function AdminRateLimitsPage() {
           Changes take effect on the next request — no redeploy needed.
         </p>
       </div>
+
+      <UsageChart settings={rows ?? []} />
 
       {rows === null ? (
         <>
@@ -132,6 +135,200 @@ function AdminRateLimitsPage() {
       )}
     </div>
   );
+}
+
+type LookbackKey = "1h" | "24h" | "7d";
+const LOOKBACKS: Record<LookbackKey, { label: string; seconds: number; bucket: number }> = {
+  "1h": { label: "Last hour", seconds: 3600, bucket: 60 },
+  "24h": { label: "Last 24 hours", seconds: 86_400, bucket: 3600 },
+  "7d": { label: "Last 7 days", seconds: 7 * 86_400, bucket: 6 * 3600 },
+};
+
+type UsageRow = {
+  action_type: string;
+  bucket_start: string;
+  allowed_count: number;
+  blocked_count: number;
+};
+
+function UsageChart({ settings }: { settings: Setting[] }) {
+  const [lookback, setLookback] = useState<LookbackKey>("24h");
+  const [rows, setRows] = useState<UsageRow[] | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const cfg = LOOKBACKS[lookback];
+      const { data, error } = await supabase.rpc("admin_rate_limit_usage", {
+        _lookback_seconds: cfg.seconds,
+        _bucket_seconds: cfg.bucket,
+      });
+      if (cancelled) return;
+      setLoading(false);
+      if (error) {
+        toast.error("Failed to load usage");
+        setRows([]);
+        return;
+      }
+      setRows((data ?? []) as UsageRow[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lookback]);
+
+  const createSetting = settings.find((s) => s.key === "create_link");
+  const redirectSetting = settings.find((s) => s.key === "redirect");
+
+  return (
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardHeader className="flex flex-row items-start justify-between gap-3">
+        <div>
+          <CardTitle className="text-lg">Recent usage</CardTitle>
+          <CardDescription>
+            Allowed vs blocked attempts over time, per action. Blocked bars
+            count requests the limiter rejected during the selected range.
+          </CardDescription>
+        </div>
+        <div className="flex shrink-0 gap-1 rounded-md border p-1">
+          {(Object.keys(LOOKBACKS) as LookbackKey[]).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setLookback(k)}
+              className={
+                "rounded px-2 py-1 text-xs font-medium transition-colors " +
+                (k === lookback
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              {LOOKBACKS[k].label}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <ChartBlock
+          title="Link creation"
+          subtitle={
+            createSetting
+              ? `Configured window: ${describeWindow(createSetting.window_seconds)} · cap: ${createSetting.max_actions}`
+              : undefined
+          }
+          rows={rows}
+          loading={loading}
+          actionType="create_link"
+          bucketSeconds={LOOKBACKS[lookback].bucket}
+        />
+        <ChartBlock
+          title="Redirect visits"
+          subtitle={
+            redirectSetting
+              ? `Configured window: ${describeWindow(redirectSetting.window_seconds)} · cap: ${redirectSetting.max_actions}`
+              : undefined
+          }
+          rows={rows}
+          loading={loading}
+          actionType="redirect"
+          bucketSeconds={LOOKBACKS[lookback].bucket}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+function ChartBlock({
+  title,
+  subtitle,
+  rows,
+  loading,
+  actionType,
+  bucketSeconds,
+}: {
+  title: string;
+  subtitle?: string;
+  rows: UsageRow[] | null;
+  loading: boolean;
+  actionType: string;
+  bucketSeconds: number;
+}) {
+  const data = useMemo(() => {
+    if (!rows) return [];
+    return rows
+      .filter((r) => r.action_type === actionType)
+      .map((r) => ({
+        bucket: formatBucket(r.bucket_start, bucketSeconds),
+        allowed: Number(r.allowed_count) || 0,
+        blocked: Number(r.blocked_count) || 0,
+      }));
+  }, [rows, actionType, bucketSeconds]);
+
+  const totals = useMemo(
+    () =>
+      data.reduce(
+        (acc, r) => ({
+          allowed: acc.allowed + r.allowed,
+          blocked: acc.blocked + r.blocked,
+        }),
+        { allowed: 0, blocked: 0 },
+      ),
+    [data],
+  );
+
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{title}</h3>
+          {subtitle ? (
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
+          ) : null}
+        </div>
+        <div className="text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{totals.allowed}</span> allowed ·{" "}
+          <span className="font-medium text-destructive">{totals.blocked}</span> blocked
+        </div>
+      </div>
+      <div className="h-48 w-full">
+        {loading ? (
+          <Skeleton className="h-full w-full" />
+        ) : data.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+            No activity in this range.
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+              <XAxis dataKey="bucket" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip
+                cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                contentStyle={{ fontSize: 12, borderRadius: 8 }}
+              />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Bar dataKey="allowed" stackId="a" fill="hsl(var(--primary))" name="Allowed" />
+              <Bar dataKey="blocked" stackId="a" fill="hsl(var(--destructive))" name="Blocked" />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function formatBucket(iso: string, bucketSeconds: number): string {
+  const d = new Date(iso);
+  if (bucketSeconds < 3600) {
+    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+  if (bucketSeconds < 86_400) {
+    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 function SettingCard({
