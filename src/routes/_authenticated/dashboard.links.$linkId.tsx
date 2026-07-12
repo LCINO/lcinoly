@@ -161,6 +161,16 @@ function LinkDetailPage() {
     }
   };
 
+  const handleDownloadQr = () => {
+    const canvas = document.getElementById("link-qr-code") as HTMLCanvasElement | null;
+    if (!canvas || !link || link === "missing") return;
+    const dataUrl = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `${link.short_code}-qr.png`;
+    a.click();
+  };
+
   if (link === "missing") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
