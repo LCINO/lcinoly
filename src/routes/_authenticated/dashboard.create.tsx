@@ -369,6 +369,72 @@ function CreateLinkPage() {
         </Alert>
       ) : null}
 
+      {duplicate && !lastCreated ? (
+        <Card className="border-amber-500/40 bg-amber-500/5 shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <Info className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <CardTitle className="text-base">
+                  You already have a short link for this URL:
+                </CardTitle>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={buildShortUrl(duplicate.short_code)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="truncate font-medium text-primary hover:underline"
+                  >
+                    {buildShortUrl(duplicate.short_code)}
+                  </a>
+                  <span className="text-xs text-muted-foreground">
+                    Created {new Date(duplicate.created_at).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code));
+                    toast.success("Existing short link copied to clipboard");
+                  } catch {
+                    toast.error("Failed to copy");
+                  }
+                }}
+              >
+                <Copy className="mr-2 h-4 w-4" />
+                Use existing link
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setDuplicateOverride(true);
+                  setDuplicate(null);
+                  toast.message("You can now create a new link for this URL.");
+                }}
+              >
+                Create new link anyway
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">Short link details</CardTitle>
