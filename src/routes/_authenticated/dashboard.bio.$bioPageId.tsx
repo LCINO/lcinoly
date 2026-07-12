@@ -35,7 +35,7 @@ function BioEditPage() {
   }, [user?.id, bioPageId]);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm">
           <RouterLink to="/dashboard/bio">
@@ -45,7 +45,7 @@ function BioEditPage() {
         </Button>
         {username && (
           <Button asChild variant="outline" size="sm">
-            <a href={`/bio/${username}`} target="_blank" rel="noopener noreferrer">
+            <a href={`/${username}`} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" />
               Preview live page
             </a>
