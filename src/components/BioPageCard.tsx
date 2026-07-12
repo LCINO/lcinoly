@@ -1,5 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link2, Loader2, GripVertical, Check, Palette, Upload, X, BarChart3, Eye } from "lucide-react";
+import {
+  Link2,
+  Loader2,
+  GripVertical,
+  Check,
+  Palette,
+  Upload,
+  X,
+  BarChart3,
+  Eye,
+  Plus,
+  Type,
+  AlignLeft,
+  Pencil,
+  Trash2,
+  ExternalLink,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -7,9 +23,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -20,14 +49,23 @@ import {
 import { toast } from "sonner";
 import { BIO_THEME_PRESETS, BIO_FONT_OPTIONS, BIO_TEMPLATES } from "@/lib/bio-themes";
 import { BioPageView } from "@/components/BioPageView";
+import {
+  type BioBlock,
+  type BlockType,
+  type LinkButtonConfig,
+  type TextBlockConfig,
+  detectEmbedType,
+} from "@/lib/bio-blocks";
+import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
 
 const USERNAME_RE = /^[a-z0-9-]{3,30}$/;
 const BIO_MAX = 160;
 const NO_FOLDER = "__none__";
 const MAX_BG_BYTES = 5 * 1024 * 1024;
+const HEADING_MAX = 120;
+const PARAGRAPH_MAX = 500;
+const LABEL_MAX = 80;
 
-type LinkRow = { id: string; title: string | null; short_code: string; original_url: string };
-type BioLinkRow = { link_id: string; display_order: number };
 type Folder = { id: string; name: string };
 
 type BioState = {
@@ -51,6 +89,8 @@ type BioState = {
   show_share_button: boolean;
 };
 
+type EditorBlock = BioBlock;
+
 const DEFAULTS: BioState = {
   username: "",
   bio_text: "",
@@ -72,6 +112,10 @@ const DEFAULTS: BioState = {
   show_share_button: true,
 };
 
+function tempId(): string {
+  return `tmp_${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -84,10 +128,14 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [uploadingBg, setUploadingBg] = useState(false);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
-  const [links, setLinks] = useState<LinkRow[]>([]);
-  const [selectedOrdered, setSelectedOrdered] = useState<string[]>([]);
-  const [savingBio, setSavingBio] = useState(false);
+  const [blocks, setBlocks] = useState<EditorBlock[]>([]);
+  const [savingBlocks, setSavingBlocks] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dirty, setDirty] = useState(false);
+
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [addingType, setAddingType] = useState<BlockType | null>(null);
+  const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const previewUsername = state.username.trim() || "your-username";
@@ -97,11 +145,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const [{ data: page }, { data: linkRows }, { data: bio }, { data: fs }, { data: statRows }] =
+      const [{ data: page }, { data: blockRows }, { data: fs }, { data: statRows }] =
         await Promise.all([
           supabase.from("bio_pages").select("*").eq("id", bioPageId).eq("user_id", user.id).maybeSingle(),
-          supabase.from("links").select("id, title, short_code, original_url").eq("user_id", user.id).eq("is_active", true).order("created_at", { ascending: false }),
-          supabase.from("bio_links").select("link_id, display_order").eq("bio_page_id", bioPageId).order("display_order", { ascending: true }),
+          supabase.from("bio_page_blocks").select("id, block_type, config, display_order").eq("bio_page_id", bioPageId).order("display_order", { ascending: true }),
           supabase.from("bio_folders").select("id, name").eq("user_id", user.id).order("name"),
           supabase.rpc("get_bio_page_view_counts", { _bio_page_ids: [bioPageId] }),
         ]);
@@ -133,11 +180,51 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
       });
       setInitialUsername(p.username);
-      setLinks((linkRows ?? []) as LinkRow[]);
-      setSelectedOrdered(((bio ?? []) as BioLinkRow[]).map((b) => b.link_id));
       setFolders((fs ?? []) as Folder[]);
       const stat = (statRows ?? [])[0] as { total: number; last_7d: number } | undefined;
       if (stat) setStats({ total: Number(stat.total), last_7d: Number(stat.last_7d) });
+
+      // Hydrate link info for link_button blocks.
+      const rawBlocks = (blockRows ?? []) as Array<{
+        id: string;
+        block_type: string;
+        config: Record<string, unknown> | null;
+        display_order: number;
+      }>;
+      const linkIds = Array.from(
+        new Set(
+          rawBlocks
+            .filter((b) => b.block_type === "link_button")
+            .map((b) => (b.config as LinkButtonConfig)?.link_id)
+            .filter((v): v is string => typeof v === "string" && v.length > 0),
+        ),
+      );
+      let linkMap = new Map<string, { short_code: string; original_url: string; title: string | null }>();
+      if (linkIds.length > 0) {
+        const { data: linkRows } = await supabase
+          .from("links")
+          .select("id, short_code, original_url, title")
+          .in("id", linkIds);
+        for (const l of linkRows ?? []) {
+          linkMap.set(l.id, { short_code: l.short_code, original_url: l.original_url, title: l.title });
+        }
+      }
+      const mapped: EditorBlock[] = rawBlocks.map((b) => {
+        const cfg = (b.config ?? {}) as LinkButtonConfig | TextBlockConfig;
+        const linkId = (cfg as LinkButtonConfig).link_id;
+        const linked = typeof linkId === "string" ? linkMap.get(linkId) : undefined;
+        return {
+          id: b.id,
+          type: b.block_type as BlockType,
+          config: cfg,
+          display_order: b.display_order,
+          link_short_code: linked?.short_code ?? null,
+          link_original_url: linked?.original_url ?? null,
+          link_title: linked?.title ?? null,
+        };
+      });
+      setBlocks(mapped);
+      setDirty(false);
       setLoading(false);
     })();
     return () => {
@@ -145,35 +232,33 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     };
   }, [user?.id, bioPageId]);
 
-  const linksById = useMemo(() => {
-    const m = new Map<string, LinkRow>();
-    for (const l of links) m.set(l.id, l);
-    return m;
-  }, [links]);
-
-  const orderedSelected = selectedOrdered.filter((id) => linksById.has(id));
-  const unselected = links.filter((l) => !selectedOrdered.includes(l.id));
-
-  function toggleLink(id: string, checked: boolean) {
-    setSelectedOrdered((prev) => {
-      if (checked) return prev.includes(id) ? prev : [...prev, id];
-      return prev.filter((x) => x !== id);
-    });
-  }
-
   function onDragStart(idx: number) { setDragIndex(idx); }
   function onDragOver(e: React.DragEvent, idx: number) {
     e.preventDefault();
     if (dragIndex === null || dragIndex === idx) return;
-    setSelectedOrdered((prev) => {
+    setBlocks((prev) => {
       const next = [...prev];
       const [moved] = next.splice(dragIndex, 1);
       next.splice(idx, 0, moved);
       return next;
     });
     setDragIndex(idx);
+    setDirty(true);
   }
   function onDragEnd() { setDragIndex(null); }
+
+  function addBlock(b: EditorBlock) {
+    setBlocks((prev) => [...prev, b]);
+    setDirty(true);
+  }
+  function updateBlock(id: string, updater: (b: EditorBlock) => EditorBlock) {
+    setBlocks((prev) => prev.map((b) => (b.id === id ? updater(b) : b)));
+    setDirty(true);
+  }
+  function removeBlock(id: string) {
+    setBlocks((prev) => prev.filter((b) => b.id !== id));
+    setDirty(true);
+  }
 
   async function saveDetails(e: React.FormEvent) {
     e.preventDefault();
@@ -225,18 +310,37 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     toast.success("Bio page saved");
   }
 
-  async function saveBioLinks() {
+  async function saveBlocks() {
     if (!user) return;
-    setSavingBio(true);
-    const { error: delErr } = await supabase.from("bio_links").delete().eq("bio_page_id", bioPageId);
-    if (delErr) { setSavingBio(false); toast.error(delErr.message || "Failed to save bio links"); return; }
-    if (orderedSelected.length > 0) {
-      const rows = orderedSelected.map((link_id, idx) => ({ bio_page_id: bioPageId, link_id, display_order: idx }));
-      const { error: insErr } = await supabase.from("bio_links").insert(rows);
-      if (insErr) { setSavingBio(false); toast.error(insErr.message || "Failed to save bio links"); return; }
+    setSavingBlocks(true);
+    // Replace-all pattern: delete existing rows, insert current ordered state.
+    const { error: delErr } = await supabase
+      .from("bio_page_blocks")
+      .delete()
+      .eq("bio_page_id", bioPageId);
+    if (delErr) { setSavingBlocks(false); toast.error(delErr.message || "Failed to save"); return; }
+    if (blocks.length > 0) {
+      const rows = blocks.map((b, idx) => ({
+        bio_page_id: bioPageId,
+        block_type: b.type,
+        config: b.config as never,
+        display_order: idx,
+      }));
+      const { data: inserted, error: insErr } = await supabase
+        .from("bio_page_blocks")
+        .insert(rows)
+        .select("id, display_order");
+      if (insErr) { setSavingBlocks(false); toast.error(insErr.message || "Failed to save"); return; }
+      // Refresh local IDs so future edits target the new rows.
+      if (inserted) {
+        const byOrder = new Map<number, string>();
+        for (const r of inserted) byOrder.set(r.display_order, r.id);
+        setBlocks((prev) => prev.map((b, i) => ({ ...b, id: byOrder.get(i) ?? b.id, display_order: i })));
+      }
     }
-    setSavingBio(false);
-    toast.success("Bio page links updated");
+    setSavingBlocks(false);
+    setDirty(false);
+    toast.success("Page content saved");
   }
 
   async function onUploadBg(file: File) {
@@ -264,10 +368,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     );
   }
 
-  const previewLinks = orderedSelected
-    .map((id) => linksById.get(id))
-    .filter(Boolean)
-    .map((l) => ({ short_code: l!.short_code, title: l!.title || l!.original_url, original_url: l!.original_url }));
+  const editingBlock = useMemo(
+    () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
+    [editingBlockId, blocks],
+  );
 
   return (
     <div className="space-y-6">
@@ -299,7 +403,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <Link2 className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg">Bio page details</CardTitle>
           </div>
-          <CardDescription>Public URL, description, curated links, appearance and settings.</CardDescription>
+          <CardDescription>Public URL, description, page content, appearance and settings.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           <form onSubmit={saveDetails} noValidate className="space-y-4">
@@ -506,9 +610,22 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                         show_verified_icon: state.show_verified_icon,
                         show_share_button: state.show_share_button,
                       }}
-                      links={previewLinks.length ? previewLinks : [
-                        { short_code: "demo", title: "Example link", original_url: "" },
-                        { short_code: "demo2", title: "Another link", original_url: "" },
+                      blocks={blocks.length ? blocks : [
+                        {
+                          id: "demo1",
+                          type: "heading",
+                          config: { text: "My links" },
+                          display_order: 0,
+                        },
+                        {
+                          id: "demo2",
+                          type: "link_button",
+                          config: { link_id: null, custom_label: "Example link" },
+                          display_order: 1,
+                          link_short_code: "demo",
+                          link_original_url: "https://example.com",
+                          link_title: "Example link",
+                        },
                       ]}
                     />
                   </div>
@@ -560,74 +677,396 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             </Button>
           </form>
 
-          {/* Links picker */}
+          {/* Page content — block builder */}
           <div className="space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold">Links on this bio page</h3>
-              <p className="text-xs text-muted-foreground">Pick which active links appear, then drag to reorder.</p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold">Page content</h3>
+                <p className="text-xs text-muted-foreground">
+                  Build your bio page from stackable blocks — drag to reorder.
+                </p>
+              </div>
+              <DropdownMenu open={pickerOpen} onOpenChange={setPickerOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" type="button">
+                    <Plus className="mr-1.5 h-4 w-4" /> Add block
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("link_button"); }}
+                  >
+                    <Link2 className="mr-2 h-4 w-4" /> Link Button
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("heading"); }}
+                  >
+                    <Type className="mr-2 h-4 w-4" /> Heading
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("paragraph"); }}
+                  >
+                    <AlignLeft className="mr-2 h-4 w-4" /> Paragraph
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
 
             {loading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading links…
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading content…
               </div>
-            ) : links.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You don't have any active links yet.</p>
+            ) : blocks.length === 0 ? (
+              <div className="rounded-md border border-dashed border-border/60 px-4 py-8 text-center text-sm text-muted-foreground">
+                No blocks yet. Click "Add block" to start.
+              </div>
             ) : (
-              <div className="space-y-4">
-                {orderedSelected.length > 0 && (
-                  <ul className="space-y-1.5">
-                    {orderedSelected.map((id, idx) => {
-                      const l = linksById.get(id)!;
-                      return (
-                        <li
-                          key={id}
-                          draggable
-                          onDragStart={() => onDragStart(idx)}
-                          onDragOver={(e) => onDragOver(e, idx)}
-                          onDragEnd={onDragEnd}
-                          className={`flex items-center gap-2 rounded-md border border-border/60 bg-card px-2.5 py-2 ${dragIndex === idx ? "opacity-60" : ""}`}
-                        >
-                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab shrink-0" />
-                          <Checkbox checked onCheckedChange={() => toggleLink(id, false)} aria-label="Remove from bio page" />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{l.title || l.original_url}</p>
-                            <p className="truncate text-xs text-muted-foreground">/{l.short_code}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                {unselected.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Available links</p>
-                    <ul className="space-y-1.5">
-                      {unselected.map((l) => (
-                        <li key={l.id} className="flex items-center gap-2 rounded-md border border-border/40 px-2.5 py-2">
-                          <span className="h-4 w-4 shrink-0" />
-                          <Checkbox checked={false} onCheckedChange={(v) => toggleLink(l.id, v === true)} aria-label="Add to bio page" />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{l.title || l.original_url}</p>
-                            <p className="truncate text-xs text-muted-foreground">/{l.short_code}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <Button onClick={saveBioLinks} disabled={savingBio}>
-                  {savingBio ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-                  Save bio page links
-                </Button>
-              </div>
+              <ul className="space-y-1.5">
+                {blocks.map((b, idx) => (
+                  <li
+                    key={b.id}
+                    draggable
+                    onDragStart={() => onDragStart(idx)}
+                    onDragOver={(e) => onDragOver(e, idx)}
+                    onDragEnd={onDragEnd}
+                    className={`flex items-center gap-2 rounded-md border border-border/60 bg-card px-2.5 py-2 ${dragIndex === idx ? "opacity-60" : ""}`}
+                  >
+                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab shrink-0" />
+                    <BlockTypeIcon type={b.type} />
+                    <div className="min-w-0 flex-1">
+                      <BlockPreviewLine block={b} />
+                    </div>
+                    <Button
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      onClick={() => setEditingBlockId(b.id)}
+                      aria-label="Edit block"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      onClick={() => removeBlock(b.id)}
+                      aria-label="Delete block"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             )}
+
+            <Button
+              onClick={saveBlocks}
+              disabled={savingBlocks || !dirty}
+              type="button"
+            >
+              {savingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+              Save page content
+            </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Add / edit dialogs */}
+      {addingType === "link_button" && (
+        <LinkButtonDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "heading" && (
+        <TextBlockDialog
+          open
+          kind="heading"
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "paragraph" && (
+        <TextBlockDialog
+          open
+          kind="paragraph"
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+
+      {editingBlock && editingBlock.type === "link_button" && (
+        <LinkButtonDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && (editingBlock.type === "heading" || editingBlock.type === "paragraph") && (
+        <TextBlockDialog
+          open
+          kind={editingBlock.type}
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function BlockTypeIcon({ type }: { type: BlockType }) {
+  if (type === "link_button") return <Link2 className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "heading") return <Type className="h-4 w-4 text-primary shrink-0" />;
+  return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
+}
+
+function BlockPreviewLine({ block }: { block: EditorBlock }) {
+  if (block.type === "heading") {
+    const t = ((block.config as TextBlockConfig).text ?? "").trim();
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{t || <span className="text-muted-foreground">Empty heading</span>}</p>
+        <p className="truncate text-xs text-muted-foreground">Heading</p>
+      </>
+    );
+  }
+  if (block.type === "paragraph") {
+    const t = ((block.config as TextBlockConfig).text ?? "").trim();
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{t || <span className="text-muted-foreground">Empty paragraph</span>}</p>
+        <p className="truncate text-xs text-muted-foreground">Paragraph</p>
+      </>
+    );
+  }
+  const cfg = block.config as LinkButtonConfig;
+  const label = (cfg.custom_label ?? "").trim() || block.link_title || block.link_original_url || "Link button";
+  return (
+    <>
+      <p className="truncate text-sm font-medium">{label}</p>
+      <p className="truncate text-xs text-muted-foreground">
+        {block.link_short_code ? `/${block.link_short_code}` : "Link button"}
+        {cfg.embed_type ? ` · ${cfg.embed_type} embed` : ""}
+      </p>
+    </>
+  );
+}
+
+function LinkButtonDialog({
+  open,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const { user } = useAuth();
+  const editing = !!block;
+  const [url, setUrl] = useState(block?.link_original_url ?? "");
+  const [label, setLabel] = useState(((block?.config as LinkButtonConfig)?.custom_label ?? "") as string);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canEditUrl = !editing; // Editing preserves the underlying short link.
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!user) return;
+
+    if (editing && block) {
+      onSubmit({
+        ...block,
+        config: {
+          ...(block.config as LinkButtonConfig),
+          custom_label: label.trim() || null,
+        },
+      });
+      return;
+    }
+
+    if (!isValidHttpUrl(url)) {
+      setError("Enter a valid URL starting with http:// or https://");
+      return;
+    }
+    setBusy(true);
+    const result = await ensureLinkForBio(user.id, url, label.trim() || null);
+    if (!result.ok) {
+      setBusy(false);
+      setError(result.error);
+      return;
+    }
+    // Fetch the resolved link info for immediate hydration.
+    const { data: lr } = await supabase
+      .from("links")
+      .select("short_code, original_url, title")
+      .eq("id", result.link_id)
+      .maybeSingle();
+    const embed = detectEmbedType(url.trim());
+    const nb: EditorBlock = {
+      id: tempId(),
+      type: "link_button",
+      config: {
+        link_id: result.link_id,
+        custom_label: label.trim() || null,
+        embed_type: embed,
+      },
+      display_order: 0,
+      link_short_code: lr?.short_code ?? null,
+      link_original_url: lr?.original_url ?? url.trim(),
+      link_title: lr?.title ?? null,
+    };
+    setBusy(false);
+    onSubmit(nb);
+    if (result.reused) toast.success("Reused your existing short link");
+    else toast.success("Created short link");
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit link button" : "Add link button"}</DialogTitle>
+          <DialogDescription>
+            {editing
+              ? "Update the visible label. The destination stays linked to the same short URL."
+              : "Enter a destination URL — we'll create or reuse a short link automatically."}
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="lb-url">Destination URL</Label>
+            <Input
+              id="lb-url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://example.com/my-page"
+              disabled={!canEditUrl || busy}
+              autoFocus={!editing}
+            />
+            {editing && (
+              <p className="text-xs text-muted-foreground">
+                To change the destination, delete this block and add a new one.
+              </p>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="lb-label">Label (optional)</Label>
+            <Input
+              id="lb-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value.slice(0, LABEL_MAX))}
+              placeholder="Overrides the link's title"
+              maxLength={LABEL_MAX}
+              disabled={busy}
+              autoFocus={editing}
+            />
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TextBlockDialog({
+  open,
+  kind,
+  block,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  kind: "heading" | "paragraph";
+  block: EditorBlock | null;
+  onClose: () => void;
+  onSubmit: (b: EditorBlock) => void;
+}) {
+  const editing = !!block;
+  const [text, setText] = useState(((block?.config as TextBlockConfig)?.text ?? "") as string);
+  const max = kind === "heading" ? HEADING_MAX : PARAGRAPH_MAX;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    if (editing && block) {
+      onSubmit({ ...block, config: { text: t } });
+      return;
+    }
+    onSubmit({
+      id: tempId(),
+      type: kind,
+      config: { text: t },
+      display_order: 0,
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {editing ? `Edit ${kind}` : `Add ${kind}`}
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="tb-text">{kind === "heading" ? "Heading text" : "Paragraph text"}</Label>
+            {kind === "heading" ? (
+              <Input
+                id="tb-text"
+                value={text}
+                onChange={(e) => setText(e.target.value.slice(0, max))}
+                maxLength={max}
+                autoFocus
+              />
+            ) : (
+              <Textarea
+                id="tb-text"
+                value={text}
+                onChange={(e) => setText(e.target.value.slice(0, max))}
+                rows={4}
+                maxLength={max}
+                autoFocus
+              />
+            )}
+            <p className="text-xs text-muted-foreground text-right">{text.length}/{max}</p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!text.trim()}>
+              {editing ? "Save" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
