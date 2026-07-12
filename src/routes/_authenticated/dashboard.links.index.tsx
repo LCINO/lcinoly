@@ -619,6 +619,16 @@ function EditDialog({
       setBackupUrl1(row.backup_url_1 ?? "");
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
+      if (row.expires_at) {
+        // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
+        const d = new Date(row.expires_at);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        setExpiresAt(
+          `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        );
+      } else {
+        setExpiresAt("");
+      }
       setErrors({});
     }
   }, [row]);
