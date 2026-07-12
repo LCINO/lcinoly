@@ -37,9 +37,8 @@ function ShortCodeRedirect() {
       // detailed click row). Do not block the redirect on it.
       supabase.rpc("log_click", {
         _short_code: shortCode,
-        _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
-        _referrer: typeof document !== "undefined" ? document.referrer : null,
-        _ip_hash: null,
+        _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
+        _referrer: typeof document !== "undefined" ? document.referrer : undefined,
       });
 
       // Full page navigation to an external URL.
