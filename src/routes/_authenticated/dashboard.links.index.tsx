@@ -741,6 +741,8 @@ function EditDialog({
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
+        google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         ...passwordPayload,
         updated_at,
