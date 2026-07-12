@@ -275,9 +275,14 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
               {page.display_name || page.bio_text || "No description"}
             </CardDescription>
           </div>
-          <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
-            {page.link_count} {page.link_count === 1 ? "link" : "links"}
-          </span>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+              <Eye className="h-3 w-3" /> {page.hits}
+            </span>
+            <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+              {page.link_count} {page.link_count === 1 ? "link" : "links"}
+            </span>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 pt-0">
