@@ -316,6 +316,17 @@ function LinksPage() {
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
                         <Button
+                          asChild
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          aria-label="View link details"
+                        >
+                          <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
+                            <Eye className="h-4 w-4" />
+                          </RouterLink>
+                        </Button>
+                        <Button
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
