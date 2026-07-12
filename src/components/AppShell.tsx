@@ -51,6 +51,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const isAdmin = useIsAdmin();
   const initial = user?.email?.charAt(0).toUpperCase() ?? "U";
 
   const handleSignOut = async () => {
