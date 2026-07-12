@@ -122,6 +122,26 @@ function ShortCodeRedirect() {
     );
   }
 
+  if (status === "rate-limited") {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10">
+            <AlertCircle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+          </div>
+          <h1 className="text-2xl font-semibold text-foreground">Too many redirects</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            You've followed a lot of short links recently. Please wait a minute and try again.
+          </p>
+          <div className="mt-6">
+            <Button asChild variant="outline">
+              <Link to="/">Go to Homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
       <div className="max-w-md text-center">
