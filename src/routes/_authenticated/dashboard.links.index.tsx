@@ -474,7 +474,7 @@ function EditDialog({
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at")
       .single();
     setSaving(false);
 
