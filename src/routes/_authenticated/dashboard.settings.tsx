@@ -200,7 +200,8 @@ function SettingsPage() {
         </CardContent>
       </Card>
 
-      <BioPageCard />
+
+
 
 
 
