@@ -9,7 +9,7 @@ import {
   X,
   BarChart3,
   Eye,
-  Plus,
+  
   Type,
   AlignLeft,
   Pencil,
