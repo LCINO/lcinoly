@@ -218,26 +218,6 @@ function LinkDetailPage() {
                 <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleCopy} aria-label="Copy short link">
                   <Copy className="h-3.5 w-3.5" />
                 </Button>
-                {link.is_active ? (
-                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
-                    Active
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary">Disabled</Badge>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={shortUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-primary hover:underline"
-                >
-                  {shortUrl}
-                </a>
-                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleCopy} aria-label="Copy short link">
-                  <Copy className="h-3.5 w-3.5" />
-                </Button>
                 {(() => {
                   const expired = link.expires_at && new Date(link.expires_at).getTime() <= Date.now();
                   if (expired) return <Badge variant="destructive">Expired</Badge>;
