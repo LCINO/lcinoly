@@ -1,4 +1,4 @@
-import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor } from "@/components/chart-tooltip-style";
+import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Copy, Download, MousePointerClick, QrCode } from "lucide-react";
@@ -369,7 +369,7 @@ function LinkDetailPage() {
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <CartesianGrid {...chartGridProps} />
                   <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
                   <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip

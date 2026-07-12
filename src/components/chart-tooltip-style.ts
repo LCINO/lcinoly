@@ -23,3 +23,13 @@ export const chartTooltipItemStyle: CSSProperties = {
 };
 
 export const chartTooltipCursor = { fill: "rgba(255,255,255,0.04)" };
+
+// Shared CartesianGrid style — subtle horizontal-only gridlines, matching
+// Linear/Stripe/Vercel-style dashboards. Spread onto every <CartesianGrid />.
+export const chartGridProps = {
+  strokeDasharray: "3 6",
+  stroke: "hsl(232 30% 60%)",
+  strokeOpacity: 0.12,
+  vertical: false,
+} as const;
+

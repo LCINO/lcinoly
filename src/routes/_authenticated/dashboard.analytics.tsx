@@ -1,4 +1,4 @@
-import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor } from "@/components/chart-tooltip-style";
+import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Link2, MousePointerClick, Power, TrendingUp } from "lucide-react";
@@ -202,7 +202,7 @@ function AnalyticsPage() {
                       <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.65} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                  <CartesianGrid {...chartGridProps} />
                   <XAxis
                     dataKey="date"
                     fontSize={11}
