@@ -245,7 +245,7 @@ function LinksPage() {
             Import CSV
           </Button>
           <Button asChild>
-            <RouterLink to="/dashboard">Create new</RouterLink>
+            <RouterLink to="/dashboard/create">Create new</RouterLink>
           </Button>
         </div>
       </div>
@@ -382,7 +382,7 @@ function LinksPage() {
                       <>
                         <p className="font-medium">You haven't created any links yet</p>
                         <Button asChild size="sm" className="mt-4">
-                          <RouterLink to="/dashboard">Create your first link</RouterLink>
+                          <RouterLink to="/dashboard/create">Create your first link</RouterLink>
                         </Button>
                       </>
                     ) : (
