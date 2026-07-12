@@ -377,6 +377,8 @@ function CreateLinkPage() {
         favicon_url: faviconUrlFor(parsedUrl.data),
         tags,
         password_hash: passwordHash,
+        backup_url_1: backup1,
+        backup_url_2: backup2,
       })
       .select("id, short_code, original_url, created_at")
       .single();
