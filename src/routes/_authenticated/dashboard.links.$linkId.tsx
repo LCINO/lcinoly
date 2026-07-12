@@ -40,6 +40,8 @@ type LinkFull = {
   created_at: string;
   expires_at: string | null;
   favicon_url: string | null;
+  backup_url_1: string | null;
+  backup_url_2: string | null;
 };
 
 type ClickRow = {
