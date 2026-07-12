@@ -39,6 +39,7 @@ function createSupabaseClient() {
       ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
     ];
     const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+    if (typeof window === "undefined") return {} as any;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
