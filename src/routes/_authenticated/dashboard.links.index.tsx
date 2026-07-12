@@ -637,8 +637,8 @@ function EditDialog({
     if (!parsedUrl.success) next.url = parsedUrl.error.issues[0].message;
     const parsedTitle = titleSchema.safeParse(title);
     if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
-    const parsedCode = shortCodeSchema.safeParse(shortCode);
-    if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
+    const parsedCode = validateAlias(shortCode);
+    if (!parsedCode.ok) next.code = parsedCode.error;
     let backup1: string | null = null;
     let backup2: string | null = null;
     if (backupUrl1.trim().length > 0) {
