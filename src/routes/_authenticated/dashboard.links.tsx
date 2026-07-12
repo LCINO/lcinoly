@@ -189,13 +189,13 @@ function LinksPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Your Links</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">Your Links</h2>
           <p className="text-sm text-muted-foreground">Manage all your short links.</p>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild>
           <RouterLink to="/dashboard">Create new</RouterLink>
         </Button>
       </div>
@@ -207,11 +207,11 @@ function LinksPage() {
             placeholder="Search by short code, URL, or title"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="h-11 pl-9 rounded-lg border-border/60 bg-card"
           />
         </div>
         <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-          <SelectTrigger className="sm:w-40">
+          <SelectTrigger className="h-11 rounded-lg border-border/60 bg-card sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -222,19 +222,20 @@ function LinksPage() {
         </Select>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-xl border border-border/60 bg-card shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Short link</TableHead>
-              <TableHead>Original URL</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Clicks</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+            <TableRow className="hover:bg-transparent border-border/60">
+              <TableHead className="py-4">Short link</TableHead>
+              <TableHead className="py-4">Original URL</TableHead>
+              <TableHead className="py-4">Title</TableHead>
+              <TableHead className="py-4">Status</TableHead>
+              <TableHead className="py-4 text-right">Clicks</TableHead>
+              <TableHead className="py-4">Created</TableHead>
+              <TableHead className="py-4 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
@@ -270,7 +271,7 @@ function LinksPage() {
               filtered.map((l) => {
                 const shortUrl = buildShortUrl(l.short_code);
                 return (
-                  <TableRow key={l.id}>
+                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <a

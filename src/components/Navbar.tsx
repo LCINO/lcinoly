@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { LogOut, User as UserIcon, LayoutDashboard, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,10 @@ import { useAuth } from "@/hooks/use-auth";
 export function Navbar() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Authenticated dashboard area uses its own sidebar shell.
+  if (pathname.startsWith("/dashboard")) return null;
 
   const handleSignOut = async () => {
     await signOut();
