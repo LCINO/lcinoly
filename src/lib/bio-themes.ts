@@ -31,6 +31,9 @@ export const BIO_FONT_OPTIONS = [
 export const BIO_TEMPLATES = [
   { id: "centered", label: "Centered" },
   { id: "list", label: "List" },
+  { id: "grid", label: "Grid" },
+  { id: "card-stack", label: "Card Stack" },
+  { id: "minimal", label: "Minimal" },
 ] as const;
 
 export function findPreset(id: string | null | undefined): BioThemePreset | null {
