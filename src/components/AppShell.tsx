@@ -31,12 +31,17 @@ const NAV = [
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
 
-const ADMIN_NAV = [
+const ADMIN_NAV: Array<{
+  label: string;
+  to: "/dashboard/admin/rate-limits";
+  icon: typeof ShieldCheck;
+  match: "exact" | "prefix";
+}> = [
   {
     label: "Rate limits",
-    to: "/dashboard/admin/rate-limits" as const,
+    to: "/dashboard/admin/rate-limits",
     icon: ShieldCheck,
-    match: "prefix" as const,
+    match: "prefix",
   },
 ];
 
