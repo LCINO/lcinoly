@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, Coffee, ExternalLink, HandCoins, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,12 +16,23 @@ import {
   type SocialLinkConfig,
   type ImageGalleryConfig,
   type MapAddressConfig,
+  type EmbedCodeConfig,
+  type KofiDonationConfig,
+  type PaypalDonationConfig,
+  EMBED_DEFAULT_HEIGHT,
+  EMBED_MIN_HEIGHT,
+  EMBED_MAX_HEIGHT,
+  KOFI_DEFAULT_LABEL,
+  PAYPAL_DEFAULT_LABEL,
   embedSrcFor,
   embedAspectClass,
   linkButtonLabel,
   socialPlatformMeta,
   socialHref,
   mapEmbedSrc,
+  isValidDonationHandle,
+  kofiHref,
+  paypalHref,
 } from "@/lib/bio-blocks";
 
 export type BioViewData = {
