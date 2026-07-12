@@ -108,19 +108,24 @@ function BioListPage() {
 
     const pageIds = (bp ?? []).map((p) => p.id);
     const counts = new Map<string, number>();
+    const hits = new Map<string, number>();
     if (pageIds.length > 0) {
-      const { data: links } = await supabase
-        .from("bio_links")
-        .select("bio_page_id")
-        .in("bio_page_id", pageIds);
+      const [{ data: links }, { data: viewRows }] = await Promise.all([
+        supabase.from("bio_links").select("bio_page_id").in("bio_page_id", pageIds),
+        supabase.rpc("get_bio_page_view_counts", { _bio_page_ids: pageIds }),
+      ]);
       for (const row of links ?? []) {
         counts.set(row.bio_page_id, (counts.get(row.bio_page_id) ?? 0) + 1);
+      }
+      for (const row of (viewRows ?? []) as Array<{ bio_page_id: string; total: number }>) {
+        hits.set(row.bio_page_id, Number(row.total));
       }
     }
     setPages(
       (bp ?? []).map((p) => ({
         ...p,
         link_count: counts.get(p.id) ?? 0,
+        hits: hits.get(p.id) ?? 0,
       })),
     );
     setFolders((fs ?? []) as Folder[]);
