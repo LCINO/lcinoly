@@ -119,7 +119,13 @@ function DashboardPage() {
         const d = new Date(since);
         d.setDate(since.getDate() + i);
         const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-        const row: Record<string, number | string> = { date: key, Total: 0 };
+        const fullDate = d.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        const row: Record<string, number | string> = { date: key, fullDate, Total: 0 };
         for (const l of topLinks) row[l.short_code] = 0;
         idx.set(key, rows.length);
         rows.push(row);
