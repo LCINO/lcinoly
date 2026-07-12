@@ -12,6 +12,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { useBioHeaderHidden } from "@/lib/bio-chrome";
 
 export function Navbar() {
@@ -41,6 +42,7 @@ export function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-2">
+          <InstallAppButton />
           <ThemeToggle />
 
           {loading ? null : user ? (
