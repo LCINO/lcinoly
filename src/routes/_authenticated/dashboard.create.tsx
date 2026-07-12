@@ -109,14 +109,9 @@ function CreateLinkPage() {
       return;
     }
 
-    // Malicious URL check (local heuristic)
-    const safety = checkUrlSafety(parsedUrl.data);
-    if (!safety.safe) {
-      setSafetyError(safety.reason);
-      return;
-    }
-
-    // Google Safe Browsing check (remote). Fails open on service errors.
+    // Primary check: Google Safe Browsing (remote). Runs FIRST so canonical
+    // test URLs and Google-flagged destinations always reach the real API.
+    // Fails open on service errors — the local heuristic below still applies.
     setCheckingSafety(true);
     try {
       const { data: sbData, error: sbErr } = await supabase.functions.invoke(
@@ -138,6 +133,14 @@ function CreateLinkPage() {
       console.warn("Safe Browsing check failed, proceeding:", err);
     }
     setCheckingSafety(false);
+
+    // Secondary/backup check: local heuristic (IP literals, punycode,
+    // shortener hosts, obvious phishing keywords). Blocks when triggered.
+    const safety = checkUrlSafety(parsedUrl.data);
+    if (!safety.safe) {
+      setSafetyError(safety.reason);
+      return;
+    }
 
 
     // Expiry
