@@ -53,7 +53,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const Route = createFileRoute("/_authenticated/dashboard/bio")({
+export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
   component: BioListPage,
 });
@@ -131,10 +131,18 @@ function BioListPage() {
   const atLimit = pages.length >= maxPages;
 
   const grouped = new Map<string, BioPage[]>();
+  // Seed every known folder so empty ones still appear as sections.
+  for (const f of folders) grouped.set(f.id, []);
+  grouped.set(NO_FOLDER, []);
   for (const p of pages) {
     const key = p.folder_id ?? NO_FOLDER;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(p);
+  }
+  // Hide the Uncategorized bucket only when there's nothing in it AND
+  // the user has at least one folder to show.
+  if ((grouped.get(NO_FOLDER)?.length ?? 0) === 0 && folders.length > 0) {
+    grouped.delete(NO_FOLDER);
   }
 
   return (
@@ -176,7 +184,7 @@ function BioListPage() {
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
         </div>
-      ) : pages.length === 0 ? (
+      ) : pages.length === 0 && folders.length === 0 ? (
         <Card className="rounded-xl border-dashed">
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
