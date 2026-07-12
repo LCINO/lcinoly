@@ -397,6 +397,19 @@ function LinksPage() {
                               <Lock className="h-3.5 w-3.5" />
                             </span>
                           )}
+                          {(() => {
+                            const n = [l.backup_url_1, l.backup_url_2].filter((u) => u && u.trim().length > 0).length;
+                            if (n === 0) return null;
+                            return (
+                              <span
+                                title={`${n} backup URL${n === 1 ? "" : "s"} configured`}
+                                aria-label={`${n} backup URLs configured`}
+                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                              >
+                                <Link2 className="h-3 w-3" />+{n}
+                              </span>
+                            );
+                          })()}
                           <Button
                             size="icon"
                             variant="ghost"
