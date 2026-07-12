@@ -1112,6 +1112,34 @@ function BlockPreviewLine({ block }: { block: EditorBlock }) {
         </p>
       </>
     );
+  if (block.type === "embed_code") {
+    const cfg = block.config as EmbedCodeConfig;
+    const chars = (cfg.html ?? "").trim().length;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">Embed code</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {chars === 0 ? "empty" : `${chars} chars`} · sandboxed iframe
+        </p>
+      </>
+    );
+  }
+  if (block.type === "kofi_donation" || block.type === "paypal_donation") {
+    const isKofi = block.type === "kofi_donation";
+    const cfg = block.config as KofiDonationConfig | PaypalDonationConfig;
+    const handle = isKofi
+      ? (cfg as KofiDonationConfig).kofi_username
+      : (cfg as PaypalDonationConfig).paypal_username;
+    const clean = (handle ?? "").trim();
+    const label = (cfg.button_label ?? "").trim() || (isKofi ? KOFI_DEFAULT_LABEL : PAYPAL_DEFAULT_LABEL);
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{label}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {isKofi ? "Ko-fi" : "PayPal"} · {clean ? `@${clean}` : <span className="italic">no username</span>}
+        </p>
+      </>
+    );
   }
   const cfg = block.config as LinkButtonConfig;
   const label = (cfg.custom_label ?? "").trim() || block.link_title || block.link_original_url || "Link button";
