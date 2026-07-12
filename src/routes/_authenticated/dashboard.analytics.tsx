@@ -149,46 +149,33 @@ function AnalyticsPage() {
   }, [links]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Analytics</h2>
-          <p className="text-sm text-muted-foreground">Overview of your link performance.</p>
+          <h2 className="text-3xl font-semibold tracking-tight">
+            <span className="gradient-text">Analytics</span>
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Deep insight into your link performance.
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard
-          label="Total Links"
-          value={summary?.total}
-          icon={Link2}
-          tone="primary"
-        />
-        <SummaryCard
-          label="Total Clicks"
-          value={summary?.totalClicks}
-          icon={MousePointerClick}
-          tone="emerald"
-        />
-        <SummaryCard
-          label="Active Links"
-          value={summary?.active}
-          icon={Power}
-          tone="violet"
-        />
-        <SummaryCard
-          label="Clicks Today"
-          value={clicksToday ?? undefined}
-          icon={TrendingUp}
-          tone="amber"
-        />
+        <SummaryCard label="Total Links" value={summary?.total} icon={Link2} tone="indigo" />
+        <SummaryCard label="Total Clicks" value={summary?.totalClicks} icon={MousePointerClick} tone="emerald" />
+        <SummaryCard label="Active Links" value={summary?.active} icon={Power} tone="fuchsia" />
+        <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card bg-card">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" /> Clicks Over Time
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+                <BarChart3 className="h-4 w-4" />
+              </span>
+              Clicks Over Time
             </CardTitle>
             <CardDescription>Daily click totals across all your links.</CardDescription>
           </div>
@@ -204,13 +191,17 @@ function AnalyticsPage() {
           {!series ? (
             <Skeleton className="h-[280px] w-full" />
           ) : (
-            <div className="h-[280px] w-full">
+            <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="clicksFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.28} />
+                      <stop offset="0%" stopColor="var(--color-primary-glow)" stopOpacity={0.5} />
                       <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="clicksStroke" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="var(--color-primary)" />
+                      <stop offset="100%" stopColor="var(--color-primary-glow)" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
@@ -232,16 +223,16 @@ function AnalyticsPage() {
                     contentStyle={{
                       background: "var(--color-background)",
                       border: "1px solid var(--color-border)",
-                      borderRadius: 8,
+                      borderRadius: 12,
                       fontSize: 12,
-                      boxShadow: "0 4px 12px rgb(0 0 0 / 0.05)",
+                      boxShadow: "0 20px 40px -20px rgb(0 0 0 / 0.5)",
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="clicks"
-                    stroke="var(--color-primary)"
-                    strokeWidth={2}
+                    stroke="url(#clicksStroke)"
+                    strokeWidth={2.5}
                     fill="url(#clicksFill)"
                   />
                 </AreaChart>
@@ -252,7 +243,7 @@ function AnalyticsPage() {
       </Card>
 
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card bg-card">
         <CardHeader>
           <CardTitle>Top Performing Links</CardTitle>
           <CardDescription>Your 5 most-clicked links.</CardDescription>
@@ -267,11 +258,16 @@ function AnalyticsPage() {
           ) : top5.length === 0 ? (
             <p className="text-sm text-muted-foreground">No links yet.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-white/5">
               {top5.map((l, i) => (
-                <li key={l.id} className="flex items-center justify-between py-2.5">
+                <li
+                  key={l.id}
+                  className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/[0.03]"
+                >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-sm text-muted-foreground w-4">{i + 1}.</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-primary-glow/15 text-xs font-bold text-primary">
+                      {i + 1}
+                    </span>
                     <RouterLink
                       to="/dashboard/links/$linkId"
                       params={{ linkId: l.id }}
@@ -280,7 +276,10 @@ function AnalyticsPage() {
                       {buildShortUrl(l.short_code)}
                     </RouterLink>
                   </div>
-                  <span className="text-sm tabular-nums">{l.click_count} clicks</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs tabular-nums text-white/70">
+                    <TrendingUp className="h-3 w-3 text-emerald-400" />
+                    {l.click_count.toLocaleString()}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -291,42 +290,65 @@ function AnalyticsPage() {
   );
 }
 
-const TONES: Record<string, string> = {
-  primary: "bg-primary/10 text-primary",
-  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  violet: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
-  amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+const TONES: Record<string, { bg: string; text: string; ring: string; glow: string }> = {
+  indigo: {
+    bg: "bg-gradient-to-br from-primary/25 to-primary-glow/10",
+    text: "text-primary",
+    ring: "ring-primary/30",
+    glow: "shadow-[0_20px_40px_-20px_var(--primary-glow)]",
+  },
+  emerald: {
+    bg: "bg-gradient-to-br from-emerald-500/25 to-emerald-400/10",
+    text: "text-emerald-300",
+    ring: "ring-emerald-400/30",
+    glow: "shadow-[0_20px_40px_-20px_rgb(16_185_129/0.6)]",
+  },
+  fuchsia: {
+    bg: "bg-gradient-to-br from-fuchsia-500/25 to-pink-400/10",
+    text: "text-fuchsia-300",
+    ring: "ring-fuchsia-400/30",
+    glow: "shadow-[0_20px_40px_-20px_rgb(217_70_239/0.6)]",
+  },
+  amber: {
+    bg: "bg-gradient-to-br from-amber-500/25 to-orange-400/10",
+    text: "text-amber-300",
+    ring: "ring-amber-400/30",
+    glow: "shadow-[0_20px_40px_-20px_rgb(245_158_11/0.6)]",
+  },
 };
 
 function SummaryCard({
   label,
   value,
   icon: Icon,
-  tone = "primary",
+  tone = "indigo",
 }: {
   label: string;
   value: number | undefined;
   icon: React.ComponentType<{ className?: string }>;
   tone?: keyof typeof TONES;
 }) {
+  const t = TONES[tone];
   return (
-    <Card className="rounded-2xl border-border/60 shadow-sm">
-      <CardContent className="p-6">
-        <div className={cn("flex h-12 w-12 items-center justify-center rounded-xl", TONES[tone])}>
-          <Icon className="h-6 w-6" />
-        </div>
-        <div className="mt-5">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          {value === undefined ? (
-            <Skeleton className="mt-2 h-8 w-16" />
-          ) : (
-            <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight">
-              {value.toLocaleString()}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+    <div className={cn("group relative overflow-hidden rounded-2xl border border-white/10 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20", t.glow)}>
+      <div
+        aria-hidden
+        className={cn("pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60", t.bg)}
+      />
+      <div className={cn("relative flex h-11 w-11 items-center justify-center rounded-xl ring-1", t.bg, t.ring)}>
+        <Icon className={cn("h-5 w-5", t.text)} />
+      </div>
+      <div className="relative mt-5">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        {value === undefined ? (
+          <Skeleton className="mt-2 h-8 w-16" />
+        ) : (
+          <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-white">
+            {value.toLocaleString()}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
