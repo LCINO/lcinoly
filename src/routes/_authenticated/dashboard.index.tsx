@@ -195,8 +195,8 @@ function DashboardPage() {
 
 const TONES: Record<string, string> = {
   primary: "bg-primary/10 text-primary",
-  emerald: "bg-emerald-500/10 text-emerald-600",
-  violet: "bg-violet-500/10 text-violet-600",
+  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  violet: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
 };
 
 function SummaryCard({
@@ -211,26 +211,28 @@ function SummaryCard({
   tone?: keyof typeof TONES;
 }) {
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="rounded-2xl border-border/60 shadow-sm">
       <CardContent className="p-6">
         <div
           className={cn(
-            "mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl",
+            "flex h-12 w-12 items-center justify-center rounded-xl",
             TONES[tone],
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-6 w-6" />
         </div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {label}
-        </p>
-        {value === undefined ? (
-          <Skeleton className="mt-2 h-8 w-20" />
-        ) : (
-          <div className="mt-1 text-3xl font-semibold tabular-nums">
-            {value.toLocaleString()}
+        <div className="mt-5 flex items-end justify-between gap-2">
+          <div>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            {value === undefined ? (
+              <Skeleton className="mt-2 h-8 w-20" />
+            ) : (
+              <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight">
+                {value.toLocaleString()}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </CardContent>
     </Card>
   );

@@ -49,37 +49,48 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-card">
-      <div className="flex h-16 items-center gap-2 px-6 border-b">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-          <Link2 className="h-4 w-4 text-primary" />
+      <div className="flex h-16 items-center gap-2.5 px-6 border-b">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+          <Link2 className="h-4 w-4" />
         </div>
         <span className="text-lg font-semibold tracking-tight">Lcinoly</span>
       </div>
 
-      <nav className="flex-1 space-y-1.5 px-3 py-5">
-        {NAV.map((item, i) => {
-          const active =
-            item.match === "exact"
-              ? pathname === item.to
-              : pathname === item.to || pathname.startsWith(item.to + "/");
-          const Icon = item.icon;
-          return (
-            <Link
-              key={`${item.label}-${i}`}
-              to={item.to}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium transition-all",
-                active
-                  ? "bg-primary/10 text-primary shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+      <nav className="flex-1 px-5 py-6">
+        <p className="mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+          Menu
+        </p>
+        <ul className="space-y-1">
+          {NAV.map((item, i) => {
+            const active =
+              item.match === "exact"
+                ? pathname === item.to
+                : pathname === item.to || pathname.startsWith(item.to + "/");
+            const Icon = item.icon;
+            return (
+              <li key={`${item.label}-${i}`}>
+                <Link
+                  to={item.to}
+                  onClick={onNavigate}
+                  className={cn(
+                    "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px] shrink-0",
+                      active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                    )}
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
       <div className="border-t p-3">
