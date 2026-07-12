@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { BioPageView, type BioViewData, type BioViewLink } from "@/components/BioPageView";
+import { BioPageView, type BioViewData } from "@/components/BioPageView";
+import type { BioBlock } from "@/lib/bio-blocks";
 
 export const Route = createFileRoute("/bio/$username")({
   head: ({ params }) => ({
@@ -17,38 +18,37 @@ export const Route = createFileRoute("/bio/$username")({
   component: BioPage,
 });
 
-type Row = BioViewData & {
-  link_id: string | null;
-  link_title: string | null;
-  short_code: string | null;
-  original_url: string | null;
-  display_order: number | null;
+type ProfileRow = BioViewData & {
   facebook_pixel_id: string | null;
   google_analytics_id: string | null;
 };
 
-function domainOf(url: string | null): string {
-  if (!url) return "";
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
+type BlockRow = {
+  id: string;
+  block_type: string;
+  config: Record<string, unknown> | null;
+  display_order: number;
+  link_short_code: string | null;
+  link_original_url: string | null;
+  link_title: string | null;
+};
 
 function BioPage() {
   const { username } = Route.useParams();
   const [status, setStatus] = useState<"loading" | "ok" | "missing">("loading");
-  const [profile, setProfile] = useState<(BioViewData & { facebook_pixel_id: string | null; google_analytics_id: string | null }) | null>(null);
-  const [links, setLinks] = useState<BioViewLink[]>([]);
+  const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const [blocks, setBlocks] = useState<BioBlock[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase.rpc("get_bio_page", { _username: username });
+      const [{ data: pageData, error: pageErr }, { data: blockData }] = await Promise.all([
+        supabase.rpc("get_bio_page", { _username: username }),
+        supabase.rpc("get_bio_page_blocks", { _username: username }),
+      ]);
       if (cancelled) return;
-      const rows = (data ?? []) as Row[];
-      if (error || rows.length === 0 || !rows[0].username) {
+      const rows = (pageData ?? []) as Array<BioViewData & { facebook_pixel_id: string | null; google_analytics_id: string | null }>;
+      if (pageErr || rows.length === 0 || !rows[0].username) {
         setStatus("missing");
         return;
       }
@@ -72,14 +72,17 @@ function BioPage() {
         facebook_pixel_id: first.facebook_pixel_id,
         google_analytics_id: first.google_analytics_id,
       });
-      const linkRows = rows
-        .filter((r) => r.short_code && r.link_id)
-        .map((r) => ({
-          short_code: r.short_code as string,
-          title: r.link_title || domainOf(r.original_url),
-          original_url: r.original_url ?? "",
-        }));
-      setLinks(linkRows);
+
+      const mapped: BioBlock[] = ((blockData ?? []) as BlockRow[]).map((r) => ({
+        id: r.id,
+        type: r.block_type as BioBlock["type"],
+        config: (r.config ?? {}) as BioBlock["config"],
+        display_order: r.display_order,
+        link_short_code: r.link_short_code,
+        link_original_url: r.link_original_url,
+        link_title: r.link_title,
+      }));
+      setBlocks(mapped);
       setStatus("ok");
 
       // Log the view (fire-and-forget)
@@ -90,7 +93,7 @@ function BioPage() {
     };
   }, [username]);
 
-  // Inject Facebook Pixel + GA4 scripts only when IDs present
+  // Inject Facebook Pixel + GA4 scripts only when IDs present.
   useEffect(() => {
     if (!profile) return;
     const cleanups: Array<() => void> = [];
@@ -146,7 +149,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
   }
 
-  if (status === "missing" || !profile || links.length === 0) {
+  if (status === "missing" || !profile) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
         <div className="max-w-md text-center">
@@ -169,7 +172,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)]">
-      <BioPageView profile={profile} links={links} />
+      <BioPageView profile={profile} blocks={blocks} />
       <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
         Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
       </p>

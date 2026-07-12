@@ -98,6 +98,44 @@ export type Database = {
           },
         ]
       }
+      bio_page_blocks: {
+        Row: {
+          bio_page_id: string
+          block_type: string
+          config: Json
+          created_at: string
+          display_order: number
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          bio_page_id: string
+          block_type: string
+          config?: Json
+          created_at?: string
+          display_order?: number
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          bio_page_id?: string
+          block_type?: string
+          config?: Json
+          created_at?: string
+          display_order?: number
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bio_page_blocks_bio_page_id_fkey"
+            columns: ["bio_page_id"]
+            isOneToOne: false
+            referencedRelation: "bio_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bio_page_views: {
         Row: {
           bio_page_id: string
@@ -465,6 +503,18 @@ export type Database = {
           text_color: string
           theme_preset: string
           username: string
+        }[]
+      }
+      get_bio_page_blocks: {
+        Args: { _username: string }
+        Returns: {
+          block_type: string
+          config: Json
+          display_order: number
+          id: string
+          link_original_url: string
+          link_short_code: string
+          link_title: string
         }[]
       }
       get_bio_page_view_counts: {
