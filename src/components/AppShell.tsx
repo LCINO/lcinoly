@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  Contact,
   LayoutDashboard,
   Link2,
   LogOut,
