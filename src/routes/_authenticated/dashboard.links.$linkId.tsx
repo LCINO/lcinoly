@@ -1,0 +1,313 @@
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, BarChart3, Copy, MousePointerClick } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { buildShortUrl } from "@/config/app";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
+  head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
+  component: LinkDetailPage,
+});
+
+type Range = "7" | "30" | "90";
+
+type LinkFull = {
+  id: string;
+  short_code: string;
+  original_url: string;
+  title: string | null;
+  is_active: boolean;
+  click_count: number;
+  created_at: string;
+};
+
+type ClickRow = {
+  id: string;
+  clicked_at: string;
+  referrer: string | null;
+};
+
+function startOfDay(d: Date): Date {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function fmtDay(d: Date): string {
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+}
+
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} minute${m === 1 ? "" : "s"} ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d} day${d === 1 ? "" : "s"} ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+function LinkDetailPage() {
+  const { linkId } = Route.useParams();
+  const { user } = useAuth();
+  const [link, setLink] = useState<LinkFull | null | "missing">(null);
+  const [range, setRange] = useState<Range>("7");
+  const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
+  const [recent, setRecent] = useState<ClickRow[] | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("links")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at")
+        .eq("id", linkId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      setLink(data ?? "missing");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [linkId, user?.id]);
+
+  useEffect(() => {
+    if (!link || link === "missing") return;
+    let cancelled = false;
+    setSeries(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { data } = await supabase
+        .from("clicks")
+        .select("clicked_at")
+        .eq("link_id", link.id)
+        .gte("clicked_at", since.toISOString())
+        .limit(10000);
+      if (cancelled) return;
+      const buckets = new Map<string, number>();
+      for (let i = 0; i < days; i++) {
+        const d = new Date(since);
+        d.setDate(since.getDate() + i);
+        buckets.set(fmtDay(d), 0);
+      }
+      if (data) {
+        for (const row of data) {
+          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
+          if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1);
+        }
+      }
+      setSeries(Array.from(buckets, ([date, clicks]) => ({ date, clicks })));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [link, range]);
+
+  useEffect(() => {
+    if (!link || link === "missing") return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("clicks")
+        .select("id, clicked_at, referrer")
+        .eq("link_id", link.id)
+        .order("clicked_at", { ascending: false })
+        .limit(10);
+      if (!cancelled) setRecent(data ?? []);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [link]);
+
+  const shortUrl = useMemo(
+    () => (link && link !== "missing" ? buildShortUrl(link.short_code) : ""),
+    [link],
+  );
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shortUrl);
+      toast.success("Copied to clipboard");
+    } catch {
+      toast.error("Failed to copy");
+    }
+  };
+
+  if (link === "missing") {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10">
+        <p className="text-sm text-muted-foreground">Link not found.</p>
+        <Button asChild variant="outline" className="mt-4">
+          <RouterLink to="/dashboard/links">Back to links</RouterLink>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10 space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <Button asChild variant="ghost" size="sm">
+          <RouterLink to="/dashboard/links">
+            <ArrowLeft className="mr-1 h-4 w-4" /> Back to links
+          </RouterLink>
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{link ? (link.title?.trim() || link.short_code) : <Skeleton className="h-6 w-40" />}</CardTitle>
+          <CardDescription>Link details</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {!link ? (
+            <>
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-4 w-1/3" />
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={shortUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary hover:underline"
+                >
+                  {shortUrl}
+                </a>
+                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleCopy} aria-label="Copy short link">
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
+                {link.is_active ? (
+                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+                    Active
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary">Disabled</Badge>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground break-all">
+                <span className="font-medium text-foreground">Original:</span> {link.original_url}
+              </p>
+              <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
+                <span>
+                  <span className="font-medium text-foreground">Created:</span>{" "}
+                  {new Date(link.created_at).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MousePointerClick className="h-4 w-4" />
+                  <span className="font-medium text-foreground tabular-nums">{link.click_count}</span> total clicks
+                </span>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" /> Clicks Over Time
+            </CardTitle>
+            <CardDescription>Daily click totals for this link.</CardDescription>
+          </div>
+          <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+            <TabsList>
+              <TabsTrigger value="7">7 days</TabsTrigger>
+              <TabsTrigger value="30">30 days</TabsTrigger>
+              <TabsTrigger value="90">90 days</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
+        <CardContent>
+          {!series ? (
+            <Skeleton className="h-[280px] w-full" />
+          ) : (
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: 6,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Clicks</CardTitle>
+          <CardDescription>The 10 most recent visits to this link.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!recent ? (
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-8 w-full" />
+              ))}
+            </div>
+          ) : recent.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No clicks yet.</p>
+          ) : (
+            <ul className="divide-y">
+              {recent.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="text-muted-foreground">{relativeTime(c.clicked_at)}</span>
+                  <span className="truncate max-w-[60%] text-right">
+                    {c.referrer?.trim() ? (
+                      <span title={c.referrer}>{c.referrer}</span>
+                    ) : (
+                      <span className="text-muted-foreground">Direct</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
