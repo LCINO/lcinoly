@@ -17,6 +17,10 @@ import {
   Share2,
   Image as ImageIcon,
   MapPin,
+  Code2,
+  Coffee,
+  HandCoins,
+  Info,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
