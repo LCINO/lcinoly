@@ -604,7 +604,8 @@ function EditDialog({
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string }>({});
+  const [expiresAt, setExpiresAt] = useState(""); // datetime-local
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
