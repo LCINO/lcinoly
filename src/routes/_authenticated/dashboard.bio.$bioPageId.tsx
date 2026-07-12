@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { BioPageCard } from "@/components/BioPageCard";
+import { BioSubscribersPanel } from "@/components/BioSubscribersPanel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio/$bioPageId")({
