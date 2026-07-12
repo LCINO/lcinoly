@@ -929,6 +929,32 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
       )}
+      {addingType === "embed_code" && (
+        <EmbedCodeDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "kofi_donation" && (
+        <DonationDialog
+          open
+          kind="kofi_donation"
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "paypal_donation" && (
+        <DonationDialog
+          open
+          kind="paypal_donation"
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
 
       {editingBlock && editingBlock.type === "link_button" && (
         <LinkButtonDialog
@@ -987,6 +1013,29 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           }}
         />
       )}
+      {editingBlock && editingBlock.type === "embed_code" && (
+        <EmbedCodeDialog
+          open
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
+      {editingBlock && (editingBlock.type === "kofi_donation" || editingBlock.type === "paypal_donation") && (
+        <DonationDialog
+          open
+          kind={editingBlock.type}
+          block={editingBlock}
+          onClose={() => setEditingBlockId(null)}
+          onSubmit={(patched) => {
+            updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
+            setEditingBlockId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -998,6 +1047,9 @@ function BlockTypeIcon({ type }: { type: BlockType }) {
   if (type === "social_link") return <Share2 className="h-4 w-4 text-primary shrink-0" />;
   if (type === "image_gallery") return <ImageIcon className="h-4 w-4 text-primary shrink-0" />;
   if (type === "map_address") return <MapPin className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "embed_code") return <Code2 className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "kofi_donation") return <Coffee className="h-4 w-4 text-primary shrink-0" />;
+  if (type === "paypal_donation") return <HandCoins className="h-4 w-4 text-primary shrink-0" />;
   return <AlignLeft className="h-4 w-4 text-primary shrink-0" />;
 }
 
