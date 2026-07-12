@@ -571,7 +571,10 @@ function EditDialog({
   const [tags, setTags] = useState<string[]>([]);
   const [pwMode, setPwMode] = useState<"keep" | "set" | "remove" | "new">("keep");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string }>({});
+  const [backupUrl1, setBackupUrl1] = useState("");
+  const [backupUrl2, setBackupUrl2] = useState("");
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -582,6 +585,9 @@ function EditDialog({
       setTags(row.tags ?? []);
       setPwMode(row.password_hash ? "keep" : "new");
       setPassword("");
+      setBackupUrl1(row.backup_url_1 ?? "");
+      setBackupUrl2(row.backup_url_2 ?? "");
+      setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
       setErrors({});
     }
   }, [row]);
