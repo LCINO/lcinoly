@@ -188,6 +188,8 @@ function CreateLinkPage() {
     setPasswordError(null);
     setBackup1Error(null);
     setBackup2Error(null);
+    setFbPixelError(null);
+    setGoogleAdsError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
