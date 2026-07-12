@@ -854,6 +854,31 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
       )}
+      {addingType === "social_link" && (
+        <SocialLinkDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "image_gallery" && (
+        <ImageGalleryDialog
+          open
+          block={null}
+          bioPageId={bioPageId}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
+      {addingType === "map_address" && (
+        <MapAddressDialog
+          open
+          block={null}
+          onClose={() => setAddingType(null)}
+          onSubmit={(b) => { addBlock(b); setAddingType(null); }}
+        />
+      )}
 
       {editingBlock && editingBlock.type === "link_button" && (
         <LinkButtonDialog
