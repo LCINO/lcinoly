@@ -373,24 +373,42 @@ function LinksPage() {
                 return (
                   <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
                     <TableCell>
-                      <div className="flex items-center gap-1">
-                        <a
-                          href={shortUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {shortUrl}
-                        </a>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7"
-                          onClick={() => handleCopy(l.short_code)}
-                          aria-label="Copy short link"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </Button>
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-1">
+                          <a
+                            href={shortUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-primary hover:underline"
+                          >
+                            {shortUrl}
+                          </a>
+                          {l.password_hash && (
+                            <span
+                              title="Password protected"
+                              className="text-muted-foreground"
+                              aria-label="Password protected"
+                            >
+                              <Lock className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            onClick={() => handleCopy(l.short_code)}
+                            aria-label="Copy short link"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                        {l.tags && l.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {l.tags.map((t) => (
+                              <TagBadge key={t} tag={t} />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[240px]">
