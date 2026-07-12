@@ -198,6 +198,84 @@ function DashboardPage() {
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <LineChartIcon className="h-5 w-5 text-primary" /> Clicks over time
+            </CardTitle>
+            <CardDescription>
+              Daily click totals for all your links, plus your top 5 individually.
+            </CardDescription>
+          </div>
+          <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
+            <TabsList>
+              <TabsTrigger value="7">7d</TabsTrigger>
+              <TabsTrigger value="14">14d</TabsTrigger>
+              <TabsTrigger value="30">30d</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
+        <CardContent>
+          {!series ? (
+            <Skeleton className="h-[280px] w-full" />
+          ) : series.length === 0 || !topLinks || topLinks.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              No click data yet. Share a link to see activity here.
+            </p>
+          ) : (
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
+                  <YAxis
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--color-background)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line
+                    type="monotone"
+                    dataKey="Total"
+                    stroke="var(--color-primary)"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
+                  {topLinks.map((l, i) => (
+                    <Line
+                      key={l.id}
+                      type="monotone"
+                      dataKey={l.short_code}
+                      stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
+                      strokeWidth={1.75}
+                      dot={false}
+                    />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+
+      <Card className="rounded-xl border-border/60 shadow-sm">
+        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+          <div>
             <CardTitle className="text-lg">Recent links</CardTitle>
             <CardDescription>Your most recently created short links.</CardDescription>
           </div>
