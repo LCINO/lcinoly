@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
+import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,16 +83,20 @@ async function logClick(shortCode: string, ipHash: string | undefined) {
   }
 }
 
-// Resolves the best URL from the fallback chain, logs the click, and
-// redirects. If nothing in the chain is reachable, redirects visitors to
-// the app homepage instead of showing an error.
+// Resolves the best URL from the fallback chain, logs the click, fires any
+// configured retargeting pixels, and then redirects. If nothing in the chain
+// is reachable, redirects visitors to the app homepage instead of showing an
+// error.
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
   ipHash: string | undefined,
+  fbPixelId?: string | null,
+  googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
   await logClick(shortCode, ipHash);
+  await firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
   } else {
@@ -178,6 +183,8 @@ function ShortCodeRedirect() {
         shortCode,
         [row.original_url, row.backup_url_1, row.backup_url_2],
         localIpHash,
+        row.fb_pixel_id,
+        row.google_ads_id,
       );
     }
 
@@ -227,6 +234,8 @@ function ShortCodeRedirect() {
       shortCode,
       [url, row?.backup_url_1, row?.backup_url_2],
       ipHash,
+      row?.fb_pixel_id,
+      row?.google_ads_id,
     );
   };
 

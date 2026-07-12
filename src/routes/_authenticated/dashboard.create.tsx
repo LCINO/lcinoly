@@ -44,6 +44,7 @@ const urlSchema = z
   }, "Enter a valid URL");
 
 import { validateAlias } from "@/lib/short-code";
+import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 
 const ALPHABET =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -116,6 +117,11 @@ function CreateLinkPage() {
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backup1Error, setBackup1Error] = useState<string | null>(null);
   const [backup2Error, setBackup2Error] = useState<string | null>(null);
+  const [pixelsOpen, setPixelsOpen] = useState(false);
+  const [fbPixelId, setFbPixelId] = useState("");
+  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [fbPixelError, setFbPixelError] = useState<string | null>(null);
+  const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
@@ -182,6 +188,8 @@ function CreateLinkPage() {
     setPasswordError(null);
     setBackup1Error(null);
     setBackup2Error(null);
+    setFbPixelError(null);
+    setGoogleAdsError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
@@ -211,6 +219,22 @@ function CreateLinkPage() {
       }
       backup2 = p.data;
     }
+
+    // Retargeting pixels — optional. Validate format if provided.
+    const fbCheck = validateFbPixelId(fbPixelId);
+    if (!fbCheck.ok) {
+      setFbPixelError(fbCheck.error);
+      setPixelsOpen(true);
+      return;
+    }
+    const gaCheck = validateGoogleAdsId(googleAdsId);
+    if (!gaCheck.ok) {
+      setGoogleAdsError(gaCheck.error);
+      setPixelsOpen(true);
+      return;
+    }
+    const fbPixelValue = fbCheck.value;
+    const googleAdsValue = gaCheck.value;
 
     // Duplicate URL guard — non-blocking. If a duplicate is detected and the
     // user hasn't explicitly chosen "Create new link anyway", surface the
@@ -374,6 +398,8 @@ function CreateLinkPage() {
         password_hash: passwordHash,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        fb_pixel_id: fbPixelValue,
+        google_ads_id: googleAdsValue,
       })
       .select("id, short_code, original_url, created_at")
       .single();
@@ -633,6 +659,66 @@ function CreateLinkPage() {
                 </div>
               )}
             </div>
+
+            <div className="rounded-lg border border-border/60">
+              <button
+                type="button"
+                onClick={() => setPixelsOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                aria-expanded={pixelsOpen}
+              >
+                <span className="flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">Retargeting pixels (optional)</span>
+                  {(fbPixelId.trim() || googleAdsId.trim()) && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                    </span>
+                  )}
+                </span>
+                {pixelsOpen ? (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                )}
+              </button>
+              {pixelsOpen && (
+                <div className="space-y-4 border-t border-border/60 px-4 py-4">
+                  <p className="text-xs text-muted-foreground">
+                    Fire a Meta (Facebook) Pixel or Google Ads tag on every visit to this short link, before redirecting the visitor.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="fb-pixel">Facebook Pixel ID</Label>
+                    <Input
+                      id="fb-pixel"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="123456789012345"
+                      value={fbPixelId}
+                      onChange={(e) => setFbPixelId(e.target.value)}
+                      aria-invalid={!!fbPixelError}
+                      className="h-11 rounded-lg"
+                    />
+                    {fbPixelError && <p className="text-sm text-destructive">{fbPixelError}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="google-ads">Google Ads ID</Label>
+                    <Input
+                      id="google-ads"
+                      type="text"
+                      placeholder="AW-123456789"
+                      value={googleAdsId}
+                      onChange={(e) => setGoogleAdsId(e.target.value)}
+                      aria-invalid={!!googleAdsError}
+                      className="h-11 rounded-lg"
+                    />
+                    {googleAdsError && <p className="text-sm text-destructive">{googleAdsError}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
+
 
 
             <div className="space-y-2 rounded-lg border border-border/60 p-4">

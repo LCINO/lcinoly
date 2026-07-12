@@ -58,6 +58,8 @@ export type Database = {
           custom_alias: boolean
           expires_at: string | null
           favicon_url: string | null
+          fb_pixel_id: string | null
+          google_ads_id: string | null
           id: string
           is_active: boolean
           is_safe: boolean
@@ -77,6 +79,8 @@ export type Database = {
           custom_alias?: boolean
           expires_at?: string | null
           favicon_url?: string | null
+          fb_pixel_id?: string | null
+          google_ads_id?: string | null
           id?: string
           is_active?: boolean
           is_safe?: boolean
@@ -96,6 +100,8 @@ export type Database = {
           custom_alias?: boolean
           expires_at?: string | null
           favicon_url?: string | null
+          fb_pixel_id?: string | null
+          google_ads_id?: string | null
           id?: string
           is_active?: boolean
           is_safe?: boolean
@@ -248,6 +254,8 @@ export type Database = {
           backup_url_1: string
           backup_url_2: string
           expires_at: string
+          fb_pixel_id: string
+          google_ads_id: string
           has_password: boolean
           is_active: boolean
           original_url: string
@@ -297,6 +305,8 @@ export type Database = {
         Returns: {
           backup_url_1: string
           backup_url_2: string
+          fb_pixel_id: string
+          google_ads_id: string
           original_url: string
         }[]
       }

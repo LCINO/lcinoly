@@ -69,6 +69,7 @@ import {
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { validateAlias } from "@/lib/short-code";
+import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
@@ -92,6 +93,8 @@ type LinkRow = {
   password_hash: string | null;
   backup_url_1: string | null;
   backup_url_2: string | null;
+  fb_pixel_id: string | null;
+  google_ads_id: string | null;
 };
 
 const urlSchema = z
@@ -141,7 +144,7 @@ function LinksPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("links")
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
     if (!error) setLinks(data ?? []);
@@ -153,7 +156,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -600,8 +603,11 @@ function EditDialog({
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
+  const [fbPixelId, setFbPixelId] = useState("");
+  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [pixelsOpen, setPixelsOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string }>({});
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -615,6 +621,9 @@ function EditDialog({
       setBackupUrl1(row.backup_url_1 ?? "");
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
+      setFbPixelId(row.fb_pixel_id ?? "");
+      setGoogleAdsId(row.google_ads_id ?? "");
+      setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
@@ -663,8 +672,15 @@ function EditDialog({
         expiresIso = d.toISOString();
       }
     }
+    // Retargeting pixels
+    const fbCheck = validateFbPixelId(fbPixelId);
+    if (!fbCheck.ok) next.fbPixel = fbCheck.error;
+    const gaCheck = validateGoogleAdsId(googleAdsId);
+    if (!gaCheck.ok) next.googleAds = gaCheck.error;
+
     if (Object.keys(next).length > 0) {
       if (next.backup1 || next.backup2) setBackupsOpen(true);
+      if (next.fbPixel || next.googleAds) setPixelsOpen(true);
       setErrors(next);
       return;
     }
@@ -725,12 +741,14 @@ function EditDialog({
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
+        fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
+        google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
       .single();
     setSaving(false);
 
@@ -841,6 +859,61 @@ function EditDialog({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Leave blank to remove a backup URL.
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="rounded-lg border border-border/60">
+            <button
+              type="button"
+              onClick={() => setPixelsOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
+              aria-expanded={pixelsOpen}
+            >
+              <span className="flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Retargeting pixels (optional)</span>
+                {(fbPixelId.trim() || googleAdsId.trim()) && (
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                  </span>
+                )}
+              </span>
+              {pixelsOpen ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+            {pixelsOpen && (
+              <div className="space-y-3 border-t border-border/60 px-3 py-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-fb-pixel">Facebook Pixel ID</Label>
+                  <Input
+                    id="edit-fb-pixel"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="123456789012345"
+                    value={fbPixelId}
+                    onChange={(e) => setFbPixelId(e.target.value)}
+                    aria-invalid={!!errors.fbPixel}
+                  />
+                  {errors.fbPixel && <p className="text-sm text-destructive">{errors.fbPixel}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-google-ads">Google Ads ID</Label>
+                  <Input
+                    id="edit-google-ads"
+                    type="text"
+                    placeholder="AW-123456789"
+                    value={googleAdsId}
+                    onChange={(e) => setGoogleAdsId(e.target.value)}
+                    aria-invalid={!!errors.googleAds}
+                  />
+                  {errors.googleAds && <p className="text-sm text-destructive">{errors.googleAds}</p>}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Fires on every visit before redirect. Leave blank to disable.
                 </p>
               </div>
             )}
