@@ -573,6 +573,16 @@ function LinksPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+
+    {user && (
+      <BulkImportDialog
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        userId={user.id}
+        onImported={reloadLinks}
+      />
+    )}
+    </>
   );
 }
 
