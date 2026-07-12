@@ -1,11 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowLeft, Copy, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
+import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,10 +70,15 @@ function CreateLinkPage() {
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
+  const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
   const [urlError, setUrlError] = useState<string | null>(null);
   const [aliasError, setAliasError] = useState<string | null>(null);
+  const [expiryError, setExpiryError] = useState<string | null>(null);
+  const [safetyError, setSafetyError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
+
+  const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
   const handleCopy = async (code: string) => {
     try {
@@ -88,11 +94,35 @@ function CreateLinkPage() {
     if (!user) return;
     setUrlError(null);
     setAliasError(null);
+    setExpiryError(null);
+    setSafetyError(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
       setUrlError(parsedUrl.error.issues[0].message);
       return;
+    }
+
+    // Malicious URL check
+    const safety = checkUrlSafety(parsedUrl.data);
+    if (!safety.safe) {
+      setSafetyError(safety.reason);
+      return;
+    }
+
+    // Expiry
+    let expiresIso: string | null = null;
+    if (expiresAt.trim().length > 0) {
+      const d = new Date(expiresAt);
+      if (Number.isNaN(d.getTime())) {
+        setExpiryError("Enter a valid expiry date/time.");
+        return;
+      }
+      if (d.getTime() <= Date.now()) {
+        setExpiryError("Expiry must be in the future.");
+        return;
+      }
+      expiresIso = d.toISOString();
     }
 
     let shortCode: string;
@@ -144,7 +174,10 @@ function CreateLinkPage() {
         short_code: shortCode,
         custom_alias: isCustom,
         is_active: true,
+        is_safe: true,
         click_count: 0,
+        expires_at: expiresIso,
+        favicon_url: faviconUrlFor(parsedUrl.data),
       })
       .select("id, short_code, original_url, created_at")
       .single();
@@ -161,7 +194,6 @@ function CreateLinkPage() {
 
     setLastCreated(data);
     toast.success("Short link created");
-    // Redirect back to dashboard after a brief moment so the user can see success
     setTimeout(() => {
       navigate({ to: "/dashboard" });
     }, 900);
@@ -191,16 +223,41 @@ function CreateLinkPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="long-url">Long URL</Label>
-              <Input
-                id="long-url"
-                type="url"
-                placeholder="https://example.com/very/long/path"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                aria-invalid={!!urlError}
-                className="h-11 rounded-lg"
-              />
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
+                  {faviconPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={faviconPreview}
+                      alt=""
+                      width={16}
+                      height={16}
+                      className="h-4 w-4 rounded-sm"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+                      }}
+                    />
+                  ) : (
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </div>
+                <Input
+                  id="long-url"
+                  type="url"
+                  placeholder="https://example.com/very/long/path"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  aria-invalid={!!urlError || !!safetyError}
+                  className="h-11 rounded-lg pl-10"
+                />
+              </div>
               {urlError && <p className="text-sm text-destructive">{urlError}</p>}
+              {safetyError && (
+                <p className="flex items-start gap-1.5 text-sm text-destructive">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{safetyError}</span>
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -217,6 +274,22 @@ function CreateLinkPage() {
               {aliasError && <p className="text-sm text-destructive">{aliasError}</p>}
               <p className="text-xs text-muted-foreground">
                 Leave blank to auto-generate. Letters, numbers, hyphens only.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="expires-at">Expires at (optional)</Label>
+              <Input
+                id="expires-at"
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                aria-invalid={!!expiryError}
+                className="h-11 rounded-lg"
+              />
+              {expiryError && <p className="text-sm text-destructive">{expiryError}</p>}
+              <p className="text-xs text-muted-foreground">
+                After this time the short link will stop redirecting. Leave blank for no expiry.
               </p>
             </div>
 
