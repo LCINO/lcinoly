@@ -174,7 +174,11 @@ function ShortCodeRedirect() {
       }
 
       if (cancelled) return;
-      await logAndRedirect(shortCode, row.original_url, localIpHash);
+      await resolveAndRedirect(
+        shortCode,
+        [row.original_url, row.backup_url_1, row.backup_url_2],
+        localIpHash,
+      );
     }
 
     run();
@@ -196,16 +200,17 @@ function ShortCodeRedirect() {
       return;
     }
     setVerifying(true);
-    const { data, error } = await supabase.rpc("verify_link_password", {
-      _short_code: shortCode,
-      _password: password,
-    });
+    const { data, error } = await supabase.rpc(
+      "verify_link_password_with_backups",
+      { _short_code: shortCode, _password: password },
+    );
     setVerifying(false);
     if (error) {
       setPwError("Could not verify password, please try again");
       return;
     }
-    const url = typeof data === "string" ? data : null;
+    const row = Array.isArray(data) ? data[0] : null;
+    const url = row?.original_url ?? null;
     if (!url) {
       const nextAttempts = attempts + 1;
       setAttempts(nextAttempts);
@@ -217,7 +222,12 @@ function ShortCodeRedirect() {
       }
       return;
     }
-    await logAndRedirect(shortCode, url, ipHash);
+    setStatus("loading");
+    await resolveAndRedirect(
+      shortCode,
+      [url, row?.backup_url_1, row?.backup_url_2],
+      ipHash,
+    );
   };
 
   if (status === "loading") {

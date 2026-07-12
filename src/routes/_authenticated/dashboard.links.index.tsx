@@ -1,9 +1,12 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ChevronDown,
+  ChevronRight,
   Copy,
   Eye,
   Inbox,
+  Link2,
   Loader2,
   Lock,
   Pencil,
@@ -84,6 +87,8 @@ type LinkRow = {
   expires_at: string | null;
   tags: string[];
   password_hash: string | null;
+  backup_url_1: string | null;
+  backup_url_2: string | null;
 };
 
 const urlSchema = z
@@ -139,7 +144,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -392,6 +397,19 @@ function LinksPage() {
                               <Lock className="h-3.5 w-3.5" />
                             </span>
                           )}
+                          {(() => {
+                            const n = [l.backup_url_1, l.backup_url_2].filter((u) => u && u.trim().length > 0).length;
+                            if (n === 0) return null;
+                            return (
+                              <span
+                                title={`${n} backup URL${n === 1 ? "" : "s"} configured`}
+                                aria-label={`${n} backup URLs configured`}
+                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                              >
+                                <Link2 className="h-3 w-3" />+{n}
+                              </span>
+                            );
+                          })()}
                           <Button
                             size="icon"
                             variant="ghost"
@@ -553,7 +571,10 @@ function EditDialog({
   const [tags, setTags] = useState<string[]>([]);
   const [pwMode, setPwMode] = useState<"keep" | "set" | "remove" | "new">("keep");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string }>({});
+  const [backupUrl1, setBackupUrl1] = useState("");
+  const [backupUrl2, setBackupUrl2] = useState("");
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -564,6 +585,9 @@ function EditDialog({
       setTags(row.tags ?? []);
       setPwMode(row.password_hash ? "keep" : "new");
       setPassword("");
+      setBackupUrl1(row.backup_url_1 ?? "");
+      setBackupUrl2(row.backup_url_2 ?? "");
+      setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
       setErrors({});
     }
   }, [row]);
@@ -578,10 +602,24 @@ function EditDialog({
     if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
     const parsedCode = shortCodeSchema.safeParse(shortCode);
     if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
-    if (Object.keys(next).length > 0 || !parsedUrl.success || !parsedTitle.success || !parsedCode.success) {
+    let backup1: string | null = null;
+    let backup2: string | null = null;
+    if (backupUrl1.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl1);
+      if (!p.success) next.backup1 = p.error.issues[0].message;
+      else backup1 = p.data;
+    }
+    if (backupUrl2.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl2);
+      if (!p.success) next.backup2 = p.error.issues[0].message;
+      else backup2 = p.data;
+    }
+    if (Object.keys(next).length > 0) {
+      if (next.backup1 || next.backup2) setBackupsOpen(true);
       setErrors(next);
       return;
     }
+    if (!parsedUrl.success || !parsedTitle.success || !parsedCode.success) return;
 
     setSaving(true);
 
@@ -636,11 +674,13 @@ function EditDialog({
         short_code: parsedCode.data,
         custom_alias: parsedCode.data !== row.short_code ? true : undefined,
         tags,
+        backup_url_1: backup1,
+        backup_url_2: backup2,
         ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2")
       .single();
     setSaving(false);
 
@@ -700,6 +740,60 @@ function EditDialog({
           <div className="space-y-2">
             <Label htmlFor="edit-tags">Tags</Label>
             <TagInput id="edit-tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
+          </div>
+          <div className="rounded-lg border border-border/60">
+            <button
+              type="button"
+              onClick={() => setBackupsOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
+              aria-expanded={backupsOpen}
+            >
+              <span className="flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Backup URLs (optional)</span>
+                {(backupUrl1.trim() || backupUrl2.trim()) && (
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    {[backupUrl1, backupUrl2].filter((v) => v.trim().length > 0).length} set
+                  </span>
+                )}
+              </span>
+              {backupsOpen ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+            {backupsOpen && (
+              <div className="space-y-3 border-t border-border/60 px-3 py-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-backup-1">Backup URL 1</Label>
+                  <Input
+                    id="edit-backup-1"
+                    type="url"
+                    value={backupUrl1}
+                    onChange={(e) => setBackupUrl1(e.target.value)}
+                    aria-invalid={!!errors.backup1}
+                    placeholder="https://example.com/mirror"
+                  />
+                  {errors.backup1 && <p className="text-sm text-destructive">{errors.backup1}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-backup-2">Backup URL 2</Label>
+                  <Input
+                    id="edit-backup-2"
+                    type="url"
+                    value={backupUrl2}
+                    onChange={(e) => setBackupUrl2(e.target.value)}
+                    aria-invalid={!!errors.backup2}
+                    placeholder="https://example.com/mirror-2"
+                  />
+                  {errors.backup2 && <p className="text-sm text-destructive">{errors.backup2}</p>}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Leave blank to remove a backup URL.
+                </p>
+              </div>
+            )}
           </div>
           <div className="space-y-2 rounded-lg border border-border/60 p-3">
             <div className="flex items-center justify-between gap-2">

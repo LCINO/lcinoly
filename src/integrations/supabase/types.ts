@@ -292,6 +292,14 @@ export type Database = {
         Args: { _password: string; _short_code: string }
         Returns: string
       }
+      verify_link_password_with_backups: {
+        Args: { _password: string; _short_code: string }
+        Returns: {
+          backup_url_1: string
+          backup_url_2: string
+          original_url: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin"

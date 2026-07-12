@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -116,6 +116,11 @@ function CreateLinkPage() {
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [safetyError, setSafetyError] = useState<string | null>(null);
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [backupUrl1, setBackupUrl1] = useState("");
+  const [backupUrl2, setBackupUrl2] = useState("");
+  const [backup1Error, setBackup1Error] = useState<string | null>(null);
+  const [backup2Error, setBackup2Error] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
@@ -180,12 +185,36 @@ function CreateLinkPage() {
     setExpiryError(null);
     setSafetyError(null);
     setPasswordError(null);
+    setBackup1Error(null);
+    setBackup2Error(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
       setUrlError(parsedUrl.error.issues[0].message);
       return;
+    }
+
+    // Validate optional backup URLs using the same schema.
+    let backup1: string | null = null;
+    let backup2: string | null = null;
+    if (backupUrl1.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl1);
+      if (!p.success) {
+        setBackup1Error(p.error.issues[0].message);
+        setBackupsOpen(true);
+        return;
+      }
+      backup1 = p.data;
+    }
+    if (backupUrl2.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl2);
+      if (!p.success) {
+        setBackup2Error(p.error.issues[0].message);
+        setBackupsOpen(true);
+        return;
+      }
+      backup2 = p.data;
     }
 
     // Duplicate URL guard — non-blocking. If a duplicate is detected and the
@@ -348,6 +377,8 @@ function CreateLinkPage() {
         favicon_url: faviconUrlFor(parsedUrl.data),
         tags,
         password_hash: passwordHash,
+        backup_url_1: backup1,
+        backup_url_2: backup2,
       })
       .select("id, short_code, original_url, created_at")
       .single();
@@ -550,6 +581,64 @@ function CreateLinkPage() {
                 Use tags to organize and filter your links.
               </p>
             </div>
+
+            <div className="rounded-lg border border-border/60">
+              <button
+                type="button"
+                onClick={() => setBackupsOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                aria-expanded={backupsOpen}
+              >
+                <span className="flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">Add backup URLs (optional)</span>
+                  {(backupUrl1.trim() || backupUrl2.trim()) && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      {[backupUrl1, backupUrl2].filter((v) => v.trim().length > 0).length} set
+                    </span>
+                  )}
+                </span>
+                {backupsOpen ? (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                )}
+              </button>
+              {backupsOpen && (
+                <div className="space-y-4 border-t border-border/60 px-4 py-4">
+                  <p className="text-xs text-muted-foreground">
+                    If the primary URL becomes unreachable, visitors will be redirected to the first working backup URL instead.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="backup-url-1">Backup URL 1</Label>
+                    <Input
+                      id="backup-url-1"
+                      type="url"
+                      placeholder="https://example.com/mirror"
+                      value={backupUrl1}
+                      onChange={(e) => setBackupUrl1(e.target.value)}
+                      aria-invalid={!!backup1Error}
+                      className="h-11 rounded-lg"
+                    />
+                    {backup1Error && <p className="text-sm text-destructive">{backup1Error}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="backup-url-2">Backup URL 2</Label>
+                    <Input
+                      id="backup-url-2"
+                      type="url"
+                      placeholder="https://example.com/mirror-2"
+                      value={backupUrl2}
+                      onChange={(e) => setBackupUrl2(e.target.value)}
+                      aria-invalid={!!backup2Error}
+                      className="h-11 rounded-lg"
+                    />
+                    {backup2Error && <p className="text-sm text-destructive">{backup2Error}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
 
             <div className="space-y-2 rounded-lg border border-border/60 p-4">
               <div className="flex items-center justify-between gap-3">
