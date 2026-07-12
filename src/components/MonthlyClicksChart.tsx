@@ -20,6 +20,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   chartTooltipContentStyle,
+  chartGridProps,
   chartTooltipCursor,
   chartTooltipItemStyle,
   chartTooltipLabelStyle,
