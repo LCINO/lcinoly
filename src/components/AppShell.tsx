@@ -24,11 +24,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const NAV = [
-  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, exact: true },
-  { label: "Create Link", to: "/dashboard" as const, icon: PlusCircle, exact: true },
-  { label: "Links", to: "/dashboard/links" as const, icon: Link2, exact: false },
-  { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, exact: true },
-  { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, exact: true },
+  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, match: "exact" as const },
+  { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
+  { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
+  { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
 
 function pageTitle(pathname: string): string {
