@@ -192,8 +192,8 @@ function DashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
-      <Card>
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+      <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle>Create a short link</CardTitle>
           <CardDescription>
