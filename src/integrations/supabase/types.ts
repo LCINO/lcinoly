@@ -98,39 +98,104 @@ export type Database = {
           },
         ]
       }
+      bio_page_views: {
+        Row: {
+          bio_page_id: string
+          id: string
+          viewed_at: string
+        }
+        Insert: {
+          bio_page_id: string
+          id?: string
+          viewed_at?: string
+        }
+        Update: {
+          bio_page_id?: string
+          id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bio_page_views_bio_page_id_fkey"
+            columns: ["bio_page_id"]
+            isOneToOne: false
+            referencedRelation: "bio_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bio_pages: {
         Row: {
           avatar_url: string | null
+          background_color: string | null
+          background_image_url: string | null
           bio_text: string | null
           created_at: string
           display_name: string | null
+          display_template: string | null
           expires_at: string | null
+          facebook_pixel_id: string | null
           folder_id: string | null
+          font_family: string | null
+          google_analytics_id: string | null
+          gradient_color: string | null
           id: string
+          show_adult_warning: boolean
+          show_cookie_consent: boolean
+          show_share_button: boolean
+          show_verified_icon: boolean
+          text_color: string | null
+          theme_preset: string | null
           updated_at: string
           user_id: string
           username: string
         }
         Insert: {
           avatar_url?: string | null
+          background_color?: string | null
+          background_image_url?: string | null
           bio_text?: string | null
           created_at?: string
           display_name?: string | null
+          display_template?: string | null
           expires_at?: string | null
+          facebook_pixel_id?: string | null
           folder_id?: string | null
+          font_family?: string | null
+          google_analytics_id?: string | null
+          gradient_color?: string | null
           id?: string
+          show_adult_warning?: boolean
+          show_cookie_consent?: boolean
+          show_share_button?: boolean
+          show_verified_icon?: boolean
+          text_color?: string | null
+          theme_preset?: string | null
           updated_at?: string
           user_id: string
           username: string
         }
         Update: {
           avatar_url?: string | null
+          background_color?: string | null
+          background_image_url?: string | null
           bio_text?: string | null
           created_at?: string
           display_name?: string | null
+          display_template?: string | null
           expires_at?: string | null
+          facebook_pixel_id?: string | null
           folder_id?: string | null
+          font_family?: string | null
+          google_analytics_id?: string | null
+          gradient_color?: string | null
           id?: string
+          show_adult_warning?: boolean
+          show_cookie_consent?: boolean
+          show_share_button?: boolean
+          show_verified_icon?: boolean
+          text_color?: string | null
+          theme_preset?: string | null
           updated_at?: string
           user_id?: string
           username?: string
@@ -379,14 +444,35 @@ export type Database = {
         Args: { _username: string }
         Returns: {
           avatar_url: string
+          background_color: string
+          background_image_url: string
           bio_text: string
           display_name: string
           display_order: number
+          display_template: string
+          facebook_pixel_id: string
+          font_family: string
+          google_analytics_id: string
+          gradient_color: string
           link_id: string
           link_title: string
           original_url: string
           short_code: string
+          show_adult_warning: boolean
+          show_cookie_consent: boolean
+          show_share_button: boolean
+          show_verified_icon: boolean
+          text_color: string
+          theme_preset: string
           username: string
+        }[]
+      }
+      get_bio_page_view_counts: {
+        Args: { _bio_page_ids: string[] }
+        Returns: {
+          bio_page_id: string
+          last_7d: number
+          total: number
         }[]
       }
       get_create_rate_retry_seconds: {
@@ -435,6 +521,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      log_bio_page_view: { Args: { _username: string }; Returns: undefined }
       log_click: {
         Args: {
           _ip_hash?: string
