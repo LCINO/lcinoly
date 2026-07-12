@@ -1,6 +1,7 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, MousePointerClick } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, MousePointerClick, QrCode } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
 import {
   Bar,
   BarChart,
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")(
   component: LinkDetailPage,
 });
 
+
 type Range = "7" | "30" | "90";
 
 type LinkFull = {
@@ -35,6 +37,8 @@ type LinkFull = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  expires_at: string | null;
+  favicon_url: string | null;
 };
 
 type ClickRow = {
@@ -80,7 +84,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
@@ -157,6 +161,16 @@ function LinkDetailPage() {
     }
   };
 
+  const handleDownloadQr = () => {
+    const canvas = document.getElementById("link-qr-code") as HTMLCanvasElement | null;
+    if (!canvas || !link || link === "missing") return;
+    const dataUrl = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `${link.short_code}-qr.png`;
+    a.click();
+  };
+
   if (link === "missing") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
@@ -204,16 +218,34 @@ function LinkDetailPage() {
                 <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleCopy} aria-label="Copy short link">
                   <Copy className="h-3.5 w-3.5" />
                 </Button>
-                {link.is_active ? (
-                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
-                    Active
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary">Disabled</Badge>
-                )}
+                {(() => {
+                  const expired = link.expires_at && new Date(link.expires_at).getTime() <= Date.now();
+                  if (expired) return <Badge variant="destructive">Expired</Badge>;
+                  if (link.is_active)
+                    return (
+                      <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+                        Active
+                      </Badge>
+                    );
+                  return <Badge variant="secondary">Disabled</Badge>;
+                })()}
               </div>
-              <p className="text-sm text-muted-foreground break-all">
-                <span className="font-medium text-foreground">Original:</span> {link.original_url}
+              <p className="text-sm text-muted-foreground break-all flex items-start gap-2">
+                {link.favicon_url ? (
+                  <img
+                    src={link.favicon_url}
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="mt-1 h-4 w-4 shrink-0 rounded-sm"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+                    }}
+                  />
+                ) : null}
+                <span>
+                  <span className="font-medium text-foreground">Original:</span> {link.original_url}
+                </span>
               </p>
               <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
                 <span>
@@ -224,12 +256,59 @@ function LinkDetailPage() {
                     year: "numeric",
                   })}
                 </span>
+                {link.expires_at ? (
+                  <span>
+                    <span className="font-medium text-foreground">Expires:</span>{" "}
+                    {new Date(link.expires_at).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                ) : null}
                 <span className="flex items-center gap-1.5">
                   <MousePointerClick className="h-4 w-4" />
                   <span className="font-medium text-foreground tabular-nums">{link.click_count}</span> total clicks
                 </span>
               </div>
             </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <QrCode className="h-5 w-5" /> QR Code
+          </CardTitle>
+          <CardDescription>Scan or download this QR to share the short link.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!link ? (
+            <Skeleton className="h-[200px] w-[200px]" />
+          ) : (
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <div className="rounded-xl border border-border/60 bg-white p-4">
+                <QRCodeCanvas
+                  id="link-qr-code"
+                  value={shortUrl}
+                  size={192}
+                  level="M"
+                  includeMargin={false}
+                />
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground max-w-sm">
+                  Print it, drop it into a slide, or share it on any surface — it points to{" "}
+                  <span className="font-medium text-foreground">{shortUrl}</span>.
+                </p>
+                <Button variant="outline" size="sm" onClick={handleDownloadQr}>
+                  <Download className="mr-2 h-4 w-4" /> Download PNG
+                </Button>
+              </div>
+            </div>
           )}
         </CardContent>
       </Card>

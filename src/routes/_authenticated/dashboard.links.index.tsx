@@ -70,6 +70,8 @@ type LinkRow = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  favicon_url: string | null;
+  expires_at: string | null;
 };
 
 const urlSchema = z
@@ -124,7 +126,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -294,21 +296,41 @@ function LinksPage() {
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[240px]">
-                      <span title={l.original_url} className="block truncate text-sm text-muted-foreground">
-                        {l.original_url}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {l.favicon_url ? (
+                          <img
+                            src={l.favicon_url}
+                            alt=""
+                            width={16}
+                            height={16}
+                            className="h-4 w-4 shrink-0 rounded-sm"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+                            }}
+                          />
+                        ) : (
+                          <span className="h-4 w-4 shrink-0 rounded-sm bg-muted" aria-hidden />
+                        )}
+                        <span title={l.original_url} className="min-w-0 truncate text-sm text-muted-foreground">
+                          {l.original_url}
+                        </span>
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-[160px]">
                       <span className="block truncate text-sm">{l.title?.trim() ? l.title : "—"}</span>
                     </TableCell>
                     <TableCell>
-                      {l.is_active ? (
-                        <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
-                          Active
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary">Disabled</Badge>
-                      )}
+                      {(() => {
+                        const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
+                        if (expired) return <Badge variant="destructive">Expired</Badge>;
+                        if (l.is_active)
+                          return (
+                            <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+                              Active
+                            </Badge>
+                          );
+                        return <Badge variant="secondary">Disabled</Badge>;
+                      })()}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{l.click_count}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">
@@ -472,7 +494,7 @@ function EditDialog({
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at")
       .single();
     setSaving(false);
 
