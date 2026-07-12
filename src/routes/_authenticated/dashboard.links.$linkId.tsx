@@ -26,10 +26,6 @@ export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")(
   component: LinkDetailPage,
 });
 
-export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
-  head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
-  component: LinkDetailPage,
-});
 
 type Range = "7" | "30" | "90";
 
