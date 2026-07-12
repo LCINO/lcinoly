@@ -14,6 +14,12 @@ import {
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
+import {
+  BrowserBreakdownCard,
+  DeviceBreakdownCard,
+  OSBreakdownCard,
+  TopCountriesCard,
+} from "@/components/ClickBreakdowns";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
