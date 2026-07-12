@@ -86,6 +86,8 @@ type BioState = {
   show_adult_warning: boolean;
   show_verified_icon: boolean;
   show_share_button: boolean;
+  show_header: boolean;
+  show_footer: boolean;
 };
 
 type EditorBlock = BioBlock;
@@ -109,6 +111,8 @@ const DEFAULTS: BioState = {
   show_adult_warning: false,
   show_verified_icon: false,
   show_share_button: true,
+  show_header: true,
+  show_footer: true,
 };
 
 function tempId(): string {
