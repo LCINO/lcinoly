@@ -1,15 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, ExternalLink, Share2 } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import {
   type BioBlock,
   type LinkButtonConfig,
   type TextBlockConfig,
+  type SocialLinkConfig,
+  type ImageGalleryConfig,
+  type MapAddressConfig,
   embedSrcFor,
   embedAspectClass,
   linkButtonLabel,
+  socialPlatformMeta,
+  socialHref,
+  mapEmbedSrc,
 } from "@/lib/bio-blocks";
 
 export type BioViewData = {
