@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { Button } from "@/components/ui/button";
 
 // Reserved static routes are matched before this dynamic route, so /login,
