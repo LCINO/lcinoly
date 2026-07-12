@@ -246,12 +246,8 @@ function DashboardPage() {
                     tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <Tooltip
-                    contentStyle={{
-                      background: "var(--color-background)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
+                    cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
+                    content={<ClicksTooltip />}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line
