@@ -244,7 +244,7 @@ function DashboardPage() {
 
       {/* Chart + Pro card */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2 premium-card overflow-hidden bg-card">
+        <Card className="lg:col-span-2 premium-card overflow-hidden bg-card border-0">
           <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">
@@ -336,7 +336,7 @@ function DashboardPage() {
       </div>
 
       {/* Recent links */}
-      <Card className="premium-card bg-card">
+      <Card className="premium-card bg-card border-0">
         <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="text-lg">Recent links</CardTitle>
