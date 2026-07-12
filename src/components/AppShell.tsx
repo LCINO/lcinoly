@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useProfile } from "@/hooks/use-profile";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,8 +83,8 @@ function NavItem({
       className={cn(
         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-300",
         active
-          ? "text-white"
-          : "text-white/60 hover:text-white",
+          ? "text-sidebar-foreground"
+          : "text-sidebar-foreground/70 hover:text-sidebar-foreground",
       )}
     >
       {active && (
@@ -101,18 +102,18 @@ function NavItem({
       {!active && (
         <span
           aria-hidden
-          className="absolute inset-0 rounded-xl bg-white/0 group-hover:bg-white/[0.04] transition-colors"
+          className="absolute inset-0 rounded-xl bg-transparent group-hover:bg-sidebar-foreground/[0.05] transition-colors"
         />
       )}
       <span
         className={cn(
           "relative flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-300",
           active
-            ? "bg-white/15 shadow-inner"
-            : "bg-white/[0.03] group-hover:bg-white/10 group-hover:scale-110 group-hover:-rotate-3",
+            ? "bg-sidebar-foreground/15 shadow-inner"
+            : "bg-sidebar-foreground/[0.04] group-hover:bg-sidebar-foreground/10 group-hover:scale-110 group-hover:-rotate-3",
         )}
       >
-        <Icon className={cn("h-[16px] w-[16px]", active ? "text-white" : "text-white/70 group-hover:text-white")} />
+        <Icon className={cn("h-[16px] w-[16px]", active ? "text-sidebar-foreground" : "text-sidebar-foreground/80 group-hover:text-sidebar-foreground")} />
       </span>
       <span className="relative">{label}</span>
     </Link>
@@ -135,7 +136,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   };
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[color:var(--sidebar)] text-white">
+    <div className="relative flex h-full flex-col overflow-hidden bg-[color:var(--sidebar)] text-sidebar-foreground">
       {/* Ambient glow */}
       <div
         aria-hidden
@@ -147,21 +148,21 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
       />
 
-      <div className="relative flex h-16 items-center gap-3 px-6 border-b border-white/5">
+      <div className="relative flex h-16 items-center gap-3 px-6 border-b border-sidebar-border">
         <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
           <Link2 className="h-4 w-4 text-white" />
-          <span aria-hidden className="absolute inset-0 rounded-xl ring-1 ring-white/20" />
+          <span aria-hidden className="absolute inset-0 rounded-xl ring-1 ring-sidebar-foreground/20" />
         </div>
         <div className="flex flex-col leading-tight">
-          <span className="text-[15px] font-semibold tracking-tight text-white">Lcinoly</span>
-          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/50">
+          <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">Lcinoly</span>
+          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-sidebar-foreground/60">
             Premium Suite
           </span>
         </div>
       </div>
 
       <nav className="relative flex-1 overflow-y-auto px-4 py-6">
-        <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+        <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">
           Menu
         </p>
         <ul className="space-y-1">
@@ -186,7 +187,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
         {isAdmin ? (
           <>
-            <p className="mb-3 mt-6 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+            <p className="mb-3 mt-6 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">
               Admin
             </p>
             <ul className="space-y-1">
@@ -213,7 +214,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
         {/* Upgrade to Pro */}
         <div className="mt-6 px-1">
-          <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-primary/30 via-primary/10 to-transparent p-4 shadow-[0_20px_40px_-20px_var(--primary-glow)] transition-all hover:border-white/20 hover:-translate-y-0.5">
+          <div className="group relative overflow-hidden rounded-2xl border border-sidebar-border bg-gradient-to-br from-primary/30 via-primary/10 to-transparent p-4 shadow-[0_20px_40px_-20px_var(--primary-glow)] transition-all hover:border-sidebar-border hover:-translate-y-0.5">
             <div
               aria-hidden
               className="pointer-events-none absolute -inset-1 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100"
@@ -224,9 +225,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow shadow-inner">
                   <Sparkles className="h-3.5 w-3.5 text-white" />
                 </span>
-                <span className="text-sm font-semibold text-white">Upgrade to Pro</span>
+                <span className="text-sm font-semibold text-sidebar-foreground">Upgrade to Pro</span>
               </div>
-              <p className="mt-2 text-[12px] leading-snug text-white/60">
+              <p className="mt-2 text-[12px] leading-snug text-sidebar-foreground/70">
                 Unlock unlimited links, advanced analytics & priority support.
               </p>
               <Link
@@ -243,22 +244,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </nav>
 
-      <div className="relative border-t border-white/5 p-3">
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/5">
-          <Avatar className="h-9 w-9 ring-2 ring-white/10">
+      <div className="relative border-t border-sidebar-border p-3">
+        <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-sidebar-foreground/10">
+          <Avatar className="h-9 w-9 ring-2 ring-sidebar-border">
             <AvatarImage src={avatarUrl} alt={displayName} />
             <AvatarFallback className="bg-gradient-to-br from-primary to-primary-glow text-white text-sm font-semibold">
               {initial}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">{displayName}</p>
-            <p className="truncate text-[11px] text-white/40">{profile?.display_name ? user?.email : "Free plan"}</p>
+            <p className="truncate text-sm font-medium text-sidebar-foreground">{displayName}</p>
+            <p className="truncate text-[11px] text-sidebar-foreground/50">{profile?.display_name ? user?.email : "Free plan"}</p>
           </div>
           <Button
             size="icon"
             variant="ghost"
-            className="h-8 w-8 shrink-0 text-white/60 hover:bg-white/10 hover:text-white"
+            className="h-8 w-8 shrink-0 text-sidebar-foreground/70 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
             aria-label="Log out"
             onClick={handleSignOut}
           >
@@ -285,7 +286,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
+
       {/* Ambient background wash */}
       <div
         aria-hidden
@@ -300,19 +302,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="relative md:pl-[268px]">
         {/* Top utility bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-white/5 bg-background/60 px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-sidebar-border bg-background/60 px-4 backdrop-blur-xl sm:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden text-white/70 hover:bg-white/5 hover:text-white"
+                className="md:hidden text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[268px] border-white/5 p-0">
+            <SheetContent side="left" className="w-[268px] border-sidebar-border p-0">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <SidebarContent onNavigate={() => setOpen(false)} />
             </SheetContent>
@@ -320,24 +322,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex flex-col leading-tight">
             <h1 className="text-lg font-semibold tracking-tight">{pageTitle(pathname)}</h1>
-            <span className="hidden text-[11px] font-medium text-white/40 sm:block">
+            <span className="hidden text-[11px] font-medium text-sidebar-foreground/50 sm:block">
               Welcome back — here's what's happening today.
             </span>
           </div>
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-white/70">
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-sidebar-border bg-sidebar-foreground/[0.04] px-3 py-1 text-[11px] font-medium text-sidebar-foreground/80">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
                 <span className="relative rounded-full bg-emerald-400 h-1.5 w-1.5" />
               </span>
               All systems normal
             </span>
+            <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 w-9 rounded-full p-0 ring-2 ring-white/10 hover:ring-primary/50 transition-all"
+                  className="h-9 w-9 rounded-full p-0 ring-2 ring-sidebar-border hover:ring-primary/50 transition-all"
                   aria-label="Account"
                 >
                   <Avatar className="h-9 w-9">

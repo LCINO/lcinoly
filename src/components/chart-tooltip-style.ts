@@ -1,35 +1,36 @@
-// Shared Recharts <Tooltip /> styling for the dark themed dashboard.
-// Ensures tooltip background, borders and text are readable on dark surfaces.
+// Shared Recharts <Tooltip /> styling — theme-aware via CSS variables so
+// tooltips remain readable in both dark (Midnight Indigo) and light modes.
 import type { CSSProperties } from "react";
 
 export const chartTooltipContentStyle: CSSProperties = {
-  background: "hsl(232 45% 8% / 0.96)",
-  border: "1px solid hsl(232 30% 28% / 0.6)",
+  background: "color-mix(in oklab, var(--color-popover) 96%, transparent)",
+  border: "1px solid var(--color-border)",
   borderRadius: 12,
   fontSize: 12,
-  color: "hsl(0 0% 98%)",
-  boxShadow: "0 20px 40px -20px rgb(0 0 0 / 0.6)",
+  color: "var(--color-popover-foreground)",
+  boxShadow: "0 20px 40px -20px rgb(0 0 0 / 0.35)",
   backdropFilter: "blur(8px)",
 };
 
 export const chartTooltipLabelStyle: CSSProperties = {
-  color: "hsl(0 0% 98%)",
+  color: "var(--color-popover-foreground)",
   fontWeight: 600,
   marginBottom: 4,
 };
 
 export const chartTooltipItemStyle: CSSProperties = {
-  color: "hsl(0 0% 92%)",
+  color: "var(--color-popover-foreground)",
 };
 
-export const chartTooltipCursor = { fill: "rgba(255,255,255,0.04)" };
+export const chartTooltipCursor = {
+  fill: "color-mix(in oklab, var(--color-foreground) 6%, transparent)",
+};
 
 // Shared CartesianGrid style — subtle horizontal-only gridlines, matching
 // Linear/Stripe/Vercel-style dashboards. Spread onto every <CartesianGrid />.
 export const chartGridProps = {
   strokeDasharray: "3 6",
-  stroke: "hsl(232 30% 60%)",
-  strokeOpacity: 0.12,
+  stroke: "var(--color-muted-foreground)",
+  strokeOpacity: 0.18,
   vertical: false,
 } as const;
-

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock, Info } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -68,6 +68,38 @@ type LinkRow = {
   created_at: string;
 };
 
+// Normalize URLs for duplicate comparison:
+// - lowercase scheme + host, strip default ports and "www."
+// - keep pathname/query exact, but drop a single trailing slash on non-root paths
+// - drop the URL fragment (# hash)
+// Falls back to a case-insensitive trim if URL parsing fails.
+function normalizeUrlForDuplicateCheck(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const u = new URL(trimmed);
+    const scheme = u.protocol.toLowerCase();
+    let host = u.hostname.toLowerCase();
+    if (host.startsWith("www.")) host = host.slice(4);
+    const isDefaultPort =
+      (scheme === "http:" && (u.port === "" || u.port === "80")) ||
+      (scheme === "https:" && (u.port === "" || u.port === "443"));
+    const port = isDefaultPort ? "" : `:${u.port}`;
+    let pathname = u.pathname || "/";
+    if (pathname.length > 1 && pathname.endsWith("/")) pathname = pathname.slice(0, -1);
+    return `${scheme}//${host}${port}${pathname}${u.search}`;
+  } catch {
+    return trimmed.toLowerCase();
+  }
+}
+
+type DuplicateHit = {
+  id: string;
+  short_code: string;
+  original_url: string;
+  created_at: string;
+};
+
 function CreateLinkPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -82,8 +114,48 @@ function CreateLinkPage() {
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateHit | null>(null);
+  const [duplicateOverride, setDuplicateOverride] = useState(false);
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
+
+  // Debounced duplicate lookup: whenever the URL changes and looks valid,
+  // check if the current user already has a short link with the same
+  // (normalized) destination. Shows a non-blocking warning card.
+  useEffect(() => {
+    if (!user) return;
+    setDuplicateOverride(false);
+    const parsed = urlSchema.safeParse(url);
+    if (!parsed.success) {
+      setDuplicate(null);
+      return;
+    }
+    const normalized = normalizeUrlForDuplicateCheck(parsed.data);
+    if (!normalized) {
+      setDuplicate(null);
+      return;
+    }
+    let cancelled = false;
+    const handle = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, original_url, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (cancelled || error || !data) return;
+      const hit =
+        data.find(
+          (row) =>
+            normalizeUrlForDuplicateCheck(row.original_url) === normalized,
+        ) ?? null;
+      setDuplicate(hit);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(handle);
+    };
+  }, [url, user]);
 
   const handleCopy = async (code: string) => {
     try {
@@ -109,7 +181,15 @@ function CreateLinkPage() {
       return;
     }
 
-    // Primary check: Google Safe Browsing (remote). Runs FIRST so canonical
+    // Duplicate URL guard — non-blocking. If a duplicate is detected and the
+    // user hasn't explicitly chosen "Create new link anyway", surface the
+    // warning card and stop. Users can override by clicking that button.
+    if (duplicate && !duplicateOverride) {
+      toast.error("You already have a short link for this URL. Use the warning above to reuse or override.");
+      return;
+    }
+
+    // Primary safety check: Google Safe Browsing (remote). Runs FIRST so canonical
     // test URLs and Google-flagged destinations always reach the real API.
     // Fails open on service errors — the local heuristic below still applies.
     setCheckingSafety(true);
@@ -288,6 +368,72 @@ function CreateLinkPage() {
           </AlertDescription>
         </Alert>
       ) : null}
+
+      {duplicate && !lastCreated ? (
+        <Card className="border-amber-500/40 bg-amber-500/5 shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <Info className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <CardTitle className="text-base">
+                  You already have a short link for this URL:
+                </CardTitle>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={buildShortUrl(duplicate.short_code)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="truncate font-medium text-primary hover:underline"
+                  >
+                    {buildShortUrl(duplicate.short_code)}
+                  </a>
+                  <span className="text-xs text-muted-foreground">
+                    Created {new Date(duplicate.created_at).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code));
+                    toast.success("Existing short link copied to clipboard");
+                  } catch {
+                    toast.error("Failed to copy");
+                  }
+                }}
+              >
+                <Copy className="mr-2 h-4 w-4" />
+                Use existing link
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setDuplicateOverride(true);
+                  setDuplicate(null);
+                  toast.message("You can now create a new link for this URL.");
+                }}
+              >
+                Create new link anyway
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
