@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Copy, Link2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
