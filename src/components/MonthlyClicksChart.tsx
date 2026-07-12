@@ -118,7 +118,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
                     <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.65} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                <CartesianGrid {...chartGridProps} />
                 <XAxis
                   dataKey="month"
                   fontSize={11}

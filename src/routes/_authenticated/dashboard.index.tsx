@@ -288,7 +288,7 @@ function DashboardPage() {
                         <stop offset="100%" stopColor="var(--color-primary-glow)" />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="4 4" stroke="var(--color-border)" vertical={false} />
+                    <CartesianGrid {...chartGridProps} />
                     <XAxis
                       dataKey="date"
                       fontSize={11}
