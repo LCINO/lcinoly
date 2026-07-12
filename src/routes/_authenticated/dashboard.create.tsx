@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock, Info } from "lucide-react";
+import { ArrowLeft, Copy, Globe, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +13,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { TagInput } from "@/components/TagInput";
 import {
   Card,
   CardContent,
@@ -106,6 +108,10 @@ function CreateLinkPage() {
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
+  const [tags, setTags] = useState<string[]>([]);
+  const [passwordEnabled, setPasswordEnabled] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
@@ -173,6 +179,7 @@ function CreateLinkPage() {
     setAliasError(null);
     setExpiryError(null);
     setSafetyError(null);
+    setPasswordError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
@@ -307,6 +314,26 @@ function CreateLinkPage() {
       return;
     }
 
+
+    // Password hashing (server-side RPC). Never store plain password.
+    let passwordHash: string | null = null;
+    if (passwordEnabled) {
+      if (password.length < 4) {
+        setSubmitting(false);
+        setPasswordError("Password must be at least 4 characters");
+        return;
+      }
+      const { data: hashed, error: hashErr } = await supabase.rpc("hash_link_password", {
+        _password: password,
+      });
+      if (hashErr || !hashed) {
+        setSubmitting(false);
+        setPasswordError(hashErr?.message ?? "Could not hash password");
+        return;
+      }
+      passwordHash = hashed as string;
+    }
+
     const { data, error } = await supabase
       .from("links")
       .insert({
@@ -319,6 +346,8 @@ function CreateLinkPage() {
         click_count: 0,
         expires_at: expiresIso,
         favicon_url: faviconUrlFor(parsedUrl.data),
+        tags,
+        password_hash: passwordHash,
       })
       .select("id, short_code, original_url, created_at")
       .single();
@@ -512,6 +541,54 @@ function CreateLinkPage() {
               <p className="text-xs text-muted-foreground">
                 After this time the short link will stop redirecting. Leave blank for no expiry.
               </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="tags">Tags (optional)</Label>
+              <TagInput id="tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
+              <p className="text-xs text-muted-foreground">
+                Use tags to organize and filter your links.
+              </p>
+            </div>
+
+            <div className="space-y-2 rounded-lg border border-border/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <Label htmlFor="password-toggle" className="cursor-pointer">
+                    Password protect this link
+                  </Label>
+                </div>
+                <Switch
+                  id="password-toggle"
+                  checked={passwordEnabled}
+                  onCheckedChange={(v) => {
+                    setPasswordEnabled(v);
+                    if (!v) {
+                      setPassword("");
+                      setPasswordError(null);
+                    }
+                  }}
+                />
+              </div>
+              {passwordEnabled && (
+                <div className="space-y-1 pt-1">
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="At least 4 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!passwordError}
+                    className="h-10 rounded-lg"
+                  />
+                  {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    Visitors must enter this password before being redirected. Stored as a secure hash.
+                  </p>
+                </div>
+              )}
             </div>
 
             <Button type="submit" disabled={submitting || checkingSafety} className="h-11">

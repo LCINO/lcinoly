@@ -5,11 +5,14 @@ import {
   Eye,
   Inbox,
   Loader2,
+  Lock,
   Pencil,
   Search,
+  Tag as TagIcon,
   ToggleLeft,
   ToggleRight,
   Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -54,6 +57,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { TagBadge, TagInput } from "@/components/TagInput";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
@@ -72,6 +82,8 @@ type LinkRow = {
   created_at: string;
   favicon_url: string | null;
   expires_at: string | null;
+  tags: string[];
+  password_hash: string | null;
 };
 
 const urlSchema = z
@@ -116,6 +128,7 @@ function LinksPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "disabled">("all");
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
@@ -126,7 +139,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -139,19 +152,30 @@ function LinksPage() {
     };
   }, [user?.id]);
 
+  const availableTags = useMemo(() => {
+    const s = new Set<string>();
+    for (const l of links) for (const t of l.tags ?? []) s.add(t);
+    return Array.from(s).sort();
+  }, [links]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return links.filter((l) => {
       if (statusFilter === "active" && !l.is_active) return false;
       if (statusFilter === "disabled" && l.is_active) return false;
+      if (tagFilter.length > 0) {
+        const rowTags = l.tags ?? [];
+        if (!tagFilter.some((t) => rowTags.includes(t))) return false;
+      }
       if (!q) return true;
       return (
         l.short_code.toLowerCase().includes(q) ||
         l.original_url.toLowerCase().includes(q) ||
-        (l.title ?? "").toLowerCase().includes(q)
+        (l.title ?? "").toLowerCase().includes(q) ||
+        (l.tags ?? []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [links, search, statusFilter]);
+  }, [links, search, statusFilter, tagFilter]);
 
   const handleCopy = async (code: string) => {
     try {
@@ -222,7 +246,81 @@ function LinksPage() {
             <SelectItem value="disabled">Disabled</SelectItem>
           </SelectContent>
         </Select>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+              disabled={availableTags.length === 0}
+            >
+              <TagIcon className="mr-2 h-4 w-4" />
+              Tags
+              {tagFilter.length > 0 && (
+                <Badge variant="secondary" className="ml-2 px-1.5">
+                  {tagFilter.length}
+                </Badge>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 p-2">
+            {availableTags.length === 0 ? (
+              <p className="p-2 text-xs text-muted-foreground">No tags yet.</p>
+            ) : (
+              <div className="space-y-1">
+                {availableTags.map((t) => {
+                  const checked = tagFilter.includes(t);
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted ${
+                        checked ? "bg-muted" : ""
+                      }`}
+                      onClick={() =>
+                        setTagFilter((prev) =>
+                          prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
+                        )
+                      }
+                    >
+                      <TagBadge tag={t} />
+                      <span className="text-xs text-muted-foreground">
+                        {checked ? "✓" : ""}
+                      </span>
+                    </button>
+                  );
+                })}
+                {tagFilter.length > 0 && (
+                  <button
+                    type="button"
+                    className="mt-1 w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
+                    onClick={() => setTagFilter([])}
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            )}
+          </PopoverContent>
+        </Popover>
       </div>
+
+      {tagFilter.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Filtering by:</span>
+          {tagFilter.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTagFilter((prev) => prev.filter((x) => x !== t))}
+              className="inline-flex items-center gap-1"
+            >
+              <TagBadge tag={t} />
+              <X className="h-3 w-3 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+      )}
+
 
       <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
         <Table>
@@ -275,24 +373,42 @@ function LinksPage() {
                 return (
                   <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
                     <TableCell>
-                      <div className="flex items-center gap-1">
-                        <a
-                          href={shortUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {shortUrl}
-                        </a>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7"
-                          onClick={() => handleCopy(l.short_code)}
-                          aria-label="Copy short link"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </Button>
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-1">
+                          <a
+                            href={shortUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-primary hover:underline"
+                          >
+                            {shortUrl}
+                          </a>
+                          {l.password_hash && (
+                            <span
+                              title="Password protected"
+                              className="text-muted-foreground"
+                              aria-label="Password protected"
+                            >
+                              <Lock className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            onClick={() => handleCopy(l.short_code)}
+                            aria-label="Copy short link"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                        {l.tags && l.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {l.tags.map((t) => (
+                              <TagBadge key={t} tag={t} />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[240px]">
@@ -434,7 +550,10 @@ function EditDialog({
   const [originalUrl, setOriginalUrl] = useState("");
   const [title, setTitle] = useState("");
   const [shortCode, setShortCode] = useState("");
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string }>({});
+  const [tags, setTags] = useState<string[]>([]);
+  const [pwMode, setPwMode] = useState<"keep" | "set" | "remove" | "new">("keep");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -442,6 +561,9 @@ function EditDialog({
       setOriginalUrl(row.original_url);
       setTitle(row.title ?? "");
       setShortCode(row.short_code);
+      setTags(row.tags ?? []);
+      setPwMode(row.password_hash ? "keep" : "new");
+      setPassword("");
       setErrors({});
     }
   }, [row]);
@@ -484,6 +606,28 @@ function EditDialog({
     }
 
     const updated_at = new Date().toISOString();
+
+    // Password handling
+    let passwordPayload: { password_hash?: string | null } = {};
+    if (pwMode === "remove") {
+      passwordPayload = { password_hash: null };
+    } else if (pwMode === "set" || pwMode === "new") {
+      if (password.length < 4) {
+        setSaving(false);
+        setErrors({ password: "Password must be at least 4 characters" });
+        return;
+      }
+      const { data: hashed, error: hashErr } = await supabase.rpc("hash_link_password", {
+        _password: password,
+      });
+      if (hashErr || !hashed) {
+        setSaving(false);
+        setErrors({ password: hashErr?.message ?? "Could not hash password" });
+        return;
+      }
+      passwordPayload = { password_hash: hashed as string };
+    }
+
     const { data, error } = await supabase
       .from("links")
       .update({
@@ -491,10 +635,12 @@ function EditDialog({
         title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
         short_code: parsedCode.data,
         custom_alias: parsedCode.data !== row.short_code ? true : undefined,
+        tags,
+        ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at")
+      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash")
       .single();
     setSaving(false);
 
@@ -550,6 +696,63 @@ function EditDialog({
             />
             {errors.code && <p className="text-sm text-destructive">{errors.code}</p>}
             <p className="text-xs text-muted-foreground">Letters, numbers, and hyphens only.</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-tags">Tags</Label>
+            <TagInput id="edit-tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
+          </div>
+          <div className="space-y-2 rounded-lg border border-border/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-muted-foreground" />
+                <Label className="cursor-pointer">Password protection</Label>
+              </div>
+              <Switch
+                checked={pwMode === "keep" || pwMode === "set"}
+                onCheckedChange={(v) => {
+                  if (v) {
+                    setPwMode(row?.password_hash ? "keep" : "set");
+                  } else {
+                    setPwMode(row?.password_hash ? "remove" : "new");
+                    setPassword("");
+                  }
+                  setErrors((e) => ({ ...e, password: undefined }));
+                }}
+              />
+            </div>
+            {(pwMode === "keep" || pwMode === "set") && (
+              <>
+                {row?.password_hash && pwMode === "keep" && (
+                  <button
+                    type="button"
+                    className="text-xs text-primary hover:underline"
+                    onClick={() => setPwMode("set")}
+                  >
+                    Change password
+                  </button>
+                )}
+                {pwMode === "set" && (
+                  <div className="space-y-1">
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder={row?.password_hash ? "Enter new password" : "At least 4 characters"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      aria-invalid={!!errors.password}
+                    />
+                    {errors.password && (
+                      <p className="text-sm text-destructive">{errors.password}</p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+            {pwMode === "remove" && (
+              <p className="text-xs text-muted-foreground">
+                Password protection will be removed when you save.
+              </p>
+            )}
           </div>
         </div>
         <DialogFooter>

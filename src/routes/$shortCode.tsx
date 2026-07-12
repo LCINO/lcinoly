@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 // Reserved static routes are matched before this dynamic route, so /login,
 // /signup, /dashboard, /forgot-password, /reset-password still work.
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/$shortCode")({
   component: ShortCodeRedirect,
 });
 
-type Status = "loading" | "not-found" | "rate-limited";
+type Status = "loading" | "not-found" | "rate-limited" | "password";
 
 function getClientKey(): string | undefined {
   try {
@@ -36,10 +37,32 @@ async function hashKey(key: string): Promise<string> {
     .join("");
 }
 
+async function logAndRedirect(shortCode: string, url: string, ipHash: string | undefined) {
+  try {
+    const { error: logError } = await supabase.rpc("log_click", {
+      _short_code: shortCode,
+      _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
+      _referrer:
+        typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
+      _ip_hash: ipHash,
+    });
+    if (logError) console.error("[shortCode] log_click RPC failed:", logError);
+  } catch (err) {
+    console.error("[shortCode] log_click threw:", err);
+  }
+  window.location.replace(url);
+}
+
 function ShortCodeRedirect() {
   const { shortCode } = Route.useParams();
   const [status, setStatus] = useState<Status>("loading");
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
+  const [ipHash, setIpHash] = useState<string | undefined>(undefined);
+  const [password, setPassword] = useState("");
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,32 +82,32 @@ function ShortCodeRedirect() {
       }
 
       // Compute a stable client key hash for rate limiting.
-      let ipHash: string | undefined;
+      let localIpHash: string | undefined;
       const clientKey = getClientKey();
       if (clientKey) {
         try {
-          ipHash = await hashKey(clientKey);
+          localIpHash = await hashKey(clientKey);
         } catch {
-          ipHash = undefined;
+          localIpHash = undefined;
         }
       }
       if (cancelled) return;
+      setIpHash(localIpHash);
 
-      // Rate limit: thresholds come from rate_limit_settings (admin-adjustable).
-      if (ipHash) {
+      // Rate limit.
+      if (localIpHash) {
         const rlSetting = await getRateLimitSetting("redirect");
         if (cancelled) return;
         const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
-          _ip_hash: ipHash,
+          _ip_hash: localIpHash,
           _max_actions: rlSetting.max_actions,
           _window_seconds: rlSetting.window_seconds,
         });
         if (cancelled) return;
         if (allowed === false) {
-          // Ask the server how long until the oldest allowed hit ages out.
           const { data: retry } = await supabase.rpc(
             "get_redirect_rate_retry_seconds",
-            { _ip_hash: ipHash, _window_seconds: rlSetting.window_seconds },
+            { _ip_hash: localIpHash, _window_seconds: rlSetting.window_seconds },
           );
           if (cancelled) return;
           setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
@@ -93,31 +116,19 @@ function ShortCodeRedirect() {
         }
       }
 
-      // Atomically increment click_count and insert a clicks row. MUST be
-      // awaited before navigation — otherwise window.location.replace cancels
-      // the in-flight fetch and the RPC never reaches Supabase (the original
-      // bug: zero trace of log_click in Postgres logs).
-      try {
-        const { error: logError } = await supabase.rpc("log_click", {
-          _short_code: shortCode,
-          _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
-          _referrer:
-            typeof document !== "undefined" && document.referrer
-              ? document.referrer
-              : undefined,
-          _ip_hash: ipHash,
-        });
-        if (logError) {
-          console.error("[shortCode] log_click RPC failed:", logError);
-        }
-      } catch (err) {
-        console.error("[shortCode] log_click threw:", err);
+      // Password gate: don't redirect, don't log yet.
+      if (row.has_password) {
+        setStatus("password");
+        return;
+      }
+
+      if (!row.original_url) {
+        setStatus("not-found");
+        return;
       }
 
       if (cancelled) return;
-
-      // Full page navigation to an external URL.
-      window.location.replace(row.original_url);
+      await logAndRedirect(shortCode, row.original_url, localIpHash);
     }
 
     run();
@@ -125,6 +136,43 @@ function ShortCodeRedirect() {
       cancelled = true;
     };
   }, [shortCode]);
+
+  const handleSubmitPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError(null);
+    if (cooldownUntil && Date.now() < cooldownUntil) {
+      const secs = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      setPwError(`Too many attempts. Try again in ${secs}s.`);
+      return;
+    }
+    if (!password) {
+      setPwError("Enter the password");
+      return;
+    }
+    setVerifying(true);
+    const { data, error } = await supabase.rpc("verify_link_password", {
+      _short_code: shortCode,
+      _password: password,
+    });
+    setVerifying(false);
+    if (error) {
+      setPwError("Could not verify password, please try again");
+      return;
+    }
+    const url = typeof data === "string" ? data : null;
+    if (!url) {
+      const nextAttempts = attempts + 1;
+      setAttempts(nextAttempts);
+      if (nextAttempts >= 5) {
+        setCooldownUntil(Date.now() + 15_000);
+        setPwError("Incorrect password. Too many attempts — please wait 15s before trying again.");
+      } else {
+        setPwError("Incorrect password, please try again");
+      }
+      return;
+    }
+    await logAndRedirect(shortCode, url, ipHash);
+  };
 
   if (status === "loading") {
     return (
@@ -158,6 +206,49 @@ function ShortCodeRedirect() {
     );
   }
 
+  if (status === "password") {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          <div className="text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <Lock className="h-6 w-6 text-primary" />
+            </div>
+            <h1 className="text-2xl font-semibold text-foreground">
+              This link is password protected
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Enter the password to continue to the destination.
+            </p>
+          </div>
+          <form onSubmit={handleSubmitPassword} className="mt-6 space-y-3">
+            <Input
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!pwError}
+              className="h-11 rounded-lg"
+              disabled={verifying}
+            />
+            {pwError && <p className="text-sm text-destructive">{pwError}</p>}
+            <Button type="submit" className="w-full h-11" disabled={verifying}>
+              {verifying ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Verifying…
+                </>
+              ) : (
+                "Continue"
+              )}
+            </Button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
