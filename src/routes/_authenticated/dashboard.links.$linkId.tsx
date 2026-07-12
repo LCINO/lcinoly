@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DeviceBreakdownCard, TopCountriesCard } from "@/components/ClickBreakdowns";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
   head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
