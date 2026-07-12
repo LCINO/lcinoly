@@ -806,6 +806,25 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     <Code2 className="mr-2 h-4 w-4" /> Embed Code
                     <Info className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Only paste embed code from sources you trust." />
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("rss_feed"); }}
+                  >
+                    <Rss className="mr-2 h-4 w-4" /> RSS Feed
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("youtube_videos"); }}
+                  >
+                    <Youtube className="mr-2 h-4 w-4" /> YouTube Videos
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Audience
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setPickerOpen(false); setAddingType("email_capture"); }}
+                  >
+                    <Mail className="mr-2 h-4 w-4" /> Email Capture
 
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
