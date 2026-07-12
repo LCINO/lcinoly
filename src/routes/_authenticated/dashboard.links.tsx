@@ -2,6 +2,7 @@ import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Copy,
+  Eye,
   Inbox,
   Loader2,
   Pencil,
@@ -314,6 +315,17 @@ function LinksPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
+                        <Button
+                          asChild
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          aria-label="View link details"
+                        >
+                          <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
+                            <Eye className="h-4 w-4" />
+                          </RouterLink>
+                        </Button>
                         <Button
                           size="icon"
                           variant="ghost"

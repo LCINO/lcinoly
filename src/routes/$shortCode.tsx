@@ -33,8 +33,13 @@ function ShortCodeRedirect() {
         return;
       }
 
-      // Fire-and-forget atomic increment; do not block redirect on it.
-      supabase.rpc("increment_link_click", { _short_code: shortCode });
+      // Fire-and-forget atomic log (increments click_count and inserts a
+      // detailed click row). Do not block the redirect on it.
+      supabase.rpc("log_click", {
+        _short_code: shortCode,
+        _user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
+        _referrer: typeof document !== "undefined" ? document.referrer : undefined,
+      });
 
       // Full page navigation to an external URL.
       window.location.replace(row.original_url);

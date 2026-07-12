@@ -279,9 +279,14 @@ function DashboardPage() {
             <CardTitle>Your links</CardTitle>
             <CardDescription>Most recently created.</CardDescription>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <RouterLink to="/dashboard/links">Manage all</RouterLink>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <RouterLink to="/dashboard/analytics">Analytics</RouterLink>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <RouterLink to="/dashboard/links">Manage all</RouterLink>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {loadingLinks ? (

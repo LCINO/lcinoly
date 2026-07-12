@@ -1,0 +1,290 @@
+import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { BarChart3, Link2, MousePointerClick, Power, TrendingUp } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { buildShortUrl } from "@/config/app";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+
+export const Route = createFileRoute("/_authenticated/dashboard/analytics")({
+  head: () => ({ meta: [{ title: "Analytics — Lcinoly" }] }),
+  component: AnalyticsPage,
+});
+
+type Range = "7" | "30" | "90";
+
+type LinkLite = {
+  id: string;
+  short_code: string;
+  click_count: number;
+  is_active: boolean;
+};
+
+function startOfDay(d: Date): Date {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function fmtDay(d: Date): string {
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+}
+
+function AnalyticsPage() {
+  const { user } = useAuth();
+  const [links, setLinks] = useState<LinkLite[] | null>(null);
+  const [range, setRange] = useState<Range>("7");
+  const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
+  const [clicksToday, setClicksToday] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, click_count, is_active")
+        .eq("user_id", user.id);
+      if (cancelled) return;
+      if (error) setLinks([]);
+      else setLinks(data ?? []);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  // Clicks today
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) {
+      setClicksToday(0);
+      return;
+    }
+    let cancelled = false;
+    const today = startOfDay(new Date()).toISOString();
+    (async () => {
+      const { count } = await supabase
+        .from("clicks")
+        .select("id", { count: "exact", head: true })
+        .in("link_id", links.map((l) => l.id))
+        .gte("clicked_at", today);
+      if (!cancelled) setClicksToday(count ?? 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [links]);
+
+  // Time series
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) {
+      setSeries([]);
+      return;
+    }
+    let cancelled = false;
+    setSeries(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+
+    (async () => {
+      const { data, error } = await supabase
+        .from("clicks")
+        .select("clicked_at")
+        .in("link_id", links.map((l) => l.id))
+        .gte("clicked_at", since.toISOString())
+        .order("clicked_at", { ascending: true })
+        .limit(10000);
+      if (cancelled) return;
+      const buckets = new Map<string, number>();
+      for (let i = 0; i < days; i++) {
+        const d = new Date(since);
+        d.setDate(since.getDate() + i);
+        buckets.set(fmtDay(d), 0);
+      }
+      if (!error && data) {
+        for (const row of data) {
+          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
+          if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1);
+        }
+      }
+      setSeries(Array.from(buckets, ([date, clicks]) => ({ date, clicks })));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [links, range]);
+
+  const summary = useMemo(() => {
+    if (!links) return null;
+    return {
+      total: links.length,
+      totalClicks: links.reduce((s, l) => s + l.click_count, 0),
+      active: links.filter((l) => l.is_active).length,
+    };
+  }, [links]);
+
+  const top5 = useMemo(() => {
+    if (!links) return null;
+    return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
+  }, [links]);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Analytics</h1>
+          <p className="text-sm text-muted-foreground">Overview of your link performance.</p>
+        </div>
+        <Button asChild variant="outline">
+          <RouterLink to="/dashboard">Back to dashboard</RouterLink>
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <SummaryCard
+          label="Total Links"
+          value={summary?.total}
+          icon={<Link2 className="h-4 w-4 text-muted-foreground" />}
+        />
+        <SummaryCard
+          label="Total Clicks"
+          value={summary?.totalClicks}
+          icon={<MousePointerClick className="h-4 w-4 text-muted-foreground" />}
+        />
+        <SummaryCard
+          label="Active Links"
+          value={summary?.active}
+          icon={<Power className="h-4 w-4 text-muted-foreground" />}
+        />
+        <SummaryCard
+          label="Clicks Today"
+          value={clicksToday ?? undefined}
+          icon={<TrendingUp className="h-4 w-4 text-muted-foreground" />}
+        />
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" /> Clicks Over Time
+            </CardTitle>
+            <CardDescription>Daily click totals across all your links.</CardDescription>
+          </div>
+          <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+            <TabsList>
+              <TabsTrigger value="7">7 days</TabsTrigger>
+              <TabsTrigger value="30">30 days</TabsTrigger>
+              <TabsTrigger value="90">90 days</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
+        <CardContent>
+          {!series ? (
+            <Skeleton className="h-[280px] w-full" />
+          ) : (
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: 6,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Top Performing Links</CardTitle>
+          <CardDescription>Your 5 most-clicked links.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!top5 ? (
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-8 w-full" />
+              ))}
+            </div>
+          ) : top5.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No links yet.</p>
+          ) : (
+            <ul className="divide-y">
+              {top5.map((l, i) => (
+                <li key={l.id} className="flex items-center justify-between py-2.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-sm text-muted-foreground w-4">{i + 1}.</span>
+                    <RouterLink
+                      to="/dashboard/links/$linkId"
+                      params={{ linkId: l.id }}
+                      className="truncate font-medium text-primary hover:underline"
+                    >
+                      {buildShortUrl(l.short_code)}
+                    </RouterLink>
+                  </div>
+                  <span className="text-sm tabular-nums">{l.click_count} clicks</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function SummaryCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: number | undefined;
+  icon: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
+        {icon}
+      </CardHeader>
+      <CardContent>
+        {value === undefined ? (
+          <Skeleton className="h-8 w-16" />
+        ) : (
+          <div className="text-3xl font-semibold tabular-nums">{value.toLocaleString()}</div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
