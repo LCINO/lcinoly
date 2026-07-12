@@ -453,7 +453,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               <Label htmlFor="username">Username</Label>
               <Input id="username" value={state.username} onChange={(e) => patch({ username: e.target.value })} placeholder="your-handle" maxLength={30} disabled={loading} aria-invalid={!!usernameError} autoCapitalize="none" autoCorrect="off" />
               <p className="text-xs text-muted-foreground break-all">
-                Your public page: <span className="font-medium text-foreground">{origin}/bio/{previewUsername}</span>
+                Your public page: <span className="font-medium text-foreground">{origin}/{previewUsername}</span>
               </p>
               {usernameError && <p className="text-sm text-destructive">{usernameError}</p>}
             </div>
