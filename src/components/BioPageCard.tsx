@@ -831,7 +831,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <CardDescription className="text-xs">Reflects your unsaved changes in real time.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-lg border border-border/60 bg-background flex flex-col">
+            <div ref={previewRootRef} className="rounded-lg border border-border/60 bg-background flex flex-col">
               {state.show_header && (
                 <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
@@ -848,6 +848,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
                 <BioPageView
                   previewMode
+                  highlightedBlockId={selectedBlockId}
+
                   profile={{
                     display_name: state.display_name || null,
                     avatar_url: state.avatar_url || null,
