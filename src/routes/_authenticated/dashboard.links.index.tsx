@@ -602,7 +602,20 @@ function EditDialog({
     if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
     const parsedCode = shortCodeSchema.safeParse(shortCode);
     if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
-    if (Object.keys(next).length > 0 || !parsedUrl.success || !parsedTitle.success || !parsedCode.success) {
+    let backup1: string | null = null;
+    let backup2: string | null = null;
+    if (backupUrl1.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl1);
+      if (!p.success) next.backup1 = p.error.issues[0].message;
+      else backup1 = p.data;
+    }
+    if (backupUrl2.trim().length > 0) {
+      const p = urlSchema.safeParse(backupUrl2);
+      if (!p.success) next.backup2 = p.error.issues[0].message;
+      else backup2 = p.data;
+    }
+    if (Object.keys(next).length > 0) {
+      if (next.backup1 || next.backup2) setBackupsOpen(true);
       setErrors(next);
       return;
     }
