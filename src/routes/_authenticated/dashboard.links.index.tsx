@@ -550,7 +550,10 @@ function EditDialog({
   const [originalUrl, setOriginalUrl] = useState("");
   const [title, setTitle] = useState("");
   const [shortCode, setShortCode] = useState("");
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string }>({});
+  const [tags, setTags] = useState<string[]>([]);
+  const [pwMode, setPwMode] = useState<"keep" | "set" | "remove" | "new">("keep");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -558,6 +561,9 @@ function EditDialog({
       setOriginalUrl(row.original_url);
       setTitle(row.title ?? "");
       setShortCode(row.short_code);
+      setTags(row.tags ?? []);
+      setPwMode(row.password_hash ? "keep" : "new");
+      setPassword("");
       setErrors({});
     }
   }, [row]);
