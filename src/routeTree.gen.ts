@@ -19,6 +19,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDashboardLinksRouteImport } from './routes/_authenticated/dashboard.links'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
+import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -71,6 +72,12 @@ const AuthenticatedDashboardAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardLinksLinkIdRoute =
+  AuthenticatedDashboardLinksLinkIdRouteImport.update({
+    id: '/$linkId',
+    path: '/$linkId',
+    getParentRoute: () => AuthenticatedDashboardLinksRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,7 +88,8 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/links': typeof AuthenticatedDashboardLinksRoute
+  '/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,7 +100,8 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/links': typeof AuthenticatedDashboardLinksRoute
+  '/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -105,7 +114,8 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/_authenticated/dashboard/links': typeof AuthenticatedDashboardLinksRoute
+  '/_authenticated/dashboard/links': typeof AuthenticatedDashboardLinksRouteWithChildren
+  '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/analytics'
     | '/dashboard/links'
+    | '/dashboard/links/$linkId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/analytics'
     | '/dashboard/links'
+    | '/dashboard/links/$linkId'
   id:
     | '__root__'
     | '/'
@@ -142,6 +154,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/links'
+    | '/_authenticated/dashboard/links/$linkId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -226,18 +239,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/links/$linkId': {
+      id: '/_authenticated/dashboard/links/$linkId'
+      path: '/$linkId'
+      fullPath: '/dashboard/links/$linkId'
+      preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardLinksRoute
+    }
   }
 }
 
+interface AuthenticatedDashboardLinksRouteChildren {
+  AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
+}
+
+const AuthenticatedDashboardLinksRouteChildren: AuthenticatedDashboardLinksRouteChildren =
+  {
+    AuthenticatedDashboardLinksLinkIdRoute:
+      AuthenticatedDashboardLinksLinkIdRoute,
+  }
+
+const AuthenticatedDashboardLinksRouteWithChildren =
+  AuthenticatedDashboardLinksRoute._addFileChildren(
+    AuthenticatedDashboardLinksRouteChildren,
+  )
+
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
-  AuthenticatedDashboardLinksRoute: typeof AuthenticatedDashboardLinksRoute
+  AuthenticatedDashboardLinksRoute: typeof AuthenticatedDashboardLinksRouteWithChildren
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
-    AuthenticatedDashboardLinksRoute: AuthenticatedDashboardLinksRoute,
+    AuthenticatedDashboardLinksRoute:
+      AuthenticatedDashboardLinksRouteWithChildren,
   }
 
 const AuthenticatedDashboardRouteWithChildren =
