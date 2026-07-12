@@ -178,7 +178,7 @@ function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-8">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-primary/25 via-primary/10 to-transparent p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--primary-glow)]">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/25 via-primary/10 to-transparent p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--primary-glow)]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-70"
@@ -191,7 +191,7 @@ function DashboardPage() {
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-[11px] font-medium text-foreground/80 backdrop-blur">
               <Sparkles className="h-3 w-3" /> Premium Dashboard
             </span>
             <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-white">
@@ -200,7 +200,7 @@ function DashboardPage() {
                 {user?.email?.split("@")[0] ?? "friend"}
               </span>
             </h1>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-2 text-sm text-muted-foreground">
               An elevated overview of your short links, engagement and growth trajectory.
             </p>
           </div>
@@ -271,7 +271,7 @@ function DashboardPage() {
             {!series ? (
               <Skeleton className="h-[300px] w-full" />
             ) : series.length === 0 || !topLinks || topLinks.length === 0 ? (
-              <div className="flex h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02]">
+              <div className="flex h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-primary-glow/20">
                   <LineChartIcon className="h-6 w-6 text-primary" />
                 </div>
@@ -351,7 +351,7 @@ function DashboardPage() {
             asChild
             variant="outline"
             size="sm"
-            className="border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+            className="border-border bg-muted/60 hover:bg-muted"
           >
             <RouterLink to="/dashboard/links">
               Manage all
@@ -367,7 +367,7 @@ function DashboardPage() {
               ))}
             </div>
           ) : recent.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] py-12 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 py-12 text-center">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-primary-glow/20">
                 <Link2 className="h-6 w-6 text-primary" />
               </div>
@@ -387,11 +387,11 @@ function DashboardPage() {
               </Button>
             </div>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-border/60">
               {recent.map((l) => (
                 <li
                   key={l.id}
-                  className="group flex items-center justify-between gap-3 py-3.5 px-2 rounded-lg -mx-2 transition-colors hover:bg-white/[0.03]"
+                  className="group flex items-center justify-between gap-3 py-3.5 px-2 rounded-lg -mx-2 transition-colors hover:bg-muted/60"
                 >
                   <div className="min-w-0 flex-1">
                     <a
@@ -410,7 +410,7 @@ function DashboardPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] tabular-nums text-white/70 sm:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[11px] tabular-nums text-muted-foreground sm:inline-flex">
                       <TrendingUp className="h-3 w-3 text-emerald-400" />
                       {l.click_count.toLocaleString()}
                     </span>
@@ -445,7 +445,7 @@ function ProUpsell() {
     { d: 6 }, { d: 10 }, { d: 8 }, { d: 14 }, { d: 12 }, { d: 20 }, { d: 18 }, { d: 26 },
   ];
   return (
-    <Card className="relative overflow-hidden border-white/10 bg-gradient-to-br from-primary/30 via-primary/10 to-transparent shadow-[0_30px_60px_-30px_var(--primary-glow)]">
+    <Card className="relative overflow-hidden border-border bg-gradient-to-br from-primary/30 via-primary/10 to-transparent shadow-[0_30px_60px_-30px_var(--primary-glow)]">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full opacity-50 blur-3xl"
@@ -458,7 +458,7 @@ function ProUpsell() {
           </span>
           <CardTitle className="text-lg text-white">Go Pro</CardTitle>
         </div>
-        <CardDescription className="text-white/70">
+        <CardDescription className="text-muted-foreground">
           Unlock the full power of Lcinoly.
         </CardDescription>
       </CardHeader>
@@ -482,7 +482,7 @@ function ProUpsell() {
             </AreaChart>
           </ResponsiveContainer>
         </div>
-        <ul className="space-y-2 text-sm text-white/80">
+        <ul className="space-y-2 text-sm text-foreground/80">
           {bullets.map((b) => (
             <li key={b} className="flex items-center gap-2">
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-[9px] text-white">
@@ -494,7 +494,7 @@ function ProUpsell() {
         </ul>
         <div className="flex items-baseline gap-1">
           <span className="text-3xl font-bold text-white">$12</span>
-          <span className="text-sm text-white/60">/ month</span>
+          <span className="text-sm text-muted-foreground">/ month</span>
         </div>
         <Button
           asChild
@@ -548,7 +548,7 @@ function SummaryCard({
 }) {
   const t = TONES[tone];
   return (
-    <div className={cn("group relative overflow-hidden rounded-2xl border border-white/10 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20", t.glow)}>
+    <div className={cn("group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border", t.glow)}>
       <div
         aria-hidden
         className={cn("pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60", t.bg)}
@@ -603,7 +603,7 @@ function ClicksTooltip({
     return (b.value ?? 0) - (a.value ?? 0);
   });
   return (
-    <div className="rounded-xl border border-white/10 bg-background/95 px-3 py-2 text-xs shadow-2xl backdrop-blur-xl">
+    <div className="rounded-xl border border-border bg-background/95 px-3 py-2 text-xs shadow-2xl backdrop-blur-xl">
       <div className="mb-1.5 font-medium text-foreground">{fullDate}</div>
       <ul className="space-y-1">
         {items.map((it) => (

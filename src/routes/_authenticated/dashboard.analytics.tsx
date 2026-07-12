@@ -257,11 +257,11 @@ function AnalyticsPage() {
           ) : top5.length === 0 ? (
             <p className="text-sm text-muted-foreground">No links yet.</p>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-border/60">
               {top5.map((l, i) => (
                 <li
                   key={l.id}
-                  className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/[0.03]"
+                  className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-lg transition-colors hover:bg-muted/60"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-primary-glow/15 text-xs font-bold text-primary">
@@ -275,7 +275,7 @@ function AnalyticsPage() {
                       {buildShortUrl(l.short_code)}
                     </RouterLink>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs tabular-nums text-white/70">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs tabular-nums text-muted-foreground">
                     <TrendingUp className="h-3 w-3 text-emerald-400" />
                     {l.click_count.toLocaleString()}
                   </span>
@@ -329,7 +329,7 @@ function SummaryCard({
 }) {
   const t = TONES[tone];
   return (
-    <div className={cn("group relative overflow-hidden rounded-2xl border border-white/10 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20", t.glow)}>
+    <div className={cn("group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border", t.glow)}>
       <div
         aria-hidden
         className={cn("pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60", t.bg)}
