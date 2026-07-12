@@ -674,6 +674,8 @@ function EditDialog({
         short_code: parsedCode.data,
         custom_alias: parsedCode.data !== row.short_code ? true : undefined,
         tags,
+        backup_url_1: backup1,
+        backup_url_2: backup2,
         ...passwordPayload,
         updated_at,
       })
