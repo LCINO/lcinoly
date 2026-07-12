@@ -23,6 +23,7 @@ import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_auth
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
 import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_authenticated/dashboard.links.index'
 import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
+import { Route as AuthenticatedDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/dashboard.admin.rate-limits'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -99,6 +100,12 @@ const AuthenticatedDashboardLinksLinkIdRoute =
     path: '/links/$linkId',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardAdminRateLimitsRoute =
+  AuthenticatedDashboardAdminRateLimitsRouteImport.update({
+    id: '/admin/rate-limits',
+    path: '/admin/rate-limits',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/admin/rate-limits': typeof AuthenticatedDashboardAdminRateLimitsRoute
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
 }
@@ -126,6 +134,7 @@ export interface FileRoutesByTo {
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/admin/rate-limits': typeof AuthenticatedDashboardAdminRateLimitsRoute
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/dashboard/links': typeof AuthenticatedDashboardLinksIndexRoute
 }
@@ -143,6 +152,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/admin/rate-limits': typeof AuthenticatedDashboardAdminRateLimitsRoute
   '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/_authenticated/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
 }
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/dashboard/create'
     | '/dashboard/settings'
     | '/dashboard/'
+    | '/dashboard/admin/rate-limits'
     | '/dashboard/links/$linkId'
     | '/dashboard/links/'
   fileRoutesByTo: FileRoutesByTo
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/dashboard/create'
     | '/dashboard/settings'
     | '/dashboard'
+    | '/dashboard/admin/rate-limits'
     | '/dashboard/links/$linkId'
     | '/dashboard/links'
   id:
@@ -190,6 +202,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/create'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/admin/rate-limits'
     | '/_authenticated/dashboard/links/$linkId'
     | '/_authenticated/dashboard/links/'
   fileRoutesById: FileRoutesById
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/admin/rate-limits': {
+      id: '/_authenticated/dashboard/admin/rate-limits'
+      path: '/admin/rate-limits'
+      fullPath: '/dashboard/admin/rate-limits'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminRateLimitsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
   }
 }
 
@@ -312,6 +332,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardCreateRoute: typeof AuthenticatedDashboardCreateRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardAdminRateLimitsRoute: typeof AuthenticatedDashboardAdminRateLimitsRoute
   AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
   AuthenticatedDashboardLinksIndexRoute: typeof AuthenticatedDashboardLinksIndexRoute
 }
@@ -322,6 +343,8 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardCreateRoute: AuthenticatedDashboardCreateRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardAdminRateLimitsRoute:
+      AuthenticatedDashboardAdminRateLimitsRoute,
     AuthenticatedDashboardLinksLinkIdRoute:
       AuthenticatedDashboardLinksLinkIdRoute,
     AuthenticatedDashboardLinksIndexRoute:

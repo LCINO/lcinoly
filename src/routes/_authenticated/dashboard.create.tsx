@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
+import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -167,11 +168,12 @@ function CreateLinkPage() {
 
     setSubmitting(true);
 
-    // Rate limit: at most 20 link creations per hour per user.
+    // Rate limit: thresholds come from rate_limit_settings (admin-adjustable).
+    const rlSetting = await getRateLimitSetting("create_link");
     const { data: allowed, error: rlErr } = await supabase.rpc("check_rate_limit", {
       _action_type: "create_link",
-      _max_actions: 20,
-      _window_seconds: 3600,
+      _max_actions: rlSetting.max_actions,
+      _window_seconds: rlSetting.window_seconds,
     });
     if (rlErr) {
       setSubmitting(false);
