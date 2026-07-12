@@ -353,7 +353,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale }: Pro
       const { data, error: rpcErr } = await supabase.rpc("subscribe_bio_page", {
         _username: profile.username,
         _email: val,
-        _ip_hash: ipHash,
+        _ip_hash: ipHash ?? undefined,
       });
       if (rpcErr) {
         setStatus("idle");
