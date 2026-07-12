@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
 import type { BioBlock } from "@/lib/bio-blocks";
+import { setBioHeaderHidden } from "@/lib/bio-chrome";
 
 export const Route = createFileRoute("/bio/$username")({
   head: ({ params }) => ({
