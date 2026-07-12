@@ -152,19 +152,30 @@ function LinksPage() {
     };
   }, [user?.id]);
 
+  const availableTags = useMemo(() => {
+    const s = new Set<string>();
+    for (const l of links) for (const t of l.tags ?? []) s.add(t);
+    return Array.from(s).sort();
+  }, [links]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return links.filter((l) => {
       if (statusFilter === "active" && !l.is_active) return false;
       if (statusFilter === "disabled" && l.is_active) return false;
+      if (tagFilter.length > 0) {
+        const rowTags = l.tags ?? [];
+        if (!tagFilter.some((t) => rowTags.includes(t))) return false;
+      }
       if (!q) return true;
       return (
         l.short_code.toLowerCase().includes(q) ||
         l.original_url.toLowerCase().includes(q) ||
-        (l.title ?? "").toLowerCase().includes(q)
+        (l.title ?? "").toLowerCase().includes(q) ||
+        (l.tags ?? []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [links, search, statusFilter]);
+  }, [links, search, statusFilter, tagFilter]);
 
   const handleCopy = async (code: string) => {
     try {
