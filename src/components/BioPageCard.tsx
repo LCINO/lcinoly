@@ -1088,6 +1088,37 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   );
 }
 
+function BlockPickerSection({
+  title,
+  items,
+  onPick,
+}: {
+  title: string;
+  items: Array<{ type: BlockType; icon: React.ReactNode; label: string }>;
+  onPick: (t: BlockType) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        {title}
+      </p>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {items.map((it) => (
+          <button
+            key={it.type}
+            type="button"
+            onClick={() => onPick(it.type)}
+            className="flex items-center gap-2 rounded-md border border-border/60 bg-background px-2.5 py-2 text-left text-xs font-medium text-foreground transition hover:border-primary/50 hover:bg-accent hover:text-accent-foreground"
+          >
+            <span className="text-primary">{it.icon}</span>
+            <span className="truncate">{it.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function BlockTypeIcon({ type }: { type: BlockType }) {
   if (type === "link_button") return <Link2 className="h-4 w-4 text-primary shrink-0" />;
   if (type === "heading") return <Type className="h-4 w-4 text-primary shrink-0" />;
