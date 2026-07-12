@@ -421,7 +421,7 @@ function EditDialog({
     if (!parsedTitle.success) next.title = parsedTitle.error.issues[0].message;
     const parsedCode = shortCodeSchema.safeParse(shortCode);
     if (!parsedCode.success) next.code = parsedCode.error.issues[0].message;
-    if (Object.keys(next).length > 0) {
+    if (Object.keys(next).length > 0 || !parsedUrl.success || !parsedTitle.success || !parsedCode.success) {
       setErrors(next);
       return;
     }
