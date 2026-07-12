@@ -970,6 +970,47 @@ function BlockPreviewLine({ block }: { block: EditorBlock }) {
       </>
     );
   }
+  if (block.type === "social_link") {
+    const cfg = block.config as SocialLinkConfig;
+    const meta = socialPlatformMeta(cfg.platform);
+    const name =
+      cfg.platform === "custom"
+        ? (cfg.custom_icon_label ?? "").trim() || meta.label
+        : meta.label;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          Social · {(cfg.url ?? "").trim() || <span className="italic">no URL</span>}
+        </p>
+      </>
+    );
+  }
+  if (block.type === "image_gallery") {
+    const cfg = block.config as ImageGalleryConfig;
+    const count = (cfg.image_urls ?? []).length;
+    return (
+      <>
+        <p className="truncate text-sm font-medium">Image gallery</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {count === 0 ? "No images" : `${count} image${count === 1 ? "" : "s"}`}
+        </p>
+      </>
+    );
+  }
+  if (block.type === "map_address") {
+    const cfg = block.config as MapAddressConfig;
+    const label = (cfg.label ?? "").trim();
+    const addr = (cfg.address ?? "").trim();
+    return (
+      <>
+        <p className="truncate text-sm font-medium">{label || addr || "Map"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          Map · {addr || <span className="italic">no address</span>}
+        </p>
+      </>
+    );
+  }
   const cfg = block.config as LinkButtonConfig;
   const label = (cfg.custom_label ?? "").trim() || block.link_title || block.link_original_url || "Link button";
   return (
