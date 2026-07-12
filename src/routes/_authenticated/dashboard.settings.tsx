@@ -170,15 +170,23 @@ function SettingsPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="avatarUrl">Avatar URL</Label>
-              <Input
-                id="avatarUrl"
-                type="text"
-                inputMode="url"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="https://…"
-                disabled={profileLoading}
-              />
+              <div className="flex items-center gap-3">
+                <Avatar className="h-12 w-12 shrink-0 border border-border/60">
+                  <AvatarImage src={avatarUrl || undefined} alt="Avatar preview" />
+                  <AvatarFallback>
+                    {(displayName || user?.email || "?").slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <Input
+                  id="avatarUrl"
+                  type="text"
+                  inputMode="url"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  placeholder="https://…"
+                  disabled={profileLoading}
+                />
+              </div>
             </div>
             <Button type="submit" disabled={profileLoading || savingProfile}>
               {savingProfile && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
