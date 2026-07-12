@@ -863,6 +863,61 @@ function EditDialog({
               </div>
             )}
           </div>
+          <div className="rounded-lg border border-border/60">
+            <button
+              type="button"
+              onClick={() => setPixelsOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
+              aria-expanded={pixelsOpen}
+            >
+              <span className="flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Retargeting pixels (optional)</span>
+                {(fbPixelId.trim() || googleAdsId.trim()) && (
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                  </span>
+                )}
+              </span>
+              {pixelsOpen ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+            {pixelsOpen && (
+              <div className="space-y-3 border-t border-border/60 px-3 py-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-fb-pixel">Facebook Pixel ID</Label>
+                  <Input
+                    id="edit-fb-pixel"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="123456789012345"
+                    value={fbPixelId}
+                    onChange={(e) => setFbPixelId(e.target.value)}
+                    aria-invalid={!!errors.fbPixel}
+                  />
+                  {errors.fbPixel && <p className="text-sm text-destructive">{errors.fbPixel}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-google-ads">Google Ads ID</Label>
+                  <Input
+                    id="edit-google-ads"
+                    type="text"
+                    placeholder="AW-123456789"
+                    value={googleAdsId}
+                    onChange={(e) => setGoogleAdsId(e.target.value)}
+                    aria-invalid={!!errors.googleAds}
+                  />
+                  {errors.googleAds && <p className="text-sm text-destructive">{errors.googleAds}</p>}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Fires on every visit before redirect. Leave blank to disable.
+                </p>
+              </div>
+            )}
+          </div>
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input
