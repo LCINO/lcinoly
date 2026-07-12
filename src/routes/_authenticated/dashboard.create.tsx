@@ -166,6 +166,24 @@ function CreateLinkPage() {
     }
 
     setSubmitting(true);
+
+    // Rate limit: at most 20 link creations per hour per user.
+    const { data: allowed, error: rlErr } = await supabase.rpc("check_rate_limit", {
+      _action_type: "create_link",
+      _max_actions: 20,
+      _window_seconds: 3600,
+    });
+    if (rlErr) {
+      setSubmitting(false);
+      toast.error("Could not verify rate limit, please retry");
+      return;
+    }
+    if (allowed === false) {
+      setSubmitting(false);
+      toast.error("You're creating links too quickly. Please try again in a bit.");
+      return;
+    }
+
     const { data, error } = await supabase
       .from("links")
       .insert({

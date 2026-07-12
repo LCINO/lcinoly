@@ -126,6 +126,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_rate_limit: {
+        Args: {
+          _action_type: string
+          _max_actions: number
+          _window_seconds: number
+        }
+        Returns: boolean
+      }
+      check_redirect_rate_limit: {
+        Args: {
+          _ip_hash: string
+          _max_actions?: number
+          _window_seconds?: number
+        }
+        Returns: boolean
+      }
       get_link_for_redirect: {
         Args: { p_short_code: string }
         Returns: {
