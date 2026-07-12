@@ -603,8 +603,11 @@ function EditDialog({
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
+  const [fbPixelId, setFbPixelId] = useState("");
+  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [pixelsOpen, setPixelsOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string }>({});
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
