@@ -660,6 +660,66 @@ function CreateLinkPage() {
               )}
             </div>
 
+            <div className="rounded-lg border border-border/60">
+              <button
+                type="button"
+                onClick={() => setPixelsOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                aria-expanded={pixelsOpen}
+              >
+                <span className="flex items-center gap-2">
+                  <Link2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">Retargeting pixels (optional)</span>
+                  {(fbPixelId.trim() || googleAdsId.trim()) && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                    </span>
+                  )}
+                </span>
+                {pixelsOpen ? (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                )}
+              </button>
+              {pixelsOpen && (
+                <div className="space-y-4 border-t border-border/60 px-4 py-4">
+                  <p className="text-xs text-muted-foreground">
+                    Fire a Meta (Facebook) Pixel or Google Ads tag on every visit to this short link, before redirecting the visitor.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="fb-pixel">Facebook Pixel ID</Label>
+                    <Input
+                      id="fb-pixel"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="123456789012345"
+                      value={fbPixelId}
+                      onChange={(e) => setFbPixelId(e.target.value)}
+                      aria-invalid={!!fbPixelError}
+                      className="h-11 rounded-lg"
+                    />
+                    {fbPixelError && <p className="text-sm text-destructive">{fbPixelError}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="google-ads">Google Ads ID</Label>
+                    <Input
+                      id="google-ads"
+                      type="text"
+                      placeholder="AW-123456789"
+                      value={googleAdsId}
+                      onChange={(e) => setGoogleAdsId(e.target.value)}
+                      aria-invalid={!!googleAdsError}
+                      className="h-11 rounded-lg"
+                    />
+                    {googleAdsError && <p className="text-sm text-destructive">{googleAdsError}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
+
+
 
             <div className="space-y-2 rounded-lg border border-border/60 p-4">
               <div className="flex items-center justify-between gap-3">
