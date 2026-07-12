@@ -27,7 +27,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export const Route = createFileRoute("/_authenticated/dashboard/admin/rate-limits")({
+export const Route = createFileRoute("/_authenticated/_admin/dashboard/admin/rate-limits")({
   head: () => ({ meta: [{ title: "Rate limits — Admin" }] }),
   component: AdminRateLimitsPage,
 });

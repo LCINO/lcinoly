@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/_authenticated/dashboard/admin/roles")({
+export const Route = createFileRoute("/_authenticated/_admin/dashboard/admin/roles")({
   head: () => ({ meta: [{ title: "Roles — Admin" }] }),
   component: AdminRolesPage,
 });
