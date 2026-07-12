@@ -37,6 +37,8 @@ export function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-2">
+          <ThemeToggle />
+
           {loading ? null : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
