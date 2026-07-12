@@ -14,6 +14,9 @@ import {
   AlignLeft,
   Pencil,
   Trash2,
+  Share2,
+  Image as ImageIcon,
+  MapPin,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,6 +56,12 @@ import {
   type BlockType,
   type LinkButtonConfig,
   type TextBlockConfig,
+  type SocialLinkConfig,
+  type SocialPlatform,
+  type ImageGalleryConfig,
+  type MapAddressConfig,
+  SOCIAL_PLATFORMS,
+  socialPlatformMeta,
   detectEmbedType,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
