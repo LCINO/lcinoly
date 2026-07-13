@@ -405,7 +405,7 @@ function CreateLinkPage() {
         google_ads_id: googleAdsValue,
         domain_id: domainId,
       })
-      .select("id, short_code, original_url, created_at")
+      .select("id, short_code, original_url, created_at, domain_id")
       .single();
     setSubmitting(false);
 
