@@ -642,6 +642,7 @@ function EditDialog({
       } else {
         setExpiresAt("");
       }
+      setDomainId(row.domain_id ?? null);
       setErrors({});
     }
   }, [row]);
