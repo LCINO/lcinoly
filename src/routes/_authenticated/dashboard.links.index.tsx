@@ -707,12 +707,17 @@ function EditDialog({
     // resolve to `false` (e.g. if the user also owns a bio page with the same
     // handle), blocking the save.
     const codeChanged = parsedCode.value !== normalizeAlias(row.short_code);
+    const domainChanged = (row.domain_id ?? null) !== domainId;
 
-    // Uniqueness check only when short_code actually changed
-    if (codeChanged) {
+    // Uniqueness check when short_code changed OR domain changed
+    if (codeChanged || domainChanged) {
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
-        { _code: parsedCode.value, _exclude_link_id: row.id },
+        {
+          _code: parsedCode.value,
+          _exclude_link_id: row.id,
+          _domain_id: domainId ?? undefined,
+        },
       );
       if (checkErr) {
         setSaving(false);
