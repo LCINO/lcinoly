@@ -22,9 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 
 // Register English country names once (module scope).
-if (!countries.getNames("en", { select: "official" })["US"]) {
-  countries.registerLocale(enLocale as any);
-}
+countries.registerLocale(enLocale as any);
 
 function countryNameToIso2(name: string | null | undefined): string | null {
   if (!name) return null;
