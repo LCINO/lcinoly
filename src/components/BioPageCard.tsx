@@ -693,7 +693,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 return (
                   <Select
                     value={effectiveValue}
-                    onValueChange={(v) => patch({ folder_id: v })}
+                    onValueChange={(v) => {
+                      setIdErrors((prev) => ({ ...prev, folder_id: undefined }));
+                      patch({ folder_id: v });
+                    }}
                     disabled={loading}
                   >
                     <SelectTrigger>
