@@ -30,6 +30,7 @@ import { Route as AuthenticatedDashboardBioBioPageIdRouteImport } from './routes
 import { Route as AuthenticatedAdminDashboardAdminRolesRouteImport } from './routes/_authenticated/_admin/dashboard.admin.roles'
 import { Route as AuthenticatedAdminDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.rate-limits'
 import { Route as AuthenticatedAdminDashboardAdminPwaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.pwa'
+import { Route as AuthenticatedAdminDashboardAdminIntegrationsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.integrations'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -146,6 +147,12 @@ const AuthenticatedAdminDashboardAdminPwaRoute =
     path: '/dashboard/admin/pwa',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminDashboardAdminIntegrationsRoute =
+  AuthenticatedAdminDashboardAdminIntegrationsRouteImport.update({
+    id: '/dashboard/admin/integrations',
+    path: '/dashboard/admin/integrations',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
+  '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -184,6 +192,7 @@ export interface FileRoutesByTo {
   '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/dashboard/bio': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links': typeof AuthenticatedDashboardLinksIndexRoute
+  '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -208,6 +217,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/_authenticated/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/_authenticated/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
+  '/_authenticated/_admin/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
   '/_authenticated/_admin/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/_authenticated/_admin/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/_authenticated/_admin/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/dashboard/links/$linkId'
     | '/dashboard/bio/'
     | '/dashboard/links/'
+    | '/dashboard/admin/integrations'
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/dashboard/links/$linkId'
     | '/dashboard/bio'
     | '/dashboard/links'
+    | '/dashboard/admin/integrations'
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
@@ -274,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/links/$linkId'
     | '/_authenticated/dashboard/bio/'
     | '/_authenticated/dashboard/links/'
+    | '/_authenticated/_admin/dashboard/admin/integrations'
     | '/_authenticated/_admin/dashboard/admin/pwa'
     | '/_authenticated/_admin/dashboard/admin/rate-limits'
     | '/_authenticated/_admin/dashboard/admin/roles'
@@ -438,10 +451,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDashboardAdminPwaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/_admin/dashboard/admin/integrations': {
+      id: '/_authenticated/_admin/dashboard/admin/integrations'
+      path: '/dashboard/admin/integrations'
+      fullPath: '/dashboard/admin/integrations'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminDashboardAdminIntegrationsRoute: typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
   AuthenticatedAdminDashboardAdminPwaRoute: typeof AuthenticatedAdminDashboardAdminPwaRoute
   AuthenticatedAdminDashboardAdminRateLimitsRoute: typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   AuthenticatedAdminDashboardAdminRolesRoute: typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -449,6 +470,8 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminDashboardAdminIntegrationsRoute:
+      AuthenticatedAdminDashboardAdminIntegrationsRoute,
     AuthenticatedAdminDashboardAdminPwaRoute:
       AuthenticatedAdminDashboardAdminPwaRoute,
     AuthenticatedAdminDashboardAdminRateLimitsRoute:
