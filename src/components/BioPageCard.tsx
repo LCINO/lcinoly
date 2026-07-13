@@ -258,6 +258,9 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
 
+      // TEMP DEBUG: verify folder_id + folders list arriving from Supabase.
+      console.log("[bio-edit DEBUG] loaded folder_id=", (p as { folder_id?: string | null }).folder_id, "folders=", (fs ?? []).map((f) => ({ id: f.id, name: f.name })));
+
       setInitialUsername(p.username);
       setFolders((fs ?? []) as Folder[]);
       const stat = (statRows ?? [])[0] as { total: number; last_7d: number } | undefined;
