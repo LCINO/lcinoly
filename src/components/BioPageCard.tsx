@@ -28,6 +28,9 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useServerFn } from "@tanstack/react-start";
+import { verifyAvatarUpload } from "@/lib/avatar.functions";
+import { validateAvatarFile, AVATAR_ALLOWED_MIME } from "@/lib/avatar-validation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -165,6 +168,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const verifyAvatar = useServerFn(verifyAvatarUpload);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
   const [blocks, setBlocks] = useState<EditorBlock[]>([]);
@@ -456,18 +461,41 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
   async function onUploadAvatar(file: File) {
     if (!user) return;
-    if (file.size > MAX_BG_BYTES) { toast.error("Image is too large (max 5MB)"); return; }
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error("Use jpg, png or webp"); return; }
+    setAvatarError(null);
+
+    // Client-side validation (shared rules).
+    const clientErr = validateAvatarFile(file);
+    if (clientErr) {
+      setAvatarError(clientErr.message);
+      return;
+    }
+
     setUploadingAvatar(true);
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `${user.id}/avatar-${bioPageId}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("bio-backgrounds").upload(path, file, { upsert: true });
-    if (error) { setUploadingAvatar(false); toast.error(error.message || "Upload failed"); return; }
-    const { data } = supabase.storage.from("bio-backgrounds").getPublicUrl(path);
-    patch({ avatar_url: data.publicUrl });
-    setUploadingAvatar(false);
-    toast.success("Avatar uploaded — remember to save");
+    const { error } = await supabase.storage
+      .from("bio-backgrounds")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (error) {
+      setUploadingAvatar(false);
+      setAvatarError(error.message || "Upload failed. Please try again.");
+      return;
+    }
+
+    // Server-side verification — re-checks size and MIME on the stored object,
+    // deletes and rejects anything that slipped past the client check.
+    try {
+      const { publicUrl } = await verifyAvatar({ data: { path } });
+      patch({ avatar_url: publicUrl });
+      toast.success("Avatar uploaded — remember to save");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Upload rejected by server.";
+      setAvatarError(msg);
+    } finally {
+      setUploadingAvatar(false);
+    }
   }
+
 
   const editingBlock = useMemo(
     () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
@@ -569,11 +597,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               <div className="space-y-2">
                 <Label htmlFor="avatar_url">Avatar URL (optional)</Label>
                 <div className="flex gap-2">
-                  <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} />
+                  <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} aria-invalid={avatarError ? true : undefined} aria-describedby={avatarError ? "avatar_url_error" : "avatar_url_help"} />
                   <label className="shrink-0">
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept={AVATAR_ALLOWED_MIME.join(",")}
                       className="hidden"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadAvatar(f); e.target.value = ""; }}
                     />
@@ -585,13 +613,18 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 {state.avatar_url && (
                   <div className="flex items-center gap-2">
                     <img src={state.avatar_url} alt="Avatar preview" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
-                    <Button type="button" variant="ghost" size="sm" onClick={() => patch({ avatar_url: "" })}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => { patch({ avatar_url: "" }); setAvatarError(null); }}>
                       <X className="mr-1.5 h-4 w-4" /> Remove
                     </Button>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
+                {avatarError ? (
+                  <p id="avatar_url_error" role="alert" className="text-xs font-medium text-destructive">{avatarError}</p>
+                ) : (
+                  <p id="avatar_url_help" className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
+                )}
               </div>
+
             </div>
 
             <div className="space-y-2">
