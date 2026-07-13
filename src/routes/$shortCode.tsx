@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AlertCircle, Loader2, Lock } from "lucide-react";
+import { AlertCircle, Link2, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { firePixels } from "@/lib/retargeting";
@@ -68,21 +68,25 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
   return null;
 }
 
-async function logClick(shortCode: string, ipHash: string | undefined) {
-  // Route through the log-click-advanced Edge Function so UA parsing and
-  // geo lookup happen server-side (never trust client-supplied values).
-  // The function fails open, so redirect logging never blocks navigation.
+function logClick(shortCode: string, ipHash: string | undefined) {
+  // Fire-and-forget: never block redirect on analytics logging.
+  // The Edge Function does UA parsing + geo lookup (up to ~2.5s); awaiting
+  // it here would delay navigation. We let it complete in the background.
   try {
-    await supabase.functions.invoke("log-click-advanced", {
-      body: {
-        short_code: shortCode,
-        referrer:
-          typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
-        ip_hash: ipHash,
-      },
-    });
+    void supabase.functions
+      .invoke("log-click-advanced", {
+        body: {
+          short_code: shortCode,
+          referrer:
+            typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
+          ip_hash: ipHash,
+        },
+      })
+      .catch((err) => {
+        console.error("[shortCode] log-click-advanced invoke failed:", err);
+      });
   } catch (err) {
-    console.error("[shortCode] log-click-advanced invoke failed:", err);
+    console.error("[shortCode] log-click-advanced invoke threw:", err);
   }
 }
 
@@ -94,8 +98,9 @@ async function resolveAndRedirect(
   googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
-  await logClick(shortCode, ipHash);
-  await firePixels(fbPixelId, googleAdsId);
+  // Fire-and-forget — do NOT await. Click logging must never block redirect.
+  logClick(shortCode, ipHash);
+  void firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
   } else {
@@ -361,8 +366,19 @@ gtag('config', ${JSON.stringify(gaId)});`;
 
   if (status === "checking" || status === "redirect-loading") {
     return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)] animate-pulse">
+            <Link2 className="h-5 w-5 text-white" />
+            <span
+              aria-hidden
+              className="absolute inset-0 rounded-2xl ring-1 ring-white/15"
+            />
+          </div>
+          <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+            Lcinoly
+          </span>
+        </div>
       </div>
     );
   }
