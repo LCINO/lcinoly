@@ -270,6 +270,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
       setInitialUsername(p.username);
       setFolders((fs ?? []) as Folder[]);
+      console.log('[BioPageCard debug]', { pageFolderId: p.folder_id, foldersLoaded: (fs ?? []).map((f: { id: string; name: string }) => ({ id: f.id, name: f.name })) });
       const stat = (statRows ?? [])[0] as { total: number; last_7d: number } | undefined;
       if (stat) setStats({ total: Number(stat.total), last_7d: Number(stat.last_7d) });
 
