@@ -67,9 +67,12 @@ type Domain = {
   is_primary: boolean;
   verification_status: "pending" | "verified" | "failed";
   created_at: string;
+  custom_404_url: string | null;
+  favicon_url: string | null;
 };
 
 const DOMAIN_RE = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
+const FAVICON_MAX_BYTES = 100 * 1024;
 
 function normalizeDomain(raw: string): string {
   return raw
@@ -77,6 +80,24 @@ function normalizeDomain(raw: string): string {
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
+}
+
+function isValidHttpUrl(v: string): boolean {
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.readAsDataURL(file);
+  });
 }
 
 function statusBadge(status: Domain["verification_status"]) {
