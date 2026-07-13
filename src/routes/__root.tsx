@@ -140,6 +140,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <DefaultShortDomainSync />
+          <DomainFaviconSync />
           <div className="min-h-screen bg-background">
             <Navbar />
             <Outlet />
