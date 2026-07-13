@@ -91,7 +91,7 @@ function AdminIntegrationsPage() {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.rpc("save_vercel_integration", {
+    const { error } = await (supabase.rpc as unknown as (fn: string, args: Record<string, string>) => Promise<{ error: { message: string } | null }>)("save_vercel_integration", {
       _token: token.trim() || "",
       _project_id: projectId.trim() || "",
       _team_id: teamId.trim() || "",
