@@ -200,6 +200,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           display_template: string | null
+          domain_id: string | null
           expires_at: string | null
           facebook_pixel_id: string | null
           folder_id: string | null
@@ -227,6 +228,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           display_template?: string | null
+          domain_id?: string | null
           expires_at?: string | null
           facebook_pixel_id?: string | null
           folder_id?: string | null
@@ -254,6 +256,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           display_template?: string | null
+          domain_id?: string | null
           expires_at?: string | null
           facebook_pixel_id?: string | null
           folder_id?: string | null
@@ -274,6 +277,13 @@ export type Database = {
           username?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bio_pages_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_domains"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bio_pages_folder_id_fkey"
             columns: ["folder_id"]
@@ -333,6 +343,33 @@ export type Database = {
           },
         ]
       }
+      custom_domains: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          is_primary: boolean
+          user_id: string
+          verification_status: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          is_primary?: boolean
+          user_id: string
+          verification_status?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          is_primary?: boolean
+          user_id?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
       links: {
         Row: {
           backup_url_1: string | null
@@ -340,6 +377,7 @@ export type Database = {
           click_count: number
           created_at: string
           custom_alias: boolean
+          domain_id: string | null
           expires_at: string | null
           favicon_url: string | null
           fb_pixel_id: string | null
@@ -361,6 +399,7 @@ export type Database = {
           click_count?: number
           created_at?: string
           custom_alias?: boolean
+          domain_id?: string | null
           expires_at?: string | null
           favicon_url?: string | null
           fb_pixel_id?: string | null
@@ -382,6 +421,7 @@ export type Database = {
           click_count?: number
           created_at?: string
           custom_alias?: boolean
+          domain_id?: string | null
           expires_at?: string | null
           favicon_url?: string | null
           fb_pixel_id?: string | null
@@ -397,7 +437,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "links_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "custom_domains"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
