@@ -71,6 +71,14 @@ function DashboardPage() {
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
   const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
+  const resolveDomain = (id: string | null) =>
+    id ? domainNameById.get(id) ?? null : null;
 
   useEffect(() => {
     if (!user) return;
