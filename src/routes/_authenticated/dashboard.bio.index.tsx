@@ -61,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { buildBioUrl } from "@/lib/bio-url";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
@@ -78,6 +79,9 @@ type BioPage = {
   display_name: string | null;
   avatar_url: string | null;
   folder_id: string | null;
+  domain_id: string | null;
+  use_subdomain: boolean;
+  domain: string | null;
   created_at: string;
   link_count: number;
   hits: number;
@@ -98,7 +102,7 @@ function BioListPage() {
     const [{ data: bp }, { data: fs }, { data: setting }] = await Promise.all([
       supabase
         .from("bio_pages")
-        .select("id, username, bio_text, display_name, avatar_url, folder_id, created_at")
+        .select("id, username, bio_text, display_name, avatar_url, folder_id, domain_id, use_subdomain, created_at, custom_domains(domain)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -129,11 +133,25 @@ function BioListPage() {
       }
     }
     setPages(
-      (bp ?? []).map((p) => ({
-        ...p,
-        link_count: counts.get(p.id) ?? 0,
-        hits: hits.get(p.id) ?? 0,
-      })),
+      (bp ?? []).map((p) => {
+        const cd = (p as { custom_domains?: { domain: string } | { domain: string }[] | null })
+          .custom_domains;
+        const domain = Array.isArray(cd) ? (cd[0]?.domain ?? null) : (cd?.domain ?? null);
+        return {
+          id: p.id,
+          username: p.username,
+          bio_text: p.bio_text,
+          display_name: p.display_name,
+          avatar_url: p.avatar_url,
+          folder_id: p.folder_id,
+          domain_id: (p as { domain_id: string | null }).domain_id,
+          use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
+          domain,
+          created_at: p.created_at,
+          link_count: counts.get(p.id) ?? 0,
+          hits: hits.get(p.id) ?? 0,
+        };
+      }),
     );
     setFolders((fs ?? []) as Folder[]);
     setMaxPages(setting?.value_int ?? 1);
@@ -300,7 +318,11 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 pt-0">
         <Button asChild size="default" variant="outline" className="h-10 px-4">
-          <a href={`/${page.username}`} target="_blank" rel="noopener noreferrer">
+          <a
+            href={buildBioUrl(page.username, page.domain, page.use_subdomain)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <ExternalLink className="mr-2 h-4 w-4" /> View
           </a>
         </Button>
