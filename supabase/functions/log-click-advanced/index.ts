@@ -63,7 +63,11 @@ function normalizeDeviceType(t: string | undefined): string {
 
 async function resolveGeo(ip: string): Promise<{ country: string | null; city: string | null }> {
   // FAIL OPEN: any error/timeout/private IP → { null, null }. Never throws.
-  if (!ip || isPrivateOrLocalIp(ip)) return { country: null, city: null };
+  if (!ip || isPrivateOrLocalIp(ip)) {
+    // TEMP DEBUG - remove after diagnosis
+    console.log("[log-click-advanced] geo skipped (empty or private IP):", ip);
+    return { country: null, city: null };
+  }
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), GEO_TIMEOUT_MS);
   try {
@@ -71,15 +75,30 @@ async function resolveGeo(ip: string): Promise<{ country: string | null; city: s
       signal: controller.signal,
       headers: { Accept: "application/json" },
     });
-    if (!resp.ok) return { country: null, city: null };
-    const json = await resp.json().catch(() => null);
-    if (!json || json.error) return { country: null, city: null };
-    return {
-      country: typeof json.country_name === "string" && json.country_name ? json.country_name : null,
-      city: typeof json.city === "string" && json.city ? json.city : null,
-    };
-  } catch (_err) {
-    // FAIL OPEN: timeout / network error / private IP rejected by upstream.
+    if (!resp.ok) {
+      // TEMP DEBUG - remove after diagnosis
+      const bodyText = await resp.text().catch(() => "<no body>");
+      console.error("[log-click-advanced] ipapi non-OK:", resp.status, resp.statusText, bodyText.slice(0, 500));
+      return { country: null, city: null };
+    }
+    const rawText = await resp.text();
+    let json: any = null;
+    try { json = JSON.parse(rawText); } catch { /* handled below */ }
+    if (!json || json.error) {
+      // TEMP DEBUG - remove after diagnosis
+      console.error("[log-click-advanced] ipapi error payload:", rawText.slice(0, 500));
+      return { country: null, city: null };
+    }
+    const country = typeof json.country_name === "string" && json.country_name ? json.country_name : null;
+    const city = typeof json.city === "string" && json.city ? json.city : null;
+    if (!country || !city) {
+      // TEMP DEBUG - remove after diagnosis
+      console.log("[log-click-advanced] ipapi ok but missing fields. raw:", rawText.slice(0, 500));
+    }
+    return { country, city };
+  } catch (err) {
+    // TEMP DEBUG - remove after diagnosis
+    console.error("[log-click-advanced] ipapi fetch threw:", (err as Error)?.name, (err as Error)?.message);
     return { country: null, city: null };
   } finally {
     clearTimeout(t);
