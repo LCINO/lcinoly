@@ -800,7 +800,7 @@ function CreateLinkPage() {
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Redirecting you to the dashboard…
+                Redirecting you to your links…
               </p>
             </div>
           )}
