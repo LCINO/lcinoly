@@ -43,7 +43,11 @@ const NAV = [
 
 const ADMIN_NAV: Array<{
   label: string;
-  to: "/dashboard/admin/rate-limits" | "/dashboard/admin/roles" | "/dashboard/admin/pwa";
+  to:
+    | "/dashboard/admin/rate-limits"
+    | "/dashboard/admin/roles"
+    | "/dashboard/admin/pwa"
+    | "/dashboard/admin/integrations";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
 }> = [
@@ -63,6 +67,12 @@ const ADMIN_NAV: Array<{
     label: "PWA analytics",
     to: "/dashboard/admin/pwa",
     icon: Sparkles,
+    match: "prefix",
+  },
+  {
+    label: "Integrations",
+    to: "/dashboard/admin/integrations",
+    icon: Zap,
     match: "prefix",
   },
 ];
