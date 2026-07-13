@@ -192,8 +192,9 @@ function DomainsPage() {
         <AlertDescription>
           This page only records which domains you've claimed <em>inside the app</em> so links and
           bio pages can be scoped to them. To actually point a domain at this app (DNS, SSL), you
-          must <strong>also</strong> connect it in Lovable's <strong>Project Settings → Domains</strong>.
-          These are two independent steps.
+          must <strong>also</strong> connect it in your Vercel project's{" "}
+          <strong>Settings → Domains</strong>, once the project is deployed there. These are two
+          independent steps.
         </AlertDescription>
       </Alert>
 
