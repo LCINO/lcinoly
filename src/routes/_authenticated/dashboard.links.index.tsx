@@ -505,7 +505,14 @@ function LinksPage() {
                   : null;
                 const shortUrl = buildShortUrl(l.short_code, linkDomain);
                 return (
-                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
+                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4" data-state={selectedIds.has(l.id) ? "selected" : undefined}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedIds.has(l.id)}
+                        onCheckedChange={(v) => toggleSelectOne(l.id, v === true)}
+                        aria-label="Select link"
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1">
