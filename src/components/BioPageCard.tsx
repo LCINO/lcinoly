@@ -199,6 +199,22 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const previewUsername = state.username.trim() || "your-username";
   const patch = (p: Partial<BioState>) => setState((s) => ({ ...s, ...p }));
 
+  // Domain list used for computing the live URL preview near the domain
+  // selector. `DomainSelect` also loads this list internally; the hook is
+  // cheap so we accept the small duplication.
+  const { domains: allDomains } = useCustomDomains();
+  const selectedDomain = state.domain_id
+    ? allDomains.find((d) => d.id === state.domain_id) ?? null
+    : null;
+  const isDefaultDomain = !selectedDomain;
+  const effectiveUseSubdomainPreview = !isDefaultDomain && state.use_subdomain;
+  const bioUrlPreview = isDefaultDomain
+    ? `${origin}/${previewUsername}`
+    : effectiveUseSubdomainPreview
+      ? `https://bio.${selectedDomain!.domain}/${previewUsername}`
+      : `https://${selectedDomain!.domain}/${previewUsername}`;
+
+
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
