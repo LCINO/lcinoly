@@ -461,18 +461,41 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
   async function onUploadAvatar(file: File) {
     if (!user) return;
-    if (file.size > MAX_BG_BYTES) { toast.error("Image is too large (max 5MB)"); return; }
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error("Use jpg, png or webp"); return; }
+    setAvatarError(null);
+
+    // Client-side validation (shared rules).
+    const clientErr = validateAvatarFile(file);
+    if (clientErr) {
+      setAvatarError(clientErr.message);
+      return;
+    }
+
     setUploadingAvatar(true);
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `${user.id}/avatar-${bioPageId}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("bio-backgrounds").upload(path, file, { upsert: true });
-    if (error) { setUploadingAvatar(false); toast.error(error.message || "Upload failed"); return; }
-    const { data } = supabase.storage.from("bio-backgrounds").getPublicUrl(path);
-    patch({ avatar_url: data.publicUrl });
-    setUploadingAvatar(false);
-    toast.success("Avatar uploaded — remember to save");
+    const { error } = await supabase.storage
+      .from("bio-backgrounds")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (error) {
+      setUploadingAvatar(false);
+      setAvatarError(error.message || "Upload failed. Please try again.");
+      return;
+    }
+
+    // Server-side verification — re-checks size and MIME on the stored object,
+    // deletes and rejects anything that slipped past the client check.
+    try {
+      const { publicUrl } = await verifyAvatar({ data: { path } });
+      patch({ avatar_url: publicUrl });
+      toast.success("Avatar uploaded — remember to save");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Upload rejected by server.";
+      setAvatarError(msg);
+    } finally {
+      setUploadingAvatar(false);
+    }
   }
+
 
   const editingBlock = useMemo(
     () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
