@@ -765,11 +765,12 @@ function EditDialog({
         fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
+        domain_id: domainId,
         ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
+      .select(LINK_SELECT_COLS)
       .single();
     setSaving(false);
 
