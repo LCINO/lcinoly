@@ -128,6 +128,7 @@ function RootSlug() {
   const [status, setStatus] = useState<RedirectStatus>("checking");
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
+  const [domainId, setDomainId] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -142,10 +143,33 @@ function RootSlug() {
     let cancelled = false;
 
     async function run() {
-      // 1) Short link redirect lookup
+      // 0) Resolve the incoming hostname to a verified custom_domains row.
+      // Falls back to NULL (default domain scope) for the app's own host or
+      // any unrecognized host — never errors on hostname resolution.
+      let resolvedDomainId: string | null = null;
+      try {
+        const host = typeof window !== "undefined" ? window.location.hostname : "";
+        if (host) {
+          const { data: hostDomainId } = await supabase.rpc(
+            "get_domain_id_by_hostname",
+            { _host: host },
+          );
+          if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
+            resolvedDomainId = hostDomainId;
+          }
+        }
+      } catch {
+        resolvedDomainId = null;
+      }
+      if (cancelled) return;
+      setDomainId(resolvedDomainId);
+
+      // 1) Short link redirect lookup (scoped to resolved domain)
       const { data, error } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
+        p_domain_id: resolvedDomainId,
       });
+
       if (cancelled) return;
       const row = Array.isArray(data) ? data[0] : null;
 
