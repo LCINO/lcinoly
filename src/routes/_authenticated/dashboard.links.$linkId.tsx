@@ -173,8 +173,11 @@ function LinkDetailPage() {
   }, [link]);
 
   const shortUrl = useMemo(
-    () => (link && link !== "missing" ? buildShortUrl(link.short_code) : ""),
-    [link],
+    () =>
+      link && link !== "missing"
+        ? buildShortUrl(link.short_code, domain?.domain ?? null)
+        : "",
+    [link, domain?.domain],
   );
 
   const handleCopy = async () => {
