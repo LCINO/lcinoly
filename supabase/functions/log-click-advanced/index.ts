@@ -25,18 +25,17 @@ const corsHeaders = {
 
 const GEO_TIMEOUT_MS = 2500;
 
-function getClientIp(req: Request): string | null {
+function getClientIp(req: Request): { ip: string | null; header: string | null } {
   const xff = req.headers.get("x-forwarded-for");
   if (xff) {
-    // XFF is a comma-separated list; the left-most entry is the client.
     const first = xff.split(",")[0]?.trim();
-    if (first) return first;
+    if (first) return { ip: first, header: "x-forwarded-for" };
   }
-  return (
-    req.headers.get("cf-connecting-ip") ||
-    req.headers.get("x-real-ip") ||
-    null
-  );
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return { ip: cf, header: "cf-connecting-ip" };
+  const xr = req.headers.get("x-real-ip");
+  if (xr) return { ip: xr, header: "x-real-ip" };
+  return { ip: null, header: null };
 }
 
 function isPrivateOrLocalIp(ip: string): boolean {
