@@ -652,7 +652,7 @@ export type Database = {
         Returns: boolean
       }
       get_bio_page: {
-        Args: { _username: string }
+        Args: { _domain_id?: string; _username: string }
         Returns: {
           avatar_url: string
           background_color: string
@@ -681,7 +681,7 @@ export type Database = {
         }[]
       }
       get_bio_page_blocks: {
-        Args: { _username: string }
+        Args: { _domain_id?: string; _username: string }
         Returns: {
           block_type: string
           config: Json
@@ -704,8 +704,9 @@ export type Database = {
         Args: { _action_type: string; _window_seconds: number }
         Returns: number
       }
+      get_domain_id_by_hostname: { Args: { _host: string }; Returns: string }
       get_link_for_redirect: {
-        Args: { p_short_code: string }
+        Args: { p_domain_id?: string; p_short_code: string }
         Returns: {
           backup_url_1: string
           backup_url_2: string
@@ -735,11 +736,15 @@ export type Database = {
         Returns: undefined
       }
       is_short_code_available: {
-        Args: { _code: string; _exclude_link_id?: string }
+        Args: { _code: string; _domain_id?: string; _exclude_link_id?: string }
         Returns: boolean
       }
       is_username_available: {
-        Args: { _exclude_bio_page_id?: string; _username: string }
+        Args: {
+          _domain_id?: string
+          _exclude_bio_page_id?: string
+          _username: string
+        }
         Returns: boolean
       }
       list_admin_users: {
@@ -750,31 +755,25 @@ export type Database = {
           user_id: string
         }[]
       }
-      log_bio_page_view: { Args: { _username: string }; Returns: undefined }
-      log_click:
-        | {
-            Args: {
-              _ip_hash?: string
-              _referrer?: string
-              _short_code: string
-              _user_agent?: string
-            }
-            Returns: undefined
-          }
-        | {
-            Args: {
-              _ip_hash?: string
-              _referrer?: string
-              _short_code: string
-              _user_agent?: string
-              p_browser?: string
-              p_city?: string
-              p_country?: string
-              p_device_type?: string
-              p_os?: string
-            }
-            Returns: undefined
-          }
+      log_bio_page_view: {
+        Args: { _domain_id?: string; _username: string }
+        Returns: undefined
+      }
+      log_click: {
+        Args: {
+          _ip_hash?: string
+          _referrer?: string
+          _short_code: string
+          _user_agent?: string
+          p_browser?: string
+          p_city?: string
+          p_country?: string
+          p_device_type?: string
+          p_domain_id?: string
+          p_os?: string
+        }
+        Returns: undefined
+      }
       pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       subscribe_bio_page: {
@@ -786,7 +785,7 @@ export type Database = {
         Returns: string
       }
       verify_link_password_with_backups: {
-        Args: { _password: string; _short_code: string }
+        Args: { _domain_id?: string; _password: string; _short_code: string }
         Returns: {
           backup_url_1: string
           backup_url_2: string
