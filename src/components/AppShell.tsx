@@ -4,6 +4,7 @@ import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
 import {
   BarChart3,
   Contact,
+  Globe,
   LayoutDashboard,
   Link2,
   LogOut,
