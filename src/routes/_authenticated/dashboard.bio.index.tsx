@@ -101,7 +101,7 @@ function BioListPage() {
     const [{ data: bp }, { data: fs }, { data: setting }] = await Promise.all([
       supabase
         .from("bio_pages")
-        .select("id, username, bio_text, display_name, avatar_url, folder_id, created_at")
+        .select("id, username, bio_text, display_name, avatar_url, folder_id, domain_id, use_subdomain, created_at, custom_domains(domain)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -132,11 +132,25 @@ function BioListPage() {
       }
     }
     setPages(
-      (bp ?? []).map((p) => ({
-        ...p,
-        link_count: counts.get(p.id) ?? 0,
-        hits: hits.get(p.id) ?? 0,
-      })),
+      (bp ?? []).map((p) => {
+        const cd = (p as { custom_domains?: { domain: string } | { domain: string }[] | null })
+          .custom_domains;
+        const domain = Array.isArray(cd) ? (cd[0]?.domain ?? null) : (cd?.domain ?? null);
+        return {
+          id: p.id,
+          username: p.username,
+          bio_text: p.bio_text,
+          display_name: p.display_name,
+          avatar_url: p.avatar_url,
+          folder_id: p.folder_id,
+          domain_id: (p as { domain_id: string | null }).domain_id,
+          use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
+          domain,
+          created_at: p.created_at,
+          link_count: counts.get(p.id) ?? 0,
+          hits: hits.get(p.id) ?? 0,
+        };
+      }),
     );
     setFolders((fs ?? []) as Folder[]);
     setMaxPages(setting?.value_int ?? 1);
