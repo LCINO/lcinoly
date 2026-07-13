@@ -140,8 +140,10 @@ Deno.serve(async (req) => {
     }
 
     // Server-side geo lookup from observed IP. FAIL OPEN inside resolveGeo.
-    const ip = getClientIp(req) || "";
-    const { country, city } = await resolveGeo(ip);
+    const { ip, header } = getClientIp(req);
+    // TEMP DEBUG - remove after diagnosis
+    console.log("[log-click-advanced] client IP header:", header ?? "<none>", "value:", ip ?? "<none>");
+    const { country, city } = await resolveGeo(ip || "");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
