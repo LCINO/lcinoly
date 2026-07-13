@@ -441,9 +441,15 @@ function CreateBioPageDialog({
     setSaving(true);
     const { data: available, error: availErr } = await supabase.rpc(
       "is_username_available",
-      { _username: uname },
+      {
+        _username: uname,
+        _exclude_bio_page_id: undefined,
+        _domain_id: undefined,
+        _use_subdomain: false,
+      },
     );
     if (availErr) {
+      console.error("is_username_available RPC failed", availErr);
       setSaving(false);
       setError("Could not check username availability.");
       return;
