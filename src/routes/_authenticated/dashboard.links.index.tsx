@@ -452,13 +452,20 @@ function LinksPage() {
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
                         </div>
-                        {l.tags && l.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {l.tags.map((t) => (
-                              <TagBadge key={t} tag={t} />
-                            ))}
-                          </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1">
+                          <Badge
+                            variant="outline"
+                            className="border-border/60 text-[10px] font-normal text-muted-foreground"
+                            title="Domain this link is hosted on"
+                          >
+                            {l.domain_id
+                              ? domainNameById.get(l.domain_id) ?? "Custom domain"
+                              : "Default"}
+                          </Badge>
+                          {l.tags?.map((t) => (
+                            <TagBadge key={t} tag={t} />
+                          ))}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[240px]">
