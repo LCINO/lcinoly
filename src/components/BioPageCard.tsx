@@ -145,7 +145,10 @@ const DEFAULTS: BioState = {
   show_share_button: true,
   show_header: true,
   show_footer: true,
+  domain_id: null,
+  use_subdomain: false,
 };
+
 
 function tempId(): string {
   return `tmp_${Math.random().toString(36).slice(2, 10)}`;
