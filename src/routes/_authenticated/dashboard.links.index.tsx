@@ -480,7 +480,7 @@ function LinksPage() {
               ))
             ) : filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16">
+                <TableCell colSpan={8} className="py-16">
                   <div className="flex flex-col items-center justify-center text-center">
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                       <Inbox className="h-6 w-6 text-muted-foreground" />
