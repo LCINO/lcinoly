@@ -410,7 +410,7 @@ function DashboardPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <a
-                      href={buildShortUrl(l.short_code)}
+                      href={buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
                       target="_blank"
                       rel="noreferrer"
                       className="flex items-center gap-1.5 font-medium text-primary hover:underline"
@@ -418,7 +418,7 @@ function DashboardPage() {
                       <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/15 group-hover:bg-primary/25 transition-colors">
                         <Link2 className="h-3 w-3" />
                       </span>
-                      {buildShortUrl(l.short_code)}
+                      {buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
                     </a>
                     <p className="mt-1 truncate text-xs text-muted-foreground pl-8">
                       {l.original_url}
@@ -432,7 +432,7 @@ function DashboardPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => handleCopy(l.short_code)}
+                      onClick={() => handleCopy(l.short_code, l.domain_id)}
                       aria-label="Copy short link"
                       className="opacity-70 group-hover:opacity-100 transition-opacity"
                     >
