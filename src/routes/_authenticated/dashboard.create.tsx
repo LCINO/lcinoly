@@ -503,7 +503,7 @@ function CreateLinkPage() {
                 size="sm"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code));
+                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id)));
                     toast.success("Existing short link copied to clipboard");
                   } catch {
                     toast.error("Failed to copy");
