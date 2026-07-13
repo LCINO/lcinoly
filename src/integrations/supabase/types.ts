@@ -810,6 +810,14 @@ export type Database = {
         Args: { _ip_hash: string; _window_seconds: number }
         Returns: number
       }
+      get_vercel_credentials: {
+        Args: never
+        Returns: {
+          vercel_project_id: string
+          vercel_team_id: string
+          vercel_token: string
+        }[]
+      }
       get_vercel_integration_status: {
         Args: never
         Returns: {
