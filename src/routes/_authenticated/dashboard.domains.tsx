@@ -35,6 +35,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { toast } from "sonner";
+import { DefaultDomainCard } from "@/components/DefaultDomainCard";
 
 export const Route = createFileRoute("/_authenticated/dashboard/domains")({
   head: () => ({ meta: [{ title: "Domains — Lcinoly" }] }),
