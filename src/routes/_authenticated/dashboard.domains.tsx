@@ -217,8 +217,8 @@ function DomainsPage() {
               <h3 className="text-base font-medium">No domains yet</h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Claim a custom domain here so you can assign specific short links and bio pages to
-                it. This is bookkeeping only — DNS is still set up separately in Lovable's Project
-                Settings.
+                it. This is bookkeeping only — DNS is still set up separately in Vercel's project
+                settings.
               </p>
               <Button className="mt-4" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" /> Add your first domain
