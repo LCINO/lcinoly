@@ -614,6 +614,23 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
   }
 
+  // Not-found: if the custom domain configured a custom_404_url, redirect
+  // there instead of showing the built-in message. Otherwise render default.
+  if (status === "not-found" && custom404Url) {
+    if (typeof window !== "undefined") {
+      window.location.replace(custom404Url);
+    }
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background"
+        role="status"
+        aria-live="polite"
+      >
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
       <div className="max-w-md text-center">
