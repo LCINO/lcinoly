@@ -692,6 +692,12 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 const effectiveValue = hasMatch ? state.folder_id : NO_FOLDER;
                 return (
                   <Select
+                    // Force remount when folders/selection load so Radix
+                    // Select's trigger label reflects the newly-mounted
+                    // SelectItem for the saved folder. Without this, the
+                    // trigger keeps showing the initial "Uncategorized"
+                    // label from before the folder list loaded.
+                    key={`folder-select:${folders.length}:${effectiveValue}`}
                     value={effectiveValue}
                     onValueChange={(v) => {
                       setIdErrors((prev) => ({ ...prev, folder_id: undefined }));
