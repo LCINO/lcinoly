@@ -266,6 +266,8 @@ function DomainsPage() {
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
   const [newDomain, setNewDomain] = useState("");
+  const [newCustom404, setNewCustom404] = useState("");
+  const [newFaviconDataUrl, setNewFaviconDataUrl] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<{
     domain: string;
@@ -273,6 +275,10 @@ function DomainsPage() {
   } | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Domain | null>(null);
+  const [editCustom404, setEditCustom404] = useState("");
+  const [editFaviconDataUrl, setEditFaviconDataUrl] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const addDomainFn = useServerFn(vercelAddDomain);
   const checkDomainFn = useServerFn(vercelCheckDomain);
