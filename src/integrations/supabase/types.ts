@@ -759,6 +759,13 @@ export type Database = {
         Returns: number
       }
       get_domain_id_by_hostname: { Args: { _host: string }; Returns: string }
+      get_domain_status_by_hostname: {
+        Args: { _host: string }
+        Returns: {
+          id: string
+          verification_status: string
+        }[]
+      }
       get_link_for_redirect: {
         Args: { p_domain_id?: string; p_short_code: string }
         Returns: {

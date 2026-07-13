@@ -20,7 +20,7 @@ export const Route = createFileRoute("/$shortCode")({
   component: RootSlug,
 });
 
-type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "rate-limited" | "password" | "bio";
+type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "rate-limited" | "password" | "bio" | "domain-not-connected";
 
 function getClientKey(): string | undefined {
   try {
@@ -192,27 +192,46 @@ function RootSlug() {
           if (host.toLowerCase().startsWith("bio.")) {
             const rest = host.slice(4);
             if (rest.length > 0) {
-              const { data: subDomainId } = await supabase.rpc(
-                "get_domain_id_by_hostname",
+              const { data: subRows, error: subErr } = await supabase.rpc(
+                "get_domain_status_by_hostname",
                 { _host: rest },
               );
-              if (typeof subDomainId === "string" && subDomainId.length > 0) {
-                resolvedDomainId = subDomainId;
-                bioSubdomainMode = true;
+              if (subErr) throw subErr;
+              const subRow = Array.isArray(subRows) ? subRows[0] : null;
+              if (!subRow) {
+                // Case 3: bio.<unknown-domain> — treat like a dead destination.
+                if (!cancelled) window.location.replace("/");
+                return;
               }
+              if (subRow.verification_status !== "verified") {
+                // Case 1: domain exists but not verified.
+                if (!cancelled) setStatus("domain-not-connected");
+                return;
+              }
+              resolvedDomainId = subRow.id as string;
+              bioSubdomainMode = true;
             }
           }
-          if (!resolvedDomainId) {
-            const { data: hostDomainId } = await supabase.rpc(
-              "get_domain_id_by_hostname",
+          if (!resolvedDomainId && !bioSubdomainMode) {
+            const { data: hostRows, error: hostErr } = await supabase.rpc(
+              "get_domain_status_by_hostname",
               { _host: host },
             );
-            if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
-              resolvedDomainId = hostDomainId;
+            if (hostErr) throw hostErr;
+            const hostRow = Array.isArray(hostRows) ? hostRows[0] : null;
+            if (hostRow) {
+              if (hostRow.verification_status !== "verified") {
+                // Case 1: root custom domain, not verified yet.
+                if (!cancelled) setStatus("domain-not-connected");
+                return;
+              }
+              resolvedDomainId = hostRow.id as string;
             }
+            // Not in custom_domains → default-domain scope (unchanged).
           }
         }
       } catch {
+        // Case 4: any lookup failure → fall back to default-domain behavior.
         resolvedDomainId = null;
         bioSubdomainMode = false;
       }
@@ -478,6 +497,33 @@ gtag('config', ${JSON.stringify(gaId)});`;
       </div>
     );
   }
+
+  if (status === "domain-not-connected") {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
+            <Link2 className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+          </div>
+          <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+            Lcinoly
+          </span>
+          <h1 className="text-2xl font-semibold text-foreground">
+            This domain isn't fully connected yet
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The domain owner hasn't finished setting it up. Please check back shortly.
+          </p>
+          <div className="mt-6">
+            <Button asChild variant="outline">
+              <Link to="/">Go to Homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   if (status === "rate-limited") {
     return (
