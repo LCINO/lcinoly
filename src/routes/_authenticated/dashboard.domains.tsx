@@ -308,9 +308,9 @@ function DomainsPage() {
                         </p>
                         <ol className="list-decimal space-y-1 pl-5">
                           <li>
-                            Open Lovable's <strong>Project Settings → Domains</strong> and connect
-                            this same domain there. That's where DNS records and SSL are actually
-                            handled.
+                            Open your Vercel project's <strong>Settings → Domains</strong> and
+                            connect this same domain there. That's where DNS records and SSL are
+                            actually handled.
                           </li>
                           <li>
                             Once DNS is live and the domain resolves to this app, come back here
