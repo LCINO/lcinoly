@@ -597,11 +597,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               <div className="space-y-2">
                 <Label htmlFor="avatar_url">Avatar URL (optional)</Label>
                 <div className="flex gap-2">
-                  <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} />
+                  <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} aria-invalid={avatarError ? true : undefined} aria-describedby={avatarError ? "avatar_url_error" : "avatar_url_help"} />
                   <label className="shrink-0">
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept={AVATAR_ALLOWED_MIME.join(",")}
                       className="hidden"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadAvatar(f); e.target.value = ""; }}
                     />
@@ -613,13 +613,18 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 {state.avatar_url && (
                   <div className="flex items-center gap-2">
                     <img src={state.avatar_url} alt="Avatar preview" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
-                    <Button type="button" variant="ghost" size="sm" onClick={() => patch({ avatar_url: "" })}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => { patch({ avatar_url: "" }); setAvatarError(null); }}>
                       <X className="mr-1.5 h-4 w-4" /> Remove
                     </Button>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
+                {avatarError ? (
+                  <p id="avatar_url_error" role="alert" className="text-xs font-medium text-destructive">{avatarError}</p>
+                ) : (
+                  <p id="avatar_url_help" className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
+                )}
               </div>
+
             </div>
 
             <div className="space-y-2">
