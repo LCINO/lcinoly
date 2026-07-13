@@ -580,6 +580,13 @@ function CreateLinkPage() {
               </p>
             </div>
 
+            <DomainSelect
+              id="domain"
+              value={domainId}
+              onChange={setDomainId}
+              helperText="Which domain should host this short link. Same alias can be reused across different domains."
+            />
+
             <div className="space-y-2">
               <Label htmlFor="expires-at">Expires at (optional)</Label>
               <Input
