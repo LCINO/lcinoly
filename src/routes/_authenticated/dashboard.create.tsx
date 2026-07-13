@@ -104,6 +104,7 @@ function CreateLinkPage() {
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
+  const [domainId, setDomainId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
   const [tags, setTags] = useState<string[]>([]);
   const [passwordEnabled, setPasswordEnabled] = useState(false);
