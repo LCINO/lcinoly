@@ -68,6 +68,8 @@ import {
 } from "@/components/ui/popover";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
+import { DomainSelect } from "@/components/DomainSelect";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
@@ -95,7 +97,12 @@ type LinkRow = {
   backup_url_2: string | null;
   fb_pixel_id: string | null;
   google_ads_id: string | null;
+  domain_id: string | null;
 };
+
+const LINK_SELECT_COLS =
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id";
+
 
 const urlSchema = z
   .string()
@@ -130,6 +137,12 @@ function formatDate(iso: string): string {
 
 function LinksPage() {
   const { user } = useAuth();
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -144,7 +157,7 @@ function LinksPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("links")
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
+      .select(LINK_SELECT_COLS)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
     if (!error) setLinks(data ?? []);
@@ -156,7 +169,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
+        .select(LINK_SELECT_COLS)
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -439,13 +452,20 @@ function LinksPage() {
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
                         </div>
-                        {l.tags && l.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {l.tags.map((t) => (
-                              <TagBadge key={t} tag={t} />
-                            ))}
-                          </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1">
+                          <Badge
+                            variant="outline"
+                            className="border-border/60 text-[10px] font-normal text-muted-foreground"
+                            title="Domain this link is hosted on"
+                          >
+                            {l.domain_id
+                              ? domainNameById.get(l.domain_id) ?? "Custom domain"
+                              : "Default"}
+                          </Badge>
+                          {l.tags?.map((t) => (
+                            <TagBadge key={t} tag={t} />
+                          ))}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[240px]">
@@ -607,6 +627,7 @@ function EditDialog({
   const [googleAdsId, setGoogleAdsId] = useState("");
   const [pixelsOpen, setPixelsOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
+  const [domainId, setDomainId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
 
@@ -634,6 +655,7 @@ function EditDialog({
       } else {
         setExpiresAt("");
       }
+      setDomainId(row.domain_id ?? null);
       setErrors({});
     }
   }, [row]);
@@ -698,12 +720,17 @@ function EditDialog({
     // resolve to `false` (e.g. if the user also owns a bio page with the same
     // handle), blocking the save.
     const codeChanged = parsedCode.value !== normalizeAlias(row.short_code);
+    const domainChanged = (row.domain_id ?? null) !== domainId;
 
-    // Uniqueness check only when short_code actually changed
-    if (codeChanged) {
+    // Uniqueness check when short_code changed OR domain changed
+    if (codeChanged || domainChanged) {
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
-        { _code: parsedCode.value, _exclude_link_id: row.id },
+        {
+          _code: parsedCode.value,
+          _exclude_link_id: row.id,
+          _domain_id: domainId ?? undefined,
+        },
       );
       if (checkErr) {
         setSaving(false);
@@ -758,11 +785,12 @@ function EditDialog({
         fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
+        domain_id: domainId,
         ...passwordPayload,
         updated_at,
       })
       .eq("id", row.id)
-      .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
+      .select(LINK_SELECT_COLS)
       .single();
     setSaving(false);
 
@@ -825,6 +853,12 @@ function EditDialog({
             <Label htmlFor="edit-tags">Tags</Label>
             <TagInput id="edit-tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
           </div>
+          <DomainSelect
+            id="edit-domain"
+            value={domainId}
+            onChange={setDomainId}
+            helperText="Which domain hosts this link. Changing this may free up the current alias for reuse."
+          />
           <div className="rounded-lg border border-border/60">
             <button
               type="button"

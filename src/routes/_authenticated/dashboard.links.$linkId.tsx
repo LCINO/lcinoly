@@ -43,7 +43,10 @@ type LinkFull = {
   favicon_url: string | null;
   backup_url_1: string | null;
   backup_url_2: string | null;
+  domain_id: string | null;
 };
+
+type DomainInfo = { id: string; domain: string };
 
 type ClickRow = {
   id: string;
@@ -81,6 +84,24 @@ function LinkDetailPage() {
   const [range, setRange] = useState<Range>("7");
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
+  const [domain, setDomain] = useState<DomainInfo | null>(null);
+
+  useEffect(() => {
+    if (!link || link === "missing" || !link.domain_id) {
+      setDomain(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("custom_domains")
+        .select("id, domain")
+        .eq("id", link.domain_id!)
+        .maybeSingle();
+      if (!cancelled) setDomain((data as DomainInfo | null) ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [link]);
 
   useEffect(() => {
     if (!user) return;
@@ -88,7 +109,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url, backup_url_1, backup_url_2")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url, backup_url_1, backup_url_2, domain_id")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
@@ -255,6 +276,13 @@ function LinkDetailPage() {
                     );
                   return <Badge variant="secondary">Disabled</Badge>;
                 })()}
+                <Badge
+                  variant="outline"
+                  className="border-border/60 text-[10px] font-normal text-muted-foreground"
+                  title="Domain this link is hosted on"
+                >
+                  {link.domain_id ? (domain?.domain ?? "Custom domain") : "Default"}
+                </Badge>
               </div>
               <p className="text-sm text-muted-foreground break-all flex items-start gap-2">
                 {link.favicon_url ? (

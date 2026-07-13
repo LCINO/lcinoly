@@ -68,7 +68,7 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
   return null;
 }
 
-function logClick(shortCode: string, ipHash: string | undefined) {
+function logClick(shortCode: string, ipHash: string | undefined, domainId: string | null) {
   // Fire-and-forget: never block redirect on analytics logging.
   // The Edge Function does UA parsing + geo lookup (up to ~2.5s); awaiting
   // it here would delay navigation. We let it complete in the background.
@@ -80,6 +80,7 @@ function logClick(shortCode: string, ipHash: string | undefined) {
           referrer:
             typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
           ip_hash: ipHash,
+          domain_id: domainId,
         },
       })
       .catch((err) => {
@@ -94,12 +95,13 @@ async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
   ipHash: string | undefined,
+  domainId: string | null,
   fbPixelId?: string | null,
   googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
   // Fire-and-forget — do NOT await. Click logging must never block redirect.
-  logClick(shortCode, ipHash);
+  logClick(shortCode, ipHash, domainId);
   void firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
@@ -128,6 +130,7 @@ function RootSlug() {
   const [status, setStatus] = useState<RedirectStatus>("checking");
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
+  const [domainId, setDomainId] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -142,10 +145,33 @@ function RootSlug() {
     let cancelled = false;
 
     async function run() {
-      // 1) Short link redirect lookup
+      // 0) Resolve the incoming hostname to a verified custom_domains row.
+      // Falls back to NULL (default domain scope) for the app's own host or
+      // any unrecognized host — never errors on hostname resolution.
+      let resolvedDomainId: string | null = null;
+      try {
+        const host = typeof window !== "undefined" ? window.location.hostname : "";
+        if (host) {
+          const { data: hostDomainId } = await supabase.rpc(
+            "get_domain_id_by_hostname",
+            { _host: host },
+          );
+          if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
+            resolvedDomainId = hostDomainId;
+          }
+        }
+      } catch {
+        resolvedDomainId = null;
+      }
+      if (cancelled) return;
+      setDomainId(resolvedDomainId);
+
+      // 1) Short link redirect lookup (scoped to resolved domain)
       const { data, error } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
+        p_domain_id: resolvedDomainId ?? undefined,
       });
+
       if (cancelled) return;
       const row = Array.isArray(data) ? data[0] : null;
 
@@ -198,16 +224,18 @@ function RootSlug() {
           shortCode,
           [row.original_url, row.backup_url_1, row.backup_url_2],
           localIpHash,
+          resolvedDomainId,
           row.fb_pixel_id,
           row.google_ads_id,
         );
         return;
       }
 
-      // 2) Bio page lookup
+      // 2) Bio page lookup (scoped to resolved domain)
+      const bioDomainArg = resolvedDomainId ?? undefined;
       const [{ data: pageData, error: pageErr }, { data: blockData }] = await Promise.all([
-        supabase.rpc("get_bio_page", { _username: shortCode }),
-        supabase.rpc("get_bio_page_blocks", { _username: shortCode }),
+        supabase.rpc("get_bio_page", { _username: shortCode, _domain_id: bioDomainArg }),
+        supabase.rpc("get_bio_page_blocks", { _username: shortCode, _domain_id: bioDomainArg }),
       ]);
       if (cancelled) return;
       const rows = (pageData ?? []) as Array<BioProfileRow>;
@@ -248,7 +276,7 @@ function RootSlug() {
       }));
       setBioBlocks(mapped);
       setStatus("bio");
-      void supabase.rpc("log_bio_page_view", { _username: shortCode });
+      void supabase.rpc("log_bio_page_view", { _username: shortCode, _domain_id: bioDomainArg });
     }
 
     run();
@@ -334,7 +362,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     setVerifying(true);
     const { data, error } = await supabase.rpc(
       "verify_link_password_with_backups",
-      { _short_code: shortCode, _password: password },
+      { _short_code: shortCode, _password: password, _domain_id: domainId ?? undefined },
     );
     setVerifying(false);
     if (error) {
@@ -359,6 +387,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
       shortCode,
       [url, row?.backup_url_1, row?.backup_url_2],
       ipHash,
+      domainId,
       row?.fb_pixel_id,
       row?.google_ads_id,
     );

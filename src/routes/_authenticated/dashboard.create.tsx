@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DomainSelect } from "@/components/DomainSelect";
 
 export const Route = createFileRoute("/_authenticated/dashboard/create")({
   head: () => ({ meta: [{ title: "Create Link — Lcinoly" }] }),
@@ -103,6 +104,7 @@ function CreateLinkPage() {
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
+  const [domainId, setDomainId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
   const [tags, setTags] = useState<string[]>([]);
   const [passwordEnabled, setPasswordEnabled] = useState(false);
@@ -306,7 +308,7 @@ function CreateLinkPage() {
 
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
-        { _code: shortCode },
+        { _code: shortCode, _domain_id: domainId ?? undefined },
       );
       if (checkErr) {
         toast.error("Could not verify alias availability");
@@ -322,6 +324,7 @@ function CreateLinkPage() {
       while (attempts < 5) {
         const { data: ok } = await supabase.rpc("is_short_code_available", {
           _code: candidate,
+          _domain_id: domainId ?? undefined,
         });
         if (ok !== false) break;
         candidate = generateShortCode();
@@ -397,6 +400,7 @@ function CreateLinkPage() {
         backup_url_2: backup2,
         fb_pixel_id: fbPixelValue,
         google_ads_id: googleAdsValue,
+        domain_id: domainId,
       })
       .select("id, short_code, original_url, created_at")
       .single();
@@ -575,6 +579,13 @@ function CreateLinkPage() {
                 Leave blank to auto-generate. Letters, numbers, hyphens only.
               </p>
             </div>
+
+            <DomainSelect
+              id="domain"
+              value={domainId}
+              onChange={setDomainId}
+              helperText="Which domain should host this short link. Same alias can be reused across different domains."
+            />
 
             <div className="space-y-2">
               <Label htmlFor="expires-at">Expires at (optional)</Label>

@@ -103,6 +103,8 @@ Deno.serve(async (req) => {
     const shortCode: string | undefined = body?.short_code;
     const referrer: string | undefined = body?.referrer;
     const ipHash: string | undefined = body?.ip_hash;
+    const domainId: string | null =
+      typeof body?.domain_id === "string" && body.domain_id.length > 0 ? body.domain_id : null;
 
     if (!shortCode || typeof shortCode !== "string") {
       return new Response(
@@ -155,6 +157,7 @@ Deno.serve(async (req) => {
       p_os: os,
       p_country: country,
       p_city: city,
+      p_domain_id: domainId,
     });
 
     if (error) {
