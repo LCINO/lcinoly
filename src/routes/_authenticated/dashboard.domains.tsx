@@ -288,7 +288,7 @@ function DomainsPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("custom_domains")
-      .select("id, domain, is_primary, verification_status, created_at")
+      .select("id, domain, is_primary, verification_status, created_at, custom_404_url, favicon_url")
       .eq("user_id", user.id)
       .order("created_at", { ascending: true });
     if (error) {
