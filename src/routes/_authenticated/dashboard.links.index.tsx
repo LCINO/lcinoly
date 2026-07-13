@@ -73,6 +73,7 @@ import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
