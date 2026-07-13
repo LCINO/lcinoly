@@ -211,6 +211,8 @@ function RootSlug() {
               }
               resolvedDomainId = subRow.id as string;
               bioSubdomainMode = true;
+              const c404 = (subRow as { custom_404_url?: string | null }).custom_404_url;
+              if (c404) setCustom404Url(c404);
             }
           }
           if (!resolvedDomainId && !bioSubdomainMode) {
