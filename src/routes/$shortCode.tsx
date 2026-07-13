@@ -338,7 +338,7 @@ function RootSlug() {
       }));
       setBioBlocks(mapped);
       setStatus("bio");
-      void supabase.rpc("log_bio_page_view", { _username: shortCode, _domain_id: bioDomainArg });
+      void supabase.rpc("log_bio_page_view", bioRpcArgs as never);
     }
 
     run();
