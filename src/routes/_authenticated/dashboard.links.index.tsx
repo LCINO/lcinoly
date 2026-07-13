@@ -68,7 +68,7 @@ import {
 } from "@/components/ui/popover";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
-import { validateAlias } from "@/lib/short-code";
+import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
 
@@ -641,6 +641,10 @@ function EditDialog({
   if (!row) return null;
 
   const handleSave = async () => {
+    // Re-entry guard: prevent duplicate submits (double-click, Enter key, etc.)
+    // that would otherwise fire the uniqueness RPC repeatedly.
+    if (saving) return;
+
     const next: typeof errors = {};
     const parsedUrl = urlSchema.safeParse(originalUrl);
     if (!parsedUrl.success) next.url = parsedUrl.error.issues[0].message;
@@ -688,8 +692,15 @@ function EditDialog({
 
     setSaving(true);
 
-    // Uniqueness check when short_code changed
-    if (parsedCode.value !== row.short_code) {
+    // Normalize the row's stored short_code the same way we normalize input,
+    // so an unchanged alias (identical after NFC/trim) does NOT trigger the
+    // uniqueness RPC — which previously fired spuriously and could even
+    // resolve to `false` (e.g. if the user also owns a bio page with the same
+    // handle), blocking the save.
+    const codeChanged = parsedCode.value !== normalizeAlias(row.short_code);
+
+    // Uniqueness check only when short_code actually changed
+    if (codeChanged) {
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
         { _code: parsedCode.value, _exclude_link_id: row.id },
@@ -705,6 +716,7 @@ function EditDialog({
         return;
       }
     }
+
 
     const updated_at = new Date().toISOString();
 
@@ -735,7 +747,7 @@ function EditDialog({
         original_url: parsedUrl.data,
         title: parsedTitle.data.length > 0 ? parsedTitle.data : null,
         short_code: parsedCode.value,
-        custom_alias: parsedCode.value !== row.short_code ? true : undefined,
+        custom_alias: codeChanged ? true : undefined,
         tags,
         backup_url_1: backup1,
         backup_url_2: backup2,
@@ -751,6 +763,7 @@ function EditDialog({
     setSaving(false);
 
     if (error || !data) {
+      console.error("[EditLink] update failed", error);
       if (error?.code === "23505") {
         setErrors({ code: "This alias is already in use, please choose another." });
       } else {
@@ -758,6 +771,7 @@ function EditDialog({
       }
       return;
     }
+
 
     toast.success("Link updated");
     onSaved(data as LinkRow);
