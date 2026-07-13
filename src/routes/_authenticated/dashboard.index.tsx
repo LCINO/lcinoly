@@ -60,6 +60,7 @@ type LinkRow = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  domain_id: string | null;
 };
 
 function DashboardPage() {
