@@ -349,7 +349,9 @@ export type Database = {
       custom_domains: {
         Row: {
           created_at: string
+          custom_404_url: string | null
           domain: string
+          favicon_url: string | null
           id: string
           is_primary: boolean
           user_id: string
@@ -357,7 +359,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          custom_404_url?: string | null
           domain: string
+          favicon_url?: string | null
           id?: string
           is_primary?: boolean
           user_id: string
@@ -365,7 +369,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          custom_404_url?: string | null
           domain?: string
+          favicon_url?: string | null
           id?: string
           is_primary?: boolean
           user_id?: string
@@ -789,6 +795,8 @@ export type Database = {
       get_domain_status_by_hostname: {
         Args: { _host: string }
         Returns: {
+          custom_404_url: string
+          favicon_url: string
           id: string
           verification_status: string
         }[]
