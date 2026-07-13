@@ -454,6 +454,21 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     toast.success("Background uploaded — remember to save");
   }
 
+  async function onUploadAvatar(file: File) {
+    if (!user) return;
+    if (file.size > MAX_BG_BYTES) { toast.error("Image is too large (max 5MB)"); return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error("Use jpg, png or webp"); return; }
+    setUploadingAvatar(true);
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${user.id}/avatar-${bioPageId}-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("bio-backgrounds").upload(path, file, { upsert: true });
+    if (error) { setUploadingAvatar(false); toast.error(error.message || "Upload failed"); return; }
+    const { data } = supabase.storage.from("bio-backgrounds").getPublicUrl(path);
+    patch({ avatar_url: data.publicUrl });
+    setUploadingAvatar(false);
+    toast.success("Avatar uploaded — remember to save");
+  }
+
   const editingBlock = useMemo(
     () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
     [editingBlockId, blocks],
