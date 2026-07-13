@@ -414,7 +414,7 @@ function CreateLinkPage() {
     setLastCreated(data);
     toast.success("Short link created");
     setTimeout(() => {
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/dashboard/links" });
     }, 900);
   };
 
