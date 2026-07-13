@@ -63,6 +63,12 @@ function AnalyticsPage() {
   const [range, setRange] = useState<Range>("7");
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
 
   useEffect(() => {
     if (!user) return;
