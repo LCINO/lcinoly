@@ -167,7 +167,7 @@ function RootSlug() {
       // 1) Short link redirect lookup (scoped to resolved domain)
       const { data, error } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
-        p_domain_id: resolvedDomainId,
+        p_domain_id: resolvedDomainId ?? undefined,
       });
 
       if (cancelled) return;
