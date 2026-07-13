@@ -117,7 +117,10 @@ type BioState = {
   show_share_button: boolean;
   show_header: boolean;
   show_footer: boolean;
+  domain_id: string | null;
+  use_subdomain: boolean;
 };
+
 
 type EditorBlock = BioBlock;
 
