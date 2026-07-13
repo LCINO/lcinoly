@@ -43,7 +43,10 @@ type LinkFull = {
   favicon_url: string | null;
   backup_url_1: string | null;
   backup_url_2: string | null;
+  domain_id: string | null;
 };
+
+type DomainInfo = { id: string; domain: string };
 
 type ClickRow = {
   id: string;
