@@ -248,6 +248,59 @@ function LinksPage() {
     setDeleting(null);
   };
 
+  const filteredIds = useMemo(() => filtered.map((l) => l.id), [filtered]);
+  const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
+  const someSelected = !allSelected && filteredIds.some((id) => selectedIds.has(id));
+
+  const toggleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) filteredIds.forEach((id) => next.add(id));
+      else filteredIds.forEach((id) => next.delete(id));
+      return next;
+    });
+  };
+
+  const toggleSelectOne = (id: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const clearSelection = () => setSelectedIds(new Set());
+
+  const handleBulkSetActive = async (active: boolean) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const { error } = await supabase
+      .from("links")
+      .update({ is_active: active, updated_at: new Date().toISOString() })
+      .in("id", ids);
+    if (error) {
+      toast.error("Failed to update links");
+      return;
+    }
+    setLinks((prev) => prev.map((l) => (selectedIds.has(l.id) ? { ...l, is_active: active } : l)));
+    toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} ${active ? "enabled" : "disabled"}`);
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const { error } = await supabase.from("links").delete().in("id", ids);
+    if (error) {
+      toast.error("Failed to delete links");
+    } else {
+      setLinks((prev) => prev.filter((l) => !selectedIds.has(l.id)));
+      toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} deleted`);
+      clearSelection();
+    }
+    setBulkDeleteOpen(false);
+  };
+
   return (
     <>
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
