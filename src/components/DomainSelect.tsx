@@ -12,6 +12,7 @@ import {
   domainIdToSelectValue,
   selectValueToDomainId,
 } from "@/hooks/use-custom-domains";
+import { useDefaultShortDomain } from "@/hooks/use-default-short-domain";
 
 type Props = {
   id?: string;
@@ -37,6 +38,7 @@ export function DomainSelect({
   helperText,
 }: Props) {
   const { domains, loading } = useCustomDomains();
+  const { domain: defaultDomain } = useDefaultShortDomain();
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
@@ -50,7 +52,7 @@ export function DomainSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={DEFAULT_DOMAIN_VALUE}>
-            Default (lcinoly.lovable.app)
+            Default ({defaultDomain})
           </SelectItem>
           {domains.map((d) => {
             const verified = d.verification_status === "verified";
