@@ -207,9 +207,10 @@ function LinksPage() {
     });
   }, [links, search, statusFilter, tagFilter]);
 
-  const handleCopy = async (code: string) => {
+  const handleCopy = async (code: string, domainId: string | null) => {
     try {
-      await navigator.clipboard.writeText(buildShortUrl(code));
+      const domain = domainId ? domainNameById.get(domainId) ?? null : null;
+      await navigator.clipboard.writeText(buildShortUrl(code, domain));
       toast.success("Copied to clipboard");
     } catch {
       toast.error("Failed to copy");
