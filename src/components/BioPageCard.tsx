@@ -164,6 +164,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
   const [blocks, setBlocks] = useState<EditorBlock[]>([]);
@@ -453,6 +454,21 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     toast.success("Background uploaded — remember to save");
   }
 
+  async function onUploadAvatar(file: File) {
+    if (!user) return;
+    if (file.size > MAX_BG_BYTES) { toast.error("Image is too large (max 5MB)"); return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error("Use jpg, png or webp"); return; }
+    setUploadingAvatar(true);
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${user.id}/avatar-${bioPageId}-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("bio-backgrounds").upload(path, file, { upsert: true });
+    if (error) { setUploadingAvatar(false); toast.error(error.message || "Upload failed"); return; }
+    const { data } = supabase.storage.from("bio-backgrounds").getPublicUrl(path);
+    patch({ avatar_url: data.publicUrl });
+    setUploadingAvatar(false);
+    toast.success("Avatar uploaded — remember to save");
+  }
+
   const editingBlock = useMemo(
     () => (editingBlockId ? blocks.find((b) => b.id === editingBlockId) ?? null : null),
     [editingBlockId, blocks],
@@ -552,7 +568,29 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="avatar_url">Avatar URL (optional)</Label>
-                <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} />
+                <div className="flex gap-2">
+                  <Input id="avatar_url" value={state.avatar_url} onChange={(e) => patch({ avatar_url: e.target.value })} placeholder="Falls back to profile avatar" disabled={loading} />
+                  <label className="shrink-0">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadAvatar(f); e.target.value = ""; }}
+                    />
+                    <Button asChild type="button" variant="outline" disabled={uploadingAvatar || loading}>
+                      <span>{uploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}</span>
+                    </Button>
+                  </label>
+                </div>
+                {state.avatar_url && (
+                  <div className="flex items-center gap-2">
+                    <img src={state.avatar_url} alt="Avatar preview" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
+                    <Button type="button" variant="ghost" size="sm" onClick={() => patch({ avatar_url: "" })}>
+                      <X className="mr-1.5 h-4 w-4" /> Remove
+                    </Button>
+                  </div>
+                )}
+                <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
               </div>
             </div>
 
