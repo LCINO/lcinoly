@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ type LinkRow = {
   is_active: boolean;
   click_count: number;
   created_at: string;
+  domain_id: string | null;
 };
 
 function DashboardPage() {
@@ -69,6 +71,14 @@ function DashboardPage() {
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
   const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
+  const resolveDomain = (id: string | null) =>
+    id ? domainNameById.get(id) ?? null : null;
 
   useEffect(() => {
     if (!user) return;
@@ -76,7 +86,7 @@ function DashboardPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, is_active, click_count, created_at")
+        .select("id, short_code, original_url, is_active, click_count, created_at, domain_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -169,9 +179,11 @@ function DashboardPage() {
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
-  const handleCopy = async (code: string) => {
+  const handleCopy = async (code: string, domainId: string | null) => {
     try {
-      await navigator.clipboard.writeText(buildShortUrl(code));
+      await navigator.clipboard.writeText(
+        buildShortUrl(code, resolveDomain(domainId)),
+      );
       toast.success("Copied to clipboard");
     } catch {
       toast.error("Failed to copy");
@@ -398,7 +410,7 @@ function DashboardPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <a
-                      href={buildShortUrl(l.short_code)}
+                      href={buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
                       target="_blank"
                       rel="noreferrer"
                       className="flex items-center gap-1.5 font-medium text-primary hover:underline"
@@ -406,7 +418,7 @@ function DashboardPage() {
                       <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/15 group-hover:bg-primary/25 transition-colors">
                         <Link2 className="h-3 w-3" />
                       </span>
-                      {buildShortUrl(l.short_code)}
+                      {buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
                     </a>
                     <p className="mt-1 truncate text-xs text-muted-foreground pl-8">
                       {l.original_url}
@@ -420,7 +432,7 @@ function DashboardPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => handleCopy(l.short_code)}
+                      onClick={() => handleCopy(l.short_code, l.domain_id)}
                       aria-label="Copy short link"
                       className="opacity-70 group-hover:opacity-100 transition-opacity"
                     >

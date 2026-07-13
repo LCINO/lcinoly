@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
@@ -65,6 +66,7 @@ type LinkRow = {
   short_code: string;
   original_url: string;
   created_at: string;
+  domain_id: string | null;
 };
 
 // Normalize URLs for duplicate comparison:
@@ -97,6 +99,7 @@ type DuplicateHit = {
   short_code: string;
   original_url: string;
   created_at: string;
+  domain_id: string | null;
 };
 
 function CreateLinkPage() {
@@ -130,6 +133,14 @@ function CreateLinkPage() {
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
   const [duplicate, setDuplicate] = useState<DuplicateHit | null>(null);
   const [duplicateOverride, setDuplicateOverride] = useState(false);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
+  const resolveDomain = (id: string | null) =>
+    id ? domainNameById.get(id) ?? null : null;
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
@@ -153,7 +164,7 @@ function CreateLinkPage() {
     const handle = setTimeout(async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, created_at")
+        .select("id, short_code, original_url, created_at, domain_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(500);
@@ -171,9 +182,11 @@ function CreateLinkPage() {
     };
   }, [url, user]);
 
-  const handleCopy = async (code: string) => {
+  const handleCopy = async (code: string, domainId: string | null) => {
     try {
-      await navigator.clipboard.writeText(buildShortUrl(code));
+      await navigator.clipboard.writeText(
+        buildShortUrl(code, resolveDomain(domainId)),
+      );
       toast.success("Copied to clipboard");
     } catch {
       toast.error("Failed to copy");
@@ -403,7 +416,7 @@ function CreateLinkPage() {
         google_ads_id: googleAdsValue,
         domain_id: domainId,
       })
-      .select("id, short_code, original_url, created_at")
+      .select("id, short_code, original_url, created_at, domain_id")
       .single();
     setSubmitting(false);
 
@@ -465,12 +478,12 @@ function CreateLinkPage() {
                 </CardTitle>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a
-                    href={buildShortUrl(duplicate.short_code)}
+                    href={buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id))}
                     target="_blank"
                     rel="noreferrer"
                     className="truncate font-medium text-primary hover:underline"
                   >
-                    {buildShortUrl(duplicate.short_code)}
+                    {buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id))}
                   </a>
                   <span className="text-xs text-muted-foreground">
                     Created {new Date(duplicate.created_at).toLocaleDateString(undefined, {
@@ -490,7 +503,7 @@ function CreateLinkPage() {
                 size="sm"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code));
+                    await navigator.clipboard.writeText(buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id)));
                     toast.success("Existing short link copied to clipboard");
                   } catch {
                     toast.error("Failed to copy");
@@ -795,17 +808,17 @@ function CreateLinkPage() {
               </p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <a
-                  href={buildShortUrl(lastCreated.short_code)}
+                  href={buildShortUrl(lastCreated.short_code, resolveDomain(lastCreated.domain_id))}
                   className="truncate font-medium text-primary hover:underline"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {buildShortUrl(lastCreated.short_code)}
+                  {buildShortUrl(lastCreated.short_code, resolveDomain(lastCreated.domain_id))}
                 </a>
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(lastCreated.short_code)}
+                  onClick={() => handleCopy(lastCreated.short_code, lastCreated.domain_id)}
                 >
                   <Copy className="mr-2 h-4 w-4" />
                   Copy

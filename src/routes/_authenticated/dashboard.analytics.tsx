@@ -21,6 +21,7 @@ import {
   TopCountriesCard,
 } from "@/components/ClickBreakdowns";
 import { useAuth } from "@/hooks/use-auth";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,6 +44,7 @@ type LinkLite = {
   short_code: string;
   click_count: number;
   is_active: boolean;
+  domain_id: string | null;
 };
 
 function startOfDay(d: Date): Date {
@@ -61,6 +63,12 @@ function AnalyticsPage() {
   const [range, setRange] = useState<Range>("7");
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
 
   useEffect(() => {
     if (!user) return;
@@ -68,7 +76,7 @@ function AnalyticsPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, click_count, is_active")
+        .select("id, short_code, click_count, is_active, domain_id")
         .eq("user_id", user.id);
       if (cancelled) return;
       if (error) setLinks([]);
@@ -299,7 +307,7 @@ function AnalyticsPage() {
                       params={{ linkId: l.id }}
                       className="truncate font-medium text-primary hover:underline"
                     >
-                      {buildShortUrl(l.short_code)}
+                      {buildShortUrl(l.short_code, l.domain_id ? domainNameById.get(l.domain_id) ?? null : null)}
                     </RouterLink>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs tabular-nums text-muted-foreground">
