@@ -164,6 +164,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
   const [blocks, setBlocks] = useState<EditorBlock[]>([]);
