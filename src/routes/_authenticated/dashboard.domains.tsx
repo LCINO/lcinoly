@@ -192,8 +192,9 @@ function DomainsPage() {
         <AlertDescription>
           This page only records which domains you've claimed <em>inside the app</em> so links and
           bio pages can be scoped to them. To actually point a domain at this app (DNS, SSL), you
-          must <strong>also</strong> connect it in Lovable's <strong>Project Settings → Domains</strong>.
-          These are two independent steps.
+          must <strong>also</strong> connect it in your Vercel project's{" "}
+          <strong>Settings → Domains</strong>, once the project is deployed there. These are two
+          independent steps.
         </AlertDescription>
       </Alert>
 
@@ -216,8 +217,8 @@ function DomainsPage() {
               <h3 className="text-base font-medium">No domains yet</h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Claim a custom domain here so you can assign specific short links and bio pages to
-                it. This is bookkeeping only — DNS is still set up separately in Lovable's Project
-                Settings.
+                it. This is bookkeeping only — DNS is still set up separately in Vercel's project
+                settings.
               </p>
               <Button className="mt-4" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" /> Add your first domain
@@ -275,7 +276,7 @@ function DomainsPage() {
                             <AlertDialogTitle>Remove {d.domain}?</AlertDialogTitle>
                             <AlertDialogDescription>
                               Any links or bio pages assigned to this domain will fall back to the
-                              default domain. This won't touch DNS in Lovable's Project Settings.
+                              default domain. This won't touch DNS in your Vercel project settings.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -307,9 +308,9 @@ function DomainsPage() {
                         </p>
                         <ol className="list-decimal space-y-1 pl-5">
                           <li>
-                            Open Lovable's <strong>Project Settings → Domains</strong> and connect
-                            this same domain there. That's where DNS records and SSL are actually
-                            handled.
+                            Open your Vercel project's <strong>Settings → Domains</strong> and
+                            connect this same domain there. That's where DNS records and SSL are
+                            actually handled.
                           </li>
                           <li>
                             Once DNS is live and the domain resolves to this app, come back here
@@ -335,8 +336,8 @@ function DomainsPage() {
           <DialogHeader>
             <DialogTitle>Add a domain</DialogTitle>
             <DialogDescription>
-              Record a domain you've claimed. You still need to connect it in Lovable's Project
-              Settings for DNS and SSL to work.
+              Record a domain you've claimed. You still need to connect it in your Vercel project's
+              settings for DNS and SSL to work.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-4">
