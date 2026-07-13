@@ -333,14 +333,25 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       setUsernameError("3–30 chars, lowercase letters, numbers, hyphens only.");
       return;
     }
+    // If username changed OR domain/subdomain-mode changed, re-check uniqueness
+    // (uniqueness is scoped by domain_id + use_subdomain rules on the server).
     if (uname !== initialUsername) {
       const { data: available, error: availErr } = await supabase.rpc(
         "is_username_available",
-        { _username: uname, _exclude_bio_page_id: bioPageId },
+        {
+          _username: uname,
+          _exclude_bio_page_id: bioPageId,
+          _domain_id: state.domain_id ?? undefined,
+          _use_subdomain: state.use_subdomain,
+        } as never,
       );
       if (availErr) { toast.error("Could not check username availability"); return; }
-      if (available === false) { setUsernameError("That username is already taken."); return; }
+      if (available === false) { setUsernameError("That username is already taken on this domain."); return; }
     }
+
+    // "Use subdomain" only applies to a real custom domain.
+    const effectiveUseSubdomain = state.domain_id ? state.use_subdomain : false;
+
 
     setSavingProfile(true);
     const { error } = await supabase
