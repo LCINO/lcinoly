@@ -163,7 +163,7 @@ function LinksPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id")
+        .select(LINK_SELECT_COLS)
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
