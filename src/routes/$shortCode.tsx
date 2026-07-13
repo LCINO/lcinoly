@@ -229,6 +229,8 @@ function RootSlug() {
                 return;
               }
               resolvedDomainId = hostRow.id as string;
+              const c404 = (hostRow as { custom_404_url?: string | null }).custom_404_url;
+              if (c404) setCustom404Url(c404);
             }
             // Not in custom_domains → default-domain scope (unchanged).
           }
