@@ -808,17 +808,17 @@ function CreateLinkPage() {
               </p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <a
-                  href={buildShortUrl(lastCreated.short_code)}
+                  href={buildShortUrl(lastCreated.short_code, resolveDomain(lastCreated.domain_id))}
                   className="truncate font-medium text-primary hover:underline"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {buildShortUrl(lastCreated.short_code)}
+                  {buildShortUrl(lastCreated.short_code, resolveDomain(lastCreated.domain_id))}
                 </a>
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(lastCreated.short_code)}
+                  onClick={() => handleCopy(lastCreated.short_code, lastCreated.domain_id)}
                 >
                   <Copy className="mr-2 h-4 w-4" />
                   Copy
