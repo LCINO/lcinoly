@@ -88,22 +88,30 @@ function logClick(shortCode: string, ipHash: string | undefined, domainId: strin
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
     if (!supabaseUrl) return;
     const url = `${supabaseUrl}/functions/v1/log-click-advanced`;
-    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    // IMPORTANT: use a CORS-safelisted Content-Type ("text/plain") so the
+    // browser does NOT issue a preflight OPTIONS. sendBeacon can only queue
+    // ONE simple request; if a preflight is required, the follow-up POST is
+    // cancelled the moment window.location.replace() begins navigation —
+    // that was the exact failure mode (edge logs showed OPTIONS 200s but
+    // never a POST). The Edge Function parses the JSON body regardless of
+    // Content-Type, so switching the label is safe.
+    const blob = new Blob([JSON.stringify(payload)], { type: "text/plain" });
 
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       const queued = navigator.sendBeacon(url, blob);
       if (queued) return;
     }
-    // Fallback for environments without sendBeacon: keepalive fetch, which
-    // is the next-best option for surviving page navigation.
+    // Fallback for environments without sendBeacon: keepalive fetch. Also
+    // omit Content-Type: application/json here so this path stays
+    // preflight-free too.
     void fetch(url, {
       method: "POST",
       body: blob,
       keepalive: true,
-      headers: { "Content-Type": "application/json" },
     }).catch(() => {
       // Swallow — logging must never block or error the redirect.
     });
+
   } catch (err) {
     console.error("[shortCode] logClick sendBeacon threw:", err);
   }
