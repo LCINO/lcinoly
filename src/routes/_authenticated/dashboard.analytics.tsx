@@ -43,6 +43,7 @@ type LinkLite = {
   short_code: string;
   click_count: number;
   is_active: boolean;
+  domain_id: string | null;
 };
 
 function startOfDay(d: Date): Date {
