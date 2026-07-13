@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
