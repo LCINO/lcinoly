@@ -336,8 +336,8 @@ function DomainsPage() {
           <DialogHeader>
             <DialogTitle>Add a domain</DialogTitle>
             <DialogDescription>
-              Record a domain you've claimed. You still need to connect it in Lovable's Project
-              Settings for DNS and SSL to work.
+              Record a domain you've claimed. You still need to connect it in your Vercel project's
+              settings for DNS and SSL to work.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-4">
