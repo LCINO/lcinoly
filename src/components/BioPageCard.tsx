@@ -168,6 +168,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const verifyAvatar = useServerFn(verifyAvatarUpload);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
   const [blocks, setBlocks] = useState<EditorBlock[]>([]);
