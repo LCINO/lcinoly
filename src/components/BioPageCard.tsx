@@ -31,6 +31,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyAvatarUpload } from "@/lib/avatar.functions";
 import { validateAvatarFile, AVATAR_ALLOWED_MIME } from "@/lib/avatar-validation";
+import { normalizeBioPageIds, type BioPageIdErrors } from "@/lib/bio-page-ids";
+import { validateBioPageIds } from "@/lib/bio-page-ids.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
