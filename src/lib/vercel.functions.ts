@@ -47,33 +47,11 @@ function suggestedRecordsFor(domain: string): VercelSuggestedRecord[] {
 
 type VercelCreds = { token: string; projectId: string; teamId: string };
 
-async function loadVercelCreds(): Promise<VercelCreds> {
-  const { supabaseAdmin } = await import(
-    "@/integrations/supabase/client.server"
-  );
-  const { data, error } = await supabaseAdmin
-    .from("platform_integrations")
-    .select("config")
-    .eq("integration_name", "vercel")
-    .maybeSingle();
-  if (error) throw new Error(`Failed to load Vercel credentials: ${error.message}`);
-  const cfg = (data?.config ?? {}) as Record<string, unknown>;
-  const token = String(cfg.vercel_token ?? "").trim();
-  const projectId = String(cfg.vercel_project_id ?? "").trim();
-  const teamId = String(cfg.vercel_team_id ?? "").trim();
-  if (!token || !projectId || !teamId) {
-    throw new Error(
-      "Vercel integration is not fully configured. Set Token, Project ID, and Team ID in Admin → Integrations.",
-    );
-  }
-  return { token, projectId, teamId };
-}
-
 type ServerSupabase = {
   rpc: (
-    fn: "has_role",
-    args: { _user_id: string; _role: "admin" },
-  ) => PromiseLike<{ data: boolean | null; error: unknown }>;
+    fn: string,
+    args?: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: unknown }>;
 };
 
 async function assertAdminCaller(
@@ -87,6 +65,26 @@ async function assertAdminCaller(
   if (error || data !== true) {
     throw new Response("Forbidden", { status: 403 });
   }
+}
+
+async function loadVercelCreds(supabase: ServerSupabase): Promise<VercelCreds> {
+  // Admin-only SECURITY DEFINER RPC returns creds; caller has already been
+  // asserted admin by assertAdminCaller, and the RPC itself re-checks.
+  const { data, error } = await supabase.rpc("get_vercel_credentials");
+  if (error) {
+    const msg = (error as { message?: string }).message ?? "unknown error";
+    throw new Error(`Failed to load Vercel credentials: ${msg}`);
+  }
+  const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+  const token = String(row?.vercel_token ?? "").trim();
+  const projectId = String(row?.vercel_project_id ?? "").trim();
+  const teamId = String(row?.vercel_team_id ?? "").trim();
+  if (!token || !projectId || !teamId) {
+    throw new Error(
+      "Vercel integration is not fully configured. Set Token, Project ID, and Team ID in Admin → Integrations.",
+    );
+  }
+  return { token, projectId, teamId };
 }
 
 function withTeam(url: string, teamId: string): string {
@@ -180,8 +178,9 @@ export const vercelAddDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<VercelDomainStatus> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     const res = await vercelFetch(
       `/v10/projects/${encodeURIComponent(creds.projectId)}/domains`,
@@ -222,8 +221,9 @@ export const vercelCheckDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<VercelDomainStatus> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     // Trigger a fresh verification attempt (ignore body — status is authoritative
     // via /domains/{domain}).
@@ -240,8 +240,9 @@ export const vercelRemoveDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<{ ok: true }> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     const res = await vercelFetch(
       `/v9/projects/${encodeURIComponent(creds.projectId)}/domains/${encodeURIComponent(data.domain)}`,
