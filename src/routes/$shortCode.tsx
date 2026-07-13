@@ -498,6 +498,33 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
   }
 
+  if (status === "domain-not-connected") {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
+            <Link2 className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+          </div>
+          <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+            Lcinoly
+          </span>
+          <h1 className="text-2xl font-semibold text-foreground">
+            This domain isn't fully connected yet
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The domain owner hasn't finished setting it up. Please check back shortly.
+          </p>
+          <div className="mt-6">
+            <Button asChild variant="outline">
+              <Link to="/">Go to Homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
   if (status === "rate-limited") {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
