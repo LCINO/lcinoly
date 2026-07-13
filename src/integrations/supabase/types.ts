@@ -800,24 +800,15 @@ export type Database = {
         Args: { _code: string; _domain_id?: string; _exclude_link_id?: string }
         Returns: boolean
       }
-      is_username_available:
-        | {
-            Args: {
-              _domain_id?: string
-              _exclude_bio_page_id?: string
-              _username: string
-            }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              _domain_id?: string
-              _exclude_bio_page_id?: string
-              _use_subdomain?: boolean
-              _username: string
-            }
-            Returns: boolean
-          }
+      is_username_available: {
+        Args: {
+          _domain_id?: string
+          _exclude_bio_page_id?: string
+          _use_subdomain?: boolean
+          _username: string
+        }
+        Returns: boolean
+      }
       list_admin_users: {
         Args: never
         Returns: {

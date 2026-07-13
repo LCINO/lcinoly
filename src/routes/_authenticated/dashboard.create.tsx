@@ -311,6 +311,7 @@ function CreateLinkPage() {
         { _code: shortCode, _domain_id: domainId ?? undefined },
       );
       if (checkErr) {
+        console.error("is_short_code_available RPC failed", checkErr);
         toast.error("Could not verify alias availability");
         return;
       }
