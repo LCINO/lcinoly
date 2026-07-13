@@ -1,1 +1,8 @@
 project_id = "gdxmvhehwjpogcopdiwn"
+
+# log-click-advanced is called via navigator.sendBeacon() from the redirect
+# page, which cannot set custom headers (no Authorization / apikey). Disable
+# JWT verification so the function is reachable anonymously — it only writes
+# through the log_click RPC (SECURITY DEFINER) and never returns data.
+[functions.log-click-advanced]
+verify_jwt = false
