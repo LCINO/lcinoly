@@ -49,7 +49,7 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
     const mime = (obj.metadata as { mimetype?: string } | null)?.mimetype ?? "";
 
     const cleanup = async () => {
-      await supabaseAdmin.storage.from(AVATAR_BUCKET).remove([path]);
+      await supabase.storage.from(AVATAR_BUCKET).remove([path]);
     };
 
     if (!AVATAR_ALLOWED_MIME.includes(mime as (typeof AVATAR_ALLOWED_MIME)[number])) {
@@ -62,6 +62,6 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
       throw new Error(`File is ${mb} MB — maximum allowed is 5 MB.`);
     }
 
-    const { data: pub } = supabaseAdmin.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    const { data: pub } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
     return { publicUrl: pub.publicUrl };
   });
