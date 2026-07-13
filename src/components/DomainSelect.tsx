@@ -38,6 +38,7 @@ export function DomainSelect({
   helperText,
 }: Props) {
   const { domains, loading } = useCustomDomains();
+  const { domain: defaultDomain } = useDefaultShortDomain();
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
