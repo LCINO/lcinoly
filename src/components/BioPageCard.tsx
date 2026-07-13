@@ -399,7 +399,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        domain_id: state.domain_id,
+        domain_id: state.domain_id ? state.domain_id : null,
         use_subdomain: effectiveUseSubdomain,
       } as never)
 
