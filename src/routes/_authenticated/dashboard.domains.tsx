@@ -1,9 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Globe, Loader2, Plus, Star, Trash2, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import {
+  Globe,
+  Loader2,
+  Plus,
+  Star,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Info,
+  RefreshCcw,
+  Copy,
+  ExternalLink,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,14 +47,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { toast } from "sonner";
 import { DefaultDomainCard } from "@/components/DefaultDomainCard";
+import {
+  vercelAddDomain,
+  vercelCheckDomain,
+  vercelRemoveDomain,
+  type VercelDomainStatus,
+} from "@/lib/vercel.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/domains")({
   head: () => ({ meta: [{ title: "Domains — Lcinoly" }] }),
@@ -50,7 +69,6 @@ type Domain = {
   created_at: string;
 };
 
-// Basic domain validation: labels of a-z0-9 (with hyphens), no scheme, no path
 const DOMAIN_RE = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
 
 function normalizeDomain(raw: string): string {
@@ -79,6 +97,145 @@ function statusBadge(status: Domain["verification_status"]) {
   return <Badge variant="secondary">Pending</Badge>;
 }
 
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === "string") return err;
+  return "Something went wrong";
+}
+
+function CopyableCell({ value }: { value: string }) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success("Copied");
+    } catch {
+      toast.error("Copy failed");
+    }
+  };
+  return (
+    <div className="flex items-center gap-2">
+      <code className="min-w-0 flex-1 truncate rounded bg-muted/40 px-2 py-1 font-mono text-xs">
+        {value}
+      </code>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-7 w-7 shrink-0"
+        onClick={copy}
+        aria-label={`Copy ${value}`}
+      >
+        <Copy className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+}
+
+function DnsInstructions({
+  domain,
+  status,
+}: {
+  domain: string;
+  status: VercelDomainStatus;
+}) {
+  const hasOwnership = status.verification.length > 0;
+  return (
+    <div className="space-y-4">
+      {status.verified && !status.misconfigured ? (
+        <Alert className="border-emerald-500/40 bg-emerald-500/10">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <AlertTitle>Verified</AlertTitle>
+          <AlertDescription>
+            {domain} is live on this project — no further DNS changes required.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>Add these DNS records at your registrar</AlertTitle>
+          <AlertDescription>
+            Records are pulled live from Vercel for <strong>{domain}</strong>.
+            After adding them, click <strong>Check status</strong> — SSL is
+            issued automatically once DNS resolves.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {hasOwnership && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">
+            Ownership verification (TXT)
+          </p>
+          <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
+            {status.verification.map((v, i) => (
+              <div
+                key={`${v.type}-${v.domain}-${i}`}
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[80px_1fr_1fr] sm:items-center"
+              >
+                <Badge variant="outline" className="justify-self-start">
+                  {v.type.toUpperCase()}
+                </Badge>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Name / Host
+                  </p>
+                  <CopyableCell value={v.domain} />
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Value
+                  </p>
+                  <CopyableCell value={v.value} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!status.verified || status.misconfigured ? (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">
+            {hasOwnership
+              ? "Then point traffic to Vercel"
+              : "Point traffic to Vercel"}
+          </p>
+          <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
+            {status.suggestedRecords.map((r, i) => (
+              <div
+                key={`${r.type}-${r.name}-${i}`}
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[80px_1fr_1fr] sm:items-center"
+              >
+                <Badge variant="outline" className="justify-self-start">
+                  {r.type}
+                </Badge>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Name / Host
+                  </p>
+                  <CopyableCell value={r.name} />
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Value / Target
+                  </p>
+                  <CopyableCell value={r.value} />
+                </div>
+              </div>
+            ))}
+          </div>
+          {status.misconfigured && (
+            <p className="text-xs text-amber-400">
+              Vercel currently reports DNS as misconfigured — records may not
+              have propagated yet, or an old record is still pointing elsewhere.
+            </p>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function DomainsPage() {
   const { user } = useAuth();
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -86,6 +243,16 @@ function DomainsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newDomain, setNewDomain] = useState("");
   const [adding, setAdding] = useState(false);
+  const [instructionsFor, setInstructionsFor] = useState<{
+    domain: string;
+    status: VercelDomainStatus;
+  } | null>(null);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  const addDomainFn = useServerFn(vercelAddDomain);
+  const checkDomainFn = useServerFn(vercelCheckDomain);
+  const removeDomainFn = useServerFn(vercelRemoveDomain);
 
   async function load() {
     if (!user) return;
@@ -107,6 +274,15 @@ function DomainsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
+  async function applyStatusToDb(id: string, status: VercelDomainStatus) {
+    const next: Domain["verification_status"] =
+      status.verified && !status.misconfigured ? "verified" : "pending";
+    await supabase
+      .from("custom_domains")
+      .update({ verification_status: next })
+      .eq("id", id);
+  }
+
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
@@ -116,25 +292,78 @@ function DomainsPage() {
       return;
     }
     setAdding(true);
-    const { error } = await supabase.from("custom_domains").insert({
-      user_id: user.id,
-      domain: value,
-      verification_status: "pending",
-      is_primary: false,
-    });
-    setAdding(false);
-    if (error) {
-      if (error.code === "23505") {
+
+    // 1) Local insert first (bookkeeping row)
+    const { data: inserted, error: insertErr } = await supabase
+      .from("custom_domains")
+      .insert({
+        user_id: user.id,
+        domain: value,
+        verification_status: "pending",
+        is_primary: false,
+      })
+      .select("id")
+      .maybeSingle();
+
+    if (insertErr) {
+      setAdding(false);
+      if (insertErr.code === "23505") {
         toast.error("That domain is already claimed");
       } else {
-        toast.error(error.message || "Failed to add domain");
+        toast.error(insertErr.message || "Failed to add domain");
       }
       return;
     }
-    toast.success("Domain added");
+
+    // 2) Call Vercel to actually attach the domain
+    let status: VercelDomainStatus | null = null;
+    try {
+      status = await addDomainFn({ data: { domain: value } });
+    } catch (err) {
+      // Roll back the local row so the user can retry cleanly
+      if (inserted?.id) {
+        await supabase.from("custom_domains").delete().eq("id", inserted.id);
+      }
+      setAdding(false);
+      toast.error(errorMessage(err));
+      return;
+    }
+
+    // 3) Reconcile local status
+    if (inserted?.id) {
+      await applyStatusToDb(inserted.id, status);
+    }
+
+    setAdding(false);
     setNewDomain("");
     setAddOpen(false);
+
+    if (status.verified && !status.misconfigured) {
+      toast.success(`${value} is already verified and live`);
+    } else {
+      setInstructionsFor({ domain: value, status });
+      toast.success("Domain added — DNS setup required");
+    }
     void load();
+  }
+
+  async function checkStatus(d: Domain) {
+    setCheckingId(d.id);
+    try {
+      const status = await checkDomainFn({ data: { domain: d.domain } });
+      await applyStatusToDb(d.id, status);
+      if (status.verified && !status.misconfigured) {
+        toast.success(`${d.domain} is verified`);
+      } else {
+        setInstructionsFor({ domain: d.domain, status });
+        toast.message("Still pending — DNS records below");
+      }
+      void load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setCheckingId(null);
+    }
   }
 
   async function setPrimary(id: string) {
@@ -150,23 +379,23 @@ function DomainsPage() {
     void load();
   }
 
-  async function markVerified(id: string) {
-    const { error } = await supabase
-      .from("custom_domains")
-      .update({ verification_status: "verified" })
-      .eq("id", id);
-    if (error) {
-      toast.error(error.message || "Failed to update");
+  async function remove(d: Domain) {
+    setRemovingId(d.id);
+    try {
+      // Remove from Vercel first — 404 is treated as success by the server fn.
+      await removeDomainFn({ data: { domain: d.domain } });
+    } catch (err) {
+      setRemovingId(null);
+      toast.error(errorMessage(err));
       return;
     }
-    toast.success("Marked as verified");
-    void load();
-  }
-
-  async function remove(id: string) {
-    const { error } = await supabase.from("custom_domains").delete().eq("id", id);
+    const { error } = await supabase
+      .from("custom_domains")
+      .delete()
+      .eq("id", d.id);
+    setRemovingId(null);
     if (error) {
-      toast.error(error.message || "Failed to remove");
+      toast.error(error.message || "Removed from Vercel, but local delete failed");
       return;
     }
     toast.success("Domain removed");
@@ -179,7 +408,8 @@ function DomainsPage() {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Domains</h2>
           <p className="text-sm text-muted-foreground">
-            Track domains you've claimed so you can assign links and bio pages to them.
+            Connect a domain to serve your short links and bio pages from your
+            own hostname.
           </p>
         </div>
         <Button onClick={() => setAddOpen(true)}>
@@ -189,19 +419,15 @@ function DomainsPage() {
 
       <Alert>
         <Info className="h-4 w-4" />
-        <AlertTitle>Two separate steps</AlertTitle>
+        <AlertTitle>How this works</AlertTitle>
         <AlertDescription>
-          This page only records which domains you've claimed <em>inside the app</em> so links and
-          bio pages can be scoped to them. To actually point a domain at this app (DNS, SSL), you
-          must <strong>also</strong> connect it in your Vercel project's{" "}
-          <strong>Settings → Domains</strong>, once the project is deployed there. These are two
-          independent steps.
+          Adding a domain here attaches it to this app on Vercel automatically.
+          You then only need to add the DNS records shown at your registrar —
+          SSL is provisioned for you once DNS resolves.
         </AlertDescription>
       </Alert>
 
       <DefaultDomainCard />
-
-
 
       <Card className="rounded-xl border-border/60 shadow-sm">
         <CardHeader>
@@ -209,7 +435,7 @@ function DomainsPage() {
             <Globe className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg">Your domains</CardTitle>
           </div>
-          <CardDescription>Domains you've claimed for this account.</CardDescription>
+          <CardDescription>Domains connected to this account.</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -221,9 +447,9 @@ function DomainsPage() {
               <Globe className="mb-3 h-10 w-10 text-muted-foreground" aria-hidden="true" />
               <h3 className="text-base font-medium">No domains yet</h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                Claim a custom domain here so you can assign specific short links and bio pages to
-                it. This is bookkeeping only — DNS is still set up separately in Vercel's project
-                settings.
+                Connect a custom domain to serve short links and bio pages from
+                your own hostname. We'll attach it to Vercel for you and show
+                you the DNS records to add at your registrar.
               </p>
               <Button className="mt-4" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" /> Add your first domain
@@ -252,7 +478,7 @@ function DomainsPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {!d.is_primary && (
+                      {!d.is_primary && d.verification_status === "verified" && (
                         <Button
                           variant="outline"
                           size="sm"
@@ -265,23 +491,53 @@ function DomainsPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => void markVerified(d.id)}
+                          disabled={checkingId === d.id}
+                          onClick={() => void checkStatus(d)}
                         >
-                          <CheckCircle2 className="mr-2 h-3.5 w-3.5" /> Mark as verified
+                          {checkingId === d.id ? (
+                            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <RefreshCcw className="mr-2 h-3.5 w-3.5" />
+                          )}
+                          Check status
+                        </Button>
+                      )}
+                      {d.verification_status === "verified" && (
+                        <Button asChild variant="ghost" size="sm">
+                          <a
+                            href={`https://${d.domain}`}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            <ExternalLink className="mr-2 h-3.5 w-3.5" /> Visit
+                          </a>
                         </Button>
                       )}
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-                            <Trash2 className="mr-2 h-3.5 w-3.5" /> Remove
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={removingId === d.id}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            {removingId === d.id ? (
+                              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="mr-2 h-3.5 w-3.5" />
+                            )}
+                            Remove
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Remove {d.domain}?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Any links or bio pages assigned to this domain will fall back to the
-                              default domain. This won't touch DNS in your Vercel project settings.
+                              This detaches the domain from this app on Vercel
+                              and removes it from your account. Any links or
+                              bio pages assigned to it will fall back to the
+                              default domain. Your DNS records at the registrar
+                              are not touched.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -289,7 +545,7 @@ function DomainsPage() {
                             <AlertDialogAction
                               onClick={(e) => {
                                 e.preventDefault();
-                                void remove(d.id);
+                                void remove(d);
                               }}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
@@ -300,35 +556,6 @@ function DomainsPage() {
                       </AlertDialog>
                     </div>
                   </div>
-
-                  <Accordion type="single" collapsible className="mt-2">
-                    <AccordionItem value="verify" className="border-b-0">
-                      <AccordionTrigger className="py-2 text-xs text-muted-foreground hover:no-underline">
-                        Verification instructions
-                      </AccordionTrigger>
-                      <AccordionContent className="text-sm text-muted-foreground space-y-2">
-                        <p>
-                          Adding a domain here just records that you've claimed it inside the app —
-                          it does <strong>not</strong> automatically verify DNS or provision SSL.
-                        </p>
-                        <ol className="list-decimal space-y-1 pl-5">
-                          <li>
-                            Open your Vercel project's <strong>Settings → Domains</strong> and
-                            connect this same domain there. That's where DNS records and SSL are
-                            actually handled.
-                          </li>
-                          <li>
-                            Once DNS is live and the domain resolves to this app, come back here
-                            and use <strong>Mark as verified</strong> to record that state.
-                          </li>
-                        </ol>
-                        <p className="text-xs">
-                          Automatic DNS verification isn't wired up yet — the status here is
-                          manual.
-                        </p>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
                 </li>
               ))}
             </ul>
@@ -336,13 +563,14 @@ function DomainsPage() {
         </CardContent>
       </Card>
 
+      {/* Add domain dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add a domain</DialogTitle>
             <DialogDescription>
-              Record a domain you've claimed. You still need to connect it in your Vercel project's
-              settings for DNS and SSL to work.
+              We'll connect this domain to the app on Vercel and then show you
+              exactly which DNS records to add at your registrar.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-4">
@@ -356,13 +584,19 @@ function DomainsPage() {
                 autoFocus
                 autoComplete="off"
                 spellCheck={false}
+                disabled={adding}
               />
               <p className="text-xs text-muted-foreground">
                 Enter the bare domain, without <code>https://</code> or a path.
               </p>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setAddOpen(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setAddOpen(false)}
+                disabled={adding}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={adding || !newDomain.trim()}>
@@ -371,6 +605,51 @@ function DomainsPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DNS instructions dialog */}
+      <Dialog
+        open={!!instructionsFor}
+        onOpenChange={(open) => !open && setInstructionsFor(null)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>DNS setup for {instructionsFor?.domain}</DialogTitle>
+            <DialogDescription>
+              Add the records below at your DNS provider (Cloudflare, GoDaddy,
+              Namecheap, etc.), then come back and click <strong>Check
+              status</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          {instructionsFor && (
+            <DnsInstructions
+              domain={instructionsFor.domain}
+              status={instructionsFor.status}
+            />
+          )}
+          <DialogFooter>
+            {instructionsFor && !instructionsFor.status.verified && (
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  const target = domains.find(
+                    (x) => x.domain === instructionsFor.domain,
+                  );
+                  if (target) await checkStatus(target);
+                }}
+                disabled={
+                  !!checkingId &&
+                  domains.some(
+                    (x) => x.id === checkingId && x.domain === instructionsFor.domain,
+                  )
+                }
+              >
+                <RefreshCcw className="mr-2 h-4 w-4" /> Check status
+              </Button>
+            )}
+            <Button onClick={() => setInstructionsFor(null)}>Done</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
