@@ -321,6 +321,11 @@ function DomainsPage() {
       toast.error("Enter a valid domain like example.com");
       return;
     }
+    const trimmed404 = newCustom404.trim();
+    if (trimmed404 && !isValidHttpUrl(trimmed404)) {
+      toast.error("Custom 404 URL must be a valid http(s) URL");
+      return;
+    }
     setAdding(true);
 
     // 1) Local insert first (bookkeeping row)
@@ -331,6 +336,8 @@ function DomainsPage() {
         domain: value,
         verification_status: "pending",
         is_primary: false,
+        custom_404_url: trimmed404 || null,
+        favicon_url: newFaviconDataUrl,
       })
       .select("id")
       .maybeSingle();
@@ -366,6 +373,8 @@ function DomainsPage() {
 
     setAdding(false);
     setNewDomain("");
+    setNewCustom404("");
+    setNewFaviconDataUrl(null);
     setAddOpen(false);
 
     if (status.verified && !status.misconfigured) {
@@ -376,6 +385,69 @@ function DomainsPage() {
     }
     void load();
   }
+
+  function openEdit(d: Domain) {
+    setEditing(d);
+    setEditCustom404(d.custom_404_url ?? "");
+    setEditFaviconDataUrl(d.favicon_url ?? null);
+  }
+
+  async function handleFaviconFile(
+    file: File | undefined,
+    setter: (v: string | null) => void,
+  ) {
+    if (!file) {
+      setter(null);
+      return;
+    }
+    const nameOk = file.name.toLowerCase().endsWith(".ico");
+    const typeOk =
+      file.type === "image/x-icon" ||
+      file.type === "image/vnd.microsoft.icon" ||
+      file.type === "" ||
+      nameOk;
+    if (!nameOk || !typeOk) {
+      toast.error("Favicon must be a .ico file");
+      return;
+    }
+    if (file.size > FAVICON_MAX_BYTES) {
+      toast.error(`Favicon must be under ${Math.round(FAVICON_MAX_BYTES / 1024)}KB`);
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setter(dataUrl);
+    } catch {
+      toast.error("Could not read the favicon file");
+    }
+  }
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const trimmed404 = editCustom404.trim();
+    if (trimmed404 && !isValidHttpUrl(trimmed404)) {
+      toast.error("Custom 404 URL must be a valid http(s) URL");
+      return;
+    }
+    setSavingEdit(true);
+    const { error } = await supabase
+      .from("custom_domains")
+      .update({
+        custom_404_url: trimmed404 || null,
+        favicon_url: editFaviconDataUrl,
+      })
+      .eq("id", editing.id);
+    setSavingEdit(false);
+    if (error) {
+      toast.error(error.message || "Failed to save");
+      return;
+    }
+    toast.success("Domain updated");
+    setEditing(null);
+    void load();
+  }
+
 
   async function checkStatus(d: Domain) {
     setCheckingId(d.id);
