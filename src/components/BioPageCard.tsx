@@ -31,6 +31,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyAvatarUpload } from "@/lib/avatar.functions";
 import { validateAvatarFile, AVATAR_ALLOWED_MIME } from "@/lib/avatar-validation";
+import { normalizeBioPageIds, type BioPageIdErrors } from "@/lib/bio-page-ids";
+import { validateBioPageIds } from "@/lib/bio-page-ids.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -169,7 +171,9 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [uploadingBg, setUploadingBg] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [idErrors, setIdErrors] = useState<BioPageIdErrors>({});
   const verifyAvatar = useServerFn(verifyAvatarUpload);
+  const validateIds = useServerFn(validateBioPageIds);
   const [stats, setStats] = useState<{ total: number; last_7d: number }>({ total: 0, last_7d: 0 });
 
   const [blocks, setBlocks] = useState<EditorBlock[]>([]);
@@ -374,6 +378,39 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     // "Use subdomain" only applies to a real custom domain.
     const effectiveUseSubdomain = state.domain_id ? state.use_subdomain : false;
 
+    // Client-side guard: never send empty strings for UUID columns.
+    const localIds = normalizeBioPageIds({
+      folder_id: state.folder_id,
+      domain_id: state.domain_id,
+      folderSentinel: NO_FOLDER,
+    });
+    setIdErrors(localIds.errors);
+    if (!localIds.ok) {
+      toast.error("Please fix the highlighted fields before saving.");
+      return;
+    }
+
+    // Server-side validation — authoritative check that the two UUID fields
+    // are either a valid UUID or null before we hit the database.
+    let serverIds: typeof localIds;
+    try {
+      serverIds = await validateIds({
+        data: {
+          folder_id: state.folder_id,
+          domain_id: state.domain_id,
+          folderSentinel: NO_FOLDER,
+        },
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not validate fields.");
+      return;
+    }
+    if (!serverIds.ok) {
+      setIdErrors(serverIds.errors);
+      toast.error("Please fix the highlighted fields before saving.");
+      return;
+    }
+    setIdErrors({});
 
     setSavingProfile(true);
     const { error } = await supabase
@@ -383,7 +420,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         bio_text: state.bio_text.trim() || null,
         display_name: state.display_name.trim() || null,
         avatar_url: state.avatar_url.trim() || null,
-        folder_id: !state.folder_id || state.folder_id === NO_FOLDER ? null : state.folder_id,
+        folder_id: serverIds.values.folder_id,
         theme_preset: state.theme_preset,
         background_color: state.background_color,
         gradient_color: state.gradient_color,
@@ -399,7 +436,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        domain_id: state.domain_id ? state.domain_id : null,
+        domain_id: serverIds.values.domain_id,
         use_subdomain: effectiveUseSubdomain,
       } as never)
 
@@ -559,10 +596,18 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               id="bio-domain"
               label="Domain"
               value={state.domain_id}
-              onChange={(v) => patch({ domain_id: v, use_subdomain: v ? state.use_subdomain : false })}
+              onChange={(v) => {
+                setIdErrors((prev) => ({ ...prev, domain_id: undefined }));
+                patch({ domain_id: v, use_subdomain: v ? state.use_subdomain : false });
+              }}
               disabled={loading}
               helperText="Choose which of your verified domains this bio page lives on."
             />
+            {idErrors.domain_id && (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                Domain: {idErrors.domain_id}
+              </p>
+            )}
 
             <div className="flex items-start justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2.5">
               <div className="min-w-0 space-y-0.5">
@@ -648,7 +693,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 return (
                   <Select
                     value={effectiveValue}
-                    onValueChange={(v) => patch({ folder_id: v })}
+                    onValueChange={(v) => {
+                      setIdErrors((prev) => ({ ...prev, folder_id: undefined }));
+                      patch({ folder_id: v });
+                    }}
                     disabled={loading}
                   >
                     <SelectTrigger>
@@ -663,6 +711,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   </Select>
                 );
               })()}
+              {idErrors.folder_id && (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  Folder: {idErrors.folder_id}
+                </p>
+              )}
             </div>
 
             {/* Customize Appearance */}
