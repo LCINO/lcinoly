@@ -192,27 +192,46 @@ function RootSlug() {
           if (host.toLowerCase().startsWith("bio.")) {
             const rest = host.slice(4);
             if (rest.length > 0) {
-              const { data: subDomainId } = await supabase.rpc(
-                "get_domain_id_by_hostname",
+              const { data: subRows, error: subErr } = await supabase.rpc(
+                "get_domain_status_by_hostname",
                 { _host: rest },
               );
-              if (typeof subDomainId === "string" && subDomainId.length > 0) {
-                resolvedDomainId = subDomainId;
-                bioSubdomainMode = true;
+              if (subErr) throw subErr;
+              const subRow = Array.isArray(subRows) ? subRows[0] : null;
+              if (!subRow) {
+                // Case 3: bio.<unknown-domain> — treat like a dead destination.
+                if (!cancelled) window.location.replace("/");
+                return;
               }
+              if (subRow.verification_status !== "verified") {
+                // Case 1: domain exists but not verified.
+                if (!cancelled) setStatus("domain-not-connected");
+                return;
+              }
+              resolvedDomainId = subRow.id as string;
+              bioSubdomainMode = true;
             }
           }
-          if (!resolvedDomainId) {
-            const { data: hostDomainId } = await supabase.rpc(
-              "get_domain_id_by_hostname",
+          if (!resolvedDomainId && !bioSubdomainMode) {
+            const { data: hostRows, error: hostErr } = await supabase.rpc(
+              "get_domain_status_by_hostname",
               { _host: host },
             );
-            if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
-              resolvedDomainId = hostDomainId;
+            if (hostErr) throw hostErr;
+            const hostRow = Array.isArray(hostRows) ? hostRows[0] : null;
+            if (hostRow) {
+              if (hostRow.verification_status !== "verified") {
+                // Case 1: root custom domain, not verified yet.
+                if (!cancelled) setStatus("domain-not-connected");
+                return;
+              }
+              resolvedDomainId = hostRow.id as string;
             }
+            // Not in custom_domains → default-domain scope (unchanged).
           }
         }
       } catch {
+        // Case 4: any lookup failure → fall back to default-domain behavior.
         resolvedDomainId = null;
         bioSubdomainMode = false;
       }
