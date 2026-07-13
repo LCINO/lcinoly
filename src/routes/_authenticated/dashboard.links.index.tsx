@@ -407,7 +407,10 @@ function LinksPage() {
               </TableRow>
             ) : (
               filtered.map((l) => {
-                const shortUrl = buildShortUrl(l.short_code);
+                const linkDomain = l.domain_id
+                  ? domainNameById.get(l.domain_id) ?? null
+                  : null;
+                const shortUrl = buildShortUrl(l.short_code, linkDomain);
                 return (
                   <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
                     <TableCell>
@@ -447,7 +450,7 @@ function LinksPage() {
                             size="icon"
                             variant="ghost"
                             className="h-7 w-7"
-                            onClick={() => handleCopy(l.short_code)}
+                            onClick={() => handleCopy(l.short_code, l.domain_id)}
                             aria-label="Copy short link"
                           >
                             <Copy className="h-3.5 w-3.5" />
