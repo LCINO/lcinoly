@@ -155,7 +155,7 @@ function CreateLinkPage() {
     const handle = setTimeout(async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, original_url, created_at")
+        .select("id, short_code, original_url, created_at, domain_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(500);
