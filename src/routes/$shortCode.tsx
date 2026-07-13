@@ -68,7 +68,7 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
   return null;
 }
 
-function logClick(shortCode: string, ipHash: string | undefined) {
+function logClick(shortCode: string, ipHash: string | undefined, domainId: string | null) {
   // Fire-and-forget: never block redirect on analytics logging.
   // The Edge Function does UA parsing + geo lookup (up to ~2.5s); awaiting
   // it here would delay navigation. We let it complete in the background.
@@ -80,6 +80,7 @@ function logClick(shortCode: string, ipHash: string | undefined) {
           referrer:
             typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
           ip_hash: ipHash,
+          domain_id: domainId,
         },
       })
       .catch((err) => {
@@ -94,12 +95,13 @@ async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
   ipHash: string | undefined,
+  domainId: string | null,
   fbPixelId?: string | null,
   googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
   // Fire-and-forget — do NOT await. Click logging must never block redirect.
-  logClick(shortCode, ipHash);
+  logClick(shortCode, ipHash, domainId);
   void firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
