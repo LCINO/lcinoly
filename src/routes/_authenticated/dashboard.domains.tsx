@@ -615,7 +615,13 @@ function DomainsPage() {
                           </a>
                         </Button>
                       )}
-                      <AlertDialog>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEdit(d)}
+                      >
+                        <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
+                      </Button>
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
