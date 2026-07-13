@@ -840,6 +840,12 @@ function EditDialog({
             <Label htmlFor="edit-tags">Tags</Label>
             <TagInput id="edit-tags" value={tags} onChange={setTags} placeholder="Add a tag and press Enter" />
           </div>
+          <DomainSelect
+            id="edit-domain"
+            value={domainId}
+            onChange={setDomainId}
+            helperText="Which domain hosts this link. Changing this may free up the current alias for reuse."
+          />
           <div className="rounded-lg border border-border/60">
             <button
               type="button"
