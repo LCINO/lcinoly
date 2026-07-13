@@ -157,6 +157,7 @@ function RootSlug() {
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
   const [domainId, setDomainId] = useState<string | null>(null);
+  const [custom404Url, setCustom404Url] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
