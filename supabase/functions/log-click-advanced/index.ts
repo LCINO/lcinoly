@@ -103,6 +103,8 @@ Deno.serve(async (req) => {
     const shortCode: string | undefined = body?.short_code;
     const referrer: string | undefined = body?.referrer;
     const ipHash: string | undefined = body?.ip_hash;
+    const domainId: string | null =
+      typeof body?.domain_id === "string" && body.domain_id.length > 0 ? body.domain_id : null;
 
     if (!shortCode || typeof shortCode !== "string") {
       return new Response(
