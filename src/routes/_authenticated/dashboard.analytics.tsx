@@ -69,7 +69,7 @@ function AnalyticsPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, click_count, is_active")
+        .select("id, short_code, click_count, is_active, domain_id")
         .eq("user_id", user.id);
       if (cancelled) return;
       if (error) setLinks([]);
