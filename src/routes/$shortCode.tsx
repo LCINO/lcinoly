@@ -228,10 +228,11 @@ function RootSlug() {
         return;
       }
 
-      // 2) Bio page lookup
+      // 2) Bio page lookup (scoped to resolved domain)
+      const bioDomainArg = resolvedDomainId ?? undefined;
       const [{ data: pageData, error: pageErr }, { data: blockData }] = await Promise.all([
-        supabase.rpc("get_bio_page", { _username: shortCode }),
-        supabase.rpc("get_bio_page_blocks", { _username: shortCode }),
+        supabase.rpc("get_bio_page", { _username: shortCode, _domain_id: bioDomainArg }),
+        supabase.rpc("get_bio_page_blocks", { _username: shortCode, _domain_id: bioDomainArg }),
       ]);
       if (cancelled) return;
       const rows = (pageData ?? []) as Array<BioProfileRow>;
