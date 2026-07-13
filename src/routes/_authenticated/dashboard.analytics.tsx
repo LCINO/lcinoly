@@ -307,7 +307,7 @@ function AnalyticsPage() {
                       params={{ linkId: l.id }}
                       className="truncate font-medium text-primary hover:underline"
                     >
-                      {buildShortUrl(l.short_code)}
+                      {buildShortUrl(l.short_code, l.domain_id ? domainNameById.get(l.domain_id) ?? null : null)}
                     </RouterLink>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs tabular-nums text-muted-foreground">
