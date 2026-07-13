@@ -57,7 +57,7 @@ function AdminIntegrationsPage() {
 
   const loadStatus = async () => {
     setLoadingStatus(true);
-    const { data, error } = await supabase.rpc("get_vercel_integration_status");
+    const { data, error } = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: VercelStatus[] | null; error: { message: string } | null }>)("get_vercel_integration_status");
     setLoadingStatus(false);
     if (error) {
       toast.error(error.message ?? "Failed to load integration status");
