@@ -178,8 +178,9 @@ export const vercelAddDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<VercelDomainStatus> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     const res = await vercelFetch(
       `/v10/projects/${encodeURIComponent(creds.projectId)}/domains`,
@@ -220,8 +221,9 @@ export const vercelCheckDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<VercelDomainStatus> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     // Trigger a fresh verification attempt (ignore body — status is authoritative
     // via /domains/{domain}).
@@ -238,8 +240,9 @@ export const vercelRemoveDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
   .handler(async ({ data, context }): Promise<{ ok: true }> => {
-    await assertAdminCaller(context.supabase, context.userId);
-    const creds = await loadVercelCreds();
+    const sb = context.supabase as unknown as ServerSupabase;
+    await assertAdminCaller(sb, context.userId);
+    const creds = await loadVercelCreds(sb);
 
     const res = await vercelFetch(
       `/v9/projects/${encodeURIComponent(creds.projectId)}/domains/${encodeURIComponent(data.domain)}`,
