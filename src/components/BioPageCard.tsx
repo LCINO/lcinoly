@@ -383,7 +383,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         bio_text: state.bio_text.trim() || null,
         display_name: state.display_name.trim() || null,
         avatar_url: state.avatar_url.trim() || null,
-        folder_id: state.folder_id === NO_FOLDER ? null : state.folder_id,
+        folder_id: !state.folder_id || state.folder_id === NO_FOLDER ? null : state.folder_id,
         theme_preset: state.theme_preset,
         background_color: state.background_color,
         gradient_color: state.gradient_color,
@@ -399,7 +399,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        domain_id: state.domain_id,
+        domain_id: state.domain_id ? state.domain_id : null,
         use_subdomain: effectiveUseSubdomain,
       } as never)
 
