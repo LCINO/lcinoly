@@ -25,21 +25,19 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { path } = data;
-    const { userId } = context;
+    const { userId, supabase } = context;
 
     // Path must live under the caller's own folder: "<userId>/..."
     if (!path.startsWith(`${userId}/`)) {
       throw new Error("You can only verify your own uploads.");
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     // List the exact object to read its metadata (size, mimetype).
     const slash = path.lastIndexOf("/");
     const dir = path.slice(0, slash);
     const file = path.slice(slash + 1);
 
-    const { data: listing, error: listErr } = await supabaseAdmin.storage
+    const { data: listing, error: listErr } = await supabase.storage
       .from(AVATAR_BUCKET)
       .list(dir, { search: file, limit: 1 });
 
@@ -51,7 +49,7 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
     const mime = (obj.metadata as { mimetype?: string } | null)?.mimetype ?? "";
 
     const cleanup = async () => {
-      await supabaseAdmin.storage.from(AVATAR_BUCKET).remove([path]);
+      await supabase.storage.from(AVATAR_BUCKET).remove([path]);
     };
 
     if (!AVATAR_ALLOWED_MIME.includes(mime as (typeof AVATAR_ALLOWED_MIME)[number])) {
@@ -64,6 +62,6 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
       throw new Error(`File is ${mb} MB — maximum allowed is 5 MB.`);
     }
 
-    const { data: pub } = supabaseAdmin.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    const { data: pub } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
     return { publicUrl: pub.publicUrl };
   });
