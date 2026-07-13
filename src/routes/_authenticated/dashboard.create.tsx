@@ -133,6 +133,14 @@ function CreateLinkPage() {
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
   const [duplicate, setDuplicate] = useState<DuplicateHit | null>(null);
   const [duplicateOverride, setDuplicateOverride] = useState(false);
+  const { domains } = useCustomDomains();
+  const domainNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const d of domains) m.set(d.id, d.domain);
+    return m;
+  }, [domains]);
+  const resolveDomain = (id: string | null) =>
+    id ? domainNameById.get(id) ?? null : null;
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
