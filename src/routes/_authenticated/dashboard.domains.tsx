@@ -276,7 +276,7 @@ function DomainsPage() {
                             <AlertDialogTitle>Remove {d.domain}?</AlertDialogTitle>
                             <AlertDialogDescription>
                               Any links or bio pages assigned to this domain will fall back to the
-                              default domain. This won't touch DNS in Lovable's Project Settings.
+                              default domain. This won't touch DNS in your Vercel project settings.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
