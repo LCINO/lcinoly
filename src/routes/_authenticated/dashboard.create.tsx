@@ -478,12 +478,12 @@ function CreateLinkPage() {
                 </CardTitle>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a
-                    href={buildShortUrl(duplicate.short_code)}
+                    href={buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id))}
                     target="_blank"
                     rel="noreferrer"
                     className="truncate font-medium text-primary hover:underline"
                   >
-                    {buildShortUrl(duplicate.short_code)}
+                    {buildShortUrl(duplicate.short_code, resolveDomain(duplicate.domain_id))}
                   </a>
                   <span className="text-xs text-muted-foreground">
                     Created {new Date(duplicate.created_at).toLocaleDateString(undefined, {
