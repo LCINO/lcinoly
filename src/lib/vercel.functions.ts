@@ -69,8 +69,15 @@ async function loadVercelCreds(): Promise<VercelCreds> {
   return { token, projectId, teamId };
 }
 
+type ServerSupabase = {
+  rpc: (
+    fn: "has_role",
+    args: { _user_id: string; _role: "admin" },
+  ) => PromiseLike<{ data: boolean | null; error: unknown }>;
+};
+
 async function assertAdminCaller(
-  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => Promise<{ data: boolean | null; error: unknown }> },
+  supabase: ServerSupabase,
   userId: string,
 ): Promise<void> {
   const { data, error } = await supabase.rpc("has_role", {
