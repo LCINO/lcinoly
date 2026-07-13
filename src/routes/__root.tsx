@@ -138,6 +138,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
+          <DefaultShortDomainSync />
           <div className="min-h-screen bg-background">
             <Navbar />
             <Outlet />
@@ -147,4 +148,9 @@ function RootComponent() {
       </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function DefaultShortDomainSync() {
+  useSyncDefaultShortDomain();
+  return null;
 }
