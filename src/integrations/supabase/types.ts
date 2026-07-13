@@ -450,6 +450,33 @@ export type Database = {
           },
         ]
       }
+      platform_integrations: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          integration_name: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          integration_name: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          integration_name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -783,6 +810,15 @@ export type Database = {
         Args: { _ip_hash: string; _window_seconds: number }
         Returns: number
       }
+      get_vercel_integration_status: {
+        Args: never
+        Returns: {
+          has_project_id: boolean
+          has_team_id: boolean
+          has_token: boolean
+          updated_at: string
+        }[]
+      }
       grant_admin_by_email: { Args: { _email: string }; Returns: string }
       has_role: {
         Args: {
@@ -847,6 +883,10 @@ export type Database = {
       }
       pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
+      save_vercel_integration: {
+        Args: { _project_id: string; _team_id: string; _token: string }
+        Returns: boolean
+      }
       subscribe_bio_page: {
         Args: { _email: string; _ip_hash?: string; _username: string }
         Returns: string
