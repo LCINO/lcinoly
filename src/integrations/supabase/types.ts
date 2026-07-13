@@ -217,6 +217,7 @@ export type Database = {
           text_color: string | null
           theme_preset: string | null
           updated_at: string
+          use_subdomain: boolean
           user_id: string
           username: string
         }
@@ -245,6 +246,7 @@ export type Database = {
           text_color?: string | null
           theme_preset?: string | null
           updated_at?: string
+          use_subdomain?: boolean
           user_id: string
           username: string
         }
@@ -273,6 +275,7 @@ export type Database = {
           text_color?: string | null
           theme_preset?: string | null
           updated_at?: string
+          use_subdomain?: boolean
           user_id?: string
           username?: string
         }
@@ -651,47 +654,98 @@ export type Database = {
         }
         Returns: boolean
       }
-      get_bio_page: {
-        Args: { _domain_id?: string; _username: string }
-        Returns: {
-          avatar_url: string
-          background_color: string
-          background_image_url: string
-          bio_text: string
-          display_name: string
-          display_order: number
-          display_template: string
-          facebook_pixel_id: string
-          font_family: string
-          google_analytics_id: string
-          gradient_color: string
-          link_id: string
-          link_title: string
-          original_url: string
-          short_code: string
-          show_adult_warning: boolean
-          show_cookie_consent: boolean
-          show_footer: boolean
-          show_header: boolean
-          show_share_button: boolean
-          show_verified_icon: boolean
-          text_color: string
-          theme_preset: string
-          username: string
-        }[]
-      }
-      get_bio_page_blocks: {
-        Args: { _domain_id?: string; _username: string }
-        Returns: {
-          block_type: string
-          config: Json
-          display_order: number
-          id: string
-          link_original_url: string
-          link_short_code: string
-          link_title: string
-        }[]
-      }
+      get_bio_page:
+        | {
+            Args: { _domain_id?: string; _username: string }
+            Returns: {
+              avatar_url: string
+              background_color: string
+              background_image_url: string
+              bio_text: string
+              display_name: string
+              display_order: number
+              display_template: string
+              facebook_pixel_id: string
+              font_family: string
+              google_analytics_id: string
+              gradient_color: string
+              link_id: string
+              link_title: string
+              original_url: string
+              short_code: string
+              show_adult_warning: boolean
+              show_cookie_consent: boolean
+              show_footer: boolean
+              show_header: boolean
+              show_share_button: boolean
+              show_verified_icon: boolean
+              text_color: string
+              theme_preset: string
+              username: string
+            }[]
+          }
+        | {
+            Args: {
+              _domain_id?: string
+              _use_subdomain?: boolean
+              _username: string
+            }
+            Returns: {
+              avatar_url: string
+              background_color: string
+              background_image_url: string
+              bio_text: string
+              display_name: string
+              display_order: number
+              display_template: string
+              facebook_pixel_id: string
+              font_family: string
+              google_analytics_id: string
+              gradient_color: string
+              link_id: string
+              link_title: string
+              original_url: string
+              short_code: string
+              show_adult_warning: boolean
+              show_cookie_consent: boolean
+              show_footer: boolean
+              show_header: boolean
+              show_share_button: boolean
+              show_verified_icon: boolean
+              text_color: string
+              theme_preset: string
+              username: string
+            }[]
+          }
+      get_bio_page_blocks:
+        | {
+            Args: { _domain_id?: string; _username: string }
+            Returns: {
+              block_type: string
+              config: Json
+              display_order: number
+              id: string
+              link_original_url: string
+              link_short_code: string
+              link_title: string
+            }[]
+          }
+        | {
+            Args: {
+              _domain_id?: string
+              _use_subdomain?: boolean
+              _username: string
+            }
+            Returns: {
+              block_type: string
+              config: Json
+              display_order: number
+              id: string
+              link_original_url: string
+              link_short_code: string
+              link_title: string
+            }[]
+          }
       get_bio_page_view_counts: {
         Args: { _bio_page_ids: string[] }
         Returns: {
@@ -739,14 +793,24 @@ export type Database = {
         Args: { _code: string; _domain_id?: string; _exclude_link_id?: string }
         Returns: boolean
       }
-      is_username_available: {
-        Args: {
-          _domain_id?: string
-          _exclude_bio_page_id?: string
-          _username: string
-        }
-        Returns: boolean
-      }
+      is_username_available:
+        | {
+            Args: {
+              _domain_id?: string
+              _exclude_bio_page_id?: string
+              _username: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _domain_id?: string
+              _exclude_bio_page_id?: string
+              _use_subdomain?: boolean
+              _username: string
+            }
+            Returns: boolean
+          }
       list_admin_users: {
         Args: never
         Returns: {
@@ -755,10 +819,19 @@ export type Database = {
           user_id: string
         }[]
       }
-      log_bio_page_view: {
-        Args: { _domain_id?: string; _username: string }
-        Returns: undefined
-      }
+      log_bio_page_view:
+        | {
+            Args: { _domain_id?: string; _username: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _domain_id?: string
+              _use_subdomain?: boolean
+              _username: string
+            }
+            Returns: undefined
+          }
       log_click: {
         Args: {
           _ip_hash?: string
