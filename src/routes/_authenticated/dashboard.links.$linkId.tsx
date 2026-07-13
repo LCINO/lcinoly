@@ -276,6 +276,13 @@ function LinkDetailPage() {
                     );
                   return <Badge variant="secondary">Disabled</Badge>;
                 })()}
+                <Badge
+                  variant="outline"
+                  className="border-border/60 text-[10px] font-normal text-muted-foreground"
+                  title="Domain this link is hosted on"
+                >
+                  {link.domain_id ? (domain?.domain ?? "Custom domain") : "Default"}
+                </Badge>
               </div>
               <p className="text-sm text-muted-foreground break-all flex items-start gap-2">
                 {link.favicon_url ? (
