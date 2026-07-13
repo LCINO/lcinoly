@@ -12,6 +12,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/hooks/use-theme";
 import { Navbar } from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
+import { useSyncDefaultShortDomain } from "@/hooks/use-default-short-domain";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -137,6 +138,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
+          <DefaultShortDomainSync />
           <div className="min-h-screen bg-background">
             <Navbar />
             <Outlet />
@@ -146,4 +148,9 @@ function RootComponent() {
       </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function DefaultShortDomainSync() {
+  useSyncDefaultShortDomain();
+  return null;
 }
