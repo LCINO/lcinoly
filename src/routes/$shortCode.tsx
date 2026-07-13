@@ -68,21 +68,25 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
   return null;
 }
 
-async function logClick(shortCode: string, ipHash: string | undefined) {
-  // Route through the log-click-advanced Edge Function so UA parsing and
-  // geo lookup happen server-side (never trust client-supplied values).
-  // The function fails open, so redirect logging never blocks navigation.
+function logClick(shortCode: string, ipHash: string | undefined) {
+  // Fire-and-forget: never block redirect on analytics logging.
+  // The Edge Function does UA parsing + geo lookup (up to ~2.5s); awaiting
+  // it here would delay navigation. We let it complete in the background.
   try {
-    await supabase.functions.invoke("log-click-advanced", {
-      body: {
-        short_code: shortCode,
-        referrer:
-          typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
-        ip_hash: ipHash,
-      },
-    });
+    void supabase.functions
+      .invoke("log-click-advanced", {
+        body: {
+          short_code: shortCode,
+          referrer:
+            typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
+          ip_hash: ipHash,
+        },
+      })
+      .catch((err) => {
+        console.error("[shortCode] log-click-advanced invoke failed:", err);
+      });
   } catch (err) {
-    console.error("[shortCode] log-click-advanced invoke failed:", err);
+    console.error("[shortCode] log-click-advanced invoke threw:", err);
   }
 }
 
@@ -94,8 +98,9 @@ async function resolveAndRedirect(
   googleAdsId?: string | null,
 ) {
   const target = await resolveLiveUrl(candidates);
-  await logClick(shortCode, ipHash);
-  await firePixels(fbPixelId, googleAdsId);
+  // Fire-and-forget — do NOT await. Click logging must never block redirect.
+  logClick(shortCode, ipHash);
+  void firePixels(fbPixelId, googleAdsId);
   if (target) {
     window.location.replace(target);
   } else {
