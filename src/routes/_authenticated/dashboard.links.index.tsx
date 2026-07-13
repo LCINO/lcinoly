@@ -73,6 +73,7 @@ import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
@@ -152,6 +153,8 @@ function LinksPage() {
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   const reloadLinks = async () => {
     if (!user) return;
@@ -243,6 +246,59 @@ function LinksPage() {
       toast.success("Link deleted");
     }
     setDeleting(null);
+  };
+
+  const filteredIds = useMemo(() => filtered.map((l) => l.id), [filtered]);
+  const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
+  const someSelected = !allSelected && filteredIds.some((id) => selectedIds.has(id));
+
+  const toggleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) filteredIds.forEach((id) => next.add(id));
+      else filteredIds.forEach((id) => next.delete(id));
+      return next;
+    });
+  };
+
+  const toggleSelectOne = (id: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const clearSelection = () => setSelectedIds(new Set());
+
+  const handleBulkSetActive = async (active: boolean) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const { error } = await supabase
+      .from("links")
+      .update({ is_active: active, updated_at: new Date().toISOString() })
+      .in("id", ids);
+    if (error) {
+      toast.error("Failed to update links");
+      return;
+    }
+    setLinks((prev) => prev.map((l) => (selectedIds.has(l.id) ? { ...l, is_active: active } : l)));
+    toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} ${active ? "enabled" : "disabled"}`);
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const { error } = await supabase.from("links").delete().in("id", ids);
+    if (error) {
+      toast.error("Failed to delete links");
+    } else {
+      setLinks((prev) => prev.filter((l) => !selectedIds.has(l.id)));
+      toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} deleted`);
+      clearSelection();
+    }
+    setBulkDeleteOpen(false);
   };
 
   return (
@@ -360,10 +416,46 @@ function LinksPage() {
       )}
 
 
+      {selectedIds.size > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-card px-3 py-2">
+          <span className="text-sm">
+            {selectedIds.size} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => handleBulkSetActive(true)}>
+              Enable
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleBulkSetActive(false)}>
+              Disable
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setBulkDeleteOpen(true)}
+            >
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              Delete
+            </Button>
+            <Button size="sm" variant="ghost" onClick={clearSelection}>
+              Clear
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/60">
+              <TableHead className="w-10 py-4">
+                <Checkbox
+                  checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                  onCheckedChange={(v) => toggleSelectAll(v === true)}
+                  aria-label="Select all links"
+                  disabled={filteredIds.length === 0}
+                />
+              </TableHead>
               <TableHead className="py-4">Short link</TableHead>
               <TableHead className="py-4">Original URL</TableHead>
               <TableHead className="py-4">Title</TableHead>
@@ -374,11 +466,12 @@ function LinksPage() {
             </TableRow>
           </TableHeader>
 
+
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i}>
-                  {Array.from({ length: 7 }).map((__, j) => (
+                  {Array.from({ length: 8 }).map((__, j) => (
                     <TableCell key={j}>
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
@@ -387,7 +480,7 @@ function LinksPage() {
               ))
             ) : filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16">
+                <TableCell colSpan={8} className="py-16">
                   <div className="flex flex-col items-center justify-center text-center">
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                       <Inbox className="h-6 w-6 text-muted-foreground" />
@@ -412,7 +505,14 @@ function LinksPage() {
                   : null;
                 const shortUrl = buildShortUrl(l.short_code, linkDomain);
                 return (
-                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4">
+                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4" data-state={selectedIds.has(l.id) ? "selected" : undefined}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedIds.has(l.id)}
+                        onCheckedChange={(v) => toggleSelectOne(l.id, v === true)}
+                        aria-label="Select link"
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1">
@@ -588,6 +688,26 @@ function LinksPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedIds.size} link{selectedIds.size === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The selected short links will stop working immediately.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleBulkDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete
