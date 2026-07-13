@@ -385,7 +385,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     setSavingProfile(false);
     if (error) { toast.error(error.message || "Failed to save"); return; }
     setInitialUsername(uname);
-    patch({ username: uname });
+    patch({ username: uname, use_subdomain: effectiveUseSubdomain });
     toast.success("Bio page saved");
   }
 
