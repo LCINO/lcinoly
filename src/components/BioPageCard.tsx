@@ -378,6 +378,39 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     // "Use subdomain" only applies to a real custom domain.
     const effectiveUseSubdomain = state.domain_id ? state.use_subdomain : false;
 
+    // Client-side guard: never send empty strings for UUID columns.
+    const localIds = normalizeBioPageIds({
+      folder_id: state.folder_id,
+      domain_id: state.domain_id,
+      folderSentinel: NO_FOLDER,
+    });
+    setIdErrors(localIds.errors);
+    if (!localIds.ok) {
+      toast.error("Please fix the highlighted fields before saving.");
+      return;
+    }
+
+    // Server-side validation — authoritative check that the two UUID fields
+    // are either a valid UUID or null before we hit the database.
+    let serverIds: typeof localIds;
+    try {
+      serverIds = await validateIds({
+        data: {
+          folder_id: state.folder_id,
+          domain_id: state.domain_id,
+          folderSentinel: NO_FOLDER,
+        },
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not validate fields.");
+      return;
+    }
+    if (!serverIds.ok) {
+      setIdErrors(serverIds.errors);
+      toast.error("Please fix the highlighted fields before saving.");
+      return;
+    }
+    setIdErrors({});
 
     setSavingProfile(true);
     const { error } = await supabase
@@ -387,7 +420,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         bio_text: state.bio_text.trim() || null,
         display_name: state.display_name.trim() || null,
         avatar_url: state.avatar_url.trim() || null,
-        folder_id: !state.folder_id || state.folder_id === NO_FOLDER ? null : state.folder_id,
+        folder_id: serverIds.values.folder_id,
         theme_preset: state.theme_preset,
         background_color: state.background_color,
         gradient_color: state.gradient_color,
@@ -403,7 +436,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        domain_id: state.domain_id ? state.domain_id : null,
+        domain_id: serverIds.values.domain_id,
         use_subdomain: effectiveUseSubdomain,
       } as never)
 
