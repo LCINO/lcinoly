@@ -733,6 +733,7 @@ function EditDialog({
         },
       );
       if (checkErr) {
+        console.error("is_short_code_available RPC failed", checkErr);
         setSaving(false);
         toast.error("Could not verify alias availability");
         return;
