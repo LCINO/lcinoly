@@ -69,25 +69,43 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
 }
 
 function logClick(shortCode: string, ipHash: string | undefined, domainId: string | null) {
-  // Fire-and-forget: never block redirect on analytics logging.
-  // The Edge Function does UA parsing + geo lookup (up to ~2.5s); awaiting
-  // it here would delay navigation. We let it complete in the background.
+  // Use navigator.sendBeacon(): purpose-built to deliver a small POST even
+  // when the page is navigating away/unloading. fetch() (fire-and-forget or
+  // otherwise) has no such guarantee — Safari in particular cancels it as
+  // soon as navigation begins, which silently drops click logs.
+  //
+  // sendBeacon cannot set custom headers, so we hit the raw Edge Function
+  // URL. log-click-advanced has verify_jwt = false (see supabase/config.toml)
+  // so no Authorization/apikey header is required.
   try {
-    void supabase.functions
-      .invoke("log-click-advanced", {
-        body: {
-          short_code: shortCode,
-          referrer:
-            typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
-          ip_hash: ipHash,
-          domain_id: domainId,
-        },
-      })
-      .catch((err) => {
-        console.error("[shortCode] log-click-advanced invoke failed:", err);
-      });
+    const payload = {
+      short_code: shortCode,
+      referrer:
+        typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
+      ip_hash: ipHash,
+      domain_id: domainId,
+    };
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+    if (!supabaseUrl) return;
+    const url = `${supabaseUrl}/functions/v1/log-click-advanced`;
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const queued = navigator.sendBeacon(url, blob);
+      if (queued) return;
+    }
+    // Fallback for environments without sendBeacon: keepalive fetch, which
+    // is the next-best option for surviving page navigation.
+    void fetch(url, {
+      method: "POST",
+      body: blob,
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+    }).catch(() => {
+      // Swallow — logging must never block or error the redirect.
+    });
   } catch (err) {
-    console.error("[shortCode] log-click-advanced invoke threw:", err);
+    console.error("[shortCode] logClick sendBeacon threw:", err);
   }
 }
 
