@@ -7,7 +7,8 @@
 //   parsed here from the request header, and geo is resolved from the IP we
 //   observe on this request.
 // - No raw IP is ever persisted. The caller supplies the same ip_hash it
-//   already computes today; the raw IP is used only in-memory to hit ipapi.
+//   already computes today; the raw IP is used only in-memory to hit the
+//   geolocation provider.
 // - Geo lookup FAILS OPEN: on any error, timeout, private IP, or missing
 //   IP we simply record NULL country/city and continue. Click logging must
 //   never be blocked by an upstream geo issue.
@@ -64,41 +65,28 @@ function normalizeDeviceType(t: string | undefined): string {
 async function resolveGeo(ip: string): Promise<{ country: string | null; city: string | null }> {
   // FAIL OPEN: any error/timeout/private IP → { null, null }. Never throws.
   if (!ip || isPrivateOrLocalIp(ip)) {
-    // TEMP DEBUG - remove after diagnosis
-    console.log("[log-click-advanced] geo skipped (empty or private IP):", ip);
     return { country: null, city: null };
   }
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), GEO_TIMEOUT_MS);
   try {
-    const resp = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
+    // ipwho.is returns { success: boolean, country, city, ... } at top level.
+    const resp = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
     });
     if (!resp.ok) {
-      // TEMP DEBUG - remove after diagnosis
-      const bodyText = await resp.text().catch(() => "<no body>");
-      console.error("[log-click-advanced] ipapi non-OK:", resp.status, resp.statusText, bodyText.slice(0, 500));
       return { country: null, city: null };
     }
-    const rawText = await resp.text();
-    let json: any = null;
-    try { json = JSON.parse(rawText); } catch { /* handled below */ }
-    if (!json || json.error) {
-      // TEMP DEBUG - remove after diagnosis
-      console.error("[log-click-advanced] ipapi error payload:", rawText.slice(0, 500));
+    // deno-lint-ignore no-explicit-any
+    const json: any = await resp.json().catch(() => null);
+    if (!json || json.success !== true) {
       return { country: null, city: null };
     }
-    const country = typeof json.country_name === "string" && json.country_name ? json.country_name : null;
+    const country = typeof json.country === "string" && json.country ? json.country : null;
     const city = typeof json.city === "string" && json.city ? json.city : null;
-    if (!country || !city) {
-      // TEMP DEBUG - remove after diagnosis
-      console.log("[log-click-advanced] ipapi ok but missing fields. raw:", rawText.slice(0, 500));
-    }
     return { country, city };
-  } catch (err) {
-    // TEMP DEBUG - remove after diagnosis
-    console.error("[log-click-advanced] ipapi fetch threw:", (err as Error)?.name, (err as Error)?.message);
+  } catch (_err) {
     return { country: null, city: null };
   } finally {
     clearTimeout(t);
@@ -140,9 +128,7 @@ Deno.serve(async (req) => {
     }
 
     // Server-side geo lookup from observed IP. FAIL OPEN inside resolveGeo.
-    const { ip, header } = getClientIp(req);
-    // TEMP DEBUG - remove after diagnosis
-    console.log("[log-click-advanced] client IP header:", header ?? "<none>", "value:", ip ?? "<none>");
+    const { ip } = getClientIp(req);
     const { country, city } = await resolveGeo(ip || "");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
