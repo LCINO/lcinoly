@@ -699,6 +699,64 @@ function DomainsPage() {
                 Enter the bare domain, without <code>https://</code> or a path.
               </p>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-custom-404">Custom 404 URL (optional)</Label>
+              <Input
+                id="new-custom-404"
+                value={newCustom404}
+                onChange={(e) => setNewCustom404(e.target.value)}
+                placeholder="https://domain.co/404.html"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={adding}
+              />
+              <p className="text-xs text-muted-foreground">
+                Visitors hitting an unknown short link on this domain will be
+                redirected here instead of seeing the built-in not-found page.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-favicon">
+                Favicon image (optional / 48×48px / .ico only)
+              </Label>
+              <div className="flex items-center gap-3">
+                {newFaviconDataUrl && (
+                  <img
+                    src={newFaviconDataUrl}
+                    alt="Favicon preview"
+                    className="h-8 w-8 rounded border border-border/60 bg-card object-contain"
+                  />
+                )}
+                <Input
+                  id="new-favicon"
+                  type="file"
+                  accept=".ico,image/x-icon,image/vnd.microsoft.icon"
+                  onChange={(e) =>
+                    void handleFaviconFile(
+                      e.target.files?.[0],
+                      setNewFaviconDataUrl,
+                    )
+                  }
+                  disabled={adding}
+                  className="flex-1"
+                />
+                {newFaviconDataUrl && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setNewFaviconDataUrl(null)}
+                    aria-label="Clear favicon"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Max {Math.round(FAVICON_MAX_BYTES / 1024)}KB. Shown as the
+                browser-tab icon when visitors browse links on this domain.
+              </p>
+            </div>
             <DialogFooter>
               <Button
                 type="button"
