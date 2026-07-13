@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Globe2, MonitorSmartphone, AppWindow, Cpu } from "lucide-react";
+import countries from "i18n-iso-countries";
+import enLocale from "i18n-iso-countries/langs/en.json";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Card,
@@ -18,6 +20,17 @@ import {
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
 import { cn } from "@/lib/utils";
+
+// Register English country names once (module scope).
+if (!countries.getNames("en", { select: "official" })["US"]) {
+  countries.registerLocale(enLocale as any);
+}
+
+function countryNameToIso2(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const code = countries.getAlpha2Code(name, "en");
+  return code ? code.toLowerCase() : null;
+}
 
 /**
  * Breakdown widgets for the advanced click-tracking columns
