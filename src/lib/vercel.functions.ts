@@ -70,7 +70,7 @@ async function loadVercelCreds(): Promise<VercelCreds> {
 }
 
 async function assertAdminCaller(
-  supabase: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> },
+  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => Promise<{ data: boolean | null; error: unknown }> },
   userId: string,
 ): Promise<void> {
   const { data, error } = await supabase.rpc("has_role", {
