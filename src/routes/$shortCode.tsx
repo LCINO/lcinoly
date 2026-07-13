@@ -20,7 +20,7 @@ export const Route = createFileRoute("/$shortCode")({
   component: RootSlug,
 });
 
-type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "rate-limited" | "password" | "bio";
+type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "rate-limited" | "password" | "bio" | "domain-not-connected";
 
 function getClientKey(): string | undefined {
   try {
