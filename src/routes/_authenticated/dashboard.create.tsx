@@ -182,9 +182,11 @@ function CreateLinkPage() {
     };
   }, [url, user]);
 
-  const handleCopy = async (code: string) => {
+  const handleCopy = async (code: string, domainId: string | null) => {
     try {
-      await navigator.clipboard.writeText(buildShortUrl(code));
+      await navigator.clipboard.writeText(
+        buildShortUrl(code, resolveDomain(domainId)),
+      );
       toast.success("Copied to clipboard");
     } catch {
       toast.error("Failed to copy");
