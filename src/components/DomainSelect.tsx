@@ -12,6 +12,7 @@ import {
   domainIdToSelectValue,
   selectValueToDomainId,
 } from "@/hooks/use-custom-domains";
+import { useDefaultShortDomain } from "@/hooks/use-default-short-domain";
 
 type Props = {
   id?: string;
