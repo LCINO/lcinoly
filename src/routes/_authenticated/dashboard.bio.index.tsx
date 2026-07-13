@@ -61,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { buildBioUrl } from "@/lib/bio-url";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
@@ -317,7 +318,11 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 pt-0">
         <Button asChild size="default" variant="outline" className="h-10 px-4">
-          <a href={`/${page.username}`} target="_blank" rel="noopener noreferrer">
+          <a
+            href={buildBioUrl(page.username, page.domain, page.use_subdomain)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <ExternalLink className="mr-2 h-4 w-4" /> View
           </a>
         </Button>
