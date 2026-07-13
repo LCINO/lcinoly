@@ -37,6 +37,7 @@ const NAV = [
   { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
   { label: "Bio Page", to: "/dashboard/bio" as const, icon: Contact, match: "prefix" as const },
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
+  { label: "Domains", to: "/dashboard/domains" as const, icon: Globe, match: "prefix" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
 
