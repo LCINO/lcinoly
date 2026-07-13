@@ -564,13 +564,34 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
             <div className="space-y-2">
               <Label>Folder</Label>
-              <Select value={state.folder_id} onValueChange={(v) => patch({ folder_id: v })} disabled={loading}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
-                  {folders.map((f) => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              {(() => {
+                // Fallback: if the saved folder_id is null, missing, or points
+                // to a folder that hasn't loaded yet (or was deleted/renamed),
+                // treat the selection as "Uncategorized" for display purposes
+                // without dropping the underlying value from state until the
+                // user actively changes it.
+                const hasMatch =
+                  state.folder_id === NO_FOLDER ||
+                  folders.some((f) => f.id === state.folder_id);
+                const effectiveValue = hasMatch ? state.folder_id : NO_FOLDER;
+                return (
+                  <Select
+                    value={effectiveValue}
+                    onValueChange={(v) => patch({ folder_id: v })}
+                    disabled={loading}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Uncategorized" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                      {folders.map((f) => (
+                        <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                );
+              })()}
             </div>
 
             {/* Customize Appearance */}
