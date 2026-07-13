@@ -78,6 +78,9 @@ type BioPage = {
   display_name: string | null;
   avatar_url: string | null;
   folder_id: string | null;
+  domain_id: string | null;
+  use_subdomain: boolean;
+  domain: string | null;
   created_at: string;
   link_count: number;
   hits: number;
