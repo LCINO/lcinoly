@@ -156,3 +156,8 @@ function DefaultShortDomainSync() {
   useSyncDefaultShortDomain();
   return null;
 }
+
+function DomainFaviconSync() {
+  useDomainFavicon();
+  return null;
+}
