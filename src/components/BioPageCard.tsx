@@ -377,7 +377,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
+        domain_id: state.domain_id,
+        use_subdomain: effectiveUseSubdomain,
       } as never)
+
       .eq("id", bioPageId);
     setSavingProfile(false);
     if (error) { toast.error(error.message || "Failed to save"); return; }
