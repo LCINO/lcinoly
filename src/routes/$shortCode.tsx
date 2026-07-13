@@ -174,95 +174,131 @@ function RootSlug() {
       // 0) Resolve the incoming hostname to a verified custom_domains row.
       // Falls back to NULL (default domain scope) for the app's own host or
       // any unrecognized host — never errors on hostname resolution.
+      //
+      // Multi-domain resolution:
+      //   • Host = "bio.<verified-custom-domain>" → bio-subdomain mode.
+      //       Skip short_code lookup entirely (subdomain host is exclusively
+      //       for bio pages) and look up bio_pages with use_subdomain = true.
+      //   • Host = "<verified-custom-domain>" (root) → short_code first, then
+      //       bio_pages with use_subdomain = false.
+      //   • Default lovable.app / anything else → NULL domain scope,
+      //       use_subdomain = false (unchanged behavior).
       let resolvedDomainId: string | null = null;
+      let bioSubdomainMode = false;
       try {
         const host = typeof window !== "undefined" ? window.location.hostname : "";
         if (host) {
-          const { data: hostDomainId } = await supabase.rpc(
-            "get_domain_id_by_hostname",
-            { _host: host },
-          );
-          if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
-            resolvedDomainId = hostDomainId;
+          // Try "bio." prefix first
+          if (host.toLowerCase().startsWith("bio.")) {
+            const rest = host.slice(4);
+            if (rest.length > 0) {
+              const { data: subDomainId } = await supabase.rpc(
+                "get_domain_id_by_hostname",
+                { _host: rest },
+              );
+              if (typeof subDomainId === "string" && subDomainId.length > 0) {
+                resolvedDomainId = subDomainId;
+                bioSubdomainMode = true;
+              }
+            }
+          }
+          if (!resolvedDomainId) {
+            const { data: hostDomainId } = await supabase.rpc(
+              "get_domain_id_by_hostname",
+              { _host: host },
+            );
+            if (typeof hostDomainId === "string" && hostDomainId.length > 0) {
+              resolvedDomainId = hostDomainId;
+            }
           }
         }
       } catch {
         resolvedDomainId = null;
+        bioSubdomainMode = false;
       }
       if (cancelled) return;
       setDomainId(resolvedDomainId);
 
-      // 1) Short link redirect lookup (scoped to resolved domain)
-      const { data, error } = await supabase.rpc("get_link_for_redirect", {
-        p_short_code: shortCode,
-        p_domain_id: resolvedDomainId ?? undefined,
-      });
+      // 1) Short link redirect lookup — SKIP on a bio-subdomain host
+      //    (that host is bio-only, so shortCode is treated as a username).
+      if (!bioSubdomainMode) {
+        const { data, error } = await supabase.rpc("get_link_for_redirect", {
+          p_short_code: shortCode,
+          p_domain_id: resolvedDomainId ?? undefined,
+        });
 
-      if (cancelled) return;
-      const row = Array.isArray(data) ? data[0] : null;
-
-      if (!error && row) {
-        setStatus("redirect-loading");
-
-        let localIpHash: string | undefined;
-        const clientKey = getClientKey();
-        if (clientKey) {
-          try {
-            localIpHash = await hashKey(clientKey);
-          } catch {
-            localIpHash = undefined;
-          }
-        }
         if (cancelled) return;
-        setIpHash(localIpHash);
+        const row = Array.isArray(data) ? data[0] : null;
 
-        if (localIpHash) {
-          const rlSetting = await getRateLimitSetting("redirect");
+        if (!error && row) {
+          setStatus("redirect-loading");
+
+          let localIpHash: string | undefined;
+          const clientKey = getClientKey();
+          if (clientKey) {
+            try {
+              localIpHash = await hashKey(clientKey);
+            } catch {
+              localIpHash = undefined;
+            }
+          }
           if (cancelled) return;
-          const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
-            _ip_hash: localIpHash,
-            _max_actions: rlSetting.max_actions,
-            _window_seconds: rlSetting.window_seconds,
-          });
-          if (cancelled) return;
-          if (allowed === false) {
-            const { data: retry } = await supabase.rpc(
-              "get_redirect_rate_retry_seconds",
-              { _ip_hash: localIpHash, _window_seconds: rlSetting.window_seconds },
-            );
+          setIpHash(localIpHash);
+
+          if (localIpHash) {
+            const rlSetting = await getRateLimitSetting("redirect");
             if (cancelled) return;
-            setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
-            setStatus("rate-limited");
+            const { data: allowed } = await supabase.rpc("check_redirect_rate_limit", {
+              _ip_hash: localIpHash,
+              _max_actions: rlSetting.max_actions,
+              _window_seconds: rlSetting.window_seconds,
+            });
+            if (cancelled) return;
+            if (allowed === false) {
+              const { data: retry } = await supabase.rpc(
+                "get_redirect_rate_retry_seconds",
+                { _ip_hash: localIpHash, _window_seconds: rlSetting.window_seconds },
+              );
+              if (cancelled) return;
+              setRetryAfter(typeof retry === "number" ? retry : rlSetting.window_seconds);
+              setStatus("rate-limited");
+              return;
+            }
+          }
+
+          if (row.has_password) {
+            setStatus("password");
             return;
           }
-        }
-
-        if (row.has_password) {
-          setStatus("password");
+          if (!row.original_url) {
+            setStatus("not-found");
+            return;
+          }
+          if (cancelled) return;
+          await resolveAndRedirect(
+            shortCode,
+            [row.original_url, row.backup_url_1, row.backup_url_2],
+            localIpHash,
+            resolvedDomainId,
+            row.fb_pixel_id,
+            row.google_ads_id,
+          );
           return;
         }
-        if (!row.original_url) {
-          setStatus("not-found");
-          return;
-        }
-        if (cancelled) return;
-        await resolveAndRedirect(
-          shortCode,
-          [row.original_url, row.backup_url_1, row.backup_url_2],
-          localIpHash,
-          resolvedDomainId,
-          row.fb_pixel_id,
-          row.google_ads_id,
-        );
-        return;
       }
 
-      // 2) Bio page lookup (scoped to resolved domain)
+      // 2) Bio page lookup (scoped to resolved domain + subdomain mode).
       const bioDomainArg = resolvedDomainId ?? undefined;
+      const bioRpcArgs = {
+        _username: shortCode,
+        _domain_id: bioDomainArg,
+        _use_subdomain: bioSubdomainMode,
+      } as { _username: string; _domain_id?: string; _use_subdomain?: boolean };
       const [{ data: pageData, error: pageErr }, { data: blockData }] = await Promise.all([
-        supabase.rpc("get_bio_page", { _username: shortCode, _domain_id: bioDomainArg }),
-        supabase.rpc("get_bio_page_blocks", { _username: shortCode, _domain_id: bioDomainArg }),
+        supabase.rpc("get_bio_page", bioRpcArgs as never),
+        supabase.rpc("get_bio_page_blocks", bioRpcArgs as never),
       ]);
+
       if (cancelled) return;
       const rows = (pageData ?? []) as Array<BioProfileRow>;
       if (pageErr || rows.length === 0 || !rows[0]?.username) {
@@ -302,7 +338,7 @@ function RootSlug() {
       }));
       setBioBlocks(mapped);
       setStatus("bio");
-      void supabase.rpc("log_bio_page_view", { _username: shortCode, _domain_id: bioDomainArg });
+      void supabase.rpc("log_bio_page_view", bioRpcArgs as never);
     }
 
     run();

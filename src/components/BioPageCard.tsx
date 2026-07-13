@@ -82,6 +82,9 @@ import {
   EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
+import { DomainSelect } from "@/components/DomainSelect";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
+
 
 const USERNAME_RE = /^[a-z0-9-]{3,30}$/;
 const BIO_MAX = 160;
@@ -114,7 +117,10 @@ type BioState = {
   show_share_button: boolean;
   show_header: boolean;
   show_footer: boolean;
+  domain_id: string | null;
+  use_subdomain: boolean;
 };
+
 
 type EditorBlock = BioBlock;
 
@@ -139,7 +145,10 @@ const DEFAULTS: BioState = {
   show_share_button: true,
   show_header: true,
   show_footer: true,
+  domain_id: null,
+  use_subdomain: false,
 };
+
 
 function tempId(): string {
   return `tmp_${Math.random().toString(36).slice(2, 10)}`;
@@ -190,6 +199,22 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const previewUsername = state.username.trim() || "your-username";
   const patch = (p: Partial<BioState>) => setState((s) => ({ ...s, ...p }));
 
+  // Domain list used for computing the live URL preview near the domain
+  // selector. `DomainSelect` also loads this list internally; the hook is
+  // cheap so we accept the small duplication.
+  const { domains: allDomains } = useCustomDomains();
+  const selectedDomain = state.domain_id
+    ? allDomains.find((d) => d.id === state.domain_id) ?? null
+    : null;
+  const isDefaultDomain = !selectedDomain;
+  const effectiveUseSubdomainPreview = !isDefaultDomain && state.use_subdomain;
+  const bioUrlPreview = isDefaultDomain
+    ? `${origin}/${previewUsername}`
+    : effectiveUseSubdomainPreview
+      ? `https://bio.${selectedDomain!.domain}/${previewUsername}`
+      : `https://${selectedDomain!.domain}/${previewUsername}`;
+
+
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
@@ -229,7 +254,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
         show_header: (p as { show_header?: boolean }).show_header !== false,
         show_footer: (p as { show_footer?: boolean }).show_footer !== false,
+        domain_id: (p as { domain_id?: string | null }).domain_id ?? null,
+        use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
+
       setInitialUsername(p.username);
       setFolders((fs ?? []) as Folder[]);
       const stat = (statRows ?? [])[0] as { total: number; last_7d: number } | undefined;
@@ -321,14 +349,25 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       setUsernameError("3–30 chars, lowercase letters, numbers, hyphens only.");
       return;
     }
+    // If username changed OR domain/subdomain-mode changed, re-check uniqueness
+    // (uniqueness is scoped by domain_id + use_subdomain rules on the server).
     if (uname !== initialUsername) {
       const { data: available, error: availErr } = await supabase.rpc(
         "is_username_available",
-        { _username: uname, _exclude_bio_page_id: bioPageId },
+        {
+          _username: uname,
+          _exclude_bio_page_id: bioPageId,
+          _domain_id: state.domain_id ?? undefined,
+          _use_subdomain: state.use_subdomain,
+        } as never,
       );
       if (availErr) { toast.error("Could not check username availability"); return; }
-      if (available === false) { setUsernameError("That username is already taken."); return; }
+      if (available === false) { setUsernameError("That username is already taken on this domain."); return; }
     }
+
+    // "Use subdomain" only applies to a real custom domain.
+    const effectiveUseSubdomain = state.domain_id ? state.use_subdomain : false;
+
 
     setSavingProfile(true);
     const { error } = await supabase
@@ -354,12 +393,15 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
+        domain_id: state.domain_id,
+        use_subdomain: effectiveUseSubdomain,
       } as never)
+
       .eq("id", bioPageId);
     setSavingProfile(false);
     if (error) { toast.error(error.message || "Failed to save"); return; }
     setInitialUsername(uname);
-    patch({ username: uname });
+    patch({ username: uname, use_subdomain: effectiveUseSubdomain });
     toast.success("Bio page saved");
   }
 
@@ -466,11 +508,42 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <Input id="username" value={state.username} onChange={(e) => patch({ username: e.target.value })} placeholder="your-handle" maxLength={30} disabled={loading} aria-invalid={!!usernameError} autoCapitalize="none" autoCorrect="off" />
-              <p className="text-xs text-muted-foreground break-all">
-                Your public page: <span className="font-medium text-foreground">{origin}/{previewUsername}</span>
-              </p>
               {usernameError && <p className="text-sm text-destructive">{usernameError}</p>}
             </div>
+
+            <DomainSelect
+              id="bio-domain"
+              label="Domain"
+              value={state.domain_id}
+              onChange={(v) => patch({ domain_id: v, use_subdomain: v ? state.use_subdomain : false })}
+              disabled={loading}
+              helperText="Choose which of your verified domains this bio page lives on."
+            />
+
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2.5">
+              <div className="min-w-0 space-y-0.5">
+                <Label htmlFor="use-subdomain" className={isDefaultDomain ? "text-muted-foreground" : undefined}>
+                  Use subdomain style
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {isDefaultDomain
+                    ? "Only available on a custom domain."
+                    : `Serve this page at bio.${selectedDomain!.domain}/${previewUsername} instead of ${selectedDomain!.domain}/${previewUsername}.`}
+                </p>
+              </div>
+              <Switch
+                id="use-subdomain"
+                checked={!isDefaultDomain && state.use_subdomain}
+                onCheckedChange={(v) => patch({ use_subdomain: v })}
+                disabled={loading || isDefaultDomain}
+              />
+            </div>
+
+            <p className="text-xs text-muted-foreground break-all">
+              Your public page: <span className="font-medium text-foreground">{bioUrlPreview}</span>
+            </p>
+
+
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
