@@ -98,6 +98,7 @@ type DuplicateHit = {
   short_code: string;
   original_url: string;
   created_at: string;
+  domain_id: string | null;
 };
 
 function CreateLinkPage() {
