@@ -21,6 +21,7 @@ import {
   TopCountriesCard,
 } from "@/components/ClickBreakdowns";
 import { useAuth } from "@/hooks/use-auth";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
