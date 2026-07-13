@@ -763,6 +763,7 @@ function EditDialog({
     setSaving(false);
 
     if (error || !data) {
+      console.error("[EditLink] update failed", error);
       if (error?.code === "23505") {
         setErrors({ code: "This alias is already in use, please choose another." });
       } else {
@@ -770,6 +771,7 @@ function EditDialog({
       }
       return;
     }
+
 
     toast.success("Link updated");
     onSaved(data as LinkRow);
