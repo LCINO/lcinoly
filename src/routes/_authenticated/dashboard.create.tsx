@@ -308,7 +308,7 @@ function CreateLinkPage() {
 
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
-        { _code: shortCode },
+        { _code: shortCode, _domain_id: domainId ?? undefined },
       );
       if (checkErr) {
         toast.error("Could not verify alias availability");
@@ -324,6 +324,7 @@ function CreateLinkPage() {
       while (attempts < 5) {
         const { data: ok } = await supabase.rpc("is_short_code_available", {
           _code: candidate,
+          _domain_id: domainId ?? undefined,
         });
         if (ok !== false) break;
         candidate = generateShortCode();
