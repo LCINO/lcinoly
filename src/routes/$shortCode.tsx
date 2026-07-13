@@ -362,7 +362,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     setVerifying(true);
     const { data, error } = await supabase.rpc(
       "verify_link_password_with_backups",
-      { _short_code: shortCode, _password: password },
+      { _short_code: shortCode, _password: password, _domain_id: domainId ?? undefined },
     );
     setVerifying(false);
     if (error) {
@@ -387,6 +387,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
       shortCode,
       [url, row?.backup_url_1, row?.backup_url_2],
       ipHash,
+      domainId,
       row?.fb_pixel_id,
       row?.google_ads_id,
     );
