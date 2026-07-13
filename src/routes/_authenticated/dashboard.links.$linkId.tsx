@@ -84,6 +84,24 @@ function LinkDetailPage() {
   const [range, setRange] = useState<Range>("7");
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
+  const [domain, setDomain] = useState<DomainInfo | null>(null);
+
+  useEffect(() => {
+    if (!link || link === "missing" || !link.domain_id) {
+      setDomain(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("custom_domains")
+        .select("id, domain")
+        .eq("id", link.domain_id!)
+        .maybeSingle();
+      if (!cancelled) setDomain((data as DomainInfo | null) ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [link]);
 
   useEffect(() => {
     if (!user) return;
