@@ -82,6 +82,9 @@ import {
   EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
+import { DomainSelect } from "@/components/DomainSelect";
+import { useCustomDomains } from "@/hooks/use-custom-domains";
+
 
 const USERNAME_RE = /^[a-z0-9-]{3,30}$/;
 const BIO_MAX = 160;
