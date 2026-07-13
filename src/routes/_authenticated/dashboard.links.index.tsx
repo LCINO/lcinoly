@@ -416,10 +416,46 @@ function LinksPage() {
       )}
 
 
+      {selectedIds.size > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-card px-3 py-2">
+          <span className="text-sm">
+            {selectedIds.size} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => handleBulkSetActive(true)}>
+              Enable
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleBulkSetActive(false)}>
+              Disable
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setBulkDeleteOpen(true)}
+            >
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              Delete
+            </Button>
+            <Button size="sm" variant="ghost" onClick={clearSelection}>
+              Clear
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/60">
+              <TableHead className="w-10 py-4">
+                <Checkbox
+                  checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                  onCheckedChange={(v) => toggleSelectAll(v === true)}
+                  aria-label="Select all links"
+                  disabled={filteredIds.length === 0}
+                />
+              </TableHead>
               <TableHead className="py-4">Short link</TableHead>
               <TableHead className="py-4">Original URL</TableHead>
               <TableHead className="py-4">Title</TableHead>
@@ -429,6 +465,7 @@ function LinksPage() {
               <TableHead className="py-4 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
+
 
           <TableBody>
             {loading ? (
