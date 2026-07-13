@@ -622,6 +622,7 @@ function DomainsPage() {
                       >
                         <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
                       </Button>
+                      <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
