@@ -366,8 +366,19 @@ gtag('config', ${JSON.stringify(gaId)});`;
 
   if (status === "checking" || status === "redirect-loading") {
     return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)] animate-pulse">
+            <Link2 className="h-5 w-5 text-white" />
+            <span
+              aria-hidden
+              className="absolute inset-0 rounded-2xl ring-1 ring-white/15"
+            />
+          </div>
+          <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+            Lcinoly
+          </span>
+        </div>
       </div>
     );
   }
