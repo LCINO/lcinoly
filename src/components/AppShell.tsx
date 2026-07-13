@@ -71,6 +71,7 @@ function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/analytics")) return "Analytics";
   if (pathname.startsWith("/dashboard/links")) return "Links";
   if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
+  if (pathname.startsWith("/dashboard/domains")) return "Domains";
   if (pathname.startsWith("/dashboard/settings")) return "Settings";
   return "Dashboard";
 }
