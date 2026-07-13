@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Globe2, MonitorSmartphone, AppWindow, Cpu } from "lucide-react";
+import countries from "i18n-iso-countries";
+import enLocale from "i18n-iso-countries/langs/en.json";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Card,
@@ -18,6 +20,15 @@ import {
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
 import { cn } from "@/lib/utils";
+
+// Register English country names once (module scope).
+countries.registerLocale(enLocale as any);
+
+function countryNameToIso2(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const code = countries.getAlpha2Code(name, "en");
+  return code ? code.toLowerCase() : null;
+}
 
 /**
  * Breakdown widgets for the advanced click-tracking columns
@@ -180,11 +191,13 @@ function RankedBarList({
   total,
   topN,
   expandable,
+  renderLeading,
 }: {
   data: { name: string; value: number }[];
   total: number;
   topN: number;
   expandable?: boolean;
+  renderLeading?: (name: string) => React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? data : data.slice(0, topN);
@@ -199,7 +212,10 @@ function RankedBarList({
           return (
             <li key={row.name} className="space-y-1">
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="truncate text-foreground">{row.name}</span>
+                <span className="flex min-w-0 items-center gap-2 text-foreground">
+                  {renderLeading?.(row.name)}
+                  <span className="truncate">{row.name}</span>
+                </span>
                 <span className="tabular-nums text-muted-foreground">
                   {row.value.toLocaleString()}{" "}
                   <span className="text-xs">({pct.toFixed(1)}%)</span>
@@ -306,6 +322,17 @@ export function TopCountriesCard({
             total={b.total}
             topN={topN}
             expandable={!compact}
+            renderLeading={(name) => {
+              const iso = countryNameToIso2(name);
+              if (!iso) return null;
+              return (
+                <span
+                  className={`fi fi-${iso} shrink-0 rounded-sm shadow-sm`}
+                  style={{ width: "1.25rem", height: "0.9375rem", backgroundSize: "cover" }}
+                  aria-hidden="true"
+                />
+              );
+            }}
           />
         )}
       </CardContent>

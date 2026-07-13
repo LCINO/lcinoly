@@ -25,18 +25,17 @@ const corsHeaders = {
 
 const GEO_TIMEOUT_MS = 2500;
 
-function getClientIp(req: Request): string | null {
+function getClientIp(req: Request): { ip: string | null; header: string | null } {
   const xff = req.headers.get("x-forwarded-for");
   if (xff) {
-    // XFF is a comma-separated list; the left-most entry is the client.
     const first = xff.split(",")[0]?.trim();
-    if (first) return first;
+    if (first) return { ip: first, header: "x-forwarded-for" };
   }
-  return (
-    req.headers.get("cf-connecting-ip") ||
-    req.headers.get("x-real-ip") ||
-    null
-  );
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return { ip: cf, header: "cf-connecting-ip" };
+  const xr = req.headers.get("x-real-ip");
+  if (xr) return { ip: xr, header: "x-real-ip" };
+  return { ip: null, header: null };
 }
 
 function isPrivateOrLocalIp(ip: string): boolean {
@@ -64,7 +63,11 @@ function normalizeDeviceType(t: string | undefined): string {
 
 async function resolveGeo(ip: string): Promise<{ country: string | null; city: string | null }> {
   // FAIL OPEN: any error/timeout/private IP → { null, null }. Never throws.
-  if (!ip || isPrivateOrLocalIp(ip)) return { country: null, city: null };
+  if (!ip || isPrivateOrLocalIp(ip)) {
+    // TEMP DEBUG - remove after diagnosis
+    console.log("[log-click-advanced] geo skipped (empty or private IP):", ip);
+    return { country: null, city: null };
+  }
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), GEO_TIMEOUT_MS);
   try {
@@ -72,15 +75,30 @@ async function resolveGeo(ip: string): Promise<{ country: string | null; city: s
       signal: controller.signal,
       headers: { Accept: "application/json" },
     });
-    if (!resp.ok) return { country: null, city: null };
-    const json = await resp.json().catch(() => null);
-    if (!json || json.error) return { country: null, city: null };
-    return {
-      country: typeof json.country_name === "string" && json.country_name ? json.country_name : null,
-      city: typeof json.city === "string" && json.city ? json.city : null,
-    };
-  } catch (_err) {
-    // FAIL OPEN: timeout / network error / private IP rejected by upstream.
+    if (!resp.ok) {
+      // TEMP DEBUG - remove after diagnosis
+      const bodyText = await resp.text().catch(() => "<no body>");
+      console.error("[log-click-advanced] ipapi non-OK:", resp.status, resp.statusText, bodyText.slice(0, 500));
+      return { country: null, city: null };
+    }
+    const rawText = await resp.text();
+    let json: any = null;
+    try { json = JSON.parse(rawText); } catch { /* handled below */ }
+    if (!json || json.error) {
+      // TEMP DEBUG - remove after diagnosis
+      console.error("[log-click-advanced] ipapi error payload:", rawText.slice(0, 500));
+      return { country: null, city: null };
+    }
+    const country = typeof json.country_name === "string" && json.country_name ? json.country_name : null;
+    const city = typeof json.city === "string" && json.city ? json.city : null;
+    if (!country || !city) {
+      // TEMP DEBUG - remove after diagnosis
+      console.log("[log-click-advanced] ipapi ok but missing fields. raw:", rawText.slice(0, 500));
+    }
+    return { country, city };
+  } catch (err) {
+    // TEMP DEBUG - remove after diagnosis
+    console.error("[log-click-advanced] ipapi fetch threw:", (err as Error)?.name, (err as Error)?.message);
     return { country: null, city: null };
   } finally {
     clearTimeout(t);
@@ -122,8 +140,10 @@ Deno.serve(async (req) => {
     }
 
     // Server-side geo lookup from observed IP. FAIL OPEN inside resolveGeo.
-    const ip = getClientIp(req) || "";
-    const { country, city } = await resolveGeo(ip);
+    const { ip, header } = getClientIp(req);
+    // TEMP DEBUG - remove after diagnosis
+    console.log("[log-click-advanced] client IP header:", header ?? "<none>", "value:", ip ?? "<none>");
+    const { country, city } = await resolveGeo(ip || "");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
