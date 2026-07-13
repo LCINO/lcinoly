@@ -641,6 +641,10 @@ function EditDialog({
   if (!row) return null;
 
   const handleSave = async () => {
+    // Re-entry guard: prevent duplicate submits (double-click, Enter key, etc.)
+    // that would otherwise fire the uniqueness RPC repeatedly.
+    if (saving) return;
+
     const next: typeof errors = {};
     const parsedUrl = urlSchema.safeParse(originalUrl);
     if (!parsedUrl.success) next.url = parsedUrl.error.issues[0].message;
@@ -688,8 +692,15 @@ function EditDialog({
 
     setSaving(true);
 
-    // Uniqueness check when short_code changed
-    if (parsedCode.value !== row.short_code) {
+    // Normalize the row's stored short_code the same way we normalize input,
+    // so an unchanged alias (identical after NFC/trim) does NOT trigger the
+    // uniqueness RPC — which previously fired spuriously and could even
+    // resolve to `false` (e.g. if the user also owns a bio page with the same
+    // handle), blocking the save.
+    const codeChanged = parsedCode.value !== normalizeAlias(row.short_code);
+
+    // Uniqueness check only when short_code actually changed
+    if (codeChanged) {
       const { data: available, error: checkErr } = await supabase.rpc(
         "is_short_code_available",
         { _code: parsedCode.value, _exclude_link_id: row.id },
@@ -705,6 +716,7 @@ function EditDialog({
         return;
       }
     }
+
 
     const updated_at = new Date().toISOString();
 
