@@ -13,6 +13,7 @@ import { ThemeProvider, THEME_INIT_SCRIPT } from "@/hooks/use-theme";
 import { Navbar } from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { useSyncDefaultShortDomain } from "@/hooks/use-default-short-domain";
+import { useDomainFavicon } from "@/hooks/use-domain-favicon";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -139,6 +140,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <DefaultShortDomainSync />
+          <DomainFaviconSync />
           <div className="min-h-screen bg-background">
             <Navbar />
             <Outlet />
@@ -152,5 +154,10 @@ function RootComponent() {
 
 function DefaultShortDomainSync() {
   useSyncDefaultShortDomain();
+  return null;
+}
+
+function DomainFaviconSync() {
+  useDomainFavicon();
   return null;
 }

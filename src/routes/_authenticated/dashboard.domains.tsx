@@ -13,6 +13,8 @@ import {
   RefreshCcw,
   Copy,
   ExternalLink,
+  Pencil,
+  X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -67,9 +69,12 @@ type Domain = {
   is_primary: boolean;
   verification_status: "pending" | "verified" | "failed";
   created_at: string;
+  custom_404_url: string | null;
+  favicon_url: string | null;
 };
 
 const DOMAIN_RE = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
+const FAVICON_MAX_BYTES = 100 * 1024;
 
 function normalizeDomain(raw: string): string {
   return raw
@@ -77,6 +82,24 @@ function normalizeDomain(raw: string): string {
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
+}
+
+function isValidHttpUrl(v: string): boolean {
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.readAsDataURL(file);
+  });
 }
 
 function statusBadge(status: Domain["verification_status"]) {
@@ -242,6 +265,8 @@ function DomainsPage() {
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
   const [newDomain, setNewDomain] = useState("");
+  const [newCustom404, setNewCustom404] = useState("");
+  const [newFaviconDataUrl, setNewFaviconDataUrl] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<{
     domain: string;
@@ -249,6 +274,10 @@ function DomainsPage() {
   } | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Domain | null>(null);
+  const [editCustom404, setEditCustom404] = useState("");
+  const [editFaviconDataUrl, setEditFaviconDataUrl] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const addDomainFn = useServerFn(vercelAddDomain);
   const checkDomainFn = useServerFn(vercelCheckDomain);
@@ -258,7 +287,7 @@ function DomainsPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("custom_domains")
-      .select("id, domain, is_primary, verification_status, created_at")
+      .select("id, domain, is_primary, verification_status, created_at, custom_404_url, favicon_url")
       .eq("user_id", user.id)
       .order("created_at", { ascending: true });
     if (error) {
@@ -291,6 +320,11 @@ function DomainsPage() {
       toast.error("Enter a valid domain like example.com");
       return;
     }
+    const trimmed404 = newCustom404.trim();
+    if (trimmed404 && !isValidHttpUrl(trimmed404)) {
+      toast.error("Custom 404 URL must be a valid http(s) URL");
+      return;
+    }
     setAdding(true);
 
     // 1) Local insert first (bookkeeping row)
@@ -301,6 +335,8 @@ function DomainsPage() {
         domain: value,
         verification_status: "pending",
         is_primary: false,
+        custom_404_url: trimmed404 || null,
+        favicon_url: newFaviconDataUrl,
       })
       .select("id")
       .maybeSingle();
@@ -336,6 +372,8 @@ function DomainsPage() {
 
     setAdding(false);
     setNewDomain("");
+    setNewCustom404("");
+    setNewFaviconDataUrl(null);
     setAddOpen(false);
 
     if (status.verified && !status.misconfigured) {
@@ -346,6 +384,69 @@ function DomainsPage() {
     }
     void load();
   }
+
+  function openEdit(d: Domain) {
+    setEditing(d);
+    setEditCustom404(d.custom_404_url ?? "");
+    setEditFaviconDataUrl(d.favicon_url ?? null);
+  }
+
+  async function handleFaviconFile(
+    file: File | undefined,
+    setter: (v: string | null) => void,
+  ) {
+    if (!file) {
+      setter(null);
+      return;
+    }
+    const nameOk = file.name.toLowerCase().endsWith(".ico");
+    const typeOk =
+      file.type === "image/x-icon" ||
+      file.type === "image/vnd.microsoft.icon" ||
+      file.type === "" ||
+      nameOk;
+    if (!nameOk || !typeOk) {
+      toast.error("Favicon must be a .ico file");
+      return;
+    }
+    if (file.size > FAVICON_MAX_BYTES) {
+      toast.error(`Favicon must be under ${Math.round(FAVICON_MAX_BYTES / 1024)}KB`);
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setter(dataUrl);
+    } catch {
+      toast.error("Could not read the favicon file");
+    }
+  }
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const trimmed404 = editCustom404.trim();
+    if (trimmed404 && !isValidHttpUrl(trimmed404)) {
+      toast.error("Custom 404 URL must be a valid http(s) URL");
+      return;
+    }
+    setSavingEdit(true);
+    const { error } = await supabase
+      .from("custom_domains")
+      .update({
+        custom_404_url: trimmed404 || null,
+        favicon_url: editFaviconDataUrl,
+      })
+      .eq("id", editing.id);
+    setSavingEdit(false);
+    if (error) {
+      toast.error(error.message || "Failed to save");
+      return;
+    }
+    toast.success("Domain updated");
+    setEditing(null);
+    void load();
+  }
+
 
   async function checkStatus(d: Domain) {
     setCheckingId(d.id);
@@ -513,6 +614,13 @@ function DomainsPage() {
                           </a>
                         </Button>
                       )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEdit(d)}
+                      >
+                        <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
+                      </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
@@ -590,6 +698,64 @@ function DomainsPage() {
                 Enter the bare domain, without <code>https://</code> or a path.
               </p>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-custom-404">Custom 404 URL (optional)</Label>
+              <Input
+                id="new-custom-404"
+                value={newCustom404}
+                onChange={(e) => setNewCustom404(e.target.value)}
+                placeholder="https://domain.co/404.html"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={adding}
+              />
+              <p className="text-xs text-muted-foreground">
+                Visitors hitting an unknown short link on this domain will be
+                redirected here instead of seeing the built-in not-found page.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-favicon">
+                Favicon image (optional / 48×48px / .ico only)
+              </Label>
+              <div className="flex items-center gap-3">
+                {newFaviconDataUrl && (
+                  <img
+                    src={newFaviconDataUrl}
+                    alt="Favicon preview"
+                    className="h-8 w-8 rounded border border-border/60 bg-card object-contain"
+                  />
+                )}
+                <Input
+                  id="new-favicon"
+                  type="file"
+                  accept=".ico,image/x-icon,image/vnd.microsoft.icon"
+                  onChange={(e) =>
+                    void handleFaviconFile(
+                      e.target.files?.[0],
+                      setNewFaviconDataUrl,
+                    )
+                  }
+                  disabled={adding}
+                  className="flex-1"
+                />
+                {newFaviconDataUrl && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setNewFaviconDataUrl(null)}
+                    aria-label="Clear favicon"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Max {Math.round(FAVICON_MAX_BYTES / 1024)}KB. Shown as the
+                browser-tab icon when visitors browse links on this domain.
+              </p>
+            </div>
             <DialogFooter>
               <Button
                 type="button"
@@ -650,6 +816,92 @@ function DomainsPage() {
             )}
             <Button onClick={() => setInstructionsFor(null)}>Done</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit domain dialog */}
+      <Dialog
+        open={!!editing}
+        onOpenChange={(open) => !open && setEditing(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit {editing?.domain}</DialogTitle>
+            <DialogDescription>
+              Update the custom 404 redirect and favicon for this domain. The
+              domain name itself cannot be changed — remove and re-add if you
+              need a different hostname.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={saveEdit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-custom-404">Custom 404 URL (optional)</Label>
+              <Input
+                id="edit-custom-404"
+                value={editCustom404}
+                onChange={(e) => setEditCustom404(e.target.value)}
+                placeholder="https://domain.co/404.html"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={savingEdit}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-favicon">
+                Favicon image (optional / 48×48px / .ico only)
+              </Label>
+              <div className="flex items-center gap-3">
+                {editFaviconDataUrl && (
+                  <img
+                    src={editFaviconDataUrl}
+                    alt="Favicon preview"
+                    className="h-8 w-8 rounded border border-border/60 bg-card object-contain"
+                  />
+                )}
+                <Input
+                  id="edit-favicon"
+                  type="file"
+                  accept=".ico,image/x-icon,image/vnd.microsoft.icon"
+                  onChange={(e) =>
+                    void handleFaviconFile(
+                      e.target.files?.[0],
+                      setEditFaviconDataUrl,
+                    )
+                  }
+                  disabled={savingEdit}
+                  className="flex-1"
+                />
+                {editFaviconDataUrl && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setEditFaviconDataUrl(null)}
+                    aria-label="Clear favicon"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Max {Math.round(FAVICON_MAX_BYTES / 1024)}KB.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setEditing(null)}
+                disabled={savingEdit}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={savingEdit}>
+                {savingEdit && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save changes
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

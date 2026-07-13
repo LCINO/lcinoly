@@ -157,6 +157,7 @@ function RootSlug() {
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
   const [domainId, setDomainId] = useState<string | null>(null);
+  const [custom404Url, setCustom404Url] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -210,6 +211,8 @@ function RootSlug() {
               }
               resolvedDomainId = subRow.id as string;
               bioSubdomainMode = true;
+              const c404 = (subRow as { custom_404_url?: string | null }).custom_404_url;
+              if (c404) setCustom404Url(c404);
             }
           }
           if (!resolvedDomainId && !bioSubdomainMode) {
@@ -226,6 +229,8 @@ function RootSlug() {
                 return;
               }
               resolvedDomainId = hostRow.id as string;
+              const c404 = (hostRow as { custom_404_url?: string | null }).custom_404_url;
+              if (c404) setCustom404Url(c404);
             }
             // Not in custom_domains → default-domain scope (unchanged).
           }
@@ -605,6 +610,23 @@ gtag('config', ${JSON.stringify(gaId)});`;
             Powered by <Link to="/" className="hover:opacity-80">Lcinoly</Link>
           </p>
         )}
+      </div>
+    );
+  }
+
+  // Not-found: if the custom domain configured a custom_404_url, redirect
+  // there instead of showing the built-in message. Otherwise render default.
+  if (status === "not-found" && custom404Url) {
+    if (typeof window !== "undefined") {
+      window.location.replace(custom404Url);
+    }
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background"
+        role="status"
+        aria-live="polite"
+      >
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
