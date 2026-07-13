@@ -819,6 +819,92 @@ function DomainsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Edit domain dialog */}
+      <Dialog
+        open={!!editing}
+        onOpenChange={(open) => !open && setEditing(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit {editing?.domain}</DialogTitle>
+            <DialogDescription>
+              Update the custom 404 redirect and favicon for this domain. The
+              domain name itself cannot be changed — remove and re-add if you
+              need a different hostname.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={saveEdit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-custom-404">Custom 404 URL (optional)</Label>
+              <Input
+                id="edit-custom-404"
+                value={editCustom404}
+                onChange={(e) => setEditCustom404(e.target.value)}
+                placeholder="https://domain.co/404.html"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={savingEdit}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-favicon">
+                Favicon image (optional / 48×48px / .ico only)
+              </Label>
+              <div className="flex items-center gap-3">
+                {editFaviconDataUrl && (
+                  <img
+                    src={editFaviconDataUrl}
+                    alt="Favicon preview"
+                    className="h-8 w-8 rounded border border-border/60 bg-card object-contain"
+                  />
+                )}
+                <Input
+                  id="edit-favicon"
+                  type="file"
+                  accept=".ico,image/x-icon,image/vnd.microsoft.icon"
+                  onChange={(e) =>
+                    void handleFaviconFile(
+                      e.target.files?.[0],
+                      setEditFaviconDataUrl,
+                    )
+                  }
+                  disabled={savingEdit}
+                  className="flex-1"
+                />
+                {editFaviconDataUrl && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setEditFaviconDataUrl(null)}
+                    aria-label="Clear favicon"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Max {Math.round(FAVICON_MAX_BYTES / 1024)}KB.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setEditing(null)}
+                disabled={savingEdit}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={savingEdit}>
+                {savingEdit && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save changes
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
