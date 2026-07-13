@@ -52,7 +52,7 @@ export function DomainSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={DEFAULT_DOMAIN_VALUE}>
-            Default (lcinoly.lovable.app)
+            Default ({defaultDomain})
           </SelectItem>
           {domains.map((d) => {
             const verified = d.verification_status === "verified";
