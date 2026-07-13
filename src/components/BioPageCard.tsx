@@ -711,6 +711,11 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   </Select>
                 );
               })()}
+              {idErrors.folder_id && (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  Folder: {idErrors.folder_id}
+                </p>
+              )}
             </div>
 
             {/* Customize Appearance */}
