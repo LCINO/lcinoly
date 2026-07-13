@@ -361,7 +361,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
           _use_subdomain: state.use_subdomain,
         } as never,
       );
-      if (availErr) { toast.error("Could not check username availability"); return; }
+      if (availErr) { console.error("is_username_available RPC failed", availErr); toast.error("Could not check username availability"); return; }
       if (available === false) { setUsernameError("That username is already taken on this domain."); return; }
     }
 
