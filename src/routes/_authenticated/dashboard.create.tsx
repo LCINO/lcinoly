@@ -400,6 +400,7 @@ function CreateLinkPage() {
         backup_url_2: backup2,
         fb_pixel_id: fbPixelValue,
         google_ads_id: googleAdsValue,
+        domain_id: domainId,
       })
       .select("id, short_code, original_url, created_at")
       .single();
