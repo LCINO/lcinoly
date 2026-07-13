@@ -62,6 +62,14 @@ export const verifyAvatarUpload = createServerFn({ method: "POST" })
       throw new Error(`File is ${mb} MB — maximum allowed is 5 MB.`);
     }
 
-    const { data: pub } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-    return { publicUrl: pub.publicUrl };
+    // Bucket is private (workspace policy blocks public buckets), so return a
+    // long-lived signed URL that renders in <img> tags without an auth header.
+    const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+    const { data: signed, error: signErr } = await supabase.storage
+      .from(AVATAR_BUCKET)
+      .createSignedUrl(path, TEN_YEARS);
+    if (signErr || !signed?.signedUrl) {
+      throw new Error(signErr?.message || "Could not generate avatar URL.");
+    }
+    return { publicUrl: signed.signedUrl };
   });
