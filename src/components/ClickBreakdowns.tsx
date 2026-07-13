@@ -322,6 +322,17 @@ export function TopCountriesCard({
             total={b.total}
             topN={topN}
             expandable={!compact}
+            renderLeading={(name) => {
+              const iso = countryNameToIso2(name);
+              if (!iso) return null;
+              return (
+                <span
+                  className={`fi fi-${iso} shrink-0 rounded-sm shadow-sm`}
+                  style={{ width: "1.25rem", height: "0.9375rem", backgroundSize: "cover" }}
+                  aria-hidden="true"
+                />
+              );
+            }}
           />
         )}
       </CardContent>
