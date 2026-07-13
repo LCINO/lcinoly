@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DomainSelect } from "@/components/DomainSelect";
 
 export const Route = createFileRoute("/_authenticated/dashboard/create")({
   head: () => ({ meta: [{ title: "Create Link — Lcinoly" }] }),
