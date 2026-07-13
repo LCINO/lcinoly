@@ -721,10 +721,14 @@ function EditDialog({
     const updated_at = new Date().toISOString();
 
     // Password handling
+    // - "keep": protection stays ON with the existing password_hash — no-op
+    // - "new":  protection stays OFF and there was no password to begin with — no-op
+    // - "remove": protection turned OFF, clear the existing hash
+    // - "set":  user is setting or changing the password — requires a value
     let passwordPayload: { password_hash?: string | null } = {};
     if (pwMode === "remove") {
       passwordPayload = { password_hash: null };
-    } else if (pwMode === "set" || pwMode === "new") {
+    } else if (pwMode === "set") {
       if (password.length < 4) {
         setSaving(false);
         setErrors({ password: "Password must be at least 4 characters" });
