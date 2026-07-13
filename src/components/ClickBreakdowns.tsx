@@ -191,11 +191,13 @@ function RankedBarList({
   total,
   topN,
   expandable,
+  renderLeading,
 }: {
   data: { name: string; value: number }[];
   total: number;
   topN: number;
   expandable?: boolean;
+  renderLeading?: (name: string) => React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? data : data.slice(0, topN);
@@ -210,7 +212,10 @@ function RankedBarList({
           return (
             <li key={row.name} className="space-y-1">
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="truncate text-foreground">{row.name}</span>
+                <span className="flex min-w-0 items-center gap-2 text-foreground">
+                  {renderLeading?.(row.name)}
+                  <span className="truncate">{row.name}</span>
+                </span>
                 <span className="tabular-nums text-muted-foreground">
                   {row.value.toLocaleString()}{" "}
                   <span className="text-xs">({pct.toFixed(1)}%)</span>
