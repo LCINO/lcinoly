@@ -508,11 +508,42 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <Input id="username" value={state.username} onChange={(e) => patch({ username: e.target.value })} placeholder="your-handle" maxLength={30} disabled={loading} aria-invalid={!!usernameError} autoCapitalize="none" autoCorrect="off" />
-              <p className="text-xs text-muted-foreground break-all">
-                Your public page: <span className="font-medium text-foreground">{origin}/{previewUsername}</span>
-              </p>
               {usernameError && <p className="text-sm text-destructive">{usernameError}</p>}
             </div>
+
+            <DomainSelect
+              id="bio-domain"
+              label="Domain"
+              value={state.domain_id}
+              onChange={(v) => patch({ domain_id: v, use_subdomain: v ? state.use_subdomain : false })}
+              disabled={loading}
+              helperText="Choose which of your verified domains this bio page lives on."
+            />
+
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2.5">
+              <div className="min-w-0 space-y-0.5">
+                <Label htmlFor="use-subdomain" className={isDefaultDomain ? "text-muted-foreground" : undefined}>
+                  Use subdomain style
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {isDefaultDomain
+                    ? "Only available on a custom domain."
+                    : `Serve this page at bio.${selectedDomain!.domain}/${previewUsername} instead of ${selectedDomain!.domain}/${previewUsername}.`}
+                </p>
+              </div>
+              <Switch
+                id="use-subdomain"
+                checked={!isDefaultDomain && state.use_subdomain}
+                onCheckedChange={(v) => patch({ use_subdomain: v })}
+                disabled={loading || isDefaultDomain}
+              />
+            </div>
+
+            <p className="text-xs text-muted-foreground break-all">
+              Your public page: <span className="font-medium text-foreground">{bioUrlPreview}</span>
+            </p>
+
+
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
