@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
+export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId/")({
   head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
   component: LinkDetailPage,
 });
