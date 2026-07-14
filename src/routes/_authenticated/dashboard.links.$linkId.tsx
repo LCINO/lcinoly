@@ -389,6 +389,37 @@ function LinkDetailPage() {
                   </dl>
                 </div>
               )}
+              {(link.og_title || link.og_description || link.og_image_url || link.og_platform_overrides) && (
+                <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                  {link.og_image_url ? (
+                    <img
+                      src={link.og_image_url}
+                      alt=""
+                      className="h-14 w-14 shrink-0 rounded-md object-cover"
+                      onError={(e) => (e.currentTarget.style.display = "none")}
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                      <Share2 className="h-3.5 w-3.5 text-primary" />
+                      Social preview customized
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                        served to crawlers
+                      </span>
+                    </div>
+                    {link.og_title && (
+                      <div className="mt-1 truncate text-sm font-medium text-foreground">
+                        {link.og_title}
+                      </div>
+                    )}
+                    {link.og_description && (
+                      <div className="line-clamp-2 text-xs text-muted-foreground">
+                        {link.og_description}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
               <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
                 <span>
                   <span className="font-medium text-foreground">Created:</span>{" "}
