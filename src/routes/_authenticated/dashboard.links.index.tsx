@@ -937,6 +937,12 @@ function EditDialog({
   const [fbPixelId, setFbPixelId] = useState("");
   const [googleAdsId, setGoogleAdsId] = useState("");
   const [pixelsOpen, setPixelsOpen] = useState(false);
+  const [utmSource, setUtmSource] = useState("");
+  const [utmMedium, setUtmMedium] = useState("");
+  const [utmCampaign, setUtmCampaign] = useState("");
+  const [utmTerm, setUtmTerm] = useState("");
+  const [utmContent, setUtmContent] = useState("");
+  const [utmOpen, setUtmOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
