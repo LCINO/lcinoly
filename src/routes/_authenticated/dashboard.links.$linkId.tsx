@@ -451,17 +451,12 @@ function LinkDetailPage() {
             <CardDescription>Daily click totals for this link.</CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            {(() => {
-              const l = link && link !== "missing" ? (link as LinkFull) : null;
-              return (
-                <ExportClicksButton
-                  links={l ? [{ id: l.id, short_code: l.short_code, title: l.title, original_url: l.original_url }] : null}
-                  days={parseInt(range, 10)}
-                  totalClicksHint={l ? l.click_count : null}
-                  filenamePrefix={l ? `lcinoly-${l.short_code}` : "lcinoly-link"}
-                />
-              );
-            })()}
+            <ExportClicksButton
+              links={link ? [{ id: link.id, short_code: link.short_code, title: link.title, original_url: link.original_url }] : null}
+              days={parseInt(range, 10)}
+              totalClicksHint={link ? link.click_count : null}
+              filenamePrefix={link ? `lcinoly-${link.short_code}` : "lcinoly-link"}
+            />
             <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
               <TabsList>
                 <TabsTrigger value="7">7 days</TabsTrigger>
