@@ -881,10 +881,12 @@ function LinksPage() {
 
 function EditDialog({
   row,
+  folders,
   onClose,
   onSaved,
 }: {
   row: LinkRow | null;
+  folders: LinkFolder[];
   onClose: () => void;
   onSaved: (row: LinkRow) => void;
 }) {
