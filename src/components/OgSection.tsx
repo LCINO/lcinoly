@@ -3,11 +3,11 @@ import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Upload,
 import {
   SiFacebook,
   SiX,
-  SiLinkedin,
   SiPinterest,
   SiWhatsapp,
   SiTelegram,
 } from "react-icons/si";
+import { FaLinkedin as SiLinkedin } from "react-icons/fa";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
