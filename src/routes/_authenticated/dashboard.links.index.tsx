@@ -14,6 +14,7 @@ import {
   MoreVertical,
   Pencil,
   Search,
+  Share2,
   SlidersHorizontal,
   Tag as TagIcon,
   Target,
