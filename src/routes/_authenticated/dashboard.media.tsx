@@ -682,15 +682,30 @@ function MediaTile({
   onCopy,
   onRename,
   onDelete,
+  selectMode = false,
+  selected = false,
+  onToggleSelect,
 }: {
   row: MediaRow;
   onCopy: () => void;
   onRename: () => void;
   onDelete: () => void;
+  selectMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const cat = categoryOf(row.mime_type);
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_8px_30px_-8px_var(--primary-glow)]">
+    <div
+      className={cn(
+        "group relative overflow-hidden rounded-xl border bg-card shadow-sm transition-all",
+        selected
+          ? "border-primary ring-2 ring-primary/60"
+          : "border-border/60 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_8px_30px_-8px_var(--primary-glow)]",
+        selectMode && "cursor-pointer",
+      )}
+      onClick={selectMode ? onToggleSelect : undefined}
+    >
       <div className="relative aspect-square overflow-hidden bg-secondary/40">
         {cat === "image" && row.signed_url ? (
           <img
@@ -712,37 +727,52 @@ function MediaTile({
             )}
           </div>
         )}
-        <div className="absolute right-2 top-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/50 text-white hover:bg-black/70">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem onClick={onCopy}>
-                <Copy className="mr-2 h-4 w-4" /> Copy URL
-              </DropdownMenuItem>
-              {row.signed_url && (
-                <DropdownMenuItem asChild>
-                  <a href={row.signed_url} download={row.name} target="_blank" rel="noreferrer">
-                    <Download className="mr-2 h-4 w-4" /> Download
-                  </a>
+
+        {selectMode && (
+          <div
+            className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-md bg-black/60 backdrop-blur"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect?.();
+            }}
+          >
+            <Checkbox checked={selected} onCheckedChange={() => onToggleSelect?.()} />
+          </div>
+        )}
+
+        {!selectMode && (
+          <div className="absolute right-2 top-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/50 text-white hover:bg-black/70">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onClick={onCopy}>
+                  <Copy className="mr-2 h-4 w-4" /> Copy URL
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={onRename}>
-                <Pencil className="mr-2 h-4 w-4" /> Rename
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={onDelete}
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash2 className="mr-2 h-4 w-4" /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                {row.signed_url && (
+                  <DropdownMenuItem asChild>
+                    <a href={row.signed_url} download={row.name} target="_blank" rel="noreferrer">
+                      <Download className="mr-2 h-4 w-4" /> Download
+                    </a>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={onRename}>
+                  <Pencil className="mr-2 h-4 w-4" /> Rename
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={onDelete}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
       <div className="space-y-1 p-3">
         <p className="truncate text-sm font-medium" title={row.name}>
