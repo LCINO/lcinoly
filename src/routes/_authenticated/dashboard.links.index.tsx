@@ -758,6 +758,9 @@ function EditDialog({
   const [domainId, setDomainId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
+  const [trackConversions, setTrackConversions] = useState(false);
+  const [snippetOpen, setSnippetOpen] = useState(false);
+
 
   useEffect(() => {
     if (row) {
