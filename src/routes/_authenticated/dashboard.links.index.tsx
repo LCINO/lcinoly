@@ -819,6 +819,22 @@ function LinksPage() {
         }}
       />
 
+      <ShareLinkDialog
+        open={!!sharing}
+        onOpenChange={(o) => !o && setSharing(null)}
+        shortUrl={
+          sharing
+            ? buildShortUrl(
+                sharing.short_code,
+                sharing.domain_id ? domainNameById.get(sharing.domain_id) ?? null : null,
+              )
+            : ""
+        }
+        title={sharing?.title ?? null}
+        filenameBase={sharing?.short_code ?? "link"}
+      />
+
+
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
