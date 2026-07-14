@@ -567,6 +567,15 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
     </div>
+    {link ? (
+      <ShareLinkDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        shortUrl={shortUrl}
+        title={link.title}
+        filenameBase={link.short_code}
+      />
+    ) : null}
     </TooltipProvider>
   );
 }
