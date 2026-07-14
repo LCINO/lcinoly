@@ -969,7 +969,7 @@ function EditDialog({
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [fbPixelId, setFbPixelId] = useState("");
-  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [gaMeasurementId, setGaMeasurementId] = useState("");
   const [pixelsOpen, setPixelsOpen] = useState(false);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
