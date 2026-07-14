@@ -290,14 +290,14 @@ function CreateLinkPage() {
       setPixelsOpen(true);
       return;
     }
-    const gaCheck = validateGoogleAdsId(googleAdsId);
+    const gaCheck = validateGaMeasurementId(gaMeasurementId);
     if (!gaCheck.ok) {
-      setGoogleAdsError(gaCheck.error);
+      setGaMeasurementError(gaCheck.error);
       setPixelsOpen(true);
       return;
     }
     const fbPixelValue = fbCheck.value;
-    const googleAdsValue = gaCheck.value;
+    const gaMeasurementValue = gaCheck.value;
 
     // Duplicate URL guard — non-blocking. If a duplicate is detected and the
     // user hasn't explicitly chosen "Create new link anyway", surface the
