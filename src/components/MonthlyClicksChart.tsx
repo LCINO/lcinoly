@@ -42,6 +42,7 @@ type Bucket = { key: string; month: string; clicks: number };
  */
 export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
   const [rows, setRows] = useState<Bucket[] | null>(null);
+  const gradientId = useBarGradientId("monthly-clicks");
 
   // Build the 12-month scaffold once per mount; each entry starts at 0 so
   // months with no activity still render as a flat bar.
