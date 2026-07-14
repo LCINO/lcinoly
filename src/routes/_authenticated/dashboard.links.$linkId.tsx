@@ -430,15 +430,33 @@ function LinkDetailPage() {
                   </div>
                 </div>
               )}
-              <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
-                <span>
-                  <span className="font-medium text-foreground">Created:</span>{" "}
-                  {new Date(link.created_at).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
+              {(link.fb_pixel_id || link.ga_measurement_id) && (
+                <div className="flex items-start gap-3 rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3">
+                  <Target className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                      Retargeting pixels
+                      <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] text-indigo-300">
+                        fires before redirect
+                      </span>
+                    </div>
+                    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      {link.fb_pixel_id && (
+                        <div className="contents">
+                          <dt className="font-mono text-foreground">Facebook Pixel:</dt>
+                          <dd className="truncate font-mono">{link.fb_pixel_id}</dd>
+                        </div>
+                      )}
+                      {link.ga_measurement_id && (
+                        <div className="contents">
+                          <dt className="font-mono text-foreground">GA4:</dt>
+                          <dd className="truncate font-mono">{link.ga_measurement_id}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+                </div>
+              )}
                 {link.starts_at ? (
                   <span>
                     <span className="font-medium text-foreground">Starts:</span>{" "}
