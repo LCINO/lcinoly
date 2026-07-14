@@ -208,7 +208,7 @@ function LinksPage() {
   const [flagBackups, setFlagBackups] = useState(false);
   const [flagTags, setFlagTags] = useState(false);
 
-  const [editing, setEditing] = useState<LinkRow | null>(null);
+  
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
   const [sharing, setSharing] = useState<LinkRow | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
