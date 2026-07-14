@@ -477,7 +477,7 @@ function LinksPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {filtered.length > 0 && (
-          <label className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 text-xs text-muted-foreground">
+          <label className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-600/70 bg-slate-700/60 px-3 text-xs text-slate-100 shadow-sm">
             <Checkbox
               checked={allSelected ? true : someSelected ? "indeterminate" : false}
               onCheckedChange={(v) => toggleSelectAll(v === true)}
