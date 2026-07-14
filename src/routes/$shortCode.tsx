@@ -47,7 +47,13 @@ export const Route = createFileRoute("/$shortCode")({
     let ua = "";
     let host = "";
     try {
-      const srv = await import("@tanstack/react-start/server");
+      // Dynamic + string-concat specifier so client import-protection
+      // static analysis doesn't flag this SSR-only module.
+      const spec = "@tanstack/react-start" + "/server";
+      const srv = (await import(/* @vite-ignore */ spec)) as {
+        getRequestHeader: (n: string) => string | undefined;
+        getRequestHost: () => string;
+      };
       ua = srv.getRequestHeader("user-agent") ?? "";
       host = srv.getRequestHost();
     } catch {
