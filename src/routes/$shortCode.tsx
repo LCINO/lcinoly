@@ -68,7 +68,12 @@ async function resolveLiveUrl(candidates: Array<string | null | undefined>): Pro
   return null;
 }
 
-function logClick(shortCode: string, ipHash: string | undefined, domainId: string | null) {
+function logClick(
+  shortCode: string,
+  ipHash: string | undefined,
+  domainId: string | null,
+  clientClickId: string | null,
+) {
   // Use navigator.sendBeacon(): purpose-built to deliver a small POST even
   // when the page is navigating away/unloading. fetch() (fire-and-forget or
   // otherwise) has no such guarantee — Safari in particular cancels it as
@@ -84,6 +89,7 @@ function logClick(shortCode: string, ipHash: string | undefined, domainId: strin
         typeof document !== "undefined" && document.referrer ? document.referrer : undefined,
       ip_hash: ipHash,
       domain_id: domainId,
+      client_click_id: clientClickId ?? undefined,
     };
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
     if (!supabaseUrl) return;
@@ -117,6 +123,20 @@ function logClick(shortCode: string, ipHash: string | undefined, domainId: strin
   }
 }
 
+// Append the client_click_id to the target URL as `lc_cid`. Handles both
+// URLs with existing query params (uses "&") and without ("?"). Falls back
+// to the raw target when parsing fails — never blocks the redirect.
+function appendClientClickId(target: string, clientClickId: string): string {
+  try {
+    const u = new URL(target);
+    u.searchParams.set("lc_cid", clientClickId);
+    return u.toString();
+  } catch {
+    const sep = target.includes("?") ? "&" : "?";
+    return `${target}${sep}lc_cid=${encodeURIComponent(clientClickId)}`;
+  }
+}
+
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -124,17 +144,30 @@ async function resolveAndRedirect(
   domainId: string | null,
   fbPixelId?: string | null,
   googleAdsId?: string | null,
+  trackConversions?: boolean | null,
 ) {
   const target = await resolveLiveUrl(candidates);
+  // Mint a per-click UUID for conversion correlation ONLY when the link
+  // opted in to conversion tracking. Otherwise behavior is unchanged.
+  let clientClickId: string | null = null;
+  if (trackConversions && target) {
+    try {
+      clientClickId = crypto.randomUUID();
+    } catch {
+      clientClickId = null;
+    }
+  }
   // Fire-and-forget — do NOT await. Click logging must never block redirect.
-  logClick(shortCode, ipHash, domainId);
+  logClick(shortCode, ipHash, domainId, clientClickId);
   void firePixels(fbPixelId, googleAdsId);
   if (target) {
-    window.location.replace(target);
+    const finalUrl = clientClickId ? appendClientClickId(target, clientClickId) : target;
+    window.location.replace(finalUrl);
   } else {
     window.location.replace("/");
   }
 }
+
 
 type BioProfileRow = BioViewData & {
   facebook_pixel_id: string | null;
