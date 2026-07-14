@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/card";
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
+import { OgSection } from "@/components/OgSection";
+import { serializeOverrides, type OgOverrides } from "@/lib/og";
 import {
   Select,
   SelectContent,
@@ -147,6 +149,11 @@ function CreateLinkPage() {
   const [utmCampaign, setUtmCampaign] = useState("");
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
+  const [ogOpen, setOgOpen] = useState(false);
+  const [ogTitle, setOgTitle] = useState("");
+  const [ogDescription, setOgDescription] = useState("");
+  const [ogImageUrl, setOgImageUrl] = useState("");
+  const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -461,6 +468,10 @@ function CreateLinkPage() {
         utm_campaign: utmCampaign.trim() || null,
         utm_term: utmTerm.trim() || null,
         utm_content: utmContent.trim() || null,
+        og_title: ogTitle.trim() || null,
+        og_description: ogDescription.trim() || null,
+        og_image_url: ogImageUrl.trim() || null,
+        og_platform_overrides: serializeOverrides(ogOverrides),
       })
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
@@ -813,6 +824,21 @@ function CreateLinkPage() {
               utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
               set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
             />
+
+            <OgSection
+              open={ogOpen}
+              setOpen={setOgOpen}
+              destinationUrl={url}
+              ogTitle={ogTitle}
+              setOgTitle={setOgTitle}
+              ogDescription={ogDescription}
+              setOgDescription={setOgDescription}
+              ogImageUrl={ogImageUrl}
+              setOgImageUrl={setOgImageUrl}
+              overrides={ogOverrides}
+              setOverrides={setOgOverrides}
+            />
+
 
 
 

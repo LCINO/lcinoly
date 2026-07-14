@@ -86,7 +86,9 @@ import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
+import { OgSection } from "@/components/OgSection";
 import { hasAnyUtm } from "@/lib/utm";
+import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
@@ -124,6 +126,10 @@ type LinkRow = {
   utm_campaign: string | null;
   utm_term: string | null;
   utm_content: string | null;
+  og_title: string | null;
+  og_description: string | null;
+  og_image_url: string | null;
+  og_platform_overrides: unknown;
 };
 
 type LinkFolder = { id: string; name: string };
@@ -142,7 +148,7 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
 
 
 
@@ -696,6 +702,15 @@ function LinksPage() {
                               <BarChart3 className="h-3 w-3" />UTM
                             </span>
                           )}
+                          {hasAnyOg(l) && (
+                            <span
+                              title="Social preview customized"
+                              aria-label="Social preview customized"
+                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                            >
+                              <Share2 className="h-3 w-3" />OG
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
@@ -953,6 +968,11 @@ function EditDialog({
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
   const [utmOpen, setUtmOpen] = useState(false);
+  const [ogOpen, setOgOpen] = useState(false);
+  const [ogTitle, setOgTitle] = useState("");
+  const [ogDescription, setOgDescription] = useState("");
+  const [ogImageUrl, setOgImageUrl] = useState("");
+  const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
@@ -982,6 +1002,11 @@ function EditDialog({
       setUtmTerm(row.utm_term ?? "");
       setUtmContent(row.utm_content ?? "");
       setUtmOpen(hasAnyUtm(row));
+      setOgTitle(row.og_title ?? "");
+      setOgDescription(row.og_description ?? "");
+      setOgImageUrl(row.og_image_url ?? "");
+      setOgOverrides(parseOverrides(row.og_platform_overrides));
+      setOgOpen(hasAnyOg(row));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
@@ -1134,6 +1159,10 @@ function EditDialog({
         utm_campaign: utmCampaign.trim() || null,
         utm_term: utmTerm.trim() || null,
         utm_content: utmContent.trim() || null,
+        og_title: ogTitle.trim() || null,
+        og_description: ogDescription.trim() || null,
+        og_image_url: ogImageUrl.trim() || null,
+        og_platform_overrides: serializeOverrides(ogOverrides),
         ...passwordPayload,
         updated_at,
       })
@@ -1339,6 +1368,20 @@ function EditDialog({
             utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
             set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
             idPrefix="edit-utm"
+          />
+          <OgSection
+            open={ogOpen}
+            setOpen={setOgOpen}
+            destinationUrl={originalUrl}
+            ogTitle={ogTitle}
+            setOgTitle={setOgTitle}
+            ogDescription={ogDescription}
+            setOgDescription={setOgDescription}
+            ogImageUrl={ogImageUrl}
+            setOgImageUrl={setOgImageUrl}
+            overrides={ogOverrides}
+            setOverrides={setOgOverrides}
+            idPrefix="edit-og"
           />
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
