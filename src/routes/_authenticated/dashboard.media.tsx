@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  CheckSquare,
   CloudUpload,
   Copy,
   Download,
@@ -14,6 +15,7 @@ import {
   MoreVertical,
   Pencil,
   Search,
+  SquareDashed,
   Trash2,
   Wand2,
   X,
