@@ -25,6 +25,7 @@ import {
   chartTooltipItemStyle,
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
+import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
