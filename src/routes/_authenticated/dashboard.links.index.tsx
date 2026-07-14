@@ -1322,6 +1322,14 @@ function EditDialog({
               </div>
             )}
           </div>
+          <UtmSection
+            open={utmOpen}
+            setOpen={setUtmOpen}
+            baseUrl={originalUrl}
+            utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
+            set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
+            idPrefix="edit-utm"
+          />
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input
