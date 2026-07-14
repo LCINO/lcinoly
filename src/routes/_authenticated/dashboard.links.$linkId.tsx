@@ -527,5 +527,6 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
     </div>
+    </TooltipProvider>
   );
 }
