@@ -598,11 +598,46 @@ function LinksPage() {
 
 
       {selectedIds.size > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-card px-3 py-2">
-          <span className="text-sm">
-            {selectedIds.size} selected
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
+          <span className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{selectedIds.size}</span> selected
           </span>
           <div className="flex flex-wrap items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <FolderIcon className="mr-1.5 h-3.5 w-3.5" />
+                  Move to folder
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56 p-1">
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                  onClick={() => handleBulkMoveToFolder(null)}
+                >
+                  <Inbox className="h-3.5 w-3.5 text-muted-foreground" />
+                  Uncategorized
+                </button>
+                {folders.length === 0 ? (
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                    No folders yet.
+                  </p>
+                ) : (
+                  folders.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                      onClick={() => handleBulkMoveToFolder(f.id)}
+                    >
+                      <FolderIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                      {f.name}
+                    </button>
+                  ))
+                )}
+              </PopoverContent>
+            </Popover>
             <Button size="sm" variant="outline" onClick={() => handleBulkSetActive(true)}>
               Enable
             </Button>
