@@ -457,6 +457,15 @@ function LinkDetailPage() {
                   </div>
                 </div>
               )}
+              <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
+                <span>
+                  <span className="font-medium text-foreground">Created:</span>{" "}
+                  {new Date(link.created_at).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
                 {link.starts_at ? (
                   <span>
                     <span className="font-medium text-foreground">Starts:</span>{" "}
