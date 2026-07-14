@@ -698,6 +698,22 @@ function CreateLinkPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="starts-at">Starts at (optional)</Label>
+              <Input
+                id="starts-at"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+                aria-invalid={!!startsError}
+                className="h-11 rounded-lg"
+              />
+              {startsError && <p className="text-sm text-destructive">{startsError}</p>}
+              <p className="text-xs text-muted-foreground">
+                The short link won't redirect until this time. Leave blank to activate immediately.
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="expires-at">Expires at (optional)</Label>
               <Input
                 id="expires-at"
