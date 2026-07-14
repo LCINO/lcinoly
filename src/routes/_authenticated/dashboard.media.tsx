@@ -55,6 +55,7 @@ import { cn } from "@/lib/utils";
 import { convertImageToWebp, getImageDimensions } from "@/lib/webp";
 import {
   deleteMedia,
+  deleteManyMedia,
   registerMediaUpload,
   renameMedia,
 } from "@/lib/media.functions";
