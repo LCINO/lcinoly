@@ -66,7 +66,7 @@ const PLATFORMS: SharePlatform[] = [
     key: "telegram",
     label: "Telegram",
     brand: "#26A5E4",
-    icon: FaTelegramPlane,
+    icon: FaTelegram,
     build: (u, t) =>
       `https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
   },
