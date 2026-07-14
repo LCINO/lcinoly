@@ -804,9 +804,9 @@ function CreateLinkPage() {
                 <span className="flex items-center gap-2">
                   <Link2 className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm font-medium">Retargeting pixels (optional)</span>
-                  {(fbPixelId.trim() || googleAdsId.trim()) && (
+                  {(fbPixelId.trim() || gaMeasurementId.trim()) && (
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                      {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                      {[fbPixelId, gaMeasurementId].filter((v) => v.trim().length > 0).length} set
                     </span>
                   )}
                 </span>
@@ -819,7 +819,7 @@ function CreateLinkPage() {
               {pixelsOpen && (
                 <div className="space-y-4 border-t border-border/60 px-4 py-4">
                   <p className="text-xs text-muted-foreground">
-                    Fire a Meta (Facebook) Pixel or Google Ads tag on every visit to this short link, before redirecting the visitor.
+                    Fire a Meta (Facebook) Pixel or Google Analytics (GA4) tag on every visit to this short link, before redirecting the visitor.
                   </p>
                   <div className="space-y-2">
                     <Label htmlFor="fb-pixel">Facebook Pixel ID</Label>
@@ -827,7 +827,7 @@ function CreateLinkPage() {
                       id="fb-pixel"
                       type="text"
                       inputMode="numeric"
-                      placeholder="123456789012345"
+                      placeholder="1234567890123456"
                       value={fbPixelId}
                       onChange={(e) => setFbPixelId(e.target.value)}
                       aria-invalid={!!fbPixelError}
@@ -836,17 +836,18 @@ function CreateLinkPage() {
                     {fbPixelError && <p className="text-sm text-destructive">{fbPixelError}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="google-ads">Google Ads ID</Label>
+                    <Label htmlFor="ga-id">Google Analytics ID (GA4)</Label>
                     <Input
-                      id="google-ads"
+                      id="ga-id"
                       type="text"
-                      placeholder="AW-123456789"
-                      value={googleAdsId}
-                      onChange={(e) => setGoogleAdsId(e.target.value)}
-                      aria-invalid={!!googleAdsError}
+                      placeholder="G-XXXXXXXXXX"
+                      value={gaMeasurementId}
+                      onChange={(e) => setGaMeasurementId(e.target.value)}
+                      aria-invalid={!!gaMeasurementError}
                       className="h-11 rounded-lg"
                     />
-                    {googleAdsError && <p className="text-sm text-destructive">{googleAdsError}</p>}
+                    <p className="text-xs text-muted-foreground">Format: G-XXXXXXXXXX (GA4 Measurement ID).</p>
+                    {gaMeasurementError && <p className="text-sm text-destructive">{gaMeasurementError}</p>}
                   </div>
                 </div>
               )}
