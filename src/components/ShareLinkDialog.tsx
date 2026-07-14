@@ -3,7 +3,7 @@ import { Check, Copy, Mail, Share2 } from "lucide-react";
 import {
   FaFacebookF,
   FaWhatsapp,
-  FaTelegramPlane,
+  FaTelegram,
   FaLinkedinIn,
   FaPinterestP,
   FaFacebookMessenger,
