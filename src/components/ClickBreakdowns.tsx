@@ -494,3 +494,56 @@ export function OSBreakdownCard({ scope }: { scope: BreakdownScope }) {
     </Card>
   );
 }
+
+export function TopLanguagesCard({
+  scope,
+  compact,
+}: {
+  scope: BreakdownScope;
+  compact?: boolean;
+}) {
+  const b = useClickBreakdowns(scope);
+  return (
+    <Card className="premium-card bg-card border-0">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <IconBox>
+            <Languages className="h-4 w-4" />
+          </IconBox>
+          Top Languages
+        </CardTitle>
+        {!compact && (
+          <CardDescription>
+            Browser-reported preferred language of your visitors.
+          </CardDescription>
+        )}
+      </CardHeader>
+      <CardContent>
+        {b.loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        ) : (
+          <RankedBarList
+            data={b.languages}
+            total={b.total}
+            topN={5}
+            expandable={!compact}
+          />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Small hook wrapper that returns just the scoped unique-click count
+ * (approximated as COUNT(DISTINCT ip_hash)). Pages use this for the
+ * "Unique Clicks" summary stat while other cards reuse `useClickBreakdowns`.
+ */
+export function useUniqueClicks(scope: BreakdownScope): number | null {
+  const b = useClickBreakdowns(scope);
+  return b.loading ? null : b.uniqueClicks;
+}
