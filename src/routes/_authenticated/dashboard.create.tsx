@@ -342,6 +342,7 @@ function CreateLinkPage() {
 
 
     // Expiry
+    setStartsError(null);
     let expiresIso: string | null = null;
     if (expiresAt.trim().length > 0) {
       const d = new Date(expiresAt);
@@ -354,6 +355,21 @@ function CreateLinkPage() {
         return;
       }
       expiresIso = d.toISOString();
+    }
+
+    // Starts-at (schedule)
+    let startsIso: string | null = null;
+    if (startsAt.trim().length > 0) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        setStartsError("Enter a valid start date/time.");
+        return;
+      }
+      if (expiresIso && d.getTime() >= new Date(expiresIso).getTime()) {
+        setStartsError("Start date must be before the expiry date.");
+        return;
+      }
+      startsIso = d.toISOString();
     }
 
     let shortCode: string;
