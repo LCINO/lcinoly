@@ -713,6 +713,15 @@ function LinksPage() {
                               <Share2 className="h-3 w-3" />OG
                             </span>
                           )}
+                          {(l.fb_pixel_id || l.ga_measurement_id) && (
+                            <span
+                              title="Retargeting pixels configured"
+                              aria-label="Retargeting pixels configured"
+                              className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300"
+                            >
+                              <Target className="h-3 w-3" />Pixel
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
