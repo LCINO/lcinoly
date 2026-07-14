@@ -191,12 +191,12 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("device_type, browser, os, country")
+        .select("device_type, browser, os, country, language, ip_hash")
         .in("link_id", linkIds)
         .gte("clicked_at", since.toISOString())
         .limit(50_000);
       if (cancelled) return;
-      setRows(error ? [] : (data ?? []));
+      setRows(error ? [] : ((data ?? []) as Row[]));
     })();
     return () => {
       cancelled = true;
@@ -204,14 +204,31 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
   }, [linkIds ? linkIds.join(",") : "", days]);
 
   return useMemo(() => {
-    if (rows === null) return { loading: true as const };
+    if (rows === null)
+      return { loading: true as const, uniqueClicks: null as number | null };
+    // Approximate unique visitors via COUNT(DISTINCT ip_hash). ip_hash is a
+    // per-browser client identifier; rows with a null/empty hash aren't
+    // counted as a "unique" — they contribute nothing here.
+    const uniqueSet = new Set<string>();
+    for (const r of rows) {
+      const h = r.ip_hash?.trim();
+      if (h) uniqueSet.add(h);
+    }
+    // Group language rows by their display name so "en" and unknown codes
+    // are consistently labeled in the ranked list.
+    const langRows = rows.map((r) => ({
+      ...r,
+      language: languageCodeToName(r.language),
+    }));
     return {
       loading: false as const,
       total: rows.length,
+      uniqueClicks: uniqueSet.size,
       devices: tallyDevice(rows),
       browsers: tally(rows, "browser", "Unknown"),
       os: tally(rows, "os", "Unknown"),
       countries: tally(rows, "country", "Unknown"),
+      languages: tally(langRows, "language", "Unknown"),
     };
   }, [rows]);
 }
