@@ -993,6 +993,11 @@ function EditDialog({
       setUtmTerm(row.utm_term ?? "");
       setUtmContent(row.utm_content ?? "");
       setUtmOpen(hasAnyUtm(row));
+      setOgTitle(row.og_title ?? "");
+      setOgDescription(row.og_description ?? "");
+      setOgImageUrl(row.og_image_url ?? "");
+      setOgOverrides(parseOverrides(row.og_platform_overrides));
+      setOgOpen(hasAnyOg(row));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
