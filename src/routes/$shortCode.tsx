@@ -665,18 +665,55 @@ gtag('config', ${JSON.stringify(gaId)});`;
         aria-live="polite"
       >
         <div className="flex flex-col items-center gap-4">
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)] motion-safe:animate-pulse">
-            <Link2 className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
-            <span
+  if (status === "checking" || status === "redirect-loading") {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-background"
+        role="status"
+        aria-live="polite"
+      >
+        {showLoader && (
+          <div
+            className="flex flex-col items-center gap-5 motion-safe:animate-fade-in"
+            style={{ ["--tw-enter-opacity" as never]: 0 }}
+          >
+            <div className="relative flex h-16 w-16 items-center justify-center">
+              {/* Breathing halo */}
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl motion-safe:animate-pulse"
+              />
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-2xl ring-1 ring-primary/30 motion-safe:animate-ping"
+                style={{ animationDuration: "2.4s" }}
+              />
+              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
+                <ShieldCheck
+                  className="h-6 w-6 text-primary-foreground motion-safe:animate-pulse"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+            <span className="text-sm text-muted-foreground">
+              Verifying secure link…
+            </span>
+            {/* Indeterminate progress bar */}
+            <div
+              className="relative h-1 w-48 overflow-hidden rounded-full bg-muted"
               aria-hidden
-              className="absolute inset-0 rounded-2xl ring-1 ring-primary-foreground/15"
-            />
+            >
+              <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent motion-safe:animate-[lcinoly-indeterminate_1.4s_ease-in-out_infinite]" />
+            </div>
+            <span className="sr-only">Verifying secure link, redirecting shortly…</span>
           </div>
-          <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-            Lcinoly
-          </span>
-          <span className="sr-only">Loading, redirecting to destination…</span>
-        </div>
+        )}
+        <style>{`
+          @keyframes lcinoly-indeterminate {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+          }
+        `}</style>
       </div>
     );
   }
