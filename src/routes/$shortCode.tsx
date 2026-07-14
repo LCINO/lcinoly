@@ -321,6 +321,14 @@ function RootSlug() {
   const [attempts, setAttempts] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [showLoader, setShowLoader] = useState(false);
+
+  // Only reveal the verification animation if the redirect takes noticeably
+  // long — keeps fast redirects visually instant (no flash of the loader).
+  useEffect(() => {
+    const t = window.setTimeout(() => setShowLoader(true), 450);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Bio page state (only used when status === "bio")
   const [bioProfile, setBioProfile] = useState<BioProfileRow | null>(null);
