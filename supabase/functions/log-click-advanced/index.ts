@@ -195,7 +195,9 @@ Deno.serve(async (req) => {
       p_city: city,
       p_domain_id: domainId,
       p_language: language,
+      p_client_click_id: clientClickId,
     });
+
 
     if (error) {
       console.error("[log-click-advanced] log_click RPC error:", error);
