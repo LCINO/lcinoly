@@ -468,6 +468,7 @@ function RootSlug() {
             resolvedDomainId,
             row.fb_pixel_id,
             row.google_ads_id,
+            (row as { ga_measurement_id?: string | null }).ga_measurement_id ?? null,
             (row as { track_conversions?: boolean | null }).track_conversions ?? false,
             row as UtmParams,
           );
