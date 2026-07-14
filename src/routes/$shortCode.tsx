@@ -511,7 +511,9 @@ gtag('config', ${JSON.stringify(gaId)});`;
       domainId,
       row?.fb_pixel_id,
       row?.google_ads_id,
+      (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
     );
+
   };
 
   if (status === "checking" || status === "redirect-loading") {
