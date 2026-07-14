@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
-import { Loader2, User as UserIcon, KeyRound, AlertTriangle, CreditCard } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, User as UserIcon, KeyRound, AlertTriangle, CreditCard, Upload } from "lucide-react";
+import { validateAvatarFile, AVATAR_ALLOWED_EXT } from "@/lib/avatar-validation";
+import { verifyAvatarUpload } from "@/lib/avatar.functions";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
