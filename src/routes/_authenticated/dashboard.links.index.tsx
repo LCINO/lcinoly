@@ -8,6 +8,7 @@ import {
   Eye,
   Folder as FolderIcon,
   FolderPlus,
+  Image as ImageIcon,
   Inbox,
   Link2,
   Loader2,
@@ -74,6 +75,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
@@ -798,14 +805,14 @@ function LinkCard({
   onToggle: () => void;
   onDelete: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
   const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
   const hasUtm = hasAnyUtm(l);
   const hasOg = hasAnyOg(l);
   const hasPixel = !!(l.fb_pixel_id || l.ga_measurement_id);
-  const hasTags = (l.tags?.length ?? 0) > 0;
-  const hasExtraMeta = hasTags || !!folder || hasUtm || hasOg || hasPixel || backupCount > 0;
+  const tags = l.tags ?? [];
+  const visibleTags = tags.slice(0, 2);
+  const overflowTags = tags.slice(2);
 
   const statusBadge = expired ? (
     <Badge variant="destructive">Expired</Badge>
@@ -821,7 +828,31 @@ function LinkCard({
     <Badge variant="secondary">Disabled</Badge>
   );
 
+  // Icon-only indicator chip: fixed 22px square, tinted by kind.
+  const IndicatorChip = ({
+    label,
+    icon: Icon,
+    tone,
+  }: {
+    label: string;
+    icon: typeof Link2;
+    tone: string;
+  }) => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${tone}`}
+          aria-label={label}
+        >
+          <Icon className="h-3 w-3" />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top">{label}</TooltipContent>
+    </Tooltip>
+  );
+
   return (
+    <TooltipProvider delayDuration={150}>
     <div
       className={`group rounded-xl border bg-card p-4 shadow-lg shadow-black/20 transition-colors ${
         selected ? "border-primary/60 ring-1 ring-primary/40" : "border-border/60 hover:border-border"
@@ -886,8 +917,8 @@ function LinkCard({
             {l.original_url}
           </p>
 
-          {/* At-a-glance badge row */}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          {/* At-a-glance badge row — fixed height, wraps only if truly narrow */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {statusBadge}
             <Badge
               variant="outline"
@@ -899,89 +930,70 @@ function LinkCard({
               <BarChart3 className="h-3 w-3" />
               {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
             </span>
-          </div>
 
-          {/* Expandable details */}
-          {expanded && hasExtraMeta && (
-            <div className="mt-3 space-y-2 rounded-lg border border-border/60 bg-background/40 p-3 text-xs">
-              {folder && (
-                <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Folder</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                    <FolderIcon className="h-3 w-3" />
-                    {folder.name}
+            {visibleTags.map((t) => (
+              <TagBadge key={t} tag={t} />
+            ))}
+            {overflowTags.length > 0 && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    +{overflowTags.length}
                   </span>
-                </div>
-              )}
-              {hasTags && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">Tags</span>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
                   <div className="flex flex-wrap gap-1">
-                    {l.tags?.map((t) => <TagBadge key={t} tag={t} />)}
+                    {overflowTags.map((t) => (
+                      <TagBadge key={t} tag={t} />
+                    ))}
                   </div>
-                </div>
-              )}
-              {(hasUtm || hasOg || hasPixel || backupCount > 0) && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">Features</span>
-                  {backupCount > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                      <Link2 className="h-3 w-3" />
-                      {backupCount} backup{backupCount === 1 ? "" : "s"}
-                    </span>
-                  )}
-                  {hasUtm && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-2 py-0.5 font-medium text-accent-foreground">
-                      <BarChart3 className="h-3 w-3" />
-                      UTM
-                    </span>
-                  )}
-                  {hasOg && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                      <Share2 className="h-3 w-3" />
-                      Social preview
-                    </span>
-                  )}
-                  {hasPixel && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 font-medium text-indigo-300">
-                      <Target className="h-3 w-3" />
-                      Retargeting
-                    </span>
-                  )}
-                </div>
-              )}
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <span>Created</span>
-                <span className="font-medium text-foreground">
-                  {formatDate(l.created_at)}
-                </span>
-              </div>
-            </div>
-          )}
+                </TooltipContent>
+              </Tooltip>
+            )}
+
+            {folder && (
+              <IndicatorChip
+                label={`Folder: ${folder.name}`}
+                icon={FolderIcon}
+                tone="border-primary/30 bg-primary/10 text-primary"
+              />
+            )}
+            {hasUtm && (
+              <IndicatorChip
+                label="UTM parameters set"
+                icon={Link2}
+                tone="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 dark:text-emerald-300"
+              />
+            )}
+            {hasPixel && (
+              <IndicatorChip
+                label="Retargeting pixel configured"
+                icon={Target}
+                tone="border-indigo-500/30 bg-indigo-500/15 text-indigo-500 dark:text-indigo-300"
+              />
+            )}
+            {hasOg && (
+              <IndicatorChip
+                label="Social preview customized"
+                icon={ImageIcon}
+                tone="border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-500 dark:text-fuchsia-300"
+              />
+            )}
+            {backupCount > 0 && (
+              <IndicatorChip
+                label={`${backupCount} backup URL${backupCount === 1 ? "" : "s"}`}
+                icon={Link2}
+                tone="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300"
+              />
+            )}
+          </div>
 
           {/* Actions */}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            {hasExtraMeta ? (
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                {expanded ? (
-                  <>
-                    <ChevronDown className="h-3.5 w-3.5" /> Hide details
-                  </>
-                ) : (
-                  <>
-                    <ChevronRight className="h-3.5 w-3.5" /> View details
-                  </>
-                )}
-              </button>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                {formatDate(l.created_at)}
-              </span>
-            )}
+            <span className="text-xs text-muted-foreground">
+              {formatDate(l.created_at)}
+            </span>
+
             <div className="flex flex-wrap items-center gap-1">
               <Button
                 asChild
@@ -1048,7 +1060,9 @@ function LinkCard({
         </div>
       </div>
     </div>
+    </TooltipProvider>
   );
+
 }
 
 
