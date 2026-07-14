@@ -787,9 +787,11 @@ function EditDialog({
         setExpiresAt("");
       }
       setDomainId(row.domain_id ?? null);
+      setTrackConversions(row.track_conversions ?? false);
       setErrors({});
     }
   }, [row]);
+
 
   if (!row) return null;
 
