@@ -306,8 +306,70 @@ function MediaPage() {
     }
   };
 
+  const toggleSelect = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const exitSelectMode = () => {
+    setSelectMode(false);
+    setSelected(new Set());
+  };
+
+  const selectAllFiltered = () => {
+    setSelected(new Set(filtered.map((r) => r.id)));
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selected);
+    if (ids.length === 0) return;
+    if (!confirm(`Delete ${ids.length} file${ids.length === 1 ? "" : "s"}? This cannot be undone.`))
+      return;
+    setBulkBusy("delete");
+    try {
+      const res = await deleteManyFn({ data: { ids } });
+      toast.success(`Deleted ${res.deleted} file${res.deleted === 1 ? "" : "s"}`);
+      exitSelectMode();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Bulk delete failed");
+    } finally {
+      setBulkBusy(null);
+    }
+  };
+
+  const handleBulkDownload = async () => {
+    const rows = (filesQuery.data ?? []).filter((r) => selected.has(r.id) && r.signed_url);
+    if (rows.length === 0) {
+      toast.error("No downloadable files selected");
+      return;
+    }
+    setBulkBusy("download");
+    try {
+      for (const row of rows) {
+        const a = document.createElement("a");
+        a.href = row.signed_url!;
+        a.download = row.name;
+        a.rel = "noreferrer";
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      toast.success(`Started ${rows.length} download${rows.length === 1 ? "" : "s"}`);
+    } finally {
+      setBulkBusy(null);
+    }
+  };
+
   const usage = usageQuery.data;
   const usedPct = usage && usage.quota > 0 ? Math.min(100, (usage.used / usage.quota) * 100) : 0;
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((r) => selected.has(r.id));
 
   return (
     <AppShell>
