@@ -112,9 +112,10 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
                 )}
               </Button>
             </div>
-            <pre className="max-h-56 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
-              <code>{jsSnippet}</code>
+            <pre className="max-h-56 w-full max-w-full overflow-x-auto overflow-y-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
+              <code className="whitespace-pre">{jsSnippet}</code>
             </pre>
+
             <p className="text-xs text-muted-foreground">
               Paste this once anywhere in the <code>&lt;body&gt;</code> of
               your success page. It reads the <code>lc_cid</code> URL param
