@@ -11,7 +11,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck, Database } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -111,7 +118,113 @@ function AdminRateLimitsPage() {
       )}
 
       <BioPageLimitCard />
+      <ClickRetentionCard />
     </div>
+  );
+}
+
+const RETENTION_OPTIONS: { value: number; label: string }[] = [
+  { value: 30, label: "30 days" },
+  { value: 90, label: "90 days" },
+  { value: 180, label: "180 days" },
+  { value: 365, label: "1 year" },
+  { value: 730, label: "2 years" },
+  { value: 0, label: "Keep forever" },
+];
+
+function ClickRetentionCard() {
+  const [initial, setInitial] = useState<number | null>(null);
+  const [value, setValue] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("value_int")
+        .eq("key", "click_data_retention_days")
+        .maybeSingle();
+      if (cancelled) return;
+      const v = data?.value_int ?? 365;
+      setInitial(v);
+      setValue(v);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const dirty = initial !== null && value !== initial;
+
+  const handleSave = async () => {
+    if (value === null) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("app_settings")
+      .update({ value_int: value })
+      .eq("key", "click_data_retention_days");
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to save");
+      return;
+    }
+    setInitial(value);
+    toast.success("Click data retention updated");
+  };
+
+  return (
+    <Card className="rounded-xl border-border/60 shadow-sm">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Database className="h-5 w-5 text-primary" /> Click data retention
+        </CardTitle>
+        <CardDescription>
+          Controls how long individual click records are kept. A daily job
+          permanently deletes click rows older than the selected period. This
+          affects analytics history — unique clicks, geo/device/browser
+          breakdowns, languages, and CSV exports will no longer include data
+          older than the retention window. Aggregate per-link click counts are
+          preserved.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="max-w-xs space-y-1.5">
+          <Label htmlFor="click-retention">Retention period</Label>
+          <Select
+            disabled={loading}
+            value={value === null ? "" : String(value)}
+            onValueChange={(v) => setValue(Number(v))}
+          >
+            <SelectTrigger id="click-retention">
+              <SelectValue placeholder="Select retention" />
+            </SelectTrigger>
+            <SelectContent>
+              {RETENTION_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={String(opt.value)}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleSave} disabled={saving || loading || !dirty}>
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save changes
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => setValue(initial)}
+            disabled={!dirty}
+          >
+            Reset
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

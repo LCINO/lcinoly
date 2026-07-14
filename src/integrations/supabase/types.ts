@@ -690,6 +690,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      cleanup_old_clicks: { Args: never; Returns: number }
       get_bio_page:
         | {
             Args: { _domain_id?: string; _username: string }
