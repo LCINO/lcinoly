@@ -1336,9 +1336,9 @@ function EditDialog({
               <span className="flex items-center gap-2">
                 <Link2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Retargeting pixels (optional)</span>
-                {(fbPixelId.trim() || googleAdsId.trim()) && (
+                {(fbPixelId.trim() || gaMeasurementId.trim()) && (
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                    {[fbPixelId, gaMeasurementId].filter((v) => v.trim().length > 0).length} set
                   </span>
                 )}
               </span>
@@ -1356,7 +1356,7 @@ function EditDialog({
                     id="edit-fb-pixel"
                     type="text"
                     inputMode="numeric"
-                    placeholder="123456789012345"
+                    placeholder="1234567890123456"
                     value={fbPixelId}
                     onChange={(e) => setFbPixelId(e.target.value)}
                     aria-invalid={!!errors.fbPixel}
@@ -1364,16 +1364,17 @@ function EditDialog({
                   {errors.fbPixel && <p className="text-sm text-destructive">{errors.fbPixel}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="edit-google-ads">Google Ads ID</Label>
+                  <Label htmlFor="edit-ga-id">Google Analytics ID (GA4)</Label>
                   <Input
-                    id="edit-google-ads"
+                    id="edit-ga-id"
                     type="text"
-                    placeholder="AW-123456789"
-                    value={googleAdsId}
-                    onChange={(e) => setGoogleAdsId(e.target.value)}
-                    aria-invalid={!!errors.googleAds}
+                    placeholder="G-XXXXXXXXXX"
+                    value={gaMeasurementId}
+                    onChange={(e) => setGaMeasurementId(e.target.value)}
+                    aria-invalid={!!errors.gaMeasurement}
                   />
-                  {errors.googleAds && <p className="text-sm text-destructive">{errors.googleAds}</p>}
+                  <p className="text-xs text-muted-foreground">Format: G-XXXXXXXXXX (GA4 Measurement ID).</p>
+                  {errors.gaMeasurement && <p className="text-sm text-destructive">{errors.gaMeasurement}</p>}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Fires on every visit before redirect. Leave blank to disable.
