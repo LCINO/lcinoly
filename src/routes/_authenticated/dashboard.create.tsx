@@ -255,11 +255,18 @@ function CreateLinkPage() {
     setBackup2Error(null);
     setFbPixelError(null);
     setGaMeasurementError(null);
+    setTitleError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
       setUrlError(parsedUrl.error.issues[0].message);
+      return;
+    }
+
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length > 200) {
+      setTitleError("Title is too long");
       return;
     }
 
