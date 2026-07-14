@@ -100,8 +100,9 @@ describe("BioPageCard Folder dropdown pre-selection", () => {
     );
 
     // Before data loads, the trigger shows the placeholder.
-    const trigger = screen.getByRole("combobox", { name: /folder/i });
-    expect(trigger).toHaveTextContent(/uncategorized/i);
+    expect(
+      screen.getByRole("combobox", { name: /folder/i }),
+    ).toHaveTextContent(/uncategorized/i);
 
     await act(async () => {
       resolvePage({ folder_id: SAVED_FOLDER_ID });
@@ -113,7 +114,9 @@ describe("BioPageCard Folder dropdown pre-selection", () => {
       await foldersPromise;
     });
 
-    // After both load, the trigger must reflect the saved folder.
+    // Re-query: the `key` fix intentionally remounts the Select once the
+    // folders load, so the trigger element changes identity.
+    const trigger = await screen.findByRole("combobox", { name: /folder/i });
     expect(trigger).toHaveTextContent(SAVED_FOLDER_NAME);
     expect(trigger).not.toHaveTextContent(/uncategorized/i);
   });
