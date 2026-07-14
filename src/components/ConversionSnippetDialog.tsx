@@ -59,7 +59,7 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] overflow-hidden">
         <DialogHeader>
           <DialogTitle>Conversion tracking snippet</DialogTitle>
           <DialogDescription>
@@ -69,7 +69,7 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-foreground/90">
             <div className="flex items-start gap-2">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -112,9 +112,10 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
                 )}
               </Button>
             </div>
-            <pre className="max-h-56 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
-              <code>{jsSnippet}</code>
+            <pre className="max-h-56 w-full max-w-full overflow-x-auto overflow-y-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
+              <code className="whitespace-pre">{jsSnippet}</code>
             </pre>
+
             <p className="text-xs text-muted-foreground">
               Paste this once anywhere in the <code>&lt;body&gt;</code> of
               your success page. It reads the <code>lc_cid</code> URL param
@@ -142,9 +143,10 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
                 )}
               </Button>
             </div>
-            <pre className="max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
-              <code>{pixelSnippet}</code>
+            <pre className="max-h-40 w-full max-w-full overflow-x-auto overflow-y-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
+              <code className="whitespace-pre">{pixelSnippet}</code>
             </pre>
+
             <p className="text-xs text-muted-foreground">
               Use this only if you can substitute <code>{"{{CLICK_ID}}"}</code>
               server-side (e.g. templating engine) with the actual
