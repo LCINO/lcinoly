@@ -20,6 +20,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
+import { Route as AuthenticatedDashboardMediaRouteImport } from './routes/_authenticated/dashboard.media'
 import { Route as AuthenticatedDashboardDomainsRouteImport } from './routes/_authenticated/dashboard.domains'
 import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_authenticated/dashboard.create'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
@@ -30,6 +31,7 @@ import { Route as AuthenticatedDashboardBioBioPageIdRouteImport } from './routes
 import { Route as AuthenticatedAdminDashboardAdminRolesRouteImport } from './routes/_authenticated/_admin/dashboard.admin.roles'
 import { Route as AuthenticatedAdminDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.rate-limits'
 import { Route as AuthenticatedAdminDashboardAdminPwaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.pwa'
+import { Route as AuthenticatedAdminDashboardAdminMediaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.media'
 import { Route as AuthenticatedAdminDashboardAdminIntegrationsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.integrations'
 
 const SignupRoute = SignupRouteImport.update({
@@ -85,6 +87,12 @@ const AuthenticatedDashboardSettingsRoute =
   AuthenticatedDashboardSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardMediaRoute =
+  AuthenticatedDashboardMediaRouteImport.update({
+    id: '/media',
+    path: '/media',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardDomainsRoute =
@@ -147,6 +155,12 @@ const AuthenticatedAdminDashboardAdminPwaRoute =
     path: '/dashboard/admin/pwa',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminDashboardAdminMediaRoute =
+  AuthenticatedAdminDashboardAdminMediaRouteImport.update({
+    id: '/dashboard/admin/media',
+    path: '/dashboard/admin/media',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminDashboardAdminIntegrationsRoute =
   AuthenticatedAdminDashboardAdminIntegrationsRouteImport.update({
     id: '/dashboard/admin/integrations',
@@ -165,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
+  '/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
@@ -172,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
   '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
+  '/dashboard/admin/media': typeof AuthenticatedAdminDashboardAdminMediaRoute
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -186,6 +202,7 @@ export interface FileRoutesByTo {
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
+  '/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
@@ -193,6 +210,7 @@ export interface FileRoutesByTo {
   '/dashboard/bio': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links': typeof AuthenticatedDashboardLinksIndexRoute
   '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
+  '/dashboard/admin/media': typeof AuthenticatedAdminDashboardAdminMediaRoute
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -211,6 +229,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/_authenticated/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
+  '/_authenticated/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
@@ -218,6 +237,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/_authenticated/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
   '/_authenticated/_admin/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
+  '/_authenticated/_admin/dashboard/admin/media': typeof AuthenticatedAdminDashboardAdminMediaRoute
   '/_authenticated/_admin/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/_authenticated/_admin/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/_authenticated/_admin/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -235,6 +255,7 @@ export interface FileRouteTypes {
     | '/dashboard/analytics'
     | '/dashboard/create'
     | '/dashboard/domains'
+    | '/dashboard/media'
     | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/bio/$bioPageId'
@@ -242,6 +263,7 @@ export interface FileRouteTypes {
     | '/dashboard/bio/'
     | '/dashboard/links/'
     | '/dashboard/admin/integrations'
+    | '/dashboard/admin/media'
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
@@ -256,6 +278,7 @@ export interface FileRouteTypes {
     | '/dashboard/analytics'
     | '/dashboard/create'
     | '/dashboard/domains'
+    | '/dashboard/media'
     | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/bio/$bioPageId'
@@ -263,6 +286,7 @@ export interface FileRouteTypes {
     | '/dashboard/bio'
     | '/dashboard/links'
     | '/dashboard/admin/integrations'
+    | '/dashboard/admin/media'
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
@@ -280,6 +304,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/create'
     | '/_authenticated/dashboard/domains'
+    | '/_authenticated/dashboard/media'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/bio/$bioPageId'
@@ -287,6 +312,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/bio/'
     | '/_authenticated/dashboard/links/'
     | '/_authenticated/_admin/dashboard/admin/integrations'
+    | '/_authenticated/_admin/dashboard/admin/media'
     | '/_authenticated/_admin/dashboard/admin/pwa'
     | '/_authenticated/_admin/dashboard/admin/rate-limits'
     | '/_authenticated/_admin/dashboard/admin/roles'
@@ -381,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/media': {
+      id: '/_authenticated/dashboard/media'
+      path: '/media'
+      fullPath: '/dashboard/media'
+      preLoaderRoute: typeof AuthenticatedDashboardMediaRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/domains': {
       id: '/_authenticated/dashboard/domains'
       path: '/domains'
@@ -451,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDashboardAdminPwaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/_admin/dashboard/admin/media': {
+      id: '/_authenticated/_admin/dashboard/admin/media'
+      path: '/dashboard/admin/media'
+      fullPath: '/dashboard/admin/media'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminMediaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/_admin/dashboard/admin/integrations': {
       id: '/_authenticated/_admin/dashboard/admin/integrations'
       path: '/dashboard/admin/integrations'
@@ -463,6 +503,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminDashboardAdminIntegrationsRoute: typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
+  AuthenticatedAdminDashboardAdminMediaRoute: typeof AuthenticatedAdminDashboardAdminMediaRoute
   AuthenticatedAdminDashboardAdminPwaRoute: typeof AuthenticatedAdminDashboardAdminPwaRoute
   AuthenticatedAdminDashboardAdminRateLimitsRoute: typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   AuthenticatedAdminDashboardAdminRolesRoute: typeof AuthenticatedAdminDashboardAdminRolesRoute
@@ -472,6 +513,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
   {
     AuthenticatedAdminDashboardAdminIntegrationsRoute:
       AuthenticatedAdminDashboardAdminIntegrationsRoute,
+    AuthenticatedAdminDashboardAdminMediaRoute:
+      AuthenticatedAdminDashboardAdminMediaRoute,
     AuthenticatedAdminDashboardAdminPwaRoute:
       AuthenticatedAdminDashboardAdminPwaRoute,
     AuthenticatedAdminDashboardAdminRateLimitsRoute:
@@ -489,6 +532,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
   AuthenticatedDashboardCreateRoute: typeof AuthenticatedDashboardCreateRoute
   AuthenticatedDashboardDomainsRoute: typeof AuthenticatedDashboardDomainsRoute
+  AuthenticatedDashboardMediaRoute: typeof AuthenticatedDashboardMediaRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardBioBioPageIdRoute: typeof AuthenticatedDashboardBioBioPageIdRoute
@@ -502,6 +546,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
     AuthenticatedDashboardCreateRoute: AuthenticatedDashboardCreateRoute,
     AuthenticatedDashboardDomainsRoute: AuthenticatedDashboardDomainsRoute,
+    AuthenticatedDashboardMediaRoute: AuthenticatedDashboardMediaRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
     AuthenticatedDashboardBioBioPageIdRoute:
