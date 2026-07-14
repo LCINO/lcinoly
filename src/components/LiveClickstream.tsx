@@ -79,10 +79,6 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
     if (links) for (const l of links) m.set(l.id, l);
     return m;
   }, [links]);
-    const m = new Map<string, LiveLinkMeta>();
-    if (links) for (const l of links) m.set(l.id, l);
-    return m;
-  }, [links]);
 
   useEffect(() => {
     if (!links || links.length === 0) return;
