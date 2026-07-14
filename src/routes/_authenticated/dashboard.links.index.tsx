@@ -997,12 +997,7 @@ function LinkCard({
           </div>
 
           {/* Actions */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">
-              {formatDate(l.created_at)}
-            </span>
-
-            <div className="flex flex-wrap items-center gap-1">
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
               <Button
                 asChild
                 size="icon"
@@ -1063,8 +1058,8 @@ function LinkCard({
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
-            </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
