@@ -1170,7 +1170,43 @@ function EditDialog({
               </p>
             )}
           </div>
+
+          <div className="space-y-2 rounded-lg border border-border/60 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-muted-foreground" />
+                <Label htmlFor="edit-track-conversions" className="cursor-pointer">
+                  Track conversions
+                </Label>
+              </div>
+              <Switch
+                id="edit-track-conversions"
+                checked={trackConversions}
+                onCheckedChange={setTrackConversions}
+              />
+            </div>
+            {trackConversions && (
+              <div className="space-y-2 pt-1">
+                <p className="text-xs text-muted-foreground">
+                  Appends a unique <code className="mx-0.5 rounded bg-muted px-1 py-0.5 text-[11px]">lc_cid</code>
+                  parameter to your destination URL on every click. Embed the
+                  tracking pixel on your success page to record conversions.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSnippetOpen(true)}
+                >
+                  Get tracking snippet
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <ConversionSnippetDialog open={snippetOpen} onOpenChange={setSnippetOpen} />
         </div>
+
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
