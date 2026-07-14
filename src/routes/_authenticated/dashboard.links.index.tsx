@@ -702,6 +702,15 @@ function LinksPage() {
                               <BarChart3 className="h-3 w-3" />UTM
                             </span>
                           )}
+                          {hasAnyOg(l) && (
+                            <span
+                              title="Social preview customized"
+                              aria-label="Social preview customized"
+                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                            >
+                              <Share2 className="h-3 w-3" />OG
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
