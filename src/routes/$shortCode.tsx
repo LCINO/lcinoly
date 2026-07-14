@@ -339,7 +339,9 @@ function RootSlug() {
             resolvedDomainId,
             row.fb_pixel_id,
             row.google_ads_id,
+            (row as { track_conversions?: boolean | null }).track_conversions ?? false,
           );
+
           return;
         }
       }
