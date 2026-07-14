@@ -776,6 +776,29 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
   }
 
+  if (status === "not-yet-active") {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <Clock className="h-6 w-6 text-primary" />
+          </div>
+          <h1 className="text-2xl font-semibold text-foreground">
+            This link isn't active yet
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The owner has scheduled this short link for a later time. Please check back soon.
+          </p>
+          <div className="mt-6">
+            <Button asChild variant="outline">
+              <Link to="/">Go to Homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Not-found: if the custom domain configured a custom_404_url, redirect
   // there instead of showing the built-in message. Otherwise render default.
   if (status === "not-found" && custom404Url) {
