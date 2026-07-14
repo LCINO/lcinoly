@@ -63,6 +63,8 @@ type LinkFull = {
   og_description: string | null;
   og_image_url: string | null;
   og_platform_overrides: unknown;
+  fb_pixel_id: string | null;
+  ga_measurement_id: string | null;
 };
 
 type DomainInfo = { id: string; domain: string };
