@@ -1,7 +1,7 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, Download, Link2, MousePointerClick, QrCode } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, Info, Link2, MousePointerClick, QrCode, Users } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   Bar,
