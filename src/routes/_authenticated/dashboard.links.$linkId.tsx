@@ -308,7 +308,14 @@ function LinkDetailPage() {
                 </Button>
                 {(() => {
                   const expired = link.expires_at && new Date(link.expires_at).getTime() <= Date.now();
+                  const scheduled = link.starts_at && new Date(link.starts_at).getTime() > Date.now();
                   if (expired) return <Badge variant="destructive">Expired</Badge>;
+                  if (scheduled)
+                    return (
+                      <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+                        Scheduled
+                      </Badge>
+                    );
                   if (link.is_active)
                     return (
                       <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
