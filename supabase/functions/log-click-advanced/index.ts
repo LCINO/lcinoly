@@ -62,6 +62,31 @@ function normalizeDeviceType(t: string | undefined): string {
   return "Desktop";
 }
 
+/**
+ * Extract the primary language subtag from an Accept-Language header
+ * (e.g. "en" from "en-US,en;q=0.9", "bn" from "bn-BD,bn;q=0.9").
+ *
+ * FAIL OPEN: any missing/malformed input returns null so click logging
+ * proceeds unaffected — this matches the geo/UA fail-open behavior.
+ */
+function parseAcceptLanguage(header: string | null | undefined): string | null {
+  if (!header || typeof header !== "string") return null;
+  try {
+    // First comma-separated entry, drop q-value, split on "-"/"_" for primary tag.
+    const first = header.split(",")[0]?.trim();
+    if (!first) return null;
+    const tag = first.split(";")[0]?.trim();
+    if (!tag) return null;
+    const primary = tag.split(/[-_]/)[0]?.trim().toLowerCase();
+    if (!primary) return null;
+    // ISO 639 primary language subtag: 2-3 ASCII letters.
+    if (!/^[a-z]{2,3}$/.test(primary)) return null;
+    return primary;
+  } catch (_err) {
+    return null;
+  }
+}
+
 async function resolveGeo(ip: string): Promise<{ country: string | null; city: string | null }> {
   // FAIL OPEN: any error/timeout/private IP → { null, null }. Never throws.
   if (!ip || isPrivateOrLocalIp(ip)) {
@@ -133,6 +158,9 @@ Deno.serve(async (req) => {
     const { ip } = getClientIp(req);
     const { country, city } = await resolveGeo(ip || "");
 
+    // Primary language subtag from Accept-Language. FAIL OPEN → null.
+    const language = parseAcceptLanguage(req.headers.get("accept-language"));
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceKey) {
@@ -158,6 +186,7 @@ Deno.serve(async (req) => {
       p_country: country,
       p_city: city,
       p_domain_id: domainId,
+      p_language: language,
     });
 
     if (error) {

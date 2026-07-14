@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { Globe2, MonitorSmartphone, AppWindow, Cpu } from "lucide-react";
+import { Globe2, MonitorSmartphone, AppWindow, Cpu, Languages } from "lucide-react";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,7 +43,91 @@ type Row = {
   browser: string | null;
   os: string | null;
   country: string | null;
+  language: string | null;
+  ip_hash: string | null;
 };
+
+// ISO 639-1/2 primary language subtag → display name. Extend as needed.
+// Codes not in this map (or null) render as "Unknown".
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  es: "Spanish",
+  pt: "Portuguese",
+  fr: "French",
+  de: "German",
+  it: "Italian",
+  nl: "Dutch",
+  ru: "Russian",
+  pl: "Polish",
+  tr: "Turkish",
+  ar: "Arabic",
+  fa: "Persian",
+  he: "Hebrew",
+  hi: "Hindi",
+  bn: "Bangla",
+  ur: "Urdu",
+  ta: "Tamil",
+  te: "Telugu",
+  mr: "Marathi",
+  gu: "Gujarati",
+  pa: "Punjabi",
+  ml: "Malayalam",
+  kn: "Kannada",
+  si: "Sinhala",
+  ne: "Nepali",
+  zh: "Chinese",
+  ja: "Japanese",
+  ko: "Korean",
+  vi: "Vietnamese",
+  th: "Thai",
+  id: "Indonesian",
+  ms: "Malay",
+  tl: "Filipino",
+  sw: "Swahili",
+  uk: "Ukrainian",
+  cs: "Czech",
+  sk: "Slovak",
+  ro: "Romanian",
+  hu: "Hungarian",
+  el: "Greek",
+  sv: "Swedish",
+  no: "Norwegian",
+  nb: "Norwegian",
+  da: "Danish",
+  fi: "Finnish",
+  bg: "Bulgarian",
+  hr: "Croatian",
+  sr: "Serbian",
+  sl: "Slovenian",
+  lt: "Lithuanian",
+  lv: "Latvian",
+  et: "Estonian",
+  ca: "Catalan",
+  eu: "Basque",
+  gl: "Galician",
+  is: "Icelandic",
+  ga: "Irish",
+  cy: "Welsh",
+  am: "Amharic",
+  az: "Azerbaijani",
+  kk: "Kazakh",
+  uz: "Uzbek",
+  af: "Afrikaans",
+  sq: "Albanian",
+  hy: "Armenian",
+  ka: "Georgian",
+  mn: "Mongolian",
+  my: "Burmese",
+  km: "Khmer",
+  lo: "Lao",
+};
+
+function languageCodeToName(code: string | null | undefined): string {
+  if (!code) return "Unknown";
+  const c = String(code).trim().toLowerCase();
+  if (!c) return "Unknown";
+  return LANGUAGE_NAMES[c] ?? c.toUpperCase();
+}
 
 // Midnight Indigo accent palette (uses theme tokens).
 const PIE_COLORS = [
@@ -107,12 +191,12 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("device_type, browser, os, country")
+        .select("device_type, browser, os, country, language, ip_hash")
         .in("link_id", linkIds)
         .gte("clicked_at", since.toISOString())
         .limit(50_000);
       if (cancelled) return;
-      setRows(error ? [] : (data ?? []));
+      setRows(error ? [] : ((data ?? []) as Row[]));
     })();
     return () => {
       cancelled = true;
@@ -120,14 +204,31 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
   }, [linkIds ? linkIds.join(",") : "", days]);
 
   return useMemo(() => {
-    if (rows === null) return { loading: true as const };
+    if (rows === null)
+      return { loading: true as const, uniqueClicks: null as number | null };
+    // Approximate unique visitors via COUNT(DISTINCT ip_hash). ip_hash is a
+    // per-browser client identifier; rows with a null/empty hash aren't
+    // counted as a "unique" — they contribute nothing here.
+    const uniqueSet = new Set<string>();
+    for (const r of rows) {
+      const h = r.ip_hash?.trim();
+      if (h) uniqueSet.add(h);
+    }
+    // Group language rows by their display name so "en" and unknown codes
+    // are consistently labeled in the ranked list.
+    const langRows = rows.map((r) => ({
+      ...r,
+      language: languageCodeToName(r.language),
+    }));
     return {
       loading: false as const,
       total: rows.length,
+      uniqueClicks: uniqueSet.size,
       devices: tallyDevice(rows),
       browsers: tally(rows, "browser", "Unknown"),
       os: tally(rows, "os", "Unknown"),
       countries: tally(rows, "country", "Unknown"),
+      languages: tally(langRows, "language", "Unknown"),
     };
   }, [rows]);
 }
@@ -392,4 +493,57 @@ export function OSBreakdownCard({ scope }: { scope: BreakdownScope }) {
       </CardContent>
     </Card>
   );
+}
+
+export function TopLanguagesCard({
+  scope,
+  compact,
+}: {
+  scope: BreakdownScope;
+  compact?: boolean;
+}) {
+  const b = useClickBreakdowns(scope);
+  return (
+    <Card className="premium-card bg-card border-0">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <IconBox>
+            <Languages className="h-4 w-4" />
+          </IconBox>
+          Top Languages
+        </CardTitle>
+        {!compact && (
+          <CardDescription>
+            Browser-reported preferred language of your visitors.
+          </CardDescription>
+        )}
+      </CardHeader>
+      <CardContent>
+        {b.loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        ) : (
+          <RankedBarList
+            data={b.languages}
+            total={b.total}
+            topN={5}
+            expandable={!compact}
+          />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Small hook wrapper that returns just the scoped unique-click count
+ * (approximated as COUNT(DISTINCT ip_hash)). Pages use this for the
+ * "Unique Clicks" summary stat while other cards reuse `useClickBreakdowns`.
+ */
+export function useUniqueClicks(scope: BreakdownScope): number | null {
+  const b = useClickBreakdowns(scope);
+  return b.loading ? null : b.uniqueClicks;
 }

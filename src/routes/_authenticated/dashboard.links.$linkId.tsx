@@ -1,7 +1,7 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, Download, Link2, MousePointerClick, QrCode } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, Info, Link2, MousePointerClick, QrCode, Users } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   Bar,
@@ -21,7 +21,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DeviceBreakdownCard, TopCountriesCard } from "@/components/ClickBreakdowns";
+import { DeviceBreakdownCard, TopCountriesCard, TopLanguagesCard, useUniqueClicks } from "@/components/ClickBreakdowns";
+import {
+  Tooltip as UITooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/$linkId")({
   head: () => ({ meta: [{ title: "Link details — Lcinoly" }] }),
@@ -85,6 +91,16 @@ function LinkDetailPage() {
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
   const [domain, setDomain] = useState<DomainInfo | null>(null);
+
+  // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
+  const breakdownScope = useMemo(
+    () =>
+      link && link !== "missing"
+        ? { linkIds: [link.id], days: parseInt(range, 10) }
+        : { linkIds: null as string[] | null, days: parseInt(range, 10) },
+    [link, range],
+  );
+  const uniqueClicks = useUniqueClicks(breakdownScope);
 
   useEffect(() => {
     if (!link || link === "missing" || !link.domain_id) {
@@ -233,6 +249,7 @@ function LinkDetailPage() {
   }
 
   return (
+    <TooltipProvider delayDuration={100}>
     <div className="mx-auto max-w-5xl px-4 py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
@@ -350,6 +367,30 @@ function LinkDetailPage() {
                   <MousePointerClick className="h-4 w-4" />
                   <span className="font-medium text-foreground tabular-nums">{link.click_count}</span> total clicks
                 </span>
+                <span className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  <span className="font-medium text-foreground tabular-nums">
+                    {uniqueClicks === null ? "…" : uniqueClicks.toLocaleString()}
+                  </span>{" "}
+                  unique clicks
+                  <span className="text-[11px] text-muted-foreground/80">
+                    (last {range} days)
+                  </span>
+                  <UITooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="About unique clicks"
+                        className="text-muted-foreground/70 hover:text-foreground transition-colors"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-[240px] text-xs">
+                      Based on browser identifier — may undercount across devices or after cache clearing.
+                    </TooltipContent>
+                  </UITooltip>
+                </span>
               </div>
             </>
           )}
@@ -442,16 +483,15 @@ function LinkDetailPage() {
       </Card>
 
       {link && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <DeviceBreakdownCard
-            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
-            compact
-          />
-          <TopCountriesCard
-            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
-            compact
-          />
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <DeviceBreakdownCard scope={breakdownScope} compact />
+            <TopCountriesCard scope={breakdownScope} compact />
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <TopLanguagesCard scope={breakdownScope} compact />
+          </div>
+        </>
       )}
 
       <Card className="premium-card bg-card border-0">
@@ -487,5 +527,6 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
     </div>
+    </TooltipProvider>
   );
 }

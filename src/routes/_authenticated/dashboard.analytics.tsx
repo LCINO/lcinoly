@@ -1,7 +1,7 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Link2, MousePointerClick, Power, TrendingUp } from "lucide-react";
+import { BarChart3, Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -19,6 +19,8 @@ import {
   DeviceBreakdownCard,
   OSBreakdownCard,
   TopCountriesCard,
+  TopLanguagesCard,
+  useUniqueClicks,
 } from "@/components/ClickBreakdowns";
 import { useAuth } from "@/hooks/use-auth";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
@@ -31,6 +33,12 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  Tooltip as UITooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/_authenticated/dashboard/analytics")({
   head: () => ({ meta: [{ title: "Analytics — Lcinoly" }] }),
@@ -164,7 +172,19 @@ function AnalyticsPage() {
     return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
   }, [links]);
 
+  // Scope for breakdown cards + unique-clicks stat. Respects both the link
+  // set (all user's links) and the currently selected date range.
+  const scope = useMemo(
+    () => ({
+      linkIds: links ? links.map((l) => l.id) : null,
+      days: parseInt(range, 10),
+    }),
+    [links, range],
+  );
+  const uniqueClicks = useUniqueClicks(scope);
+
   return (
+    <TooltipProvider delayDuration={100}>
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
@@ -177,9 +197,17 @@ function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <SummaryCard label="Total Links" value={summary?.total} icon={Link2} tone="indigo" />
         <SummaryCard label="Total Clicks" value={summary?.totalClicks} icon={MousePointerClick} tone="emerald" />
+        <SummaryCard
+          label="Unique Clicks"
+          sublabel={`Last ${range} days`}
+          value={uniqueClicks ?? undefined}
+          icon={Users}
+          tone="indigo"
+          info="Based on browser identifier — may undercount across devices or after cache clearing."
+        />
         <SummaryCard label="Active Links" value={summary?.active} icon={Power} tone="fuchsia" />
         <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
@@ -254,28 +282,17 @@ function AnalyticsPage() {
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
 
-      {(() => {
-        const scope = {
-          linkIds: links ? links.map((l) => l.id) : null,
-          days: parseInt(range, 10),
-        };
-        return (
-          <>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <DeviceBreakdownCard scope={scope} />
-              <TopCountriesCard scope={scope} />
-            </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <BrowserBreakdownCard scope={scope} />
-              <OSBreakdownCard scope={scope} />
-            </div>
-          </>
-        );
-      })()}
-
-
-
-
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <DeviceBreakdownCard scope={scope} />
+        <TopCountriesCard scope={scope} />
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <BrowserBreakdownCard scope={scope} />
+        <OSBreakdownCard scope={scope} />
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TopLanguagesCard scope={scope} />
+      </div>
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>
@@ -321,6 +338,7 @@ function AnalyticsPage() {
         </CardContent>
       </Card>
     </div>
+    </TooltipProvider>
   );
 }
 
@@ -353,11 +371,15 @@ const TONES: Record<string, { bg: string; text: string; ring: string; glow: stri
 
 function SummaryCard({
   label,
+  sublabel,
+  info,
   value,
   icon: Icon,
   tone = "indigo",
 }: {
   label: string;
+  sublabel?: string;
+  info?: string;
   value: number | undefined;
   icon: React.ComponentType<{ className?: string }>;
   tone?: keyof typeof TONES;
@@ -373,13 +395,36 @@ function SummaryCard({
         <Icon className={cn("h-5 w-5", t.text)} />
       </div>
       <div className="relative mt-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          {info && (
+            <UITooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`About ${label}`}
+                  className="text-muted-foreground/70 hover:text-foreground transition-colors"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[220px] text-xs">
+                {info}
+              </TooltipContent>
+            </UITooltip>
+          )}
+        </div>
         {value === undefined ? (
           <Skeleton className="mt-2 h-8 w-16" />
         ) : (
           <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
             {value.toLocaleString()}
           </div>
+        )}
+        {sublabel && (
+          <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground/80">
+            {sublabel}
+          </p>
         )}
       </div>
     </div>
