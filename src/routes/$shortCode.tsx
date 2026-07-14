@@ -642,6 +642,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
       domainId,
       row?.fb_pixel_id,
       row?.google_ads_id,
+      (row as { ga_measurement_id?: string | null } | null | undefined)?.ga_measurement_id ?? null,
       (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
       (row ?? null) as UtmParams | null,
     );
