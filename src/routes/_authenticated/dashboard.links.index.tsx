@@ -81,7 +81,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TagBadge, TagInput } from "@/components/TagInput";
+import { TagInput, tagColorClass } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
