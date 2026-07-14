@@ -847,6 +847,25 @@ function LinksPage() {
       </AlertDialog>
     </div>
 
+    <FiltersDialog
+      open={filtersOpen}
+      onOpenChange={setFiltersOpen}
+      folders={folders}
+      domains={domains}
+      filterFolder={filterFolder}
+      setFilterFolder={setFilterFolder}
+      filterDomain={filterDomain}
+      setFilterDomain={setFilterDomain}
+      sortOrder={sortOrder}
+      setSortOrder={setSortOrder}
+      flagPassword={flagPassword}
+      setFlagPassword={setFlagPassword}
+      flagBackups={flagBackups}
+      setFlagBackups={setFlagBackups}
+      flagTags={flagTags}
+      setFlagTags={setFlagTags}
+    />
+
     {user && (
       <BulkImportDialog
         open={bulkOpen}
