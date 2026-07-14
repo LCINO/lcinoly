@@ -1360,6 +1360,20 @@ function EditDialog({
             set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
             idPrefix="edit-utm"
           />
+          <OgSection
+            open={ogOpen}
+            setOpen={setOgOpen}
+            destinationUrl={originalUrl}
+            ogTitle={ogTitle}
+            setOgTitle={setOgTitle}
+            ogDescription={ogDescription}
+            setOgDescription={setOgDescription}
+            ogImageUrl={ogImageUrl}
+            setOgImageUrl={setOgImageUrl}
+            overrides={ogOverrides}
+            setOverrides={setOgOverrides}
+            idPrefix="edit-og"
+          />
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input
