@@ -119,6 +119,7 @@ type LinkRow = {
   backup_url_2: string | null;
   fb_pixel_id: string | null;
   google_ads_id: string | null;
+  ga_measurement_id: string | null;
   domain_id: string | null;
   track_conversions: boolean | null;
   folder_id: string | null;
