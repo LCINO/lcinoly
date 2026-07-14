@@ -1,7 +1,7 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Link2, MousePointerClick, Power, TrendingUp } from "lucide-react";
+import { BarChart3, Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
 import {
   Bar,
   BarChart,
