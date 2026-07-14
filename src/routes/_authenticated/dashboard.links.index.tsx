@@ -5,12 +5,16 @@ import {
   ChevronRight,
   Copy,
   Eye,
+  Folder as FolderIcon,
+  FolderPlus,
   Inbox,
   Link2,
   Loader2,
   Lock,
+  MoreVertical,
   Pencil,
   Search,
+  SlidersHorizontal,
   Tag as TagIcon,
   Target,
   ToggleLeft,
@@ -19,6 +23,13 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Textarea as _Textarea } from "@/components/ui/textarea";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
