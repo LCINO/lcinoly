@@ -1085,12 +1085,12 @@ function EditDialog({
     // Retargeting pixels
     const fbCheck = validateFbPixelId(fbPixelId);
     if (!fbCheck.ok) next.fbPixel = fbCheck.error;
-    const gaCheck = validateGoogleAdsId(googleAdsId);
-    if (!gaCheck.ok) next.googleAds = gaCheck.error;
+    const gaCheck = validateGaMeasurementId(gaMeasurementId);
+    if (!gaCheck.ok) next.gaMeasurement = gaCheck.error;
 
     if (Object.keys(next).length > 0) {
       if (next.backup1 || next.backup2) setBackupsOpen(true);
-      if (next.fbPixel || next.googleAds) setPixelsOpen(true);
+      if (next.fbPixel || next.gaMeasurement) setPixelsOpen(true);
       setErrors(next);
       return;
     }
