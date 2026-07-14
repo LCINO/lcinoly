@@ -358,6 +358,33 @@ function LinkDetailPage() {
                   )}
                 </div>
               )}
+              {(link.utm_source || link.utm_medium || link.utm_campaign || link.utm_term || link.utm_content) && (
+                <div className="space-y-1 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                    <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                    UTM parameters
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                      appended on redirect
+                    </span>
+                  </div>
+                  <dl className="mt-1 grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:grid-cols-2">
+                    {([
+                      ["utm_source", link.utm_source],
+                      ["utm_medium", link.utm_medium],
+                      ["utm_campaign", link.utm_campaign],
+                      ["utm_term", link.utm_term],
+                      ["utm_content", link.utm_content],
+                    ] as const)
+                      .filter(([, v]) => v && v.trim().length > 0)
+                      .map(([k, v]) => (
+                        <div key={k} className="flex gap-2 break-all">
+                          <dt className="font-mono text-foreground">{k}:</dt>
+                          <dd className="font-mono">{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </div>
+              )}
               <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
                 <span>
                   <span className="font-medium text-foreground">Created:</span>{" "}
