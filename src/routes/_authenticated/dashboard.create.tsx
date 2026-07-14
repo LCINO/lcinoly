@@ -129,6 +129,8 @@ function CreateLinkPage() {
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [trackConversions, setTrackConversions] = useState(false);
+  const [snippetOpen, setSnippetOpen] = useState(false);
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
