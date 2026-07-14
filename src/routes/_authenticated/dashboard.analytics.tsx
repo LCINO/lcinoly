@@ -23,6 +23,7 @@ import {
   useUniqueClicks,
 } from "@/components/ClickBreakdowns";
 import { ExportClicksButton } from "@/components/ExportClicksButton";
+import { LiveClickstream } from "@/components/LiveClickstream";
 import { useAuth } from "@/hooks/use-auth";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
@@ -290,8 +291,12 @@ function AnalyticsPage() {
           )}
         </CardContent>
       </Card>
+      <LiveClickstream
+        links={links ? links.map((l) => ({ id: l.id, short_code: l.short_code, title: l.title })) : null}
+      />
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <DeviceBreakdownCard scope={scope} />
