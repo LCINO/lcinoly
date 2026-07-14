@@ -474,6 +474,7 @@ function CreateLinkPage() {
       .insert({
         user_id: user.id,
         original_url: parsedUrl.data,
+        title: trimmedTitle.length > 0 ? trimmedTitle : null,
         short_code: shortCode,
         custom_alias: isCustom,
         is_active: true,
