@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
-import { Loader2, User as UserIcon, KeyRound, AlertTriangle, CreditCard } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, User as UserIcon, KeyRound, AlertTriangle, CreditCard, Upload } from "lucide-react";
+import { validateAvatarFile, AVATAR_ALLOWED_EXT } from "@/lib/avatar-validation";
+import { verifyAvatarUpload } from "@/lib/avatar.functions";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,12 +38,16 @@ function SettingsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const deleteAccountFn = useServerFn(deleteAccount);
+  const verifyAvatar = useServerFn(verifyAvatarUpload);
   const invalidateProfile = useInvalidateProfile();
 
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [profileLoading, setProfileLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const avatarFileRef = useRef<HTMLInputElement>(null);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -140,6 +146,41 @@ function SettingsPage() {
     }
   }
 
+  async function onAvatarFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // Reset the input so selecting the same file again re-triggers change.
+    e.target.value = "";
+    if (!file || !user) return;
+    setAvatarError(null);
+
+    const clientErr = validateAvatarFile(file);
+    if (clientErr) {
+      setAvatarError(clientErr.message);
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const ext = (AVATAR_ALLOWED_EXT as readonly string[]).includes(rawExt) ? rawExt : "jpg";
+      const path = `${user.id}/avatar-profile-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("bio-backgrounds")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (error) {
+        setAvatarError(error.message || "Upload failed. Please try again.");
+        return;
+      }
+      const { publicUrl } = await verifyAvatar({ data: { path } });
+      setAvatarUrl(publicUrl);
+      toast.success("Avatar uploaded — click Save profile to keep it");
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : "Upload rejected by server.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div>
@@ -173,23 +214,65 @@ function SettingsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="avatarUrl">Avatar URL</Label>
+              <Label htmlFor="avatarUrl">Avatar</Label>
               <div className="flex items-center gap-3">
-                <Avatar className="h-12 w-12 shrink-0 border border-border/60">
+                <Avatar className="h-14 w-14 shrink-0 border border-border/60">
                   <AvatarImage src={avatarUrl || undefined} alt="Avatar preview" />
                   <AvatarFallback>
                     {(displayName || user?.email || "?").slice(0, 1).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <Input
-                  id="avatarUrl"
-                  type="text"
-                  inputMode="url"
-                  value={avatarUrl}
-                  onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://…"
-                  disabled={profileLoading}
-                />
+                <div className="flex-1 space-y-2">
+                  <Input
+                    id="avatarUrl"
+                    type="text"
+                    inputMode="url"
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    placeholder="https://…"
+                    disabled={profileLoading || uploadingAvatar}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={avatarFileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={onAvatarFile}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={profileLoading || uploadingAvatar}
+                      onClick={() => avatarFileRef.current?.click()}
+                    >
+                      {uploadingAvatar ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="mr-2 h-4 w-4" />
+                      )}
+                      {uploadingAvatar ? "Uploading…" : "Upload image"}
+                    </Button>
+                    {avatarUrl && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={uploadingAvatar}
+                        onClick={() => setAvatarUrl("")}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    JPG, PNG or WebP · up to 5 MB. Paste a URL or upload an image.
+                  </p>
+                  {avatarError && (
+                    <p className="text-xs text-destructive">{avatarError}</p>
+                  )}
+                </div>
               </div>
             </div>
             <Button type="submit" disabled={profileLoading || savingProfile}>
