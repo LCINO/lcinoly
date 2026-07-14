@@ -664,14 +664,6 @@ gtag('config', ${JSON.stringify(gaId)});`;
         role="status"
         aria-live="polite"
       >
-        <div className="flex flex-col items-center gap-4">
-  if (status === "checking" || status === "redirect-loading") {
-    return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-background"
-        role="status"
-        aria-live="polite"
-      >
         {showLoader && (
           <div
             className="flex flex-col items-center gap-5 motion-safe:animate-fade-in"
