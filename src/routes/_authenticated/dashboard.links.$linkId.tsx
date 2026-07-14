@@ -263,6 +263,11 @@ function LinkDetailPage() {
             <ArrowLeft className="mr-1 h-4 w-4" /> Back to links
           </RouterLink>
         </Button>
+        {link && link !== "missing" ? (
+          <Button size="sm" onClick={() => setShareOpen(true)}>
+            <Share2 className="mr-2 h-4 w-4" /> Share
+          </Button>
+        ) : null}
       </div>
 
       <Card className="premium-card bg-card border-0">
