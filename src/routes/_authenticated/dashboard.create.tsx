@@ -825,6 +825,21 @@ function CreateLinkPage() {
               set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
             />
 
+            <OgSection
+              open={ogOpen}
+              setOpen={setOgOpen}
+              destinationUrl={url}
+              ogTitle={ogTitle}
+              setOgTitle={setOgTitle}
+              ogDescription={ogDescription}
+              setOgDescription={setOgDescription}
+              ogImageUrl={ogImageUrl}
+              setOgImageUrl={setOgImageUrl}
+              overrides={ogOverrides}
+              setOverrides={setOgOverrides}
+            />
+
+
 
 
 
