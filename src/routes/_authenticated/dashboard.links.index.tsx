@@ -984,29 +984,24 @@ function LinkCard({
           </p>
 
 
-          {/* At-a-glance badge row — fixed height, wraps only if truly narrow */}
+          {/* At-a-glance chip row — every child is a Chip/IconChip for identical height & alignment */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {statusBadge}
-            <Badge
-              variant="outline"
-              className="border-border/60 text-[10px] font-normal text-muted-foreground"
-            >
-              {domainLabel}
-            </Badge>
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            {statusChip}
+            <Chip>{domainLabel}</Chip>
+            <Chip>
               <BarChart3 className="h-3 w-3" />
               {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
-            </span>
+            </Chip>
 
             {visibleTags.map((t) => (
-              <TagBadge key={t} tag={t} />
+              <span key={t} className="inline-flex h-6 items-center">
+                <TagBadge tag={t} />
+              </span>
             ))}
             {overflowTags.length > 0 && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                    +{overflowTags.length}
-                  </span>
+                  <Chip>+{overflowTags.length}</Chip>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <div className="flex flex-wrap gap-1">
@@ -1019,35 +1014,35 @@ function LinkCard({
             )}
 
             {folder && (
-              <IndicatorChip
+              <IconChip
                 label={`Folder: ${folder.name}`}
                 icon={FolderIcon}
                 tone="border-primary/30 bg-primary/10 text-primary"
               />
             )}
             {hasUtm && (
-              <IndicatorChip
+              <IconChip
                 label="UTM parameters set"
                 icon={Link2}
                 tone="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 dark:text-emerald-300"
               />
             )}
             {hasPixel && (
-              <IndicatorChip
+              <IconChip
                 label="Retargeting pixel configured"
                 icon={Target}
                 tone="border-indigo-500/30 bg-indigo-500/15 text-indigo-500 dark:text-indigo-300"
               />
             )}
             {hasOg && (
-              <IndicatorChip
+              <IconChip
                 label="Social preview customized"
                 icon={ImageIcon}
                 tone="border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-500 dark:text-fuchsia-300"
               />
             )}
             {backupCount > 0 && (
-              <IndicatorChip
+              <IconChip
                 label={`${backupCount} backup URL${backupCount === 1 ? "" : "s"}`}
                 icon={Link2}
                 tone="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300"
