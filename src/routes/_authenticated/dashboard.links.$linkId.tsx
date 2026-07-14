@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DeviceBreakdownCard, TopCountriesCard, TopLanguagesCard, useUniqueClicks } from "@/components/ClickBreakdowns";
+import { ExportClicksButton } from "@/components/ExportClicksButton";
 import {
   Tooltip as UITooltip,
   TooltipContent,
