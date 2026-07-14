@@ -81,7 +81,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TagBadge, TagInput } from "@/components/TagInput";
+import { TagBadge, TagInput, tagColorClass } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
@@ -994,9 +994,9 @@ function LinkCard({
             </Chip>
 
             {visibleTags.map((t) => (
-              <span key={t} className="inline-flex h-6 items-center">
-                <TagBadge tag={t} />
-              </span>
+              <Chip key={t} tone={tagColorClass(t)}>
+                {t}
+              </Chip>
             ))}
             {overflowTags.length > 0 && (
               <Tooltip>
@@ -1006,7 +1006,9 @@ function LinkCard({
                 <TooltipContent side="top" className="max-w-xs">
                   <div className="flex flex-wrap gap-1">
                     {overflowTags.map((t) => (
-                      <TagBadge key={t} tag={t} />
+                      <Chip key={t} tone={tagColorClass(t)}>
+                        {t}
+                      </Chip>
                     ))}
                   </div>
                 </TooltipContent>
