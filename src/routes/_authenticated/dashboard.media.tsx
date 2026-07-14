@@ -349,19 +349,54 @@ function MediaPage() {
       return;
     }
     setBulkBusy("download");
+    const toastId = toast.loading(`Preparing ZIP (0/${rows.length})…`);
     try {
+      const zip = new JSZip();
+      const usedNames = new Set<string>();
+      let done = 0;
       for (const row of rows) {
-        const a = document.createElement("a");
-        a.href = row.signed_url!;
-        a.download = row.name;
-        a.rel = "noreferrer";
-        a.target = "_blank";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        await new Promise((r) => setTimeout(r, 250));
+        try {
+          const res = await fetch(row.signed_url!);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          // Ensure unique filenames inside the archive
+          let name = row.name || "file";
+          if (usedNames.has(name)) {
+            const dot = name.lastIndexOf(".");
+            const base = dot > 0 ? name.slice(0, dot) : name;
+            const ext = dot > 0 ? name.slice(dot) : "";
+            let i = 2;
+            while (usedNames.has(`${base} (${i})${ext}`)) i++;
+            name = `${base} (${i})${ext}`;
+          }
+          usedNames.add(name);
+          zip.file(name, blob);
+        } catch (err) {
+          console.error("zip: failed to fetch", row.name, err);
+        }
+        done++;
+        toast.loading(`Preparing ZIP (${done}/${rows.length})…`, { id: toastId });
       }
-      toast.success(`Started ${rows.length} download${rows.length === 1 ? "" : "s"}`);
+      const archive = await zip.generateAsync(
+        { type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } },
+        (meta) => {
+          toast.loading(`Compressing ${Math.round(meta.percent)}%…`, { id: toastId });
+        },
+      );
+      const url = URL.createObjectURL(archive);
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `media-${stamp}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success(`Downloaded ${rows.length} file${rows.length === 1 ? "" : "s"} as ZIP`, {
+        id: toastId,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "ZIP download failed", { id: toastId });
     } finally {
       setBulkBusy(null);
     }
