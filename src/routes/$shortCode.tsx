@@ -6,18 +6,136 @@ import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { buildFinalUrl, type UtmParams } from "@/lib/utm";
+import {
+  detectOgPlatform,
+  hasAnyOg,
+  isSocialCrawler,
+  resolveOg,
+  type OgPlatform,
+} from "@/lib/og";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
 import type { BioBlock } from "@/lib/bio-blocks";
 import { setBioHeaderHidden } from "@/lib/bio-chrome";
 
+type BotOgData = {
+  bot: true;
+  platform: OgPlatform | null;
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  destination: string | null;
+  shortCode: string;
+};
+
 // Reserved static routes are matched before this dynamic route, so /login,
 // /signup, /dashboard, /forgot-password, /reset-password still work.
 //
 // Root-level slug: first tried as a short link redirect; if none matches,
 // tried as a bio-page username; if neither matches we show "not found".
+//
+// A tiny SSR-only loader inspects the request User-Agent. For known social
+// crawlers with any og_* fields set, it fetches the resolved OG metadata so
+// `head()` can emit correct <meta property="og:*"> tags and the component
+// renders a static, crawler-friendly page instead of the client redirect.
+// Real users pay one regex match against the User-Agent and nothing else —
+// no Supabase call, no extra render work.
 export const Route = createFileRoute("/$shortCode")({
+  loader: async ({ params }): Promise<BotOgData | null> => {
+    if (typeof document !== "undefined") return null;
+    let ua = "";
+    let host = "";
+    try {
+      const srv = await import("@tanstack/react-start/server");
+      ua = srv.getRequestHeader("user-agent") ?? "";
+      host = srv.getRequestHost();
+    } catch {
+      return null;
+    }
+    if (!isSocialCrawler(ua)) return null;
+
+    const supabaseUrl =
+      (typeof process !== "undefined" ? process.env.SUPABASE_URL : undefined) ??
+      (typeof process !== "undefined" ? process.env.VITE_SUPABASE_URL : undefined);
+    const anonKey =
+      (typeof process !== "undefined" ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined) ??
+      (typeof process !== "undefined" ? process.env.SUPABASE_ANON_KEY : undefined);
+    if (!supabaseUrl || !anonKey) return null;
+
+    const headers = {
+      apikey: anonKey,
+      "Content-Type": "application/json",
+    } as Record<string, string>;
+
+    let domainId: string | null = null;
+    const hostLc = host.toLowerCase();
+    if (host && !hostLc.endsWith(".lovable.app") && !hostLc.startsWith("localhost")) {
+      try {
+        const dRes = await fetch(`${supabaseUrl}/rest/v1/rpc/get_domain_id_by_hostname`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ _host: host }),
+        });
+        if (dRes.ok) {
+          const val = await dRes.json();
+          if (typeof val === "string") domainId = val;
+        }
+      } catch {
+        // swallow — fall back to default-domain scope
+      }
+    }
+
+    try {
+      const args: Record<string, unknown> = { _short_code: params.shortCode };
+      if (domainId) args._domain_id = domainId;
+      const res = await fetch(`${supabaseUrl}/rest/v1/rpc/get_link_og`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args),
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      if (!row || !hasAnyOg(row)) return null;
+      const platform = detectOgPlatform(ua);
+      const resolved = resolveOg(row, platform);
+      return {
+        bot: true,
+        platform,
+        title: resolved.title,
+        description: resolved.description,
+        image: resolved.image,
+        destination: row.has_password ? null : (row.destination as string | null) ?? null,
+        shortCode: params.shortCode,
+      };
+    } catch {
+      return null;
+    }
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const meta: Array<{ title?: string; name?: string; property?: string; content?: string }> = [];
+    const { title, description, image } = loaderData;
+    if (title) {
+      meta.push({ title });
+      meta.push({ property: "og:title", content: title });
+      meta.push({ name: "twitter:title", content: title });
+    }
+    if (description) {
+      meta.push({ name: "description", content: description });
+      meta.push({ property: "og:description", content: description });
+      meta.push({ name: "twitter:description", content: description });
+    }
+    if (image) {
+      meta.push({ property: "og:image", content: image });
+      meta.push({ name: "twitter:image", content: image });
+      meta.push({ name: "twitter:card", content: "summary_large_image" });
+    } else {
+      meta.push({ name: "twitter:card", content: "summary" });
+    }
+    return { meta };
+  },
   component: RootSlug,
 });
 
