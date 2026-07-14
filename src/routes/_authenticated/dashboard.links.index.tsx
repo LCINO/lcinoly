@@ -1393,3 +1393,459 @@ function EditDialog({
     </Dialog>
   );
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Folder rail
+// ─────────────────────────────────────────────────────────────────────────────
+
+function FolderRail({
+  folders,
+  active,
+  onChange,
+  onFolderChanged,
+}: {
+  folders: LinkFolder[];
+  active: string;
+  onChange: (v: string) => void;
+  onFolderChanged: () => void | Promise<void>;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <FolderPill
+        label="All"
+        active={active === ALL_FOLDERS}
+        onClick={() => onChange(ALL_FOLDERS)}
+      />
+      <FolderPill
+        label="Uncategorized"
+        active={active === NO_FOLDER}
+        onClick={() => onChange(NO_FOLDER)}
+      />
+      {folders.map((f) => (
+        <div key={f.id} className="flex items-center">
+          <FolderPill
+            label={f.name}
+            active={active === f.id}
+            withIcon
+            onClick={() => onChange(f.id)}
+          />
+          <FolderMenu folder={f} onChanged={() => void onFolderChanged()} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FolderPill({
+  label,
+  active,
+  withIcon,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  withIcon?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+        active
+          ? "border-primary/40 bg-primary/15 text-primary"
+          : "border-border/60 bg-card text-muted-foreground hover:border-border hover:text-foreground"
+      }`}
+    >
+      {withIcon && <FolderIcon className="h-3.5 w-3.5" />}
+      {label}
+    </button>
+  );
+}
+
+function NewFolderDialog({ onCreated }: { onCreated: () => void }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !name.trim()) return;
+    setSaving(true);
+    const { error } = await (supabase as any)
+      .from("link_folders")
+      .insert({ user_id: user.id, name: name.trim() });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to create folder");
+      return;
+    }
+    toast.success("Folder created");
+    setName("");
+    setOpen(false);
+    onCreated();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <FolderPlus className="mr-1.5 h-4 w-4" /> New folder
+      </Button>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New folder</DialogTitle>
+          <DialogDescription>Group related short links.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="link-folder-name">Folder name</Label>
+            <Input
+              id="link-folder-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Marketing"
+              maxLength={60}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={saving || !name.trim()}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FolderMenu({
+  folder,
+  onChanged,
+}: {
+  folder: LinkFolder;
+  onChanged: () => void;
+}) {
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [name, setName] = useState(folder.name);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const rename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === folder.name) {
+      setRenameOpen(false);
+      return;
+    }
+    setSaving(true);
+    const { error } = await (supabase as any)
+      .from("link_folders")
+      .update({ name: trimmed })
+      .eq("id", folder.id);
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to rename folder");
+      return;
+    }
+    toast.success("Folder renamed");
+    setRenameOpen(false);
+    onChanged();
+  };
+
+  const remove = async () => {
+    setDeleting(true);
+    // Move contained links to Uncategorized first, then delete the folder.
+    const { error: updErr } = await (supabase as any)
+      .from("links")
+      .update({ folder_id: null })
+      .eq("folder_id", folder.id);
+    if (updErr) {
+      setDeleting(false);
+      toast.error(updErr.message || "Failed to move links");
+      return;
+    }
+    const { error: delErr } = await (supabase as any)
+      .from("link_folders")
+      .delete()
+      .eq("id", folder.id);
+    setDeleting(false);
+    setDeleteOpen(false);
+    if (delErr) {
+      toast.error(delErr.message || "Failed to delete folder");
+      return;
+    }
+    toast.success("Folder deleted");
+    onChanged();
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground"
+            aria-label={`Manage folder ${folder.name}`}
+          >
+            <MoreVertical className="h-3.5 w-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setName(folder.name);
+              setRenameOpen(true);
+            }}
+          >
+            <Pencil className="mr-2 h-4 w-4" /> Rename folder
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={(e) => {
+              e.preventDefault();
+              setDeleteOpen(true);
+            }}
+          >
+            <Trash2 className="mr-2 h-4 w-4" /> Delete folder
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename folder</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={rename} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={`link-folder-rename-${folder.id}`}>
+                Folder name
+              </Label>
+              <Input
+                id={`link-folder-rename-${folder.id}`}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={60}
+                autoFocus
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={saving || !name.trim()}>
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Links in this folder will move to Uncategorized. They will not be
+              deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void remove();
+              }}
+              disabled={deleting}
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filters dialog
+// ─────────────────────────────────────────────────────────────────────────────
+
+function FiltersDialog({
+  open,
+  onOpenChange,
+  folders,
+  domains,
+  filterFolder,
+  setFilterFolder,
+  filterDomain,
+  setFilterDomain,
+  sortOrder,
+  setSortOrder,
+  flagPassword,
+  setFlagPassword,
+  flagBackups,
+  setFlagBackups,
+  flagTags,
+  setFlagTags,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  folders: LinkFolder[];
+  domains: { id: string; domain: string; verification_status: string }[];
+  filterFolder: string;
+  setFilterFolder: (v: string) => void;
+  filterDomain: string;
+  setFilterDomain: (v: string) => void;
+  sortOrder: SortOrder;
+  setSortOrder: (v: SortOrder) => void;
+  flagPassword: boolean;
+  setFlagPassword: (v: boolean) => void;
+  flagBackups: boolean;
+  setFlagBackups: (v: boolean) => void;
+  flagTags: boolean;
+  setFlagTags: (v: boolean) => void;
+}) {
+  const reset = () => {
+    setFilterFolder(ALL_FOLDERS);
+    setFilterDomain(ALL_DOMAINS);
+    setSortOrder("recent");
+    setFlagPassword(false);
+    setFlagBackups(false);
+    setFlagTags(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-primary" />
+            Filters
+          </DialogTitle>
+          <DialogDescription>
+            Refine which links appear in the table.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          {/* Sort / Order — indigo accent left border */}
+          <section className="space-y-2 border-l-2 border-primary/60 pl-3">
+            <Label>Sort by</Label>
+            <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="recent">Recently created</SelectItem>
+                <SelectItem value="oldest">Oldest</SelectItem>
+                <SelectItem value="most_clicked">Most clicked</SelectItem>
+                <SelectItem value="least_clicked">Least clicked</SelectItem>
+                <SelectItem value="expiring">Expiring soon</SelectItem>
+                <SelectItem value="alpha">Alphabetical</SelectItem>
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Folder */}
+          <section className="space-y-2 border-l-2 border-emerald-500/50 pl-3">
+            <Label>Folder</Label>
+            <Select value={filterFolder} onValueChange={setFilterFolder}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_FOLDERS}>All</SelectItem>
+                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Domain */}
+          <section className="space-y-2 border-l-2 border-amber-500/50 pl-3">
+            <Label>Domain</Label>
+            <Select value={filterDomain} onValueChange={setFilterDomain}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_DOMAINS}>All</SelectItem>
+                <SelectItem value={DEFAULT_DOMAIN}>Default</SelectItem>
+                {domains.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.domain}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Attribute toggles */}
+          <section className="space-y-3 border-l-2 border-sky-500/50 pl-3">
+            <Label>Attributes</Label>
+            <ToggleRow
+              icon={<Lock className="h-4 w-4 text-muted-foreground" />}
+              label="Has password protection"
+              checked={flagPassword}
+              onChange={setFlagPassword}
+            />
+            <ToggleRow
+              icon={<Link2 className="h-4 w-4 text-muted-foreground" />}
+              label="Has backup URLs"
+              checked={flagBackups}
+              onChange={setFlagBackups}
+            />
+            <ToggleRow
+              icon={<TagIcon className="h-4 w-4 text-muted-foreground" />}
+              label="Has tags"
+              checked={flagTags}
+              onChange={setFlagTags}
+            />
+          </section>
+        </div>
+
+        <DialogFooter className="flex-row justify-between sm:justify-between">
+          <Button variant="ghost" size="sm" onClick={reset}>
+            Reset
+          </Button>
+          <Button size="sm" onClick={() => onOpenChange(false)}>
+            Done
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ToggleRow({
+  icon,
+  label,
+  checked,
+  onChange,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-card/40 px-3 py-2">
+      <div className="flex items-center gap-2 text-sm">
+        {icon}
+        <span>{label}</span>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
