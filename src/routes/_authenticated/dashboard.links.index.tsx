@@ -959,6 +959,11 @@ function EditDialog({
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
   const [utmOpen, setUtmOpen] = useState(false);
+  const [ogOpen, setOgOpen] = useState(false);
+  const [ogTitle, setOgTitle] = useState("");
+  const [ogDescription, setOgDescription] = useState("");
+  const [ogImageUrl, setOgImageUrl] = useState("");
+  const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
