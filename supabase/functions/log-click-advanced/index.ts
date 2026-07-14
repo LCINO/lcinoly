@@ -158,6 +158,9 @@ Deno.serve(async (req) => {
     const { ip } = getClientIp(req);
     const { country, city } = await resolveGeo(ip || "");
 
+    // Primary language subtag from Accept-Language. FAIL OPEN → null.
+    const language = parseAcceptLanguage(req.headers.get("accept-language"));
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceKey) {
