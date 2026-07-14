@@ -442,6 +442,10 @@ function RootSlug() {
             }
           }
 
+          if (row.not_yet_active) {
+            setStatus("not-yet-active");
+            return;
+          }
           if (row.has_password) {
             setStatus("password");
             return;
