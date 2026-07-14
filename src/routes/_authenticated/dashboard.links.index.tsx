@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
+import { ShareLinkDialog } from "@/components/ShareLinkDialog";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
