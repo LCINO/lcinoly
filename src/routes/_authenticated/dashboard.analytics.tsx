@@ -291,8 +291,12 @@ function AnalyticsPage() {
           )}
         </CardContent>
       </Card>
+      <LiveClickstream
+        links={links ? links.map((l) => ({ id: l.id, short_code: l.short_code, title: l.title })) : null}
+      />
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <DeviceBreakdownCard scope={scope} />
