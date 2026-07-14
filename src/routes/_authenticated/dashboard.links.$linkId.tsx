@@ -430,7 +430,7 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      {link && link !== "missing" && link.track_conversions ? (
+      {link && typeof link !== "string" && link.track_conversions ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Card className="premium-card bg-card border-0">
             <CardHeader className="pb-2">
