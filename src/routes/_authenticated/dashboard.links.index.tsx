@@ -635,14 +635,17 @@ function LinksPage() {
       ) : (
         <div className="space-y-3">
           {filtered.length > 0 && (
-            <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
               <Checkbox
                 checked={allSelected ? true : someSelected ? "indeterminate" : false}
                 onCheckedChange={(v) => toggleSelectAll(v === true)}
                 aria-label="Select all links"
                 disabled={filteredIds.length === 0}
               />
-              <span>Select all ({filtered.length})</span>
+              <span className="font-medium">Select all ({filtered.length})</span>
+              {selectedIds.size > 0 && (
+                <span className="text-muted-foreground/80">· {selectedIds.size} selected</span>
+              )}
             </div>
           )}
           {filtered.map((l) => {
@@ -859,8 +862,8 @@ function LinkCard({
       }`}
       data-state={selected ? "selected" : undefined}
     >
-      <div className="flex items-start gap-3">
-        <div className="pt-1">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex shrink-0 items-center self-stretch pl-1 pr-1">
           <Checkbox
             checked={selected}
             onCheckedChange={(v) => onSelect(v === true)}
@@ -868,6 +871,7 @@ function LinkCard({
           />
         </div>
 
+        <div className="flex min-w-0 flex-1 items-start gap-3">
         {l.favicon_url ? (
           <img
             src={l.favicon_url}
@@ -886,7 +890,7 @@ function LinkCard({
         )}
 
         <div className="min-w-0 flex-1">
-          {/* Title / short link */}
+          {/* Title / short link / created date */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <a
               href={shortUrl}
@@ -907,6 +911,9 @@ function LinkCard({
                 · {l.title}
               </span>
             )}
+            <span className="text-xs text-muted-foreground">
+              · {formatDate(l.created_at)}
+            </span>
           </div>
 
           {/* Original URL */}
@@ -916,6 +923,7 @@ function LinkCard({
           >
             {l.original_url}
           </p>
+
 
           {/* At-a-glance badge row — fixed height, wraps only if truly narrow */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -989,12 +997,7 @@ function LinkCard({
           </div>
 
           {/* Actions */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">
-              {formatDate(l.created_at)}
-            </span>
-
-            <div className="flex flex-wrap items-center gap-1">
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
               <Button
                 asChild
                 size="icon"
@@ -1055,8 +1058,8 @@ function LinkCard({
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
-            </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
