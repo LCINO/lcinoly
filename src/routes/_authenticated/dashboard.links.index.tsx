@@ -112,6 +112,7 @@ type LinkRow = {
   created_at: string;
   favicon_url: string | null;
   expires_at: string | null;
+  starts_at: string | null;
   tags: string[];
   password_hash: string | null;
   backup_url_1: string | null;
