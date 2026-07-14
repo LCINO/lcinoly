@@ -468,6 +468,10 @@ function CreateLinkPage() {
         utm_campaign: utmCampaign.trim() || null,
         utm_term: utmTerm.trim() || null,
         utm_content: utmContent.trim() || null,
+        og_title: ogTitle.trim() || null,
+        og_description: ogDescription.trim() || null,
+        og_image_url: ogImageUrl.trim() || null,
+        og_platform_overrides: serializeOverrides(ogOverrides),
       })
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
