@@ -291,7 +291,14 @@ type BlockRow = {
 };
 
 function RootSlug() {
+  const loaderData = Route.useLoaderData();
   const { shortCode } = Route.useParams();
+  // Social crawler path: render a static, meta-only page (never touches the
+  // redirect flow). Real users never hit this branch — the loader returns
+  // null for anything that isn't a known crawler UA.
+  if (loaderData) {
+    return <BotOgPage data={loaderData} />;
+  }
   const [status, setStatus] = useState<RedirectStatus>("checking");
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [ipHash, setIpHash] = useState<string | undefined>(undefined);
