@@ -805,6 +805,16 @@ function CreateLinkPage() {
               )}
             </div>
 
+            <UtmSection
+              open={utmOpen}
+              setOpen={setUtmOpen}
+              baseUrl={url}
+              utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
+              set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
+            />
+
+
+
 
 
 
