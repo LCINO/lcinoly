@@ -367,6 +367,30 @@ function LinkDetailPage() {
                   <MousePointerClick className="h-4 w-4" />
                   <span className="font-medium text-foreground tabular-nums">{link.click_count}</span> total clicks
                 </span>
+                <span className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  <span className="font-medium text-foreground tabular-nums">
+                    {uniqueClicks === null ? "…" : uniqueClicks.toLocaleString()}
+                  </span>{" "}
+                  unique clicks
+                  <span className="text-[11px] text-muted-foreground/80">
+                    (last {range} days)
+                  </span>
+                  <UITooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="About unique clicks"
+                        className="text-muted-foreground/70 hover:text-foreground transition-colors"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-[240px] text-xs">
+                      Based on browser identifier — may undercount across devices or after cache clearing.
+                    </TooltipContent>
+                  </UITooltip>
+                </span>
               </div>
             </>
           )}
