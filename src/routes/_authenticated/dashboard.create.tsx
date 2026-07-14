@@ -636,6 +636,26 @@ function CreateLinkPage() {
             />
 
             <div className="space-y-2">
+              <Label htmlFor="folder">Folder (optional)</Label>
+              <Select value={folderId} onValueChange={setFolderId}>
+                <SelectTrigger id="folder" className="h-11 rounded-lg">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                  {folders.map((f) => (
+                    <SelectItem key={f.id} value={f.id}>
+                      {f.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Assign this link to a folder to keep it organized. Manage folders on the Links page.
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="expires-at">Expires at (optional)</Label>
               <Input
                 id="expires-at"
