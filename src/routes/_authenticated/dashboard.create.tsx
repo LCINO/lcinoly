@@ -471,6 +471,7 @@ function CreateLinkPage() {
         is_safe: true,
         click_count: 0,
         expires_at: expiresIso,
+        starts_at: startsIso,
         favicon_url: faviconUrlFor(parsedUrl.data),
         tags,
         password_hash: passwordHash,
