@@ -69,7 +69,7 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-foreground/90">
             <div className="flex items-start gap-2">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
