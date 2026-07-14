@@ -214,23 +214,65 @@ function SettingsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="avatarUrl">Avatar URL</Label>
+              <Label htmlFor="avatarUrl">Avatar</Label>
               <div className="flex items-center gap-3">
-                <Avatar className="h-12 w-12 shrink-0 border border-border/60">
+                <Avatar className="h-14 w-14 shrink-0 border border-border/60">
                   <AvatarImage src={avatarUrl || undefined} alt="Avatar preview" />
                   <AvatarFallback>
                     {(displayName || user?.email || "?").slice(0, 1).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <Input
-                  id="avatarUrl"
-                  type="text"
-                  inputMode="url"
-                  value={avatarUrl}
-                  onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://…"
-                  disabled={profileLoading}
-                />
+                <div className="flex-1 space-y-2">
+                  <Input
+                    id="avatarUrl"
+                    type="text"
+                    inputMode="url"
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    placeholder="https://…"
+                    disabled={profileLoading || uploadingAvatar}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={avatarFileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={onAvatarFile}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={profileLoading || uploadingAvatar}
+                      onClick={() => avatarFileRef.current?.click()}
+                    >
+                      {uploadingAvatar ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="mr-2 h-4 w-4" />
+                      )}
+                      {uploadingAvatar ? "Uploading…" : "Upload image"}
+                    </Button>
+                    {avatarUrl && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={uploadingAvatar}
+                        onClick={() => setAvatarUrl("")}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    JPG, PNG or WebP · up to 5 MB. Paste a URL or upload an image.
+                  </p>
+                  {avatarError && (
+                    <p className="text-xs text-destructive">{avatarError}</p>
+                  )}
+                </div>
               </div>
             </div>
             <Button type="submit" disabled={profileLoading || savingProfile}>
