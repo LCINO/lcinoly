@@ -623,16 +623,17 @@ function LinkDetailPage() {
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <BarGradient id={linkClicksGradientId} tone="teal" />
                   <CartesianGrid {...chartGridProps} />
-                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} tick={{ fill: "var(--color-muted-foreground)" }} />
+                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "var(--color-muted-foreground)" }} />
                   <Tooltip
                     cursor={chartTooltipCursor}
                     contentStyle={chartTooltipContentStyle}
                     labelStyle={chartTooltipLabelStyle}
                     itemStyle={chartTooltipItemStyle}
                   />
-                  <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="clicks" name="Clicks" {...barVisualProps(linkClicksGradientId)} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
