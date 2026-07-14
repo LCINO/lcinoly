@@ -25,6 +25,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DomainSelect } from "@/components/DomainSelect";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const NO_FOLDER = "__none__";
+type LinkFolder = { id: string; name: string };
 
 export const Route = createFileRoute("/_authenticated/dashboard/create")({
   head: () => ({ meta: [{ title: "Create Link — Lcinoly" }] }),
