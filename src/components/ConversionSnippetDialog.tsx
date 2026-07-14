@@ -143,9 +143,10 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
                 )}
               </Button>
             </div>
-            <pre className="max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
-              <code>{pixelSnippet}</code>
+            <pre className="max-h-40 w-full max-w-full overflow-x-auto overflow-y-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed">
+              <code className="whitespace-pre">{pixelSnippet}</code>
             </pre>
+
             <p className="text-xs text-muted-foreground">
               Use this only if you can substitute <code>{"{{CLICK_ID}}"}</code>
               server-side (e.g. templating engine) with the actual
