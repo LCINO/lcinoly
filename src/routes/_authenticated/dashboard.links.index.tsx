@@ -921,8 +921,8 @@ function LinkCard({
       }`}
       data-state={selected ? "selected" : undefined}
     >
-      <div className="flex items-center gap-3 sm:gap-4">
-        <div className="flex shrink-0 items-center self-stretch pl-1 pr-1">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div className="flex shrink-0 items-center pl-1 pr-1 pt-1">
           <Checkbox
             checked={selected}
             onCheckedChange={(v) => onSelect(v === true)}
