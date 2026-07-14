@@ -38,12 +38,16 @@ function SettingsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const deleteAccountFn = useServerFn(deleteAccount);
+  const verifyAvatar = useServerFn(verifyAvatarUpload);
   const invalidateProfile = useInvalidateProfile();
 
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [profileLoading, setProfileLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const avatarFileRef = useRef<HTMLInputElement>(null);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
