@@ -282,28 +282,17 @@ function AnalyticsPage() {
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
 
-      {(() => {
-        const scope = {
-          linkIds: links ? links.map((l) => l.id) : null,
-          days: parseInt(range, 10),
-        };
-        return (
-          <>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <DeviceBreakdownCard scope={scope} />
-              <TopCountriesCard scope={scope} />
-            </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <BrowserBreakdownCard scope={scope} />
-              <OSBreakdownCard scope={scope} />
-            </div>
-          </>
-        );
-      })()}
-
-
-
-
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <DeviceBreakdownCard scope={scope} />
+        <TopCountriesCard scope={scope} />
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <BrowserBreakdownCard scope={scope} />
+        <OSBreakdownCard scope={scope} />
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TopLanguagesCard scope={scope} />
+      </div>
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>
@@ -349,6 +338,7 @@ function AnalyticsPage() {
         </CardContent>
       </Card>
     </div>
+    </TooltipProvider>
   );
 }
 
