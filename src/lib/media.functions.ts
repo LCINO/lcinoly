@@ -186,8 +186,8 @@ export const updateMediaSettings = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
     z
       .object({
-        per_user_quota_bytes: z.number().int().min(0).max(1024n ** 4n as unknown as number).optional(),
-        max_file_size_bytes: z.number().int().min(1024).optional(),
+        per_user_quota_bytes: z.number().int().min(0).max(1_099_511_627_776).optional(),
+        max_file_size_bytes: z.number().int().min(1024).max(10_737_418_240).optional(),
         allowed_mime_types: z.array(z.string().min(1).max(100)).max(80).optional(),
         block_adult_content: z.boolean().optional(),
         adult_keyword_blocklist: z.array(z.string().min(1).max(50)).max(200).optional(),
@@ -201,7 +201,11 @@ export const updateMediaSettings = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (!isAdmin) throw new Error("Forbidden");
-    const patch: Record<string, unknown> = { ...data, updated_at: new Date().toISOString(), updated_by: userId };
+    const patch = {
+      ...data,
+      updated_at: new Date().toISOString(),
+      updated_by: userId,
+    };
     const { error } = await supabase
       .from("media_settings")
       .update(patch)
