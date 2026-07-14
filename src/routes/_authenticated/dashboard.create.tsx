@@ -119,6 +119,8 @@ function CreateLinkPage() {
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
   const [domainId, setDomainId] = useState<string | null>(null);
+  const [folderId, setFolderId] = useState<string>(NO_FOLDER);
+  const [folders, setFolders] = useState<LinkFolder[]>([]);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
   const [tags, setTags] = useState<string[]>([]);
   const [passwordEnabled, setPasswordEnabled] = useState(false);
