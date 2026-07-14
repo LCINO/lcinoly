@@ -418,6 +418,7 @@ function CreateLinkPage() {
         fb_pixel_id: fbPixelValue,
         google_ads_id: googleAdsValue,
         domain_id: domainId,
+        track_conversions: trackConversions,
       })
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
