@@ -728,7 +728,6 @@ function LinksPage() {
                 onSelect={(v) => toggleSelectOne(l.id, v)}
                 onCopy={() => handleCopy(l.short_code, l.domain_id)}
                 onShare={() => setSharing(l)}
-                onEdit={() => setEditing(l)}
                 onToggle={() => handleToggle(l)}
                 onDelete={() => setDeleting(l)}
               />
@@ -737,15 +736,6 @@ function LinksPage() {
         </div>
       )}
 
-      <EditDialog
-        row={editing}
-        folders={folders}
-        onClose={() => setEditing(null)}
-        onSaved={(updated) => {
-          setLinks((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)));
-          setEditing(null);
-        }}
-      />
 
       <ShareLinkDialog
         open={!!sharing}
