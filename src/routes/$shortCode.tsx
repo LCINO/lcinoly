@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
+import { buildFinalUrl, type UtmParams } from "@/lib/utm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
