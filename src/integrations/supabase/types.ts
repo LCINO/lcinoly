@@ -417,6 +417,27 @@ export type Database = {
         }
         Relationships: []
       }
+      link_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       links: {
         Row: {
           backup_url_1: string | null
@@ -428,6 +449,7 @@ export type Database = {
           expires_at: string | null
           favicon_url: string | null
           fb_pixel_id: string | null
+          folder_id: string | null
           google_ads_id: string | null
           id: string
           is_active: boolean
@@ -451,6 +473,7 @@ export type Database = {
           expires_at?: string | null
           favicon_url?: string | null
           fb_pixel_id?: string | null
+          folder_id?: string | null
           google_ads_id?: string | null
           id?: string
           is_active?: boolean
@@ -474,6 +497,7 @@ export type Database = {
           expires_at?: string | null
           favicon_url?: string | null
           fb_pixel_id?: string | null
+          folder_id?: string | null
           google_ads_id?: string | null
           id?: string
           is_active?: boolean
@@ -493,6 +517,13 @@ export type Database = {
             columns: ["domain_id"]
             isOneToOne: false
             referencedRelation: "custom_domains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "links_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "link_folders"
             referencedColumns: ["id"]
           },
         ]
