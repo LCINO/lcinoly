@@ -835,7 +835,6 @@ function LinkCard({
   onSelect,
   onCopy,
   onShare,
-  onEdit,
   onToggle,
   onDelete,
 }: {
@@ -848,7 +847,6 @@ function LinkCard({
   onSelect: (v: boolean) => void;
   onCopy: () => void;
   onShare: () => void;
-  onEdit: () => void;
   onToggle: () => void;
   onDelete: () => void;
 }) {
