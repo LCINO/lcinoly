@@ -25,6 +25,7 @@ import {
   chartTooltipItemStyle,
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
+import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -41,6 +42,7 @@ type Bucket = { key: string; month: string; clicks: number };
  */
 export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
   const [rows, setRows] = useState<Bucket[] | null>(null);
+  const gradientId = useBarGradientId("monthly-clicks");
 
   // Build the 12-month scaffold once per mount; each entry starts at 0 so
   // months with no activity still render as a flat bar.
@@ -113,12 +115,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rows} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="monthlyClicksFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary-glow)" stopOpacity={0.95} />
-                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.65} />
-                  </linearGradient>
-                </defs>
+                <BarGradient id={gradientId} tone="violet" />
                 <CartesianGrid {...chartGridProps} />
                 <XAxis
                   dataKey="month"
@@ -140,13 +137,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
                   labelStyle={chartTooltipLabelStyle}
                   itemStyle={chartTooltipItemStyle}
                 />
-                <Bar
-                  dataKey="clicks"
-                  name="Clicks"
-                  fill="url(#monthlyClicksFill)"
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={44}
-                />
+                <Bar dataKey="clicks" name="Clicks" {...barVisualProps(gradientId)} />
               </BarChart>
             </ResponsiveContainer>
           </div>

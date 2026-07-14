@@ -1,4 +1,5 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
+import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
@@ -108,6 +109,7 @@ function LinkDetailPage() {
   const [domain, setDomain] = useState<DomainInfo | null>(null);
   const [conversions, setConversions] = useState<number | null>(null);
   const [clicksInRange, setClicksInRange] = useState<number | null>(null);
+  const linkClicksGradientId = useBarGradientId("link-clicks-over-time");
 
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
@@ -621,16 +623,17 @@ function LinkDetailPage() {
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <BarGradient id={linkClicksGradientId} tone="teal" />
                   <CartesianGrid {...chartGridProps} />
-                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} tick={{ fill: "var(--color-muted-foreground)" }} />
+                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "var(--color-muted-foreground)" }} />
                   <Tooltip
                     cursor={chartTooltipCursor}
                     contentStyle={chartTooltipContentStyle}
                     labelStyle={chartTooltipLabelStyle}
                     itemStyle={chartTooltipItemStyle}
                   />
-                  <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="clicks" name="Clicks" {...barVisualProps(linkClicksGradientId)} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
