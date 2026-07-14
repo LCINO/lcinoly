@@ -14,6 +14,7 @@ import {
   MoreVertical,
   Pencil,
   Search,
+  Share2,
   SlidersHorizontal,
   Tag as TagIcon,
   Target,
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
+import { ShareLinkDialog } from "@/components/ShareLinkDialog";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -193,6 +195,7 @@ function LinksPage() {
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
+  const [sharing, setSharing] = useState<LinkRow | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
@@ -760,6 +763,15 @@ function LinksPage() {
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
+                          onClick={() => setSharing(l)}
+                          aria-label="Share link"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
                           onClick={() => setEditing(l)}
                           aria-label="Edit link"
                         >
@@ -806,6 +818,22 @@ function LinksPage() {
           setEditing(null);
         }}
       />
+
+      <ShareLinkDialog
+        open={!!sharing}
+        onOpenChange={(o) => !o && setSharing(null)}
+        shortUrl={
+          sharing
+            ? buildShortUrl(
+                sharing.short_code,
+                sharing.domain_id ? domainNameById.get(sharing.domain_id) ?? null : null,
+              )
+            : ""
+        }
+        title={sharing?.title ?? null}
+        filenameBase={sharing?.short_code ?? "link"}
+      />
+
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

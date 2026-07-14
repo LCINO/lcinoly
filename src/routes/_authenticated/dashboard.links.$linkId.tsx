@@ -1,8 +1,9 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, Download, Info, Link2, MousePointerClick, QrCode, Target, Users } from "lucide-react";
-import { QRCodeCanvas } from "qrcode.react";
+import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
+import { ShareLinkDialog } from "@/components/ShareLinkDialog";
+import { LinkQRCode } from "@/components/LinkQRCode";
 import {
   Bar,
   BarChart,
@@ -238,37 +239,9 @@ function LinkDetailPage() {
     }
   };
 
-  const handleDownloadQr = () => {
-    if (!link || link === "missing") return;
-    const canvas = document.getElementById("link-qr-code-hires") as HTMLCanvasElement | null;
-    if (!canvas) {
-      toast.error("QR code isn't ready yet");
-      return;
-    }
-    const filename = `${link.short_code}-qr.png`;
-    const finish = (href: string, revoke?: () => void) => {
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = filename;
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      if (revoke) setTimeout(revoke, 0);
-    };
-    if (typeof canvas.toBlob === "function") {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          finish(canvas.toDataURL("image/png"));
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        finish(url, () => URL.revokeObjectURL(url));
-      }, "image/png");
-    } else {
-      finish(canvas.toDataURL("image/png"));
-    }
-  };
+  const [shareOpen, setShareOpen] = useState(false);
+
+
 
   if (link === "missing") {
     return (
@@ -290,6 +263,11 @@ function LinkDetailPage() {
             <ArrowLeft className="mr-1 h-4 w-4" /> Back to links
           </RouterLink>
         </Button>
+        {link ? (
+          <Button size="sm" onClick={() => setShareOpen(true)}>
+            <Share2 className="mr-2 h-4 w-4" /> Share
+          </Button>
+        ) : null}
       </div>
 
       <Card className="premium-card bg-card border-0">
@@ -487,36 +465,11 @@ function LinkDetailPage() {
           {!link ? (
             <Skeleton className="h-[200px] w-[200px]" />
           ) : (
-            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-              <div className="rounded-xl border border-border/60 bg-white p-4">
-                <QRCodeCanvas
-                  id="link-qr-code"
-                  value={shortUrl}
-                  size={192}
-                  level="M"
-                  includeMargin={false}
-                />
-                {/* Hidden high-resolution canvas used for download only. */}
-                <div aria-hidden className="sr-only pointer-events-none">
-                  <QRCodeCanvas
-                    id="link-qr-code-hires"
-                    value={shortUrl}
-                    size={1024}
-                    level="H"
-                    includeMargin
-                  />
-                </div>
-              </div>
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground max-w-sm">
-                  Print it, drop it into a slide, or share it on any surface — it points to{" "}
-                  <span className="font-medium text-foreground">{shortUrl}</span>.
-                </p>
-                <Button variant="outline" size="sm" onClick={handleDownloadQr}>
-                  <Download className="mr-2 h-4 w-4" /> Download PNG
-                </Button>
-              </div>
-            </div>
+            <LinkQRCode
+              value={shortUrl}
+              filenameBase={`${link.short_code}-qr`}
+              previewSize={200}
+            />
           )}
         </CardContent>
       </Card>
@@ -614,6 +567,15 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
     </div>
+    {link ? (
+      <ShareLinkDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        shortUrl={shortUrl}
+        title={link.title}
+        filenameBase={link.short_code}
+      />
+    ) : null}
     </TooltipProvider>
   );
 }
