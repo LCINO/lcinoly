@@ -75,6 +75,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
