@@ -159,6 +159,23 @@ function CreateLinkPage() {
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("link_folders")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .order("name", { ascending: true });
+      if (cancelled) return;
+      setFolders((data ?? []) as LinkFolder[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
   // Debounced duplicate lookup: whenever the URL changes and looks valid,
   // check if the current user already has a short link with the same
   // (normalized) destination. Shows a non-blocking warning card.
