@@ -994,9 +994,9 @@ function LinkCard({
             </Chip>
 
             {visibleTags.map((t) => (
-              <span key={t} className="inline-flex h-6 items-center">
-                <TagBadge tag={t} />
-              </span>
+              <Chip key={t} tone={tagColorClass(t)}>
+                {t}
+              </Chip>
             ))}
             {overflowTags.length > 0 && (
               <Tooltip>
