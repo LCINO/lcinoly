@@ -936,6 +936,7 @@ function EditDialog({
         setExpiresAt("");
       }
       setDomainId(row.domain_id ?? null);
+      setFolderId(row.folder_id ?? NO_FOLDER);
       setTrackConversions(row.track_conversions ?? false);
       setErrors({});
     }
