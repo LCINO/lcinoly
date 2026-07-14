@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
+import { buildFinalUrl, type UtmParams } from "@/lib/utm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
@@ -123,20 +124,6 @@ function logClick(
   }
 }
 
-// Append the client_click_id to the target URL as `lc_cid`. Handles both
-// URLs with existing query params (uses "&") and without ("?"). Falls back
-// to the raw target when parsing fails — never blocks the redirect.
-function appendClientClickId(target: string, clientClickId: string): string {
-  try {
-    const u = new URL(target);
-    u.searchParams.set("lc_cid", clientClickId);
-    return u.toString();
-  } catch {
-    const sep = target.includes("?") ? "&" : "?";
-    return `${target}${sep}lc_cid=${encodeURIComponent(clientClickId)}`;
-  }
-}
-
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -145,6 +132,7 @@ async function resolveAndRedirect(
   fbPixelId?: string | null,
   googleAdsId?: string | null,
   trackConversions?: boolean | null,
+  utm?: UtmParams | null,
 ) {
   const target = await resolveLiveUrl(candidates);
   // Mint a per-click UUID for conversion correlation ONLY when the link
@@ -161,7 +149,7 @@ async function resolveAndRedirect(
   logClick(shortCode, ipHash, domainId, clientClickId);
   void firePixels(fbPixelId, googleAdsId);
   if (target) {
-    const finalUrl = clientClickId ? appendClientClickId(target, clientClickId) : target;
+    const finalUrl = buildFinalUrl(target, utm ?? null, clientClickId);
     window.location.replace(finalUrl);
   } else {
     window.location.replace("/");
@@ -340,6 +328,7 @@ function RootSlug() {
             row.fb_pixel_id,
             row.google_ads_id,
             (row as { track_conversions?: boolean | null }).track_conversions ?? false,
+            row as UtmParams,
           );
 
           return;
@@ -512,6 +501,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
       row?.fb_pixel_id,
       row?.google_ads_id,
       (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
+      (row ?? null) as UtmParams | null,
     );
 
   };

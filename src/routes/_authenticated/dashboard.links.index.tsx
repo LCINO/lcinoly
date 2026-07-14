@@ -1,6 +1,7 @@
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  BarChart3,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -84,6 +85,8 @@ import {
 import { TagBadge, TagInput } from "@/components/TagInput";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { DomainSelect } from "@/components/DomainSelect";
+import { UtmSection } from "@/components/UtmSection";
+import { hasAnyUtm } from "@/lib/utm";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
@@ -116,6 +119,11 @@ type LinkRow = {
   domain_id: string | null;
   track_conversions: boolean | null;
   folder_id: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_term: string | null;
+  utm_content: string | null;
 };
 
 type LinkFolder = { id: string; name: string };
@@ -134,7 +142,7 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content";
 
 
 
@@ -679,6 +687,15 @@ function LinksPage() {
                               </span>
                             );
                           })()}
+                          {hasAnyUtm(l) && (
+                            <span
+                              title="UTM parameters set"
+                              aria-label="UTM parameters set"
+                              className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground"
+                            >
+                              <BarChart3 className="h-3 w-3" />UTM
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
@@ -930,6 +947,12 @@ function EditDialog({
   const [fbPixelId, setFbPixelId] = useState("");
   const [googleAdsId, setGoogleAdsId] = useState("");
   const [pixelsOpen, setPixelsOpen] = useState(false);
+  const [utmSource, setUtmSource] = useState("");
+  const [utmMedium, setUtmMedium] = useState("");
+  const [utmCampaign, setUtmCampaign] = useState("");
+  const [utmTerm, setUtmTerm] = useState("");
+  const [utmContent, setUtmContent] = useState("");
+  const [utmOpen, setUtmOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
@@ -953,6 +976,12 @@ function EditDialog({
       setFbPixelId(row.fb_pixel_id ?? "");
       setGoogleAdsId(row.google_ads_id ?? "");
       setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
+      setUtmSource(row.utm_source ?? "");
+      setUtmMedium(row.utm_medium ?? "");
+      setUtmCampaign(row.utm_campaign ?? "");
+      setUtmTerm(row.utm_term ?? "");
+      setUtmContent(row.utm_content ?? "");
+      setUtmOpen(hasAnyUtm(row));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
@@ -1100,6 +1129,11 @@ function EditDialog({
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
+        utm_source: utmSource.trim() || null,
+        utm_medium: utmMedium.trim() || null,
+        utm_campaign: utmCampaign.trim() || null,
+        utm_term: utmTerm.trim() || null,
+        utm_content: utmContent.trim() || null,
         ...passwordPayload,
         updated_at,
       })
@@ -1298,6 +1332,14 @@ function EditDialog({
               </div>
             )}
           </div>
+          <UtmSection
+            open={utmOpen}
+            setOpen={setUtmOpen}
+            baseUrl={originalUrl}
+            utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
+            set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
+            idPrefix="edit-utm"
+          />
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input

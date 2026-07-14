@@ -25,6 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DomainSelect } from "@/components/DomainSelect";
+import { UtmSection } from "@/components/UtmSection";
 import {
   Select,
   SelectContent,
@@ -140,6 +141,12 @@ function CreateLinkPage() {
   const [googleAdsId, setGoogleAdsId] = useState("");
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
+  const [utmOpen, setUtmOpen] = useState(false);
+  const [utmSource, setUtmSource] = useState("");
+  const [utmMedium, setUtmMedium] = useState("");
+  const [utmCampaign, setUtmCampaign] = useState("");
+  const [utmTerm, setUtmTerm] = useState("");
+  const [utmContent, setUtmContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -449,6 +456,11 @@ function CreateLinkPage() {
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
+        utm_source: utmSource.trim() || null,
+        utm_medium: utmMedium.trim() || null,
+        utm_campaign: utmCampaign.trim() || null,
+        utm_term: utmTerm.trim() || null,
+        utm_content: utmContent.trim() || null,
       })
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
@@ -793,6 +805,16 @@ function CreateLinkPage() {
                 </div>
               )}
             </div>
+
+            <UtmSection
+              open={utmOpen}
+              setOpen={setUtmOpen}
+              baseUrl={url}
+              utm={{ utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_term: utmTerm, utm_content: utmContent }}
+              set={{ setUtmSource, setUtmMedium, setUtmCampaign, setUtmTerm, setUtmContent }}
+            />
+
+
 
 
 
