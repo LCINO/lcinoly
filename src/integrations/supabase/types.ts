@@ -462,6 +462,11 @@ export type Database = {
           track_conversions: boolean
           updated_at: string
           user_id: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
           backup_url_1?: string | null
@@ -486,6 +491,11 @@ export type Database = {
           track_conversions?: boolean
           updated_at?: string
           user_id: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           backup_url_1?: string | null
@@ -510,6 +520,11 @@ export type Database = {
           track_conversions?: boolean
           updated_at?: string
           user_id?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: [
           {
@@ -973,6 +988,11 @@ export type Database = {
           is_active: boolean
           original_url: string
           track_conversions: boolean
+          utm_campaign: string
+          utm_content: string
+          utm_medium: string
+          utm_source: string
+          utm_term: string
         }[]
       }
       get_media_usage: {
@@ -1123,6 +1143,11 @@ export type Database = {
           google_ads_id: string
           original_url: string
           track_conversions: boolean
+          utm_campaign: string
+          utm_content: string
+          utm_medium: string
+          utm_source: string
+          utm_term: string
         }[]
       }
     }
