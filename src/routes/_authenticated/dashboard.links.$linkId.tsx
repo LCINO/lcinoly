@@ -1,7 +1,7 @@
 import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BarChart3, Copy, Download, Info, Link2, MousePointerClick, QrCode, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, Info, Link2, MousePointerClick, QrCode, Target, Users } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   Bar,
@@ -51,6 +51,7 @@ type LinkFull = {
   backup_url_1: string | null;
   backup_url_2: string | null;
   domain_id: string | null;
+  track_conversions: boolean | null;
 };
 
 type DomainInfo = { id: string; domain: string };
@@ -92,6 +93,9 @@ function LinkDetailPage() {
   const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
   const [domain, setDomain] = useState<DomainInfo | null>(null);
+  const [conversions, setConversions] = useState<number | null>(null);
+  const [clicksInRange, setClicksInRange] = useState<number | null>(null);
+
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
   const breakdownScope = useMemo(
@@ -126,7 +130,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url, backup_url_1, backup_url_2, domain_id")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url, backup_url_1, backup_url_2, domain_id, track_conversions")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
@@ -142,6 +146,7 @@ function LinkDetailPage() {
     if (!link || link === "missing") return;
     let cancelled = false;
     setSeries(null);
+    setClicksInRange(null);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
@@ -166,11 +171,38 @@ function LinkDetailPage() {
         }
       }
       setSeries(Array.from(buckets, ([date, clicks]) => ({ date, clicks })));
+      setClicksInRange(data?.length ?? 0);
     })();
     return () => {
       cancelled = true;
     };
   }, [link, range]);
+
+  // Conversion count scoped to the same date range. Only fetched when the
+  // link opts in to conversion tracking.
+  useEffect(() => {
+    if (!link || link === "missing" || !link.track_conversions) {
+      setConversions(null);
+      return;
+    }
+    let cancelled = false;
+    setConversions(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { count } = await supabase
+        .from("conversion_events")
+        .select("id", { count: "exact", head: true })
+        .eq("link_id", link.id)
+        .gte("converted_at", since.toISOString());
+      if (!cancelled) setConversions(count ?? 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [link, range]);
+
 
   useEffect(() => {
     if (!link || link === "missing") return;
@@ -397,6 +429,52 @@ function LinkDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {link && typeof link !== "string" && link.track_conversions ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Card className="premium-card bg-card border-0">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+                <Target className="h-3.5 w-3.5" />
+                Conversions
+              </CardDescription>
+              <CardTitle className="text-3xl font-semibold tabular-nums">
+                {conversions === null ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : (
+                  conversions.toLocaleString()
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 text-xs text-muted-foreground">
+              Recorded conversions in the last {range} days.
+            </CardContent>
+          </Card>
+          <Card className="premium-card bg-card border-0">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+                <Target className="h-3.5 w-3.5" />
+                Conversion rate
+              </CardDescription>
+              <CardTitle className="text-3xl font-semibold tabular-nums">
+                {conversions === null || clicksInRange === null ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : clicksInRange === 0 ? (
+                  "—"
+                ) : (
+                  `${((conversions / clicksInRange) * 100).toFixed(1)}%`
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 text-xs text-muted-foreground">
+              Conversions ÷ clicks in the last {range} days
+              {clicksInRange !== null ? ` (${clicksInRange.toLocaleString()} clicks)` : ""}.
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
+
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>

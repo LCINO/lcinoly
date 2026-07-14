@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock, Target } from "lucide-react";
+import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -128,6 +129,8 @@ function CreateLinkPage() {
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [trackConversions, setTrackConversions] = useState(false);
+  const [snippetOpen, setSnippetOpen] = useState(false);
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
@@ -415,6 +418,7 @@ function CreateLinkPage() {
         fb_pixel_id: fbPixelValue,
         google_ads_id: googleAdsValue,
         domain_id: domainId,
+        track_conversions: trackConversions,
       })
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
@@ -782,6 +786,44 @@ function CreateLinkPage() {
                 </div>
               )}
             </div>
+
+            <div className="space-y-2 rounded-lg border border-border/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Target className="h-4 w-4 text-muted-foreground" />
+                  <Label htmlFor="track-conversions-toggle" className="cursor-pointer">
+                    Track conversions
+                  </Label>
+                </div>
+                <Switch
+                  id="track-conversions-toggle"
+                  checked={trackConversions}
+                  onCheckedChange={setTrackConversions}
+                />
+              </div>
+              {trackConversions && (
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs text-muted-foreground">
+                    Appends a unique <code className="mx-0.5 rounded bg-muted px-1 py-0.5 text-[11px]">lc_cid</code>
+                    parameter to your destination URL on every click. Embed the
+                    tracking pixel on your success page to record conversions
+                    against these clicks.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSnippetOpen(true)}
+                  >
+                    Get tracking snippet
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <ConversionSnippetDialog open={snippetOpen} onOpenChange={setSnippetOpen} />
+
+
 
             <Button type="submit" disabled={submitting || checkingSafety} className="h-11">
               {checkingSafety ? (

@@ -130,6 +130,14 @@ Deno.serve(async (req) => {
     const ipHash: string | undefined = body?.ip_hash;
     const domainId: string | null =
       typeof body?.domain_id === "string" && body.domain_id.length > 0 ? body.domain_id : null;
+    // Optional client-side UUID for per-click conversion correlation. Only
+    // present when the source link has track_conversions = true. Validated
+    // as a UUID string; anything else → null.
+    const rawCid: unknown = body?.client_click_id;
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const clientClickId: string | null =
+      typeof rawCid === "string" && uuidRe.test(rawCid) ? rawCid : null;
+
 
     if (!shortCode || typeof shortCode !== "string") {
       return new Response(
@@ -187,7 +195,9 @@ Deno.serve(async (req) => {
       p_city: city,
       p_domain_id: domainId,
       p_language: language,
+      p_client_click_id: clientClickId,
     });
+
 
     if (error) {
       console.error("[log-click-advanced] log_click RPC error:", error);

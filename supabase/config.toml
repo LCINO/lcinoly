@@ -6,3 +6,12 @@ project_id = "gdxmvhehwjpogcopdiwn"
 # through the log_click RPC (SECURITY DEFINER) and never returns data.
 [functions.log-click-advanced]
 verify_jwt = false
+
+# track-conversion is loaded as a 1x1 <img> from third-party destination
+# pages (order confirmation / signup success). Those pages cannot set
+# Authorization headers, so JWT verification must be disabled. The function
+# only accepts a UUID query param and inserts through service role — it
+# returns a transparent GIF regardless of validation outcome.
+[functions.track-conversion]
+verify_jwt = false
+

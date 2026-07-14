@@ -12,12 +12,14 @@ import {
   Pencil,
   Search,
   Tag as TagIcon,
+  Target,
   ToggleLeft,
   ToggleRight,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
+import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -99,10 +101,12 @@ type LinkRow = {
   fb_pixel_id: string | null;
   google_ads_id: string | null;
   domain_id: string | null;
+  track_conversions: boolean | null;
 };
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions";
+
 
 
 const urlSchema = z
@@ -754,6 +758,9 @@ function EditDialog({
   const [domainId, setDomainId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
+  const [trackConversions, setTrackConversions] = useState(false);
+  const [snippetOpen, setSnippetOpen] = useState(false);
+
 
   useEffect(() => {
     if (row) {
@@ -780,9 +787,11 @@ function EditDialog({
         setExpiresAt("");
       }
       setDomainId(row.domain_id ?? null);
+      setTrackConversions(row.track_conversions ?? false);
       setErrors({});
     }
   }, [row]);
+
 
   if (!row) return null;
 
@@ -911,6 +920,7 @@ function EditDialog({
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         domain_id: domainId,
+        track_conversions: trackConversions,
         ...passwordPayload,
         updated_at,
       })
@@ -1160,7 +1170,43 @@ function EditDialog({
               </p>
             )}
           </div>
+
+          <div className="space-y-2 rounded-lg border border-border/60 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-muted-foreground" />
+                <Label htmlFor="edit-track-conversions" className="cursor-pointer">
+                  Track conversions
+                </Label>
+              </div>
+              <Switch
+                id="edit-track-conversions"
+                checked={trackConversions}
+                onCheckedChange={setTrackConversions}
+              />
+            </div>
+            {trackConversions && (
+              <div className="space-y-2 pt-1">
+                <p className="text-xs text-muted-foreground">
+                  Appends a unique <code className="mx-0.5 rounded bg-muted px-1 py-0.5 text-[11px]">lc_cid</code>
+                  parameter to your destination URL on every click. Embed the
+                  tracking pixel on your success page to record conversions.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSnippetOpen(true)}
+                >
+                  Get tracking snippet
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <ConversionSnippetDialog open={snippetOpen} onOpenChange={setSnippetOpen} />
         </div>
+
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
