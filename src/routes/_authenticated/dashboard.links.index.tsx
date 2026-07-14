@@ -1070,6 +1070,7 @@ function EditDialog({
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         domain_id: domainId,
+        folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
         ...passwordPayload,
         updated_at,
