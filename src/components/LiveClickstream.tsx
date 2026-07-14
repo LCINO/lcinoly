@@ -74,11 +74,11 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
     return () => window.clearInterval(id);
   }, []);
 
-  const linkIds = useMemo(
-    () => (links ? new Set(links.map((l) => l.id)) : null),
-    [links],
-  );
   const linkById = useMemo(() => {
+    const m = new Map<string, LiveLinkMeta>();
+    if (links) for (const l of links) m.set(l.id, l);
+    return m;
+  }, [links]);
     const m = new Map<string, LiveLinkMeta>();
     if (links) for (const l of links) m.set(l.id, l);
     return m;
