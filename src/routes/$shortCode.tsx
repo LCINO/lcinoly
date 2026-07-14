@@ -501,6 +501,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
       row?.fb_pixel_id,
       row?.google_ads_id,
       (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
+      (row ?? null) as UtmParams | null,
     );
 
   };
