@@ -172,7 +172,19 @@ function AnalyticsPage() {
     return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
   }, [links]);
 
+  // Scope for breakdown cards + unique-clicks stat. Respects both the link
+  // set (all user's links) and the currently selected date range.
+  const scope = useMemo(
+    () => ({
+      linkIds: links ? links.map((l) => l.id) : null,
+      days: parseInt(range, 10),
+    }),
+    [links, range],
+  );
+  const uniqueClicks = useUniqueClicks(scope);
+
   return (
+    <TooltipProvider delayDuration={100}>
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
@@ -185,9 +197,17 @@ function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <SummaryCard label="Total Links" value={summary?.total} icon={Link2} tone="indigo" />
         <SummaryCard label="Total Clicks" value={summary?.totalClicks} icon={MousePointerClick} tone="emerald" />
+        <SummaryCard
+          label="Unique Clicks"
+          sublabel={`Last ${range} days`}
+          value={uniqueClicks ?? undefined}
+          icon={Users}
+          tone="indigo"
+          info="Based on browser identifier — may undercount across devices or after cache clearing."
+        />
         <SummaryCard label="Active Links" value={summary?.active} icon={Power} tone="fuchsia" />
         <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
