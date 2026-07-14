@@ -146,6 +146,41 @@ function SettingsPage() {
     }
   }
 
+  async function onAvatarFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // Reset the input so selecting the same file again re-triggers change.
+    e.target.value = "";
+    if (!file || !user) return;
+    setAvatarError(null);
+
+    const clientErr = validateAvatarFile(file);
+    if (clientErr) {
+      setAvatarError(clientErr.message);
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const ext = (AVATAR_ALLOWED_EXT as readonly string[]).includes(rawExt) ? rawExt : "jpg";
+      const path = `${user.id}/avatar-profile-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("bio-backgrounds")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (error) {
+        setAvatarError(error.message || "Upload failed. Please try again.");
+        return;
+      }
+      const { publicUrl } = await verifyAvatar({ data: { path } });
+      setAvatarUrl(publicUrl);
+      toast.success("Avatar uploaded — click Save profile to keep it");
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : "Upload rejected by server.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div>
