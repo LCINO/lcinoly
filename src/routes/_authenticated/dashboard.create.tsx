@@ -252,7 +252,7 @@ function CreateLinkPage() {
     setBackup1Error(null);
     setBackup2Error(null);
     setFbPixelError(null);
-    setGoogleAdsError(null);
+    setGaMeasurementError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
