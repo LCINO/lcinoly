@@ -763,6 +763,15 @@ function LinksPage() {
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
+                          onClick={() => setSharing(l)}
+                          aria-label="Share link"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
                           onClick={() => setEditing(l)}
                           aria-label="Edit link"
                         >
