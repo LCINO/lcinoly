@@ -1069,6 +1069,18 @@ function EditDialog({
         expiresIso = d.toISOString();
       }
     }
+    // Starts-at validation
+    let startsIso: string | null = null;
+    if (startsAt.trim().length > 0) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        next.starts = "Enter a valid start date/time.";
+      } else if (expiresIso && d.getTime() >= new Date(expiresIso).getTime()) {
+        next.starts = "Start date must be before the expiry date.";
+      } else {
+        startsIso = d.toISOString();
+      }
+    }
     // Retargeting pixels
     const fbCheck = validateFbPixelId(fbPixelId);
     if (!fbCheck.ok) next.fbPixel = fbCheck.error;
