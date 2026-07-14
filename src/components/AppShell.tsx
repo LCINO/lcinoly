@@ -4,6 +4,7 @@ import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
 import {
   BarChart3,
   Contact,
+  FolderOpen,
   Globe,
   LayoutDashboard,
   Link2,
@@ -36,6 +37,7 @@ const NAV = [
   { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, match: "exact" as const },
   { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
   { label: "Bio Page", to: "/dashboard/bio" as const, icon: Contact, match: "prefix" as const },
+  { label: "Media", to: "/dashboard/media" as const, icon: FolderOpen, match: "prefix" as const },
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
   { label: "Domains", to: "/dashboard/domains" as const, icon: Globe, match: "prefix" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
@@ -47,7 +49,8 @@ const ADMIN_NAV: Array<{
     | "/dashboard/admin/rate-limits"
     | "/dashboard/admin/roles"
     | "/dashboard/admin/pwa"
-    | "/dashboard/admin/integrations";
+    | "/dashboard/admin/integrations"
+    | "/dashboard/admin/media";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
 }> = [
@@ -75,14 +78,22 @@ const ADMIN_NAV: Array<{
     icon: Zap,
     match: "prefix",
   },
+  {
+    label: "Media limits",
+    to: "/dashboard/admin/media",
+    icon: FolderOpen,
+    match: "prefix",
+  },
 ];
 
 function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/analytics")) return "Analytics";
   if (pathname.startsWith("/dashboard/links")) return "Links";
   if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
+  if (pathname.startsWith("/dashboard/media")) return "Media";
   if (pathname.startsWith("/dashboard/domains")) return "Domains";
   if (pathname.startsWith("/dashboard/settings")) return "Settings";
+  if (pathname.startsWith("/dashboard/admin/media")) return "Media limits";
   return "Dashboard";
 }
 
