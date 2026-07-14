@@ -862,8 +862,8 @@ function LinkCard({
       }`}
       data-state={selected ? "selected" : undefined}
     >
-      <div className="flex items-start gap-3">
-        <div className="pt-1">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex shrink-0 items-center self-stretch pl-1 pr-1">
           <Checkbox
             checked={selected}
             onCheckedChange={(v) => onSelect(v === true)}
@@ -871,6 +871,7 @@ function LinkCard({
           />
         </div>
 
+        <div className="flex min-w-0 flex-1 items-start gap-3">
         {l.favicon_url ? (
           <img
             src={l.favicon_url}
@@ -889,7 +890,7 @@ function LinkCard({
         )}
 
         <div className="min-w-0 flex-1">
-          {/* Title / short link */}
+          {/* Title / short link / created date */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <a
               href={shortUrl}
@@ -910,6 +911,9 @@ function LinkCard({
                 · {l.title}
               </span>
             )}
+            <span className="text-xs text-muted-foreground">
+              · {formatDate(l.created_at)}
+            </span>
           </div>
 
           {/* Original URL */}
@@ -919,6 +923,7 @@ function LinkCard({
           >
             {l.original_url}
           </p>
+
 
           {/* At-a-glance badge row — fixed height, wraps only if truly narrow */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
