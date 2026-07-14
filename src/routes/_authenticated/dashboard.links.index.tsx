@@ -686,6 +686,15 @@ function LinksPage() {
                               </span>
                             );
                           })()}
+                          {hasAnyUtm(l) && (
+                            <span
+                              title="UTM parameters set"
+                              aria-label="UTM parameters set"
+                              className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground"
+                            >
+                              <BarChart3 className="h-3 w-3" />UTM
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
