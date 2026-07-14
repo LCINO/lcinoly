@@ -92,6 +92,16 @@ function LinkDetailPage() {
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
   const [domain, setDomain] = useState<DomainInfo | null>(null);
 
+  // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
+  const breakdownScope = useMemo(
+    () =>
+      link && link !== "missing"
+        ? { linkIds: [link.id], days: parseInt(range, 10) }
+        : { linkIds: null as string[] | null, days: parseInt(range, 10) },
+    [link, range],
+  );
+  const uniqueClicks = useUniqueClicks(breakdownScope);
+
   useEffect(() => {
     if (!link || link === "missing" || !link.domain_id) {
       setDomain(null);
