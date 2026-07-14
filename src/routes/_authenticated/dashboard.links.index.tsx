@@ -799,6 +799,7 @@ function LinksPage() {
 
       <EditDialog
         row={editing}
+        folders={folders}
         onClose={() => setEditing(null)}
         onSaved={(updated) => {
           setLinks((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)));
