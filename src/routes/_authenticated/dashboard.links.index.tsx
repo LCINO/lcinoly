@@ -424,6 +424,26 @@ function LinksPage() {
     setBulkDeleteOpen(false);
   };
 
+  const handleBulkMoveToFolder = async (targetFolderId: string | null) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const { error } = await supabase
+      .from("links")
+      .update({ folder_id: targetFolderId, updated_at: new Date().toISOString() })
+      .in("id", ids);
+    if (error) {
+      toast.error("Failed to move links");
+      return;
+    }
+    setLinks((prev) =>
+      prev.map((l) => (selectedIds.has(l.id) ? { ...l, folder_id: targetFolderId } : l)),
+    );
+    const name = targetFolderId
+      ? folders.find((f) => f.id === targetFolderId)?.name ?? "folder"
+      : "Uncategorized";
+    toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} moved to ${name}`);
+  };
+
   return (
     <>
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
