@@ -1016,16 +1016,13 @@ function EditDialog({
       setOgImageUrl(row.og_image_url ?? "");
       setOgOverrides(parseOverrides(row.og_platform_overrides));
       setOgOpen(hasAnyOg(row));
-      if (row.expires_at) {
-        // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
-        const d = new Date(row.expires_at);
+      const toLocal = (iso: string) => {
+        const d = new Date(iso);
         const pad = (n: number) => String(n).padStart(2, "0");
-        setExpiresAt(
-          `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
-        );
-      } else {
-        setExpiresAt("");
-      }
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      setExpiresAt(row.expires_at ? toLocal(row.expires_at) : "");
+      setStartsAt(row.starts_at ? toLocal(row.starts_at) : "");
       setDomainId(row.domain_id ?? null);
       setFolderId(row.folder_id ?? NO_FOLDER);
       setTrackConversions(row.track_conversions ?? false);
