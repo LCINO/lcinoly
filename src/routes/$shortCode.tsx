@@ -804,3 +804,38 @@ gtag('config', ${JSON.stringify(gaId)});`;
     </div>
   );
 }
+
+// Minimal, crawler-friendly page. OG/Twitter meta tags are emitted by head();
+// the body just provides a visible link plus a same-URL meta refresh for the
+// rare crawler that also fetches body content or a curious human who lands
+// here via a debugger tool.
+function BotOgPage({ data }: { data: BotOgData }) {
+  const title = data.title ?? "";
+  const description = data.description ?? "";
+  const image = data.image ?? "";
+  return (
+    <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg items-center justify-center px-4">
+      <article className="w-full space-y-3 rounded-xl border border-border/60 bg-card p-5">
+        {image ? (
+          // eslint-disable-next-line jsx-a11y/alt-text
+          <img
+            src={image}
+            alt=""
+            className="h-56 w-full rounded-lg object-cover"
+          />
+        ) : null}
+        {title ? <h1 className="text-xl font-semibold">{title}</h1> : null}
+        {description ? (
+          <p className="text-sm text-muted-foreground">{description}</p>
+        ) : null}
+        {data.destination ? (
+          <p className="text-xs">
+            <a href={data.destination} className="text-primary underline">
+              Continue to destination
+            </a>
+          </p>
+        ) : null}
+      </article>
+    </div>
+  );
+}
