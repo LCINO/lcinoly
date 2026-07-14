@@ -1070,13 +1070,15 @@ function LinkCard({
                 <Share2 className="h-4 w-4" />
               </Button>
               <Button
+                asChild
                 size="icon"
                 variant="ghost"
                 className="h-8 w-8"
-                onClick={onEdit}
                 aria-label="Edit link"
               >
-                <Pencil className="h-4 w-4" />
+                <RouterLink to="/dashboard/links/$linkId/edit" params={{ linkId: l.id }}>
+                  <Pencil className="h-4 w-4" />
+                </RouterLink>
               </Button>
               <Button
                 size="icon"
