@@ -528,6 +528,84 @@ export type Database = {
           },
         ]
       }
+      media_files: {
+        Row: {
+          created_at: string
+          height: number | null
+          id: string
+          mime_type: string
+          name: string
+          path: string
+          signed_url: string | null
+          signed_url_expires_at: string | null
+          size_bytes: number
+          updated_at: string
+          user_id: string
+          width: number | null
+        }
+        Insert: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime_type: string
+          name: string
+          path: string
+          signed_url?: string | null
+          signed_url_expires_at?: string | null
+          size_bytes: number
+          updated_at?: string
+          user_id: string
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime_type?: string
+          name?: string
+          path?: string
+          signed_url?: string | null
+          signed_url_expires_at?: string | null
+          size_bytes?: number
+          updated_at?: string
+          user_id?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
+      media_settings: {
+        Row: {
+          adult_keyword_blocklist: string[]
+          allowed_mime_types: string[]
+          block_adult_content: boolean
+          id: boolean
+          max_file_size_bytes: number
+          per_user_quota_bytes: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          adult_keyword_blocklist?: string[]
+          allowed_mime_types?: string[]
+          block_adult_content?: boolean
+          id?: boolean
+          max_file_size_bytes?: number
+          per_user_quota_bytes?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          adult_keyword_blocklist?: string[]
+          allowed_mime_types?: string[]
+          block_adult_content?: boolean
+          id?: boolean
+          max_file_size_bytes?: number
+          per_user_quota_bytes?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       platform_integrations: {
         Row: {
           config: Json
@@ -710,6 +788,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_media_top_users: {
+        Args: { _limit?: number }
+        Returns: {
+          email: string
+          file_count: number
+          used_bytes: number
+          user_id: string
+        }[]
+      }
       admin_pwa_daily_events: {
         Args: { _end: string; _start: string }
         Returns: {
@@ -886,6 +973,14 @@ export type Database = {
           is_active: boolean
           original_url: string
           track_conversions: boolean
+        }[]
+      }
+      get_media_usage: {
+        Args: { _user_id?: string }
+        Returns: {
+          file_count: number
+          quota_bytes: number
+          used_bytes: number
         }[]
       }
       get_redirect_rate_retry_seconds: {
