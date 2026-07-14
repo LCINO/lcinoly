@@ -1060,7 +1060,9 @@ function LinkCard({
         </div>
       </div>
     </div>
+    </TooltipProvider>
   );
+
 }
 
 
