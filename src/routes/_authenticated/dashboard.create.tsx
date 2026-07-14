@@ -664,6 +664,24 @@ function CreateLinkPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="title">Title (optional)</Label>
+              <Input
+                id="title"
+                type="text"
+                placeholder="e.g. Summer campaign landing"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={!!titleError}
+                className="h-11 rounded-lg"
+                maxLength={200}
+              />
+              {titleError && <p className="text-sm text-destructive">{titleError}</p>}
+              <p className="text-xs text-muted-foreground">
+                Shown on your Links list. Leave blank to fall back to the destination URL.
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="alias">Custom alias (optional)</Label>
               <Input
                 id="alias"
