@@ -1403,6 +1403,20 @@ function EditDialog({
             idPrefix="edit-og"
           />
           <div className="space-y-2">
+            <Label htmlFor="edit-starts">Starts at (optional)</Label>
+            <Input
+              id="edit-starts"
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+              aria-invalid={!!errors.starts}
+            />
+            {errors.starts && <p className="text-sm text-destructive">{errors.starts}</p>}
+            <p className="text-xs text-muted-foreground">
+              The short link won't redirect until this time. Leave blank to activate immediately.
+            </p>
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input
               id="edit-expires"
