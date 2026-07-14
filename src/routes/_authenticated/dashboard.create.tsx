@@ -140,6 +140,12 @@ function CreateLinkPage() {
   const [googleAdsId, setGoogleAdsId] = useState("");
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
+  const [utmOpen, setUtmOpen] = useState(false);
+  const [utmSource, setUtmSource] = useState("");
+  const [utmMedium, setUtmMedium] = useState("");
+  const [utmCampaign, setUtmCampaign] = useState("");
+  const [utmTerm, setUtmTerm] = useState("");
+  const [utmContent, setUtmContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
