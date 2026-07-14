@@ -765,7 +765,14 @@ function LinksPage() {
                     <TableCell>
                       {(() => {
                         const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
+                        const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
                         if (expired) return <Badge variant="destructive">Expired</Badge>;
+                        if (scheduled)
+                          return (
+                            <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+                              Scheduled
+                            </Badge>
+                          );
                         if (l.is_active)
                           return (
                             <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
