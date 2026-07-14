@@ -1,8 +1,9 @@
 // Retargeting pixel helpers for the redirect page.
-// Fires Facebook Pixel + Google Ads global site tag before redirecting.
+// Fires Facebook Pixel + Google Ads global site tag + GA4 before redirecting.
 
 const FB_PIXEL_RE = /^[0-9]{6,20}$/;
 const GOOGLE_ADS_RE = /^AW-[0-9A-Za-z_/-]{4,32}$/;
+const GA4_RE = /^G-[A-Z0-9]{4,20}$/i;
 
 export function validateFbPixelId(v: string): { ok: true; value: string | null } | { ok: false; error: string } {
   const trimmed = v.trim();
@@ -20,6 +21,15 @@ export function validateGoogleAdsId(v: string): { ok: true; value: string | null
     return { ok: false, error: "Google Ads ID must look like AW-123456789." };
   }
   return { ok: true, value: trimmed };
+}
+
+export function validateGaMeasurementId(v: string): { ok: true; value: string | null } | { ok: false; error: string } {
+  const trimmed = v.trim();
+  if (trimmed.length === 0) return { ok: true, value: null };
+  if (!GA4_RE.test(trimmed)) {
+    return { ok: false, error: "GA4 Measurement ID must look like G-XXXXXXXXXX." };
+  }
+  return { ok: true, value: trimmed.toUpperCase() };
 }
 
 function injectScript(src: string, id: string): Promise<void> {
@@ -84,13 +94,40 @@ export async function fireGoogleAdsTag(adsId: string | null | undefined): Promis
 
 // Fires all configured pixels in parallel with a short bounded wait so the
 // redirect can proceed even if a network is slow. Returns after `maxWaitMs`.
+// Fires GA4 via gtag.js. Safe no-op if id is null.
+export async function fireGA4(measurementId: string | null | undefined): Promise<void> {
+  if (!measurementId || typeof window === "undefined") return;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    if (!w.dataLayer) w.dataLayer = [];
+    // eslint-disable-next-line prefer-rest-params
+    w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
+    w.gtag("js", new Date());
+    await injectScript(
+      `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`,
+      "lc-ga4",
+    );
+    w.gtag("config", measurementId, { send_page_view: true });
+  } catch (err) {
+    console.warn("[retargeting] GA4 failed", err);
+  }
+}
+
+// Fires all configured pixels in parallel with a short bounded wait so the
+// redirect can proceed even if a network is slow. Returns after `maxWaitMs`.
 export async function firePixels(
   fbPixelId: string | null | undefined,
   googleAdsId: string | null | undefined,
+  gaMeasurementId: string | null | undefined,
   maxWaitMs = 700,
 ): Promise<void> {
-  if (!fbPixelId && !googleAdsId) return;
-  const all = Promise.allSettled([fireFacebookPixel(fbPixelId), fireGoogleAdsTag(googleAdsId)]);
+  if (!fbPixelId && !googleAdsId && !gaMeasurementId) return;
+  const all = Promise.allSettled([
+    fireFacebookPixel(fbPixelId),
+    fireGoogleAdsTag(googleAdsId),
+    fireGA4(gaMeasurementId),
+  ]);
   await Promise.race([
     all,
     new Promise<void>((resolve) => setTimeout(resolve, maxWaitMs)),

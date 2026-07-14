@@ -91,7 +91,7 @@ import { hasAnyUtm } from "@/lib/utm";
 import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
-import { validateFbPixelId, validateGoogleAdsId } from "@/lib/retargeting";
+import { validateFbPixelId, validateGaMeasurementId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -119,6 +119,7 @@ type LinkRow = {
   backup_url_2: string | null;
   fb_pixel_id: string | null;
   google_ads_id: string | null;
+  ga_measurement_id: string | null;
   domain_id: string | null;
   track_conversions: boolean | null;
   folder_id: string | null;
@@ -149,7 +150,7 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
 
 
 
@@ -712,6 +713,15 @@ function LinksPage() {
                               <Share2 className="h-3 w-3" />OG
                             </span>
                           )}
+                          {(l.fb_pixel_id || l.ga_measurement_id) && (
+                            <span
+                              title="Retargeting pixels configured"
+                              aria-label="Retargeting pixels configured"
+                              className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300"
+                            >
+                              <Target className="h-3 w-3" />Pixel
+                            </span>
+                          )}
                           <Button
                             size="icon"
                             variant="ghost"
@@ -968,7 +978,7 @@ function EditDialog({
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [fbPixelId, setFbPixelId] = useState("");
-  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [gaMeasurementId, setGaMeasurementId] = useState("");
   const [pixelsOpen, setPixelsOpen] = useState(false);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
@@ -985,7 +995,7 @@ function EditDialog({
   const [startsAt, setStartsAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; starts?: string; fbPixel?: string; googleAds?: string }>({});
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; starts?: string; fbPixel?: string; gaMeasurement?: string }>({});
   const [saving, setSaving] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -1003,8 +1013,8 @@ function EditDialog({
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
       setFbPixelId(row.fb_pixel_id ?? "");
-      setGoogleAdsId(row.google_ads_id ?? "");
-      setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
+      setGaMeasurementId(row.ga_measurement_id ?? "");
+      setPixelsOpen(!!(row.fb_pixel_id || row.ga_measurement_id));
       setUtmSource(row.utm_source ?? "");
       setUtmMedium(row.utm_medium ?? "");
       setUtmCampaign(row.utm_campaign ?? "");
@@ -1084,12 +1094,12 @@ function EditDialog({
     // Retargeting pixels
     const fbCheck = validateFbPixelId(fbPixelId);
     if (!fbCheck.ok) next.fbPixel = fbCheck.error;
-    const gaCheck = validateGoogleAdsId(googleAdsId);
-    if (!gaCheck.ok) next.googleAds = gaCheck.error;
+    const gaCheck = validateGaMeasurementId(gaMeasurementId);
+    if (!gaCheck.ok) next.gaMeasurement = gaCheck.error;
 
     if (Object.keys(next).length > 0) {
       if (next.backup1 || next.backup2) setBackupsOpen(true);
-      if (next.fbPixel || next.googleAds) setPixelsOpen(true);
+      if (next.fbPixel || next.gaMeasurement) setPixelsOpen(true);
       setErrors(next);
       return;
     }
@@ -1167,7 +1177,7 @@ function EditDialog({
         backup_url_1: backup1,
         backup_url_2: backup2,
         fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
-        google_ads_id: gaCheck.ok ? gaCheck.value : null,
+        ga_measurement_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         starts_at: startsIso,
         domain_id: domainId,
@@ -1335,9 +1345,9 @@ function EditDialog({
               <span className="flex items-center gap-2">
                 <Link2 className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Retargeting pixels (optional)</span>
-                {(fbPixelId.trim() || googleAdsId.trim()) && (
+                {(fbPixelId.trim() || gaMeasurementId.trim()) && (
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    {[fbPixelId, googleAdsId].filter((v) => v.trim().length > 0).length} set
+                    {[fbPixelId, gaMeasurementId].filter((v) => v.trim().length > 0).length} set
                   </span>
                 )}
               </span>
@@ -1355,7 +1365,7 @@ function EditDialog({
                     id="edit-fb-pixel"
                     type="text"
                     inputMode="numeric"
-                    placeholder="123456789012345"
+                    placeholder="1234567890123456"
                     value={fbPixelId}
                     onChange={(e) => setFbPixelId(e.target.value)}
                     aria-invalid={!!errors.fbPixel}
@@ -1363,16 +1373,17 @@ function EditDialog({
                   {errors.fbPixel && <p className="text-sm text-destructive">{errors.fbPixel}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="edit-google-ads">Google Ads ID</Label>
+                  <Label htmlFor="edit-ga-id">Google Analytics ID (GA4)</Label>
                   <Input
-                    id="edit-google-ads"
+                    id="edit-ga-id"
                     type="text"
-                    placeholder="AW-123456789"
-                    value={googleAdsId}
-                    onChange={(e) => setGoogleAdsId(e.target.value)}
-                    aria-invalid={!!errors.googleAds}
+                    placeholder="G-XXXXXXXXXX"
+                    value={gaMeasurementId}
+                    onChange={(e) => setGaMeasurementId(e.target.value)}
+                    aria-invalid={!!errors.gaMeasurement}
                   />
-                  {errors.googleAds && <p className="text-sm text-destructive">{errors.googleAds}</p>}
+                  <p className="text-xs text-muted-foreground">Format: G-XXXXXXXXXX (GA4 Measurement ID).</p>
+                  {errors.gaMeasurement && <p className="text-sm text-destructive">{errors.gaMeasurement}</p>}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Fires on every visit before redirect. Leave blank to disable.

@@ -450,6 +450,7 @@ export type Database = {
           favicon_url: string | null
           fb_pixel_id: string | null
           folder_id: string | null
+          ga_measurement_id: string | null
           google_ads_id: string | null
           id: string
           is_active: boolean
@@ -484,6 +485,7 @@ export type Database = {
           favicon_url?: string | null
           fb_pixel_id?: string | null
           folder_id?: string | null
+          ga_measurement_id?: string | null
           google_ads_id?: string | null
           id?: string
           is_active?: boolean
@@ -518,6 +520,7 @@ export type Database = {
           favicon_url?: string | null
           fb_pixel_id?: string | null
           folder_id?: string | null
+          ga_measurement_id?: string | null
           google_ads_id?: string | null
           id?: string
           is_active?: boolean
@@ -998,6 +1001,7 @@ export type Database = {
           backup_url_2: string
           expires_at: string
           fb_pixel_id: string
+          ga_measurement_id: string
           google_ads_id: string
           has_password: boolean
           is_active: boolean
@@ -1167,6 +1171,7 @@ export type Database = {
           backup_url_1: string
           backup_url_2: string
           fb_pixel_id: string
+          ga_measurement_id: string
           google_ads_id: string
           original_url: string
           track_conversions: boolean

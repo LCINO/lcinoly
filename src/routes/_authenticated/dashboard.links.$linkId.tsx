@@ -63,6 +63,8 @@ type LinkFull = {
   og_description: string | null;
   og_image_url: string | null;
   og_platform_overrides: unknown;
+  fb_pixel_id: string | null;
+  ga_measurement_id: string | null;
 };
 
 type DomainInfo = { id: string; domain: string };
@@ -141,7 +143,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, starts_at, favicon_url, backup_url_1, backup_url_2, domain_id, track_conversions, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, starts_at, favicon_url, backup_url_1, backup_url_2, domain_id, track_conversions, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, fb_pixel_id, ga_measurement_id")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
@@ -425,6 +427,33 @@ function LinkDetailPage() {
                         {link.og_description}
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+              {(link.fb_pixel_id || link.ga_measurement_id) && (
+                <div className="flex items-start gap-3 rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3">
+                  <Target className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                      Retargeting pixels
+                      <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] text-indigo-300">
+                        fires before redirect
+                      </span>
+                    </div>
+                    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      {link.fb_pixel_id && (
+                        <div className="contents">
+                          <dt className="font-mono text-foreground">Facebook Pixel:</dt>
+                          <dd className="truncate font-mono">{link.fb_pixel_id}</dd>
+                        </div>
+                      )}
+                      {link.ga_measurement_id && (
+                        <div className="contents">
+                          <dt className="font-mono text-foreground">GA4:</dt>
+                          <dd className="truncate font-mono">{link.ga_measurement_id}</dd>
+                        </div>
+                      )}
+                    </dl>
                   </div>
                 </div>
               )}
