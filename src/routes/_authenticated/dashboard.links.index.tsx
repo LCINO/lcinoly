@@ -415,6 +415,7 @@ function LinksPage() {
           <p className="text-sm text-muted-foreground">Manage all your short links.</p>
         </div>
         <div className="flex items-center gap-2">
+          <NewFolderDialog onCreated={() => void reloadFolders()} />
           <Button variant="outline" onClick={() => setBulkOpen(true)}>
             <Upload className="mr-2 h-4 w-4" />
             Import CSV
@@ -424,6 +425,17 @@ function LinksPage() {
           </Button>
         </div>
       </div>
+
+      {/* Folder rail — pill row, indigo-accented active state */}
+      <FolderRail
+        folders={folders}
+        active={filterFolder}
+        onChange={setFilterFolder}
+        onFolderChanged={async () => {
+          await reloadFolders();
+          await reloadLinks();
+        }}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
