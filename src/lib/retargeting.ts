@@ -1,8 +1,9 @@
 // Retargeting pixel helpers for the redirect page.
-// Fires Facebook Pixel + Google Ads global site tag before redirecting.
+// Fires Facebook Pixel + Google Ads global site tag + GA4 before redirecting.
 
 const FB_PIXEL_RE = /^[0-9]{6,20}$/;
 const GOOGLE_ADS_RE = /^AW-[0-9A-Za-z_/-]{4,32}$/;
+const GA4_RE = /^G-[A-Z0-9]{4,20}$/i;
 
 export function validateFbPixelId(v: string): { ok: true; value: string | null } | { ok: false; error: string } {
   const trimmed = v.trim();
@@ -20,6 +21,15 @@ export function validateGoogleAdsId(v: string): { ok: true; value: string | null
     return { ok: false, error: "Google Ads ID must look like AW-123456789." };
   }
   return { ok: true, value: trimmed };
+}
+
+export function validateGaMeasurementId(v: string): { ok: true; value: string | null } | { ok: false; error: string } {
+  const trimmed = v.trim();
+  if (trimmed.length === 0) return { ok: true, value: null };
+  if (!GA4_RE.test(trimmed)) {
+    return { ok: false, error: "GA4 Measurement ID must look like G-XXXXXXXXXX." };
+  }
+  return { ok: true, value: trimmed.toUpperCase() };
 }
 
 function injectScript(src: string, id: string): Promise<void> {
