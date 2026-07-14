@@ -22,6 +22,7 @@ import {
   TopLanguagesCard,
   useUniqueClicks,
 } from "@/components/ClickBreakdowns";
+import { ExportClicksButton } from "@/components/ExportClicksButton";
 import { useAuth } from "@/hooks/use-auth";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
@@ -50,6 +51,8 @@ type Range = "7" | "14" | "30" | "90";
 type LinkLite = {
   id: string;
   short_code: string;
+  title: string | null;
+  original_url: string;
   click_count: number;
   is_active: boolean;
   domain_id: string | null;
@@ -84,7 +87,7 @@ function AnalyticsPage() {
     (async () => {
       const { data, error } = await supabase
         .from("links")
-        .select("id, short_code, click_count, is_active, domain_id")
+        .select("id, short_code, title, original_url, click_count, is_active, domain_id")
         .eq("user_id", user.id);
       if (cancelled) return;
       if (error) setLinks([]);
@@ -223,14 +226,22 @@ function AnalyticsPage() {
             </CardTitle>
             <CardDescription>Daily click totals across all your links.</CardDescription>
           </div>
-          <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
-            <TabsList>
-              <TabsTrigger value="7">7 days</TabsTrigger>
-              <TabsTrigger value="14">14 days</TabsTrigger>
-              <TabsTrigger value="30">30 days</TabsTrigger>
-              <TabsTrigger value="90">90 days</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="flex items-center gap-2">
+            <ExportClicksButton
+              links={links ? links.map((l) => ({ id: l.id, short_code: l.short_code, title: l.title, original_url: l.original_url })) : null}
+              days={parseInt(range, 10)}
+              totalClicksHint={summary?.totalClicks ?? null}
+              filenamePrefix="lcinoly-analytics"
+            />
+            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+              <TabsList>
+                <TabsTrigger value="7">7 days</TabsTrigger>
+                <TabsTrigger value="14">14 days</TabsTrigger>
+                <TabsTrigger value="30">30 days</TabsTrigger>
+                <TabsTrigger value="90">90 days</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
         </CardHeader>
         <CardContent>
           {!series ? (

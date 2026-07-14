@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DeviceBreakdownCard, TopCountriesCard, TopLanguagesCard, useUniqueClicks } from "@/components/ClickBreakdowns";
+import { ExportClicksButton } from "@/components/ExportClicksButton";
 import {
   Tooltip as UITooltip,
   TooltipContent,
@@ -450,13 +451,21 @@ function LinkDetailPage() {
             </CardTitle>
             <CardDescription>Daily click totals for this link.</CardDescription>
           </div>
-          <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
-            <TabsList>
-              <TabsTrigger value="7">7 days</TabsTrigger>
-              <TabsTrigger value="30">30 days</TabsTrigger>
-              <TabsTrigger value="90">90 days</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="flex items-center gap-2">
+            <ExportClicksButton
+              links={link ? [{ id: link.id, short_code: link.short_code, title: link.title, original_url: link.original_url }] : null}
+              days={parseInt(range, 10)}
+              totalClicksHint={link ? link.click_count : null}
+              filenamePrefix={link ? `lcinoly-${link.short_code}` : "lcinoly-link"}
+            />
+            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+              <TabsList>
+                <TabsTrigger value="7">7 days</TabsTrigger>
+                <TabsTrigger value="30">30 days</TabsTrigger>
+                <TabsTrigger value="90">90 days</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
         </CardHeader>
         <CardContent>
           {!series ? (
