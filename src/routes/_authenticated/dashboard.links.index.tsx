@@ -859,22 +859,29 @@ function LinkCard({
   const visibleTags = tags.slice(0, 2);
   const overflowTags = tags.slice(2);
 
-  const statusBadge = expired ? (
-    <Badge variant="destructive">Expired</Badge>
-  ) : scheduled ? (
-    <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
-      Scheduled
-    </Badge>
-  ) : l.is_active ? (
-    <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
-      Active
-    </Badge>
-  ) : (
-    <Badge variant="secondary">Disabled</Badge>
+  // Single Chip primitive — every badge/indicator on the card uses this so
+  // heights and vertical alignment are guaranteed consistent by construction.
+  const Chip = ({
+    tone,
+    children,
+    title,
+  }: {
+    tone?: string;
+    children: React.ReactNode;
+    title?: string;
+  }) => (
+    <span
+      title={title}
+      className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-2 text-[11px] font-medium leading-none ${
+        tone ?? "border-border/60 bg-muted/60 text-muted-foreground"
+      }`}
+    >
+      {children}
+    </span>
   );
 
-  // Icon-only indicator chip: fixed 22px square, tinted by kind.
-  const IndicatorChip = ({
+  // Icon-only variant — same height, square footprint.
+  const IconChip = ({
     label,
     icon: Icon,
     tone,
@@ -886,7 +893,7 @@ function LinkCard({
     <Tooltip>
       <TooltipTrigger asChild>
         <span
-          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${tone}`}
+          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${tone}`}
           aria-label={label}
         >
           <Icon className="h-3 w-3" />
@@ -894,6 +901,16 @@ function LinkCard({
       </TooltipTrigger>
       <TooltipContent side="top">{label}</TooltipContent>
     </Tooltip>
+  );
+
+  const statusChip = expired ? (
+    <Chip tone="border-destructive/40 bg-destructive/10 text-destructive">Expired</Chip>
+  ) : scheduled ? (
+    <Chip tone="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300">Scheduled</Chip>
+  ) : l.is_active ? (
+    <Chip tone="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">Active</Chip>
+  ) : (
+    <Chip tone="border-border/60 bg-muted text-muted-foreground">Disabled</Chip>
   );
 
   return (
