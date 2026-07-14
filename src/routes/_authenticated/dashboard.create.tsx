@@ -25,6 +25,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DomainSelect } from "@/components/DomainSelect";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const NO_FOLDER = "__none__";
+type LinkFolder = { id: string; name: string };
 
 export const Route = createFileRoute("/_authenticated/dashboard/create")({
   head: () => ({ meta: [{ title: "Create Link — Lcinoly" }] }),
@@ -109,6 +119,8 @@ function CreateLinkPage() {
   const [url, setUrl] = useState("");
   const [alias, setAlias] = useState("");
   const [domainId, setDomainId] = useState<string | null>(null);
+  const [folderId, setFolderId] = useState<string>(NO_FOLDER);
+  const [folders, setFolders] = useState<LinkFolder[]>([]);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
   const [tags, setTags] = useState<string[]>([]);
   const [passwordEnabled, setPasswordEnabled] = useState(false);
@@ -146,6 +158,23 @@ function CreateLinkPage() {
     id ? domainNameById.get(id) ?? null : null;
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("link_folders")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .order("name", { ascending: true });
+      if (cancelled) return;
+      setFolders((data ?? []) as LinkFolder[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   // Debounced duplicate lookup: whenever the URL changes and looks valid,
   // check if the current user already has a short link with the same
@@ -418,6 +447,7 @@ function CreateLinkPage() {
         fb_pixel_id: fbPixelValue,
         google_ads_id: googleAdsValue,
         domain_id: domainId,
+        folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
       })
       .select("id, short_code, original_url, created_at, domain_id")
@@ -604,6 +634,26 @@ function CreateLinkPage() {
               onChange={setDomainId}
               helperText="Which domain should host this short link. Same alias can be reused across different domains."
             />
+
+            <div className="space-y-2">
+              <Label htmlFor="folder">Folder (optional)</Label>
+              <Select value={folderId} onValueChange={setFolderId}>
+                <SelectTrigger id="folder" className="h-11 rounded-lg">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                  {folders.map((f) => (
+                    <SelectItem key={f.id} value={f.id}>
+                      {f.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Assign this link to a folder to keep it organized. Manage folders on the Links page.
+              </p>
+            </div>
 
             <div className="space-y-2">
               <Label htmlFor="expires-at">Expires at (optional)</Label>

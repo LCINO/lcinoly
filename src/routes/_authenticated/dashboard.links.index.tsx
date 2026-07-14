@@ -5,12 +5,16 @@ import {
   ChevronRight,
   Copy,
   Eye,
+  Folder as FolderIcon,
+  FolderPlus,
   Inbox,
   Link2,
   Loader2,
   Lock,
+  MoreVertical,
   Pencil,
   Search,
+  SlidersHorizontal,
   Tag as TagIcon,
   Target,
   ToggleLeft,
@@ -19,6 +23,13 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -102,10 +113,26 @@ type LinkRow = {
   google_ads_id: string | null;
   domain_id: string | null;
   track_conversions: boolean | null;
+  folder_id: string | null;
 };
 
+type LinkFolder = { id: string; name: string };
+
+const NO_FOLDER = "__none__";
+const ALL_FOLDERS = "__all__";
+const ALL_DOMAINS = "__all__";
+const DEFAULT_DOMAIN = "__default__";
+
+type SortOrder =
+  | "recent"
+  | "oldest"
+  | "most_clicked"
+  | "least_clicked"
+  | "expiring"
+  | "alpha";
+
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id";
 
 
 
@@ -149,16 +176,44 @@ function LinksPage() {
     return m;
   }, [domains]);
   const [links, setLinks] = useState<LinkRow[]>([]);
+  const [folders, setFolders] = useState<LinkFolder[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "disabled">("all");
   const [tagFilter, setTagFilter] = useState<string[]>([]);
+
+  // Advanced filter state (Filters dialog)
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filterFolder, setFilterFolder] = useState<string>(ALL_FOLDERS);
+  const [filterDomain, setFilterDomain] = useState<string>(ALL_DOMAINS);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recent");
+  const [flagPassword, setFlagPassword] = useState(false);
+  const [flagBackups, setFlagBackups] = useState(false);
+  const [flagTags, setFlagTags] = useState(false);
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+
+  const activeFilterCount =
+    (filterFolder !== ALL_FOLDERS ? 1 : 0) +
+    (filterDomain !== ALL_DOMAINS ? 1 : 0) +
+    (sortOrder !== "recent" ? 1 : 0) +
+    (flagPassword ? 1 : 0) +
+    (flagBackups ? 1 : 0) +
+    (flagTags ? 1 : 0);
+
+  const reloadFolders = async () => {
+    if (!user) return;
+    const { data } = await (supabase as any)
+      .from("link_folders")
+      .select("id, name")
+      .eq("user_id", user.id)
+      .order("name", { ascending: true });
+    setFolders((data ?? []) as LinkFolder[]);
+  };
 
   const reloadLinks = async () => {
     if (!user) return;
@@ -167,21 +222,29 @@ function LinksPage() {
       .select(LINK_SELECT_COLS)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
-    if (!error) setLinks(data ?? []);
+    if (!error) setLinks((data ?? []) as unknown as LinkRow[]);
   };
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("links")
-        .select(LINK_SELECT_COLS)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+      const [{ data, error }, { data: fs }] = await Promise.all([
+        supabase
+          .from("links")
+          .select(LINK_SELECT_COLS)
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("link_folders")
+          .select("id, name")
+          .eq("user_id", user.id)
+          .order("name", { ascending: true }),
+      ]);
       if (cancelled) return;
       if (error) toast.error("Failed to load links");
-      else setLinks(data ?? []);
+      else setLinks((data ?? []) as unknown as LinkRow[]);
+      setFolders((fs ?? []) as LinkFolder[]);
       setLoading(false);
     })();
     return () => {
@@ -197,13 +260,23 @@ function LinksPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return links.filter((l) => {
+    const filteredList = links.filter((l) => {
       if (statusFilter === "active" && !l.is_active) return false;
       if (statusFilter === "disabled" && l.is_active) return false;
       if (tagFilter.length > 0) {
         const rowTags = l.tags ?? [];
         if (!tagFilter.some((t) => rowTags.includes(t))) return false;
       }
+      // Folder filter
+      if (filterFolder === NO_FOLDER && l.folder_id) return false;
+      if (filterFolder !== ALL_FOLDERS && filterFolder !== NO_FOLDER && l.folder_id !== filterFolder) return false;
+      // Domain filter
+      if (filterDomain === DEFAULT_DOMAIN && l.domain_id) return false;
+      if (filterDomain !== ALL_DOMAINS && filterDomain !== DEFAULT_DOMAIN && l.domain_id !== filterDomain) return false;
+      // Attribute toggles
+      if (flagPassword && !l.password_hash) return false;
+      if (flagBackups && !((l.backup_url_1 && l.backup_url_1.trim()) || (l.backup_url_2 && l.backup_url_2.trim()))) return false;
+      if (flagTags && (l.tags ?? []).length === 0) return false;
       if (!q) return true;
       return (
         l.short_code.toLowerCase().includes(q) ||
@@ -212,7 +285,35 @@ function LinksPage() {
         (l.tags ?? []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [links, search, statusFilter, tagFilter]);
+
+    const sorted = [...filteredList];
+    switch (sortOrder) {
+      case "recent":
+        sorted.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+        break;
+      case "oldest":
+        sorted.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
+        break;
+      case "most_clicked":
+        sorted.sort((a, b) => b.click_count - a.click_count);
+        break;
+      case "least_clicked":
+        sorted.sort((a, b) => a.click_count - b.click_count);
+        break;
+      case "expiring": {
+        const future = (r: LinkRow) =>
+          r.expires_at ? +new Date(r.expires_at) : Number.POSITIVE_INFINITY;
+        sorted.sort((a, b) => future(a) - future(b));
+        break;
+      }
+      case "alpha":
+        sorted.sort((a, b) =>
+          (a.title || a.short_code).localeCompare(b.title || b.short_code),
+        );
+        break;
+    }
+    return sorted;
+  }, [links, search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
 
   const handleCopy = async (code: string, domainId: string | null) => {
     try {
@@ -314,6 +415,7 @@ function LinksPage() {
           <p className="text-sm text-muted-foreground">Manage all your short links.</p>
         </div>
         <div className="flex items-center gap-2">
+          <NewFolderDialog onCreated={() => void reloadFolders()} />
           <Button variant="outline" onClick={() => setBulkOpen(true)}>
             <Upload className="mr-2 h-4 w-4" />
             Import CSV
@@ -323,6 +425,17 @@ function LinksPage() {
           </Button>
         </div>
       </div>
+
+      {/* Folder rail — pill row, indigo-accented active state */}
+      <FolderRail
+        folders={folders}
+        active={filterFolder}
+        onChange={setFilterFolder}
+        onFolderChanged={async () => {
+          await reloadFolders();
+          await reloadLinks();
+        }}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -400,6 +513,19 @@ function LinksPage() {
             )}
           </PopoverContent>
         </Popover>
+        <Button
+          variant="outline"
+          className="relative h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+          onClick={() => setFiltersOpen(true)}
+        >
+          <SlidersHorizontal className="mr-2 h-4 w-4" />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+              {activeFilterCount}
+            </span>
+          )}
+        </Button>
       </div>
 
       {tagFilter.length > 0 && (
@@ -673,6 +799,7 @@ function LinksPage() {
 
       <EditDialog
         row={editing}
+        folders={folders}
         onClose={() => setEditing(null)}
         onSaved={(updated) => {
           setLinks((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)));
@@ -721,6 +848,25 @@ function LinksPage() {
       </AlertDialog>
     </div>
 
+    <FiltersDialog
+      open={filtersOpen}
+      onOpenChange={setFiltersOpen}
+      folders={folders}
+      domains={domains}
+      filterFolder={filterFolder}
+      setFilterFolder={setFilterFolder}
+      filterDomain={filterDomain}
+      setFilterDomain={setFilterDomain}
+      sortOrder={sortOrder}
+      setSortOrder={setSortOrder}
+      flagPassword={flagPassword}
+      setFlagPassword={setFlagPassword}
+      flagBackups={flagBackups}
+      setFlagBackups={setFlagBackups}
+      flagTags={flagTags}
+      setFlagTags={setFlagTags}
+    />
+
     {user && (
       <BulkImportDialog
         open={bulkOpen}
@@ -735,10 +881,12 @@ function LinksPage() {
 
 function EditDialog({
   row,
+  folders,
   onClose,
   onSaved,
 }: {
   row: LinkRow | null;
+  folders: LinkFolder[];
   onClose: () => void;
   onSaved: (row: LinkRow) => void;
 }) {
@@ -756,6 +904,7 @@ function EditDialog({
   const [pixelsOpen, setPixelsOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
+  const [folderId, setFolderId] = useState<string>(NO_FOLDER);
   const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
@@ -787,6 +936,7 @@ function EditDialog({
         setExpiresAt("");
       }
       setDomainId(row.domain_id ?? null);
+      setFolderId(row.folder_id ?? NO_FOLDER);
       setTrackConversions(row.track_conversions ?? false);
       setErrors({});
     }
@@ -920,6 +1070,7 @@ function EditDialog({
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
         domain_id: domainId,
+        folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
         ...passwordPayload,
         updated_at,
@@ -994,6 +1145,22 @@ function EditDialog({
             onChange={setDomainId}
             helperText="Which domain hosts this link. Changing this may free up the current alias for reuse."
           />
+          <div className="space-y-2">
+            <Label htmlFor="edit-folder">Folder</Label>
+            <Select value={folderId} onValueChange={setFolderId}>
+              <SelectTrigger id="edit-folder">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="rounded-lg border border-border/60">
             <button
               type="button"
@@ -1224,5 +1391,461 @@ function EditDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Folder rail
+// ─────────────────────────────────────────────────────────────────────────────
+
+function FolderRail({
+  folders,
+  active,
+  onChange,
+  onFolderChanged,
+}: {
+  folders: LinkFolder[];
+  active: string;
+  onChange: (v: string) => void;
+  onFolderChanged: () => void | Promise<void>;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <FolderPill
+        label="All"
+        active={active === ALL_FOLDERS}
+        onClick={() => onChange(ALL_FOLDERS)}
+      />
+      <FolderPill
+        label="Uncategorized"
+        active={active === NO_FOLDER}
+        onClick={() => onChange(NO_FOLDER)}
+      />
+      {folders.map((f) => (
+        <div key={f.id} className="flex items-center">
+          <FolderPill
+            label={f.name}
+            active={active === f.id}
+            withIcon
+            onClick={() => onChange(f.id)}
+          />
+          <FolderMenu folder={f} onChanged={() => void onFolderChanged()} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FolderPill({
+  label,
+  active,
+  withIcon,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  withIcon?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+        active
+          ? "border-primary/40 bg-primary/15 text-primary"
+          : "border-border/60 bg-card text-muted-foreground hover:border-border hover:text-foreground"
+      }`}
+    >
+      {withIcon && <FolderIcon className="h-3.5 w-3.5" />}
+      {label}
+    </button>
+  );
+}
+
+function NewFolderDialog({ onCreated }: { onCreated: () => void }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !name.trim()) return;
+    setSaving(true);
+    const { error } = await (supabase as any)
+      .from("link_folders")
+      .insert({ user_id: user.id, name: name.trim() });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to create folder");
+      return;
+    }
+    toast.success("Folder created");
+    setName("");
+    setOpen(false);
+    onCreated();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <FolderPlus className="mr-1.5 h-4 w-4" /> New folder
+      </Button>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New folder</DialogTitle>
+          <DialogDescription>Group related short links.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="link-folder-name">Folder name</Label>
+            <Input
+              id="link-folder-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Marketing"
+              maxLength={60}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={saving || !name.trim()}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FolderMenu({
+  folder,
+  onChanged,
+}: {
+  folder: LinkFolder;
+  onChanged: () => void;
+}) {
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [name, setName] = useState(folder.name);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const rename = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === folder.name) {
+      setRenameOpen(false);
+      return;
+    }
+    setSaving(true);
+    const { error } = await (supabase as any)
+      .from("link_folders")
+      .update({ name: trimmed })
+      .eq("id", folder.id);
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Failed to rename folder");
+      return;
+    }
+    toast.success("Folder renamed");
+    setRenameOpen(false);
+    onChanged();
+  };
+
+  const remove = async () => {
+    setDeleting(true);
+    // Move contained links to Uncategorized first, then delete the folder.
+    const { error: updErr } = await (supabase as any)
+      .from("links")
+      .update({ folder_id: null })
+      .eq("folder_id", folder.id);
+    if (updErr) {
+      setDeleting(false);
+      toast.error(updErr.message || "Failed to move links");
+      return;
+    }
+    const { error: delErr } = await (supabase as any)
+      .from("link_folders")
+      .delete()
+      .eq("id", folder.id);
+    setDeleting(false);
+    setDeleteOpen(false);
+    if (delErr) {
+      toast.error(delErr.message || "Failed to delete folder");
+      return;
+    }
+    toast.success("Folder deleted");
+    onChanged();
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground"
+            aria-label={`Manage folder ${folder.name}`}
+          >
+            <MoreVertical className="h-3.5 w-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setName(folder.name);
+              setRenameOpen(true);
+            }}
+          >
+            <Pencil className="mr-2 h-4 w-4" /> Rename folder
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={(e) => {
+              e.preventDefault();
+              setDeleteOpen(true);
+            }}
+          >
+            <Trash2 className="mr-2 h-4 w-4" /> Delete folder
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename folder</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={rename} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={`link-folder-rename-${folder.id}`}>
+                Folder name
+              </Label>
+              <Input
+                id={`link-folder-rename-${folder.id}`}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={60}
+                autoFocus
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={saving || !name.trim()}>
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Links in this folder will move to Uncategorized. They will not be
+              deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void remove();
+              }}
+              disabled={deleting}
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filters dialog
+// ─────────────────────────────────────────────────────────────────────────────
+
+function FiltersDialog({
+  open,
+  onOpenChange,
+  folders,
+  domains,
+  filterFolder,
+  setFilterFolder,
+  filterDomain,
+  setFilterDomain,
+  sortOrder,
+  setSortOrder,
+  flagPassword,
+  setFlagPassword,
+  flagBackups,
+  setFlagBackups,
+  flagTags,
+  setFlagTags,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  folders: LinkFolder[];
+  domains: { id: string; domain: string; verification_status: string }[];
+  filterFolder: string;
+  setFilterFolder: (v: string) => void;
+  filterDomain: string;
+  setFilterDomain: (v: string) => void;
+  sortOrder: SortOrder;
+  setSortOrder: (v: SortOrder) => void;
+  flagPassword: boolean;
+  setFlagPassword: (v: boolean) => void;
+  flagBackups: boolean;
+  setFlagBackups: (v: boolean) => void;
+  flagTags: boolean;
+  setFlagTags: (v: boolean) => void;
+}) {
+  const reset = () => {
+    setFilterFolder(ALL_FOLDERS);
+    setFilterDomain(ALL_DOMAINS);
+    setSortOrder("recent");
+    setFlagPassword(false);
+    setFlagBackups(false);
+    setFlagTags(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-primary" />
+            Filters
+          </DialogTitle>
+          <DialogDescription>
+            Refine which links appear in the table.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          {/* Sort / Order — indigo accent left border */}
+          <section className="space-y-2 border-l-2 border-primary/60 pl-3">
+            <Label>Sort by</Label>
+            <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="recent">Recently created</SelectItem>
+                <SelectItem value="oldest">Oldest</SelectItem>
+                <SelectItem value="most_clicked">Most clicked</SelectItem>
+                <SelectItem value="least_clicked">Least clicked</SelectItem>
+                <SelectItem value="expiring">Expiring soon</SelectItem>
+                <SelectItem value="alpha">Alphabetical</SelectItem>
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Folder */}
+          <section className="space-y-2 border-l-2 border-emerald-500/50 pl-3">
+            <Label>Folder</Label>
+            <Select value={filterFolder} onValueChange={setFilterFolder}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_FOLDERS}>All</SelectItem>
+                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Domain */}
+          <section className="space-y-2 border-l-2 border-amber-500/50 pl-3">
+            <Label>Domain</Label>
+            <Select value={filterDomain} onValueChange={setFilterDomain}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_DOMAINS}>All</SelectItem>
+                <SelectItem value={DEFAULT_DOMAIN}>Default</SelectItem>
+                {domains.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.domain}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </section>
+
+          {/* Attribute toggles */}
+          <section className="space-y-3 border-l-2 border-sky-500/50 pl-3">
+            <Label>Attributes</Label>
+            <ToggleRow
+              icon={<Lock className="h-4 w-4 text-muted-foreground" />}
+              label="Has password protection"
+              checked={flagPassword}
+              onChange={setFlagPassword}
+            />
+            <ToggleRow
+              icon={<Link2 className="h-4 w-4 text-muted-foreground" />}
+              label="Has backup URLs"
+              checked={flagBackups}
+              onChange={setFlagBackups}
+            />
+            <ToggleRow
+              icon={<TagIcon className="h-4 w-4 text-muted-foreground" />}
+              label="Has tags"
+              checked={flagTags}
+              onChange={setFlagTags}
+            />
+          </section>
+        </div>
+
+        <DialogFooter className="flex-row justify-between sm:justify-between">
+          <Button variant="ghost" size="sm" onClick={reset}>
+            Reset
+          </Button>
+          <Button size="sm" onClick={() => onOpenChange(false)}>
+            Done
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ToggleRow({
+  icon,
+  label,
+  checked,
+  onChange,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-card/40 px-3 py-2">
+      <div className="flex items-center gap-2 text-sm">
+        {icon}
+        <span>{label}</span>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
   );
 }
