@@ -371,11 +371,15 @@ const TONES: Record<string, { bg: string; text: string; ring: string; glow: stri
 
 function SummaryCard({
   label,
+  sublabel,
+  info,
   value,
   icon: Icon,
   tone = "indigo",
 }: {
   label: string;
+  sublabel?: string;
+  info?: string;
   value: number | undefined;
   icon: React.ComponentType<{ className?: string }>;
   tone?: keyof typeof TONES;
@@ -391,13 +395,36 @@ function SummaryCard({
         <Icon className={cn("h-5 w-5", t.text)} />
       </div>
       <div className="relative mt-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          {info && (
+            <UITooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`About ${label}`}
+                  className="text-muted-foreground/70 hover:text-foreground transition-colors"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[220px] text-xs">
+                {info}
+              </TooltipContent>
+            </UITooltip>
+          )}
+        </div>
         {value === undefined ? (
           <Skeleton className="mt-2 h-8 w-16" />
         ) : (
           <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
             {value.toLocaleString()}
           </div>
+        )}
+        {sublabel && (
+          <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground/80">
+            {sublabel}
+          </p>
         )}
       </div>
     </div>
