@@ -50,6 +50,8 @@ type Range = "7" | "14" | "30" | "90";
 type LinkLite = {
   id: string;
   short_code: string;
+  title: string | null;
+  original_url: string;
   click_count: number;
   is_active: boolean;
   domain_id: string | null;
