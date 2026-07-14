@@ -146,6 +146,7 @@ function LinkDetailPage() {
     if (!link || link === "missing") return;
     let cancelled = false;
     setSeries(null);
+    setClicksInRange(null);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
@@ -170,11 +171,38 @@ function LinkDetailPage() {
         }
       }
       setSeries(Array.from(buckets, ([date, clicks]) => ({ date, clicks })));
+      setClicksInRange(data?.length ?? 0);
     })();
     return () => {
       cancelled = true;
     };
   }, [link, range]);
+
+  // Conversion count scoped to the same date range. Only fetched when the
+  // link opts in to conversion tracking.
+  useEffect(() => {
+    if (!link || link === "missing" || !link.track_conversions) {
+      setConversions(null);
+      return;
+    }
+    let cancelled = false;
+    setConversions(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { count } = await supabase
+        .from("conversion_events")
+        .select("id", { count: "exact", head: true })
+        .eq("link_id", link.id)
+        .gte("converted_at", since.toISOString());
+      if (!cancelled) setConversions(count ?? 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [link, range]);
+
 
   useEffect(() => {
     if (!link || link === "missing") return;
