@@ -176,16 +176,44 @@ function LinksPage() {
     return m;
   }, [domains]);
   const [links, setLinks] = useState<LinkRow[]>([]);
+  const [folders, setFolders] = useState<LinkFolder[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "disabled">("all");
   const [tagFilter, setTagFilter] = useState<string[]>([]);
+
+  // Advanced filter state (Filters dialog)
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filterFolder, setFilterFolder] = useState<string>(ALL_FOLDERS);
+  const [filterDomain, setFilterDomain] = useState<string>(ALL_DOMAINS);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recent");
+  const [flagPassword, setFlagPassword] = useState(false);
+  const [flagBackups, setFlagBackups] = useState(false);
+  const [flagTags, setFlagTags] = useState(false);
 
   const [editing, setEditing] = useState<LinkRow | null>(null);
   const [deleting, setDeleting] = useState<LinkRow | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+
+  const activeFilterCount =
+    (filterFolder !== ALL_FOLDERS ? 1 : 0) +
+    (filterDomain !== ALL_DOMAINS ? 1 : 0) +
+    (sortOrder !== "recent" ? 1 : 0) +
+    (flagPassword ? 1 : 0) +
+    (flagBackups ? 1 : 0) +
+    (flagTags ? 1 : 0);
+
+  const reloadFolders = async () => {
+    if (!user) return;
+    const { data } = await (supabase as any)
+      .from("link_folders")
+      .select("id, name")
+      .eq("user_id", user.id)
+      .order("name", { ascending: true });
+    setFolders((data ?? []) as LinkFolder[]);
+  };
 
   const reloadLinks = async () => {
     if (!user) return;
@@ -194,21 +222,29 @@ function LinksPage() {
       .select(LINK_SELECT_COLS)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
-    if (!error) setLinks(data ?? []);
+    if (!error) setLinks((data ?? []) as unknown as LinkRow[]);
   };
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("links")
-        .select(LINK_SELECT_COLS)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+      const [{ data, error }, { data: fs }] = await Promise.all([
+        supabase
+          .from("links")
+          .select(LINK_SELECT_COLS)
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("link_folders")
+          .select("id, name")
+          .eq("user_id", user.id)
+          .order("name", { ascending: true }),
+      ]);
       if (cancelled) return;
       if (error) toast.error("Failed to load links");
-      else setLinks(data ?? []);
+      else setLinks((data ?? []) as unknown as LinkRow[]);
+      setFolders((fs ?? []) as LinkFolder[]);
       setLoading(false);
     })();
     return () => {
@@ -224,13 +260,23 @@ function LinksPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return links.filter((l) => {
+    const filteredList = links.filter((l) => {
       if (statusFilter === "active" && !l.is_active) return false;
       if (statusFilter === "disabled" && l.is_active) return false;
       if (tagFilter.length > 0) {
         const rowTags = l.tags ?? [];
         if (!tagFilter.some((t) => rowTags.includes(t))) return false;
       }
+      // Folder filter
+      if (filterFolder === NO_FOLDER && l.folder_id) return false;
+      if (filterFolder !== ALL_FOLDERS && filterFolder !== NO_FOLDER && l.folder_id !== filterFolder) return false;
+      // Domain filter
+      if (filterDomain === DEFAULT_DOMAIN && l.domain_id) return false;
+      if (filterDomain !== ALL_DOMAINS && filterDomain !== DEFAULT_DOMAIN && l.domain_id !== filterDomain) return false;
+      // Attribute toggles
+      if (flagPassword && !l.password_hash) return false;
+      if (flagBackups && !((l.backup_url_1 && l.backup_url_1.trim()) || (l.backup_url_2 && l.backup_url_2.trim()))) return false;
+      if (flagTags && (l.tags ?? []).length === 0) return false;
       if (!q) return true;
       return (
         l.short_code.toLowerCase().includes(q) ||
@@ -239,7 +285,35 @@ function LinksPage() {
         (l.tags ?? []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [links, search, statusFilter, tagFilter]);
+
+    const sorted = [...filteredList];
+    switch (sortOrder) {
+      case "recent":
+        sorted.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+        break;
+      case "oldest":
+        sorted.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
+        break;
+      case "most_clicked":
+        sorted.sort((a, b) => b.click_count - a.click_count);
+        break;
+      case "least_clicked":
+        sorted.sort((a, b) => a.click_count - b.click_count);
+        break;
+      case "expiring": {
+        const future = (r: LinkRow) =>
+          r.expires_at ? +new Date(r.expires_at) : Number.POSITIVE_INFINITY;
+        sorted.sort((a, b) => future(a) - future(b));
+        break;
+      }
+      case "alpha":
+        sorted.sort((a, b) =>
+          (a.title || a.short_code).localeCompare(b.title || b.short_code),
+        );
+        break;
+    }
+    return sorted;
+  }, [links, search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
 
   const handleCopy = async (code: string, domainId: string | null) => {
     try {
