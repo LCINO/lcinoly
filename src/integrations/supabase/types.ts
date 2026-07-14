@@ -454,6 +454,10 @@ export type Database = {
           id: string
           is_active: boolean
           is_safe: boolean
+          og_description: string | null
+          og_image_url: string | null
+          og_platform_overrides: Json | null
+          og_title: string | null
           original_url: string
           password_hash: string | null
           short_code: string
@@ -483,6 +487,10 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_safe?: boolean
+          og_description?: string | null
+          og_image_url?: string | null
+          og_platform_overrides?: Json | null
+          og_title?: string | null
           original_url: string
           password_hash?: string | null
           short_code: string
@@ -512,6 +520,10 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_safe?: boolean
+          og_description?: string | null
+          og_image_url?: string | null
+          og_platform_overrides?: Json | null
+          og_title?: string | null
           original_url?: string
           password_hash?: string | null
           short_code?: string
@@ -993,6 +1005,17 @@ export type Database = {
           utm_medium: string
           utm_source: string
           utm_term: string
+        }[]
+      }
+      get_link_og: {
+        Args: { _domain_id?: string; _short_code: string }
+        Returns: {
+          destination: string
+          has_password: boolean
+          og_description: string
+          og_image_url: string
+          og_platform_overrides: Json
+          og_title: string
         }[]
       }
       get_media_usage: {
