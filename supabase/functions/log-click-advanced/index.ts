@@ -186,6 +186,7 @@ Deno.serve(async (req) => {
       p_country: country,
       p_city: city,
       p_domain_id: domainId,
+      p_language: language,
     });
 
     if (error) {
