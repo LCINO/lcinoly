@@ -460,36 +460,11 @@ function LinkDetailPage() {
           {!link ? (
             <Skeleton className="h-[200px] w-[200px]" />
           ) : (
-            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-              <div className="rounded-xl border border-border/60 bg-white p-4">
-                <QRCodeCanvas
-                  id="link-qr-code"
-                  value={shortUrl}
-                  size={192}
-                  level="M"
-                  includeMargin={false}
-                />
-                {/* Hidden high-resolution canvas used for download only. */}
-                <div aria-hidden className="sr-only pointer-events-none">
-                  <QRCodeCanvas
-                    id="link-qr-code-hires"
-                    value={shortUrl}
-                    size={1024}
-                    level="H"
-                    includeMargin
-                  />
-                </div>
-              </div>
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground max-w-sm">
-                  Print it, drop it into a slide, or share it on any surface — it points to{" "}
-                  <span className="font-medium text-foreground">{shortUrl}</span>.
-                </p>
-                <Button variant="outline" size="sm" onClick={handleDownloadQr}>
-                  <Download className="mr-2 h-4 w-4" /> Download PNG
-                </Button>
-              </div>
-            </div>
+            <LinkQRCode
+              value={shortUrl}
+              filenameBase={`${link.short_code}-qr`}
+              previewSize={200}
+            />
           )}
         </CardContent>
       </Card>
