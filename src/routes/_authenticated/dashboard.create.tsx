@@ -142,9 +142,9 @@ function CreateLinkPage() {
   const [backup2Error, setBackup2Error] = useState<string | null>(null);
   const [pixelsOpen, setPixelsOpen] = useState(false);
   const [fbPixelId, setFbPixelId] = useState("");
-  const [googleAdsId, setGoogleAdsId] = useState("");
+  const [gaMeasurementId, setGaMeasurementId] = useState("");
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
-  const [googleAdsError, setGoogleAdsError] = useState<string | null>(null);
+  const [gaMeasurementError, setGaMeasurementError] = useState<string | null>(null);
   const [utmOpen, setUtmOpen] = useState(false);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
