@@ -437,6 +437,18 @@ function LinkDetailPage() {
                     year: "numeric",
                   })}
                 </span>
+                {link.starts_at ? (
+                  <span>
+                    <span className="font-medium text-foreground">Starts:</span>{" "}
+                    {new Date(link.starts_at).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                ) : null}
                 {link.expires_at ? (
                   <span>
                     <span className="font-medium text-foreground">Expires:</span>{" "}
