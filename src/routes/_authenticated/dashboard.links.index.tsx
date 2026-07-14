@@ -101,10 +101,12 @@ type LinkRow = {
   fb_pixel_id: string | null;
   google_ads_id: string | null;
   domain_id: string | null;
+  track_conversions: boolean | null;
 };
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions";
+
 
 
 const urlSchema = z
