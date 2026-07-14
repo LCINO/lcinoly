@@ -255,6 +255,7 @@ async function resolveAndRedirect(
   domainId: string | null,
   fbPixelId?: string | null,
   googleAdsId?: string | null,
+  gaMeasurementId?: string | null,
   trackConversions?: boolean | null,
   utm?: UtmParams | null,
 ) {
@@ -271,7 +272,12 @@ async function resolveAndRedirect(
   }
   // Fire-and-forget — do NOT await. Click logging must never block redirect.
   logClick(shortCode, ipHash, domainId, clientClickId);
-  void firePixels(fbPixelId, googleAdsId);
+  // Pixel-aware path: only serve as an interstitial when at least one tracker
+  // is configured. Otherwise fall straight through (fast redirect as today).
+  const hasPixels = !!(fbPixelId || googleAdsId || gaMeasurementId);
+  if (hasPixels) {
+    await firePixels(fbPixelId, googleAdsId, gaMeasurementId);
+  }
   if (target) {
     const finalUrl = buildFinalUrl(target, utm ?? null, clientClickId);
     window.location.replace(finalUrl);
