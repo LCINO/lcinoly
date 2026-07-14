@@ -305,6 +305,7 @@ export type Database = {
           device_type: string | null
           id: string
           ip_hash: string | null
+          language: string | null
           link_id: string
           os: string | null
           referrer: string | null
@@ -318,6 +319,7 @@ export type Database = {
           device_type?: string | null
           id?: string
           ip_hash?: string | null
+          language?: string | null
           link_id: string
           os?: string | null
           referrer?: string | null
@@ -331,6 +333,7 @@ export type Database = {
           device_type?: string | null
           id?: string
           ip_hash?: string | null
+          language?: string | null
           link_id?: string
           os?: string | null
           referrer?: string | null
@@ -882,21 +885,38 @@ export type Database = {
             }
             Returns: undefined
           }
-      log_click: {
-        Args: {
-          _ip_hash?: string
-          _referrer?: string
-          _short_code: string
-          _user_agent?: string
-          p_browser?: string
-          p_city?: string
-          p_country?: string
-          p_device_type?: string
-          p_domain_id?: string
-          p_os?: string
-        }
-        Returns: undefined
-      }
+      log_click:
+        | {
+            Args: {
+              _ip_hash?: string
+              _referrer?: string
+              _short_code: string
+              _user_agent?: string
+              p_browser?: string
+              p_city?: string
+              p_country?: string
+              p_device_type?: string
+              p_domain_id?: string
+              p_os?: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _ip_hash?: string
+              _referrer?: string
+              _short_code: string
+              _user_agent?: string
+              p_browser?: string
+              p_city?: string
+              p_country?: string
+              p_device_type?: string
+              p_domain_id?: string
+              p_language?: string
+              p_os?: string
+            }
+            Returns: undefined
+          }
       pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       save_vercel_integration: {
