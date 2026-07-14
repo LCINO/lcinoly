@@ -478,7 +478,7 @@ function CreateLinkPage() {
         backup_url_1: backup1,
         backup_url_2: backup2,
         fb_pixel_id: fbPixelValue,
-        google_ads_id: googleAdsValue,
+        ga_measurement_id: gaMeasurementValue,
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
