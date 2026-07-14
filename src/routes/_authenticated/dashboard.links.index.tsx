@@ -45,14 +45,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -593,271 +585,93 @@ function LinksPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-transparent bg-card shadow-lg shadow-black/20 overflow-hidden transition-colors duration-200 hover:border-border/60">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/60">
-              <TableHead className="w-10 py-4">
-                <Checkbox
-                  checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                  onCheckedChange={(v) => toggleSelectAll(v === true)}
-                  aria-label="Select all links"
-                  disabled={filteredIds.length === 0}
-                />
-              </TableHead>
-              <TableHead className="py-4">Short link</TableHead>
-              <TableHead className="py-4">Original URL</TableHead>
-              <TableHead className="py-4">Title</TableHead>
-              <TableHead className="py-4">Status</TableHead>
-              <TableHead className="py-4 text-right">Clicks</TableHead>
-              <TableHead className="py-4">Created</TableHead>
-              <TableHead className="py-4 text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-
-
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i}>
-                  {Array.from({ length: 8 }).map((__, j) => (
-                    <TableCell key={j}>
-                      <Skeleton className="h-4 w-full" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} className="py-16">
-                  <div className="flex flex-col items-center justify-center text-center">
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                      <Inbox className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                    {links.length === 0 ? (
-                      <>
-                        <p className="font-medium">You haven't created any links yet</p>
-                        <Button asChild size="sm" className="mt-4">
-                          <RouterLink to="/dashboard/create">Create your first link</RouterLink>
-                        </Button>
-                      </>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">No links match your filters</p>
-                    )}
+      {loading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="rounded-xl border border-border/60 bg-card p-4 shadow-lg shadow-black/20"
+            >
+              <div className="flex items-start gap-3">
+                <Skeleton className="h-8 w-8 shrink-0 rounded" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-3/4" />
+                  <div className="flex gap-2 pt-1">
+                    <Skeleton className="h-5 w-16" />
+                    <Skeleton className="h-5 w-20" />
+                    <Skeleton className="h-5 w-14" />
                   </div>
-                </TableCell>
-              </TableRow>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-border/60 bg-card py-16 shadow-lg shadow-black/20">
+          <div className="flex flex-col items-center justify-center text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <Inbox className="h-6 w-6 text-muted-foreground" />
+            </div>
+            {links.length === 0 ? (
+              <>
+                <p className="font-medium">You haven't created any links yet</p>
+                <Button asChild size="sm" className="mt-4">
+                  <RouterLink to="/dashboard/create">Create your first link</RouterLink>
+                </Button>
+              </>
             ) : (
-              filtered.map((l) => {
-                const linkDomain = l.domain_id
-                  ? domainNameById.get(l.domain_id) ?? null
-                  : null;
-                const shortUrl = buildShortUrl(l.short_code, linkDomain);
-                return (
-                  <TableRow key={l.id} className="border-border/60 [&>td]:py-4" data-state={selectedIds.has(l.id) ? "selected" : undefined}>
-                    <TableCell>
-                      <Checkbox
-                        checked={selectedIds.has(l.id)}
-                        onCheckedChange={(v) => toggleSelectOne(l.id, v === true)}
-                        aria-label="Select link"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1">
-                          <a
-                            href={shortUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-medium text-primary hover:underline"
-                          >
-                            {shortUrl}
-                          </a>
-                          {l.password_hash && (
-                            <span
-                              title="Password protected"
-                              className="text-muted-foreground"
-                              aria-label="Password protected"
-                            >
-                              <Lock className="h-3.5 w-3.5" />
-                            </span>
-                          )}
-                          {(() => {
-                            const n = [l.backup_url_1, l.backup_url_2].filter((u) => u && u.trim().length > 0).length;
-                            if (n === 0) return null;
-                            return (
-                              <span
-                                title={`${n} backup URL${n === 1 ? "" : "s"} configured`}
-                                aria-label={`${n} backup URLs configured`}
-                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
-                              >
-                                <Link2 className="h-3 w-3" />+{n}
-                              </span>
-                            );
-                          })()}
-                          {hasAnyUtm(l) && (
-                            <span
-                              title="UTM parameters set"
-                              aria-label="UTM parameters set"
-                              className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground"
-                            >
-                              <BarChart3 className="h-3 w-3" />UTM
-                            </span>
-                          )}
-                          {hasAnyOg(l) && (
-                            <span
-                              title="Social preview customized"
-                              aria-label="Social preview customized"
-                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
-                            >
-                              <Share2 className="h-3 w-3" />OG
-                            </span>
-                          )}
-                          {(l.fb_pixel_id || l.ga_measurement_id) && (
-                            <span
-                              title="Retargeting pixels configured"
-                              aria-label="Retargeting pixels configured"
-                              className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300"
-                            >
-                              <Target className="h-3 w-3" />Pixel
-                            </span>
-                          )}
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            onClick={() => handleCopy(l.short_code, l.domain_id)}
-                            aria-label="Copy short link"
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1">
-                          <Badge
-                            variant="outline"
-                            className="border-border/60 text-[10px] font-normal text-muted-foreground"
-                            title="Domain this link is hosted on"
-                          >
-                            {l.domain_id
-                              ? domainNameById.get(l.domain_id) ?? "Custom domain"
-                              : "Default"}
-                          </Badge>
-                          {l.tags?.map((t) => (
-                            <TagBadge key={t} tag={t} />
-                          ))}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="max-w-[240px]">
-                      <div className="flex items-center gap-2">
-                        {l.favicon_url ? (
-                          <img
-                            src={l.favicon_url}
-                            alt=""
-                            width={16}
-                            height={16}
-                            className="h-4 w-4 shrink-0 rounded-sm"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
-                            }}
-                          />
-                        ) : (
-                          <span className="h-4 w-4 shrink-0 rounded-sm bg-muted" aria-hidden />
-                        )}
-                        <span title={l.original_url} className="min-w-0 truncate text-sm text-muted-foreground">
-                          {l.original_url}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="max-w-[160px]">
-                      <span className="block truncate text-sm">{l.title?.trim() ? l.title : "—"}</span>
-                    </TableCell>
-                    <TableCell>
-                      {(() => {
-                        const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
-                        const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
-                        if (expired) return <Badge variant="destructive">Expired</Badge>;
-                        if (scheduled)
-                          return (
-                            <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
-                              Scheduled
-                            </Badge>
-                          );
-                        if (l.is_active)
-                          return (
-                            <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
-                              Active
-                            </Badge>
-                          );
-                        return <Badge variant="secondary">Disabled</Badge>;
-                      })()}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{l.click_count}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {formatDate(l.created_at)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          asChild
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          aria-label="View link details"
-                        >
-                          <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
-                            <Eye className="h-4 w-4" />
-                          </RouterLink>
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() => setSharing(l)}
-                          aria-label="Share link"
-                        >
-                          <Share2 className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() => setEditing(l)}
-                          aria-label="Edit link"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() => handleToggle(l)}
-                          aria-label={l.is_active ? "Disable link" : "Enable link"}
-                        >
-                          {l.is_active ? (
-                            <ToggleRight className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <ToggleLeft className="h-4 w-4 text-muted-foreground" />
-                          )}
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => setDeleting(l)}
-                          aria-label="Delete link"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
+              <p className="text-sm text-muted-foreground">No links match your filters</p>
             )}
-          </TableBody>
-        </Table>
-      </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.length > 0 && (
+            <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+              <Checkbox
+                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                onCheckedChange={(v) => toggleSelectAll(v === true)}
+                aria-label="Select all links"
+                disabled={filteredIds.length === 0}
+              />
+              <span>Select all ({filtered.length})</span>
+            </div>
+          )}
+          {filtered.map((l) => {
+            const linkDomain = l.domain_id
+              ? domainNameById.get(l.domain_id) ?? null
+              : null;
+            const shortUrl = buildShortUrl(l.short_code, linkDomain);
+            const folder = l.folder_id ? folders.find((f) => f.id === l.folder_id) : null;
+            const backupCount = [l.backup_url_1, l.backup_url_2].filter(
+              (u) => u && u.trim().length > 0,
+            ).length;
+            const selected = selectedIds.has(l.id);
+            return (
+              <LinkCard
+                key={l.id}
+                link={l}
+                shortUrl={shortUrl}
+                folder={folder ?? null}
+                domainLabel={
+                  l.domain_id
+                    ? domainNameById.get(l.domain_id) ?? "Custom domain"
+                    : "Default"
+                }
+                backupCount={backupCount}
+                selected={selected}
+                onSelect={(v) => toggleSelectOne(l.id, v)}
+                onCopy={() => handleCopy(l.short_code, l.domain_id)}
+                onShare={() => setSharing(l)}
+                onEdit={() => setEditing(l)}
+                onToggle={() => handleToggle(l)}
+                onDelete={() => setDeleting(l)}
+              />
+            );
+          })}
+        </div>
+      )}
 
       <EditDialog
         row={editing}
@@ -956,6 +770,288 @@ function LinksPage() {
     </>
   );
 }
+
+function LinkCard({
+  link: l,
+  shortUrl,
+  folder,
+  domainLabel,
+  backupCount,
+  selected,
+  onSelect,
+  onCopy,
+  onShare,
+  onEdit,
+  onToggle,
+  onDelete,
+}: {
+  link: LinkRow;
+  shortUrl: string;
+  folder: LinkFolder | null;
+  domainLabel: string;
+  backupCount: number;
+  selected: boolean;
+  onSelect: (v: boolean) => void;
+  onCopy: () => void;
+  onShare: () => void;
+  onEdit: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
+  const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
+  const hasUtm = hasAnyUtm(l);
+  const hasOg = hasAnyOg(l);
+  const hasPixel = !!(l.fb_pixel_id || l.ga_measurement_id);
+  const hasTags = (l.tags?.length ?? 0) > 0;
+  const hasExtraMeta = hasTags || !!folder || hasUtm || hasOg || hasPixel || backupCount > 0;
+
+  const statusBadge = expired ? (
+    <Badge variant="destructive">Expired</Badge>
+  ) : scheduled ? (
+    <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+      Scheduled
+    </Badge>
+  ) : l.is_active ? (
+    <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+      Active
+    </Badge>
+  ) : (
+    <Badge variant="secondary">Disabled</Badge>
+  );
+
+  return (
+    <div
+      className={`group rounded-xl border bg-card p-4 shadow-lg shadow-black/20 transition-colors ${
+        selected ? "border-primary/60 ring-1 ring-primary/40" : "border-border/60 hover:border-border"
+      }`}
+      data-state={selected ? "selected" : undefined}
+    >
+      <div className="flex items-start gap-3">
+        <div className="pt-1">
+          <Checkbox
+            checked={selected}
+            onCheckedChange={(v) => onSelect(v === true)}
+            aria-label="Select link"
+          />
+        </div>
+
+        {l.favicon_url ? (
+          <img
+            src={l.favicon_url}
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 rounded-md bg-muted p-1"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+            }}
+          />
+        ) : (
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-muted">
+            <Link2 className="h-4 w-4 text-muted-foreground" />
+          </span>
+        )}
+
+        <div className="min-w-0 flex-1">
+          {/* Title / short link */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <a
+              href={shortUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate font-medium text-primary hover:underline"
+            >
+              {shortUrl}
+            </a>
+            {l.password_hash && (
+              <Lock
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                aria-label="Password protected"
+              />
+            )}
+            {l.title?.trim() && (
+              <span className="truncate text-sm text-muted-foreground">
+                · {l.title}
+              </span>
+            )}
+          </div>
+
+          {/* Original URL */}
+          <p
+            className="mt-0.5 truncate text-xs text-muted-foreground"
+            title={l.original_url}
+          >
+            {l.original_url}
+          </p>
+
+          {/* At-a-glance badge row */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {statusBadge}
+            <Badge
+              variant="outline"
+              className="border-border/60 text-[10px] font-normal text-muted-foreground"
+            >
+              {domainLabel}
+            </Badge>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <BarChart3 className="h-3 w-3" />
+              {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
+            </span>
+          </div>
+
+          {/* Expandable details */}
+          {expanded && hasExtraMeta && (
+            <div className="mt-3 space-y-2 rounded-lg border border-border/60 bg-background/40 p-3 text-xs">
+              {folder && (
+                <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground">Folder</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                    <FolderIcon className="h-3 w-3" />
+                    {folder.name}
+                  </span>
+                </div>
+              )}
+              {hasTags && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted-foreground">Tags</span>
+                  <div className="flex flex-wrap gap-1">
+                    {l.tags?.map((t) => <TagBadge key={t} tag={t} />)}
+                  </div>
+                </div>
+              )}
+              {(hasUtm || hasOg || hasPixel || backupCount > 0) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted-foreground">Features</span>
+                  {backupCount > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      <Link2 className="h-3 w-3" />
+                      {backupCount} backup{backupCount === 1 ? "" : "s"}
+                    </span>
+                  )}
+                  {hasUtm && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-2 py-0.5 font-medium text-accent-foreground">
+                      <BarChart3 className="h-3 w-3" />
+                      UTM
+                    </span>
+                  )}
+                  {hasOg && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      <Share2 className="h-3 w-3" />
+                      Social preview
+                    </span>
+                  )}
+                  {hasPixel && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 font-medium text-indigo-300">
+                      <Target className="h-3 w-3" />
+                      Retargeting
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <span>Created</span>
+                <span className="font-medium text-foreground">
+                  {formatDate(l.created_at)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {hasExtraMeta ? (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                {expanded ? (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" /> Hide details
+                  </>
+                ) : (
+                  <>
+                    <ChevronRight className="h-3.5 w-3.5" /> View details
+                  </>
+                )}
+              </button>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {formatDate(l.created_at)}
+              </span>
+            )}
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                aria-label="View link details"
+              >
+                <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
+                  <Eye className="h-4 w-4" />
+                </RouterLink>
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onCopy}
+                aria-label="Copy short link"
+              >
+                <Copy className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onShare}
+                aria-label="Share link"
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onEdit}
+                aria-label="Edit link"
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onToggle}
+                aria-label={l.is_active ? "Disable link" : "Enable link"}
+              >
+                {l.is_active ? (
+                  <ToggleRight className="h-4 w-4 text-green-600" />
+                ) : (
+                  <ToggleLeft className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-destructive hover:text-destructive"
+                onClick={onDelete}
+                aria-label="Delete link"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 
 function EditDialog({
   row,
