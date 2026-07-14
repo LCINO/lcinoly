@@ -483,16 +483,15 @@ function LinkDetailPage() {
       </Card>
 
       {link && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <DeviceBreakdownCard
-            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
-            compact
-          />
-          <TopCountriesCard
-            scope={{ linkIds: [link.id], days: parseInt(range, 10) }}
-            compact
-          />
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <DeviceBreakdownCard scope={breakdownScope} compact />
+            <TopCountriesCard scope={breakdownScope} compact />
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <TopLanguagesCard scope={breakdownScope} compact />
+          </div>
+        </>
       )}
 
       <Card className="premium-card bg-card border-0">
