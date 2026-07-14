@@ -51,6 +51,7 @@ type LinkFull = {
   backup_url_1: string | null;
   backup_url_2: string | null;
   domain_id: string | null;
+  track_conversions: boolean | null;
 };
 
 type DomainInfo = { id: string; domain: string };
