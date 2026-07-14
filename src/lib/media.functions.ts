@@ -180,6 +180,33 @@ export const deleteMedia = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const deleteManyMedia = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ ids: z.array(z.string().uuid()).min(1).max(200) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: rows, error: fetchErr } = await supabase
+      .from("media_files")
+      .select("id, path, user_id")
+      .in("id", data.ids);
+    if (fetchErr) throw new Error(fetchErr.message);
+    const owned = (rows ?? []).filter((r) => r.user_id === userId);
+    if (owned.length === 0) return { ok: true, deleted: 0 };
+    const paths = owned.map((r) => r.path);
+    if (paths.length > 0) {
+      await supabase.storage.from(BUCKET).remove(paths);
+    }
+    const ids = owned.map((r) => r.id);
+    const { error: delErr } = await supabase
+      .from("media_files")
+      .delete()
+      .in("id", ids);
+    if (delErr) throw new Error(delErr.message);
+    return { ok: true, deleted: ids.length };
+  });
+
 /** Admin: update settings. */
 export const updateMediaSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
