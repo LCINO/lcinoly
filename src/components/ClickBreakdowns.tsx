@@ -43,7 +43,91 @@ type Row = {
   browser: string | null;
   os: string | null;
   country: string | null;
+  language: string | null;
+  ip_hash: string | null;
 };
+
+// ISO 639-1/2 primary language subtag → display name. Extend as needed.
+// Codes not in this map (or null) render as "Unknown".
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  es: "Spanish",
+  pt: "Portuguese",
+  fr: "French",
+  de: "German",
+  it: "Italian",
+  nl: "Dutch",
+  ru: "Russian",
+  pl: "Polish",
+  tr: "Turkish",
+  ar: "Arabic",
+  fa: "Persian",
+  he: "Hebrew",
+  hi: "Hindi",
+  bn: "Bangla",
+  ur: "Urdu",
+  ta: "Tamil",
+  te: "Telugu",
+  mr: "Marathi",
+  gu: "Gujarati",
+  pa: "Punjabi",
+  ml: "Malayalam",
+  kn: "Kannada",
+  si: "Sinhala",
+  ne: "Nepali",
+  zh: "Chinese",
+  ja: "Japanese",
+  ko: "Korean",
+  vi: "Vietnamese",
+  th: "Thai",
+  id: "Indonesian",
+  ms: "Malay",
+  tl: "Filipino",
+  sw: "Swahili",
+  uk: "Ukrainian",
+  cs: "Czech",
+  sk: "Slovak",
+  ro: "Romanian",
+  hu: "Hungarian",
+  el: "Greek",
+  sv: "Swedish",
+  no: "Norwegian",
+  nb: "Norwegian",
+  da: "Danish",
+  fi: "Finnish",
+  bg: "Bulgarian",
+  hr: "Croatian",
+  sr: "Serbian",
+  sl: "Slovenian",
+  lt: "Lithuanian",
+  lv: "Latvian",
+  et: "Estonian",
+  ca: "Catalan",
+  eu: "Basque",
+  gl: "Galician",
+  is: "Icelandic",
+  ga: "Irish",
+  cy: "Welsh",
+  am: "Amharic",
+  az: "Azerbaijani",
+  kk: "Kazakh",
+  uz: "Uzbek",
+  af: "Afrikaans",
+  sq: "Albanian",
+  hy: "Armenian",
+  ka: "Georgian",
+  mn: "Mongolian",
+  my: "Burmese",
+  km: "Khmer",
+  lo: "Lao",
+};
+
+function languageCodeToName(code: string | null | undefined): string {
+  if (!code) return "Unknown";
+  const c = String(code).trim().toLowerCase();
+  if (!c) return "Unknown";
+  return LANGUAGE_NAMES[c] ?? c.toUpperCase();
+}
 
 // Midnight Indigo accent palette (uses theme tokens).
 const PIE_COLORS = [
