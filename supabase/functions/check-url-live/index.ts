@@ -72,7 +72,15 @@ Deno.serve(async (req) => {
       );
     }
 
-    const live = resp.status >= 200 && resp.status < 400;
+    // 401/403 mean the origin actively responded and is reachable — the destination
+    // exists and is under the link creator's control (e.g., intentionally
+    // password-protected content). That's different from a genuinely dead URL
+    // (DNS failure, connection refused, timeout, 5xx, or a real 404/410 confirming
+    // the page is gone). Keep 404/410/5xx and network-level failures as "dead".
+    const live =
+      (resp.status >= 200 && resp.status < 400) ||
+      resp.status === 401 ||
+      resp.status === 403;
     return new Response(
       JSON.stringify({ live, status: resp.status }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
