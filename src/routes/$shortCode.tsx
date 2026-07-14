@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AlertCircle, Link2, Loader2, Lock } from "lucide-react";
+import { AlertCircle, Clock, Link2, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
 import { firePixels } from "@/lib/retargeting";
