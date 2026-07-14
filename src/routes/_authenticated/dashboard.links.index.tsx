@@ -1004,8 +1004,8 @@ function EditDialog({
       setBackupUrl2(row.backup_url_2 ?? "");
       setBackupsOpen(!!(row.backup_url_1 || row.backup_url_2));
       setFbPixelId(row.fb_pixel_id ?? "");
-      setGoogleAdsId(row.google_ads_id ?? "");
-      setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
+      setGaMeasurementId(row.ga_measurement_id ?? "");
+      setPixelsOpen(!!(row.fb_pixel_id || row.ga_measurement_id));
       setUtmSource(row.utm_source ?? "");
       setUtmMedium(row.utm_medium ?? "");
       setUtmCampaign(row.utm_campaign ?? "");
