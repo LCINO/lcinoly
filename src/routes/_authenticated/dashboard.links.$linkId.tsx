@@ -249,6 +249,7 @@ function LinkDetailPage() {
   }
 
   return (
+    <TooltipProvider delayDuration={100}>
     <div className="mx-auto max-w-5xl px-4 py-10 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
