@@ -113,10 +113,26 @@ type LinkRow = {
   google_ads_id: string | null;
   domain_id: string | null;
   track_conversions: boolean | null;
+  folder_id: string | null;
 };
 
+type LinkFolder = { id: string; name: string };
+
+const NO_FOLDER = "__none__";
+const ALL_FOLDERS = "__all__";
+const ALL_DOMAINS = "__all__";
+const DEFAULT_DOMAIN = "__default__";
+
+type SortOrder =
+  | "recent"
+  | "oldest"
+  | "most_clicked"
+  | "least_clicked"
+  | "expiring"
+  | "alpha";
+
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id";
 
 
 
