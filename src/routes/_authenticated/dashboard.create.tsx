@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/card";
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
+import { OgSection } from "@/components/OgSection";
+import { serializeOverrides, type OgOverrides } from "@/lib/og";
 import {
   Select,
   SelectContent,
