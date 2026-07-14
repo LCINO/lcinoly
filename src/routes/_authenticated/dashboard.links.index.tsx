@@ -1006,7 +1006,9 @@ function LinkCard({
                 <TooltipContent side="top" className="max-w-xs">
                   <div className="flex flex-wrap gap-1">
                     {overflowTags.map((t) => (
-                      <TagBadge key={t} tag={t} />
+                      <Chip key={t} tone={tagColorClass(t)}>
+                        {t}
+                      </Chip>
                     ))}
                   </div>
                 </TooltipContent>
