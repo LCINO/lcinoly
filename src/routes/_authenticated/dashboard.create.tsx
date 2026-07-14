@@ -120,6 +120,8 @@ function CreateLinkPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
+  const [title, setTitle] = useState("");
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [alias, setAlias] = useState("");
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
@@ -135,23 +137,23 @@ function CreateLinkPage() {
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [safetyError, setSafetyError] = useState<string | null>(null);
-  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [backupsOpen, setBackupsOpen] = useState(true);
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backup1Error, setBackup1Error] = useState<string | null>(null);
   const [backup2Error, setBackup2Error] = useState<string | null>(null);
-  const [pixelsOpen, setPixelsOpen] = useState(false);
+  const [pixelsOpen, setPixelsOpen] = useState(true);
   const [fbPixelId, setFbPixelId] = useState("");
   const [gaMeasurementId, setGaMeasurementId] = useState("");
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [gaMeasurementError, setGaMeasurementError] = useState<string | null>(null);
-  const [utmOpen, setUtmOpen] = useState(false);
+  const [utmOpen, setUtmOpen] = useState(true);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
   const [utmCampaign, setUtmCampaign] = useState("");
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
-  const [ogOpen, setOgOpen] = useState(false);
+  const [ogOpen, setOgOpen] = useState(true);
   const [ogTitle, setOgTitle] = useState("");
   const [ogDescription, setOgDescription] = useState("");
   const [ogImageUrl, setOgImageUrl] = useState("");
@@ -253,11 +255,18 @@ function CreateLinkPage() {
     setBackup2Error(null);
     setFbPixelError(null);
     setGaMeasurementError(null);
+    setTitleError(null);
     setRateLimit(null);
 
     const parsedUrl = urlSchema.safeParse(url);
     if (!parsedUrl.success) {
       setUrlError(parsedUrl.error.issues[0].message);
+      return;
+    }
+
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length > 200) {
+      setTitleError("Title is too long");
       return;
     }
 
@@ -465,6 +474,7 @@ function CreateLinkPage() {
       .insert({
         user_id: user.id,
         original_url: parsedUrl.data,
+        title: trimmedTitle.length > 0 ? trimmedTitle : null,
         short_code: shortCode,
         custom_alias: isCustom,
         is_active: true,
@@ -651,6 +661,24 @@ function CreateLinkPage() {
                   <span>{safetyError}</span>
                 </p>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="title">Title (optional)</Label>
+              <Input
+                id="title"
+                type="text"
+                placeholder="e.g. Summer campaign landing"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={!!titleError}
+                className="h-11 rounded-lg"
+                maxLength={200}
+              />
+              {titleError && <p className="text-sm text-destructive">{titleError}</p>}
+              <p className="text-xs text-muted-foreground">
+                Shown on your Links list. Leave blank to fall back to the destination URL.
+              </p>
             </div>
 
             <div className="space-y-2">

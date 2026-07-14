@@ -28,6 +28,8 @@ import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_
 import { Route as AuthenticatedDashboardBioIndexRouteImport } from './routes/_authenticated/dashboard.bio.index'
 import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
 import { Route as AuthenticatedDashboardBioBioPageIdRouteImport } from './routes/_authenticated/dashboard.bio.$bioPageId'
+import { Route as AuthenticatedDashboardLinksLinkIdIndexRouteImport } from './routes/_authenticated/dashboard.links.$linkId.index'
+import { Route as AuthenticatedDashboardLinksLinkIdEditRouteImport } from './routes/_authenticated/dashboard.links.$linkId.edit'
 import { Route as AuthenticatedAdminDashboardAdminRolesRouteImport } from './routes/_authenticated/_admin/dashboard.admin.roles'
 import { Route as AuthenticatedAdminDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.rate-limits'
 import { Route as AuthenticatedAdminDashboardAdminPwaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.pwa'
@@ -137,6 +139,18 @@ const AuthenticatedDashboardBioBioPageIdRoute =
     path: '/bio/$bioPageId',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardLinksLinkIdIndexRoute =
+  AuthenticatedDashboardLinksLinkIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardLinksLinkIdRoute,
+  } as any)
+const AuthenticatedDashboardLinksLinkIdEditRoute =
+  AuthenticatedDashboardLinksLinkIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AuthenticatedDashboardLinksLinkIdRoute,
+  } as any)
 const AuthenticatedAdminDashboardAdminRolesRoute =
   AuthenticatedAdminDashboardAdminRolesRouteImport.update({
     id: '/dashboard/admin/roles',
@@ -183,7 +197,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
-  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
+  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRouteWithChildren
   '/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
   '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
@@ -191,6 +205,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
+  '/dashboard/links/$linkId/edit': typeof AuthenticatedDashboardLinksLinkIdEditRoute
+  '/dashboard/links/$linkId/': typeof AuthenticatedDashboardLinksLinkIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -206,7 +222,6 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
-  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
   '/dashboard/bio': typeof AuthenticatedDashboardBioIndexRoute
   '/dashboard/links': typeof AuthenticatedDashboardLinksIndexRoute
   '/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
@@ -214,6 +229,8 @@ export interface FileRoutesByTo {
   '/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
+  '/dashboard/links/$linkId/edit': typeof AuthenticatedDashboardLinksLinkIdEditRoute
+  '/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -233,7 +250,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/bio/$bioPageId': typeof AuthenticatedDashboardBioBioPageIdRoute
-  '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRoute
+  '/_authenticated/dashboard/links/$linkId': typeof AuthenticatedDashboardLinksLinkIdRouteWithChildren
   '/_authenticated/dashboard/bio/': typeof AuthenticatedDashboardBioIndexRoute
   '/_authenticated/dashboard/links/': typeof AuthenticatedDashboardLinksIndexRoute
   '/_authenticated/_admin/dashboard/admin/integrations': typeof AuthenticatedAdminDashboardAdminIntegrationsRoute
@@ -241,6 +258,8 @@ export interface FileRoutesById {
   '/_authenticated/_admin/dashboard/admin/pwa': typeof AuthenticatedAdminDashboardAdminPwaRoute
   '/_authenticated/_admin/dashboard/admin/rate-limits': typeof AuthenticatedAdminDashboardAdminRateLimitsRoute
   '/_authenticated/_admin/dashboard/admin/roles': typeof AuthenticatedAdminDashboardAdminRolesRoute
+  '/_authenticated/dashboard/links/$linkId/edit': typeof AuthenticatedDashboardLinksLinkIdEditRoute
+  '/_authenticated/dashboard/links/$linkId/': typeof AuthenticatedDashboardLinksLinkIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -267,6 +286,8 @@ export interface FileRouteTypes {
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
+    | '/dashboard/links/$linkId/edit'
+    | '/dashboard/links/$linkId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -282,7 +303,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/bio/$bioPageId'
-    | '/dashboard/links/$linkId'
     | '/dashboard/bio'
     | '/dashboard/links'
     | '/dashboard/admin/integrations'
@@ -290,6 +310,8 @@ export interface FileRouteTypes {
     | '/dashboard/admin/pwa'
     | '/dashboard/admin/rate-limits'
     | '/dashboard/admin/roles'
+    | '/dashboard/links/$linkId/edit'
+    | '/dashboard/links/$linkId'
   id:
     | '__root__'
     | '/'
@@ -316,6 +338,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin/dashboard/admin/pwa'
     | '/_authenticated/_admin/dashboard/admin/rate-limits'
     | '/_authenticated/_admin/dashboard/admin/roles'
+    | '/_authenticated/dashboard/links/$linkId/edit'
+    | '/_authenticated/dashboard/links/$linkId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -463,6 +487,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardBioBioPageIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/links/$linkId/': {
+      id: '/_authenticated/dashboard/links/$linkId/'
+      path: '/'
+      fullPath: '/dashboard/links/$linkId/'
+      preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
+    }
+    '/_authenticated/dashboard/links/$linkId/edit': {
+      id: '/_authenticated/dashboard/links/$linkId/edit'
+      path: '/edit'
+      fullPath: '/dashboard/links/$linkId/edit'
+      preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdEditRouteImport
+      parentRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
+    }
     '/_authenticated/_admin/dashboard/admin/roles': {
       id: '/_authenticated/_admin/dashboard/admin/roles'
       path: '/dashboard/admin/roles'
@@ -528,6 +566,24 @@ const AuthenticatedAdminRouteRouteWithChildren =
     AuthenticatedAdminRouteRouteChildren,
   )
 
+interface AuthenticatedDashboardLinksLinkIdRouteChildren {
+  AuthenticatedDashboardLinksLinkIdEditRoute: typeof AuthenticatedDashboardLinksLinkIdEditRoute
+  AuthenticatedDashboardLinksLinkIdIndexRoute: typeof AuthenticatedDashboardLinksLinkIdIndexRoute
+}
+
+const AuthenticatedDashboardLinksLinkIdRouteChildren: AuthenticatedDashboardLinksLinkIdRouteChildren =
+  {
+    AuthenticatedDashboardLinksLinkIdEditRoute:
+      AuthenticatedDashboardLinksLinkIdEditRoute,
+    AuthenticatedDashboardLinksLinkIdIndexRoute:
+      AuthenticatedDashboardLinksLinkIdIndexRoute,
+  }
+
+const AuthenticatedDashboardLinksLinkIdRouteWithChildren =
+  AuthenticatedDashboardLinksLinkIdRoute._addFileChildren(
+    AuthenticatedDashboardLinksLinkIdRouteChildren,
+  )
+
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
   AuthenticatedDashboardCreateRoute: typeof AuthenticatedDashboardCreateRoute
@@ -536,7 +592,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardBioBioPageIdRoute: typeof AuthenticatedDashboardBioBioPageIdRoute
-  AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
+  AuthenticatedDashboardLinksLinkIdRoute: typeof AuthenticatedDashboardLinksLinkIdRouteWithChildren
   AuthenticatedDashboardBioIndexRoute: typeof AuthenticatedDashboardBioIndexRoute
   AuthenticatedDashboardLinksIndexRoute: typeof AuthenticatedDashboardLinksIndexRoute
 }
@@ -552,7 +608,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardBioBioPageIdRoute:
       AuthenticatedDashboardBioBioPageIdRoute,
     AuthenticatedDashboardLinksLinkIdRoute:
-      AuthenticatedDashboardLinksLinkIdRoute,
+      AuthenticatedDashboardLinksLinkIdRouteWithChildren,
     AuthenticatedDashboardBioIndexRoute: AuthenticatedDashboardBioIndexRoute,
     AuthenticatedDashboardLinksIndexRoute:
       AuthenticatedDashboardLinksIndexRoute,
