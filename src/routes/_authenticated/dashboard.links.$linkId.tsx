@@ -58,6 +58,10 @@ type LinkFull = {
   utm_campaign: string | null;
   utm_term: string | null;
   utm_content: string | null;
+  og_title: string | null;
+  og_description: string | null;
+  og_image_url: string | null;
+  og_platform_overrides: unknown;
 };
 
 type DomainInfo = { id: string; domain: string };
