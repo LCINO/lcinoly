@@ -461,6 +461,7 @@ export type Database = {
           original_url: string
           password_hash: string | null
           short_code: string
+          starts_at: string | null
           tags: string[]
           title: string | null
           track_conversions: boolean
@@ -494,6 +495,7 @@ export type Database = {
           original_url: string
           password_hash?: string | null
           short_code: string
+          starts_at?: string | null
           tags?: string[]
           title?: string | null
           track_conversions?: boolean
@@ -527,6 +529,7 @@ export type Database = {
           original_url?: string
           password_hash?: string | null
           short_code?: string
+          starts_at?: string | null
           tags?: string[]
           title?: string | null
           track_conversions?: boolean
@@ -998,6 +1001,7 @@ export type Database = {
           google_ads_id: string
           has_password: boolean
           is_active: boolean
+          not_yet_active: boolean
           original_url: string
           track_conversions: boolean
           utm_campaign: string

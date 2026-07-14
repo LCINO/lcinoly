@@ -112,6 +112,7 @@ type LinkRow = {
   created_at: string;
   favicon_url: string | null;
   expires_at: string | null;
+  starts_at: string | null;
   tags: string[];
   password_hash: string | null;
   backup_url_1: string | null;
@@ -148,7 +149,7 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
 
 
 
@@ -764,7 +765,14 @@ function LinksPage() {
                     <TableCell>
                       {(() => {
                         const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
+                        const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
                         if (expired) return <Badge variant="destructive">Expired</Badge>;
+                        if (scheduled)
+                          return (
+                            <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+                              Scheduled
+                            </Badge>
+                          );
                         if (l.is_active)
                           return (
                             <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
@@ -974,9 +982,10 @@ function EditDialog({
   const [ogImageUrl, setOgImageUrl] = useState("");
   const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local
+  const [startsAt, setStartsAt] = useState(""); // datetime-local
   const [domainId, setDomainId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
-  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; fbPixel?: string; googleAds?: string }>({});
+  const [errors, setErrors] = useState<{ url?: string; title?: string; code?: string; password?: string; backup1?: string; backup2?: string; expires?: string; starts?: string; fbPixel?: string; googleAds?: string }>({});
   const [saving, setSaving] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -1007,16 +1016,13 @@ function EditDialog({
       setOgImageUrl(row.og_image_url ?? "");
       setOgOverrides(parseOverrides(row.og_platform_overrides));
       setOgOpen(hasAnyOg(row));
-      if (row.expires_at) {
-        // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
-        const d = new Date(row.expires_at);
+      const toLocal = (iso: string) => {
+        const d = new Date(iso);
         const pad = (n: number) => String(n).padStart(2, "0");
-        setExpiresAt(
-          `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
-        );
-      } else {
-        setExpiresAt("");
-      }
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      setExpiresAt(row.expires_at ? toLocal(row.expires_at) : "");
+      setStartsAt(row.starts_at ? toLocal(row.starts_at) : "");
       setDomainId(row.domain_id ?? null);
       setFolderId(row.folder_id ?? NO_FOLDER);
       setTrackConversions(row.track_conversions ?? false);
@@ -1061,6 +1067,18 @@ function EditDialog({
         next.expires = "Expiry must be in the future.";
       } else {
         expiresIso = d.toISOString();
+      }
+    }
+    // Starts-at validation
+    let startsIso: string | null = null;
+    if (startsAt.trim().length > 0) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        next.starts = "Enter a valid start date/time.";
+      } else if (expiresIso && d.getTime() >= new Date(expiresIso).getTime()) {
+        next.starts = "Start date must be before the expiry date.";
+      } else {
+        startsIso = d.toISOString();
       }
     }
     // Retargeting pixels
@@ -1151,6 +1169,7 @@ function EditDialog({
         fb_pixel_id: fbCheck.ok ? fbCheck.value : null,
         google_ads_id: gaCheck.ok ? gaCheck.value : null,
         expires_at: expiresIso,
+        starts_at: startsIso,
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
@@ -1383,6 +1402,20 @@ function EditDialog({
             setOverrides={setOgOverrides}
             idPrefix="edit-og"
           />
+          <div className="space-y-2">
+            <Label htmlFor="edit-starts">Starts at (optional)</Label>
+            <Input
+              id="edit-starts"
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+              aria-invalid={!!errors.starts}
+            />
+            {errors.starts && <p className="text-sm text-destructive">{errors.starts}</p>}
+            <p className="text-xs text-muted-foreground">
+              The short link won't redirect until this time. Leave blank to activate immediately.
+            </p>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="edit-expires">Expires at (optional)</Label>
             <Input

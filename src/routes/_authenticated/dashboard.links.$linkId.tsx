@@ -48,6 +48,7 @@ type LinkFull = {
   click_count: number;
   created_at: string;
   expires_at: string | null;
+  starts_at: string | null;
   favicon_url: string | null;
   backup_url_1: string | null;
   backup_url_2: string | null;
@@ -140,7 +141,7 @@ function LinkDetailPage() {
     (async () => {
       const { data } = await supabase
         .from("links")
-        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, favicon_url, backup_url_1, backup_url_2, domain_id, track_conversions, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides")
+        .select("id, short_code, original_url, title, is_active, click_count, created_at, expires_at, starts_at, favicon_url, backup_url_1, backup_url_2, domain_id, track_conversions, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides")
         .eq("id", linkId)
         .eq("user_id", user.id)
         .maybeSingle();
@@ -307,7 +308,14 @@ function LinkDetailPage() {
                 </Button>
                 {(() => {
                   const expired = link.expires_at && new Date(link.expires_at).getTime() <= Date.now();
+                  const scheduled = link.starts_at && new Date(link.starts_at).getTime() > Date.now();
                   if (expired) return <Badge variant="destructive">Expired</Badge>;
+                  if (scheduled)
+                    return (
+                      <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+                        Scheduled
+                      </Badge>
+                    );
                   if (link.is_active)
                     return (
                       <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
@@ -429,6 +437,18 @@ function LinkDetailPage() {
                     year: "numeric",
                   })}
                 </span>
+                {link.starts_at ? (
+                  <span>
+                    <span className="font-medium text-foreground">Starts:</span>{" "}
+                    {new Date(link.starts_at).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                ) : null}
                 {link.expires_at ? (
                   <span>
                     <span className="font-medium text-foreground">Expires:</span>{" "}

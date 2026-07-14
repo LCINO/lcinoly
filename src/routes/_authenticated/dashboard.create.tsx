@@ -125,6 +125,8 @@ function CreateLinkPage() {
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
   const [folders, setFolders] = useState<LinkFolder[]>([]);
   const [expiresAt, setExpiresAt] = useState(""); // datetime-local value
+  const [startsAt, setStartsAt] = useState(""); // datetime-local value
+  const [startsError, setStartsError] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [passwordEnabled, setPasswordEnabled] = useState(false);
   const [password, setPassword] = useState("");
@@ -340,6 +342,7 @@ function CreateLinkPage() {
 
 
     // Expiry
+    setStartsError(null);
     let expiresIso: string | null = null;
     if (expiresAt.trim().length > 0) {
       const d = new Date(expiresAt);
@@ -352,6 +355,21 @@ function CreateLinkPage() {
         return;
       }
       expiresIso = d.toISOString();
+    }
+
+    // Starts-at (schedule)
+    let startsIso: string | null = null;
+    if (startsAt.trim().length > 0) {
+      const d = new Date(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        setStartsError("Enter a valid start date/time.");
+        return;
+      }
+      if (expiresIso && d.getTime() >= new Date(expiresIso).getTime()) {
+        setStartsError("Start date must be before the expiry date.");
+        return;
+      }
+      startsIso = d.toISOString();
     }
 
     let shortCode: string;
@@ -453,6 +471,7 @@ function CreateLinkPage() {
         is_safe: true,
         click_count: 0,
         expires_at: expiresIso,
+        starts_at: startsIso,
         favicon_url: faviconUrlFor(parsedUrl.data),
         tags,
         password_hash: passwordHash,
@@ -675,6 +694,22 @@ function CreateLinkPage() {
               </Select>
               <p className="text-xs text-muted-foreground">
                 Assign this link to a folder to keep it organized. Manage folders on the Links page.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="starts-at">Starts at (optional)</Label>
+              <Input
+                id="starts-at"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+                aria-invalid={!!startsError}
+                className="h-11 rounded-lg"
+              />
+              {startsError && <p className="text-sm text-destructive">{startsError}</p>}
+              <p className="text-xs text-muted-foreground">
+                The short link won't redirect until this time. Leave blank to activate immediately.
               </p>
             </div>
 
