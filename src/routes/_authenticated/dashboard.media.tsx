@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  CheckSquare,
   CloudUpload,
   Copy,
   Download,
@@ -14,6 +15,7 @@ import {
   MoreVertical,
   Pencil,
   Search,
+  SquareDashed,
   Trash2,
   Wand2,
   X,
@@ -26,6 +28,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +55,7 @@ import { cn } from "@/lib/utils";
 import { convertImageToWebp, getImageDimensions } from "@/lib/webp";
 import {
   deleteMedia,
+  deleteManyMedia,
   registerMediaUpload,
   renameMedia,
 } from "@/lib/media.functions";
@@ -100,6 +104,11 @@ function MediaPage() {
   const registerFn = useServerFn(registerMediaUpload);
   const renameFn = useServerFn(renameMedia);
   const deleteFn = useServerFn(deleteMedia);
+  const deleteManyFn = useServerFn(deleteManyMedia);
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState<null | "delete" | "download">(null);
 
   const [webpEnabled, setWebpEnabled] = useState(true);
   const [search, setSearch] = useState("");
@@ -297,8 +306,70 @@ function MediaPage() {
     }
   };
 
+  const toggleSelect = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const exitSelectMode = () => {
+    setSelectMode(false);
+    setSelected(new Set());
+  };
+
+  const selectAllFiltered = () => {
+    setSelected(new Set(filtered.map((r) => r.id)));
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selected);
+    if (ids.length === 0) return;
+    if (!confirm(`Delete ${ids.length} file${ids.length === 1 ? "" : "s"}? This cannot be undone.`))
+      return;
+    setBulkBusy("delete");
+    try {
+      const res = await deleteManyFn({ data: { ids } });
+      toast.success(`Deleted ${res.deleted} file${res.deleted === 1 ? "" : "s"}`);
+      exitSelectMode();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Bulk delete failed");
+    } finally {
+      setBulkBusy(null);
+    }
+  };
+
+  const handleBulkDownload = async () => {
+    const rows = (filesQuery.data ?? []).filter((r) => selected.has(r.id) && r.signed_url);
+    if (rows.length === 0) {
+      toast.error("No downloadable files selected");
+      return;
+    }
+    setBulkBusy("download");
+    try {
+      for (const row of rows) {
+        const a = document.createElement("a");
+        a.href = row.signed_url!;
+        a.download = row.name;
+        a.rel = "noreferrer";
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      toast.success(`Started ${rows.length} download${rows.length === 1 ? "" : "s"}`);
+    } finally {
+      setBulkBusy(null);
+    }
+  };
+
   const usage = usageQuery.data;
   const usedPct = usage && usage.quota > 0 ? Math.min(100, (usage.used / usage.quota) * 100) : 0;
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((r) => selected.has(r.id));
 
   return (
     <AppShell>
@@ -451,7 +522,73 @@ function MediaPage() {
               <SelectItem value="name">Name (A–Z)</SelectItem>
             </SelectContent>
           </Select>
+          <Button
+            variant={selectMode ? "default" : "outline"}
+            onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
+            className="ml-auto"
+          >
+            {selectMode ? (
+              <>
+                <X className="mr-2 h-4 w-4" /> Done
+              </>
+            ) : (
+              <>
+                <CheckSquare className="mr-2 h-4 w-4" /> Select
+              </>
+            )}
+          </Button>
         </div>
+
+        {/* Bulk action toolbar */}
+        {selectMode && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-secondary/40 px-4 py-3">
+            <span className="text-sm font-medium">
+              {selected.size} selected
+              {filtered.length > 0 && (
+                <span className="ml-1 text-muted-foreground">
+                  of {filtered.length}
+                </span>
+              )}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => (allFilteredSelected ? setSelected(new Set()) : selectAllFiltered())}
+              disabled={filtered.length === 0}
+            >
+              <SquareDashed className="mr-2 h-4 w-4" />
+              {allFilteredSelected ? "Clear" : "Select all"}
+            </Button>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={selected.size === 0 || bulkBusy !== null}
+                onClick={() => void handleBulkDownload()}
+              >
+                {bulkBusy === "download" ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                Download
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={selected.size === 0 || bulkBusy !== null}
+                onClick={() => void handleBulkDelete()}
+              >
+                {bulkBusy === "delete" ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Trash2 className="mr-2 h-4 w-4" />
+                )}
+                Delete
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Grid */}
         {filesQuery.isLoading ? (
@@ -470,6 +607,9 @@ function MediaPage() {
               <MediaTile
                 key={row.id}
                 row={row}
+                selectMode={selectMode}
+                selected={selected.has(row.id)}
+                onToggleSelect={() => toggleSelect(row.id)}
                 onCopy={async () => {
                   if (!row.signed_url) return;
                   await navigator.clipboard.writeText(row.signed_url);
@@ -542,15 +682,30 @@ function MediaTile({
   onCopy,
   onRename,
   onDelete,
+  selectMode = false,
+  selected = false,
+  onToggleSelect,
 }: {
   row: MediaRow;
   onCopy: () => void;
   onRename: () => void;
   onDelete: () => void;
+  selectMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const cat = categoryOf(row.mime_type);
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_8px_30px_-8px_var(--primary-glow)]">
+    <div
+      className={cn(
+        "group relative overflow-hidden rounded-xl border bg-card shadow-sm transition-all",
+        selected
+          ? "border-primary ring-2 ring-primary/60"
+          : "border-border/60 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_8px_30px_-8px_var(--primary-glow)]",
+        selectMode && "cursor-pointer",
+      )}
+      onClick={selectMode ? onToggleSelect : undefined}
+    >
       <div className="relative aspect-square overflow-hidden bg-secondary/40">
         {cat === "image" && row.signed_url ? (
           <img
@@ -572,37 +727,52 @@ function MediaTile({
             )}
           </div>
         )}
-        <div className="absolute right-2 top-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/50 text-white hover:bg-black/70">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem onClick={onCopy}>
-                <Copy className="mr-2 h-4 w-4" /> Copy URL
-              </DropdownMenuItem>
-              {row.signed_url && (
-                <DropdownMenuItem asChild>
-                  <a href={row.signed_url} download={row.name} target="_blank" rel="noreferrer">
-                    <Download className="mr-2 h-4 w-4" /> Download
-                  </a>
+
+        {selectMode && (
+          <div
+            className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-md bg-black/60 backdrop-blur"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect?.();
+            }}
+          >
+            <Checkbox checked={selected} onCheckedChange={() => onToggleSelect?.()} />
+          </div>
+        )}
+
+        {!selectMode && (
+          <div className="absolute right-2 top-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/50 text-white hover:bg-black/70">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onClick={onCopy}>
+                  <Copy className="mr-2 h-4 w-4" /> Copy URL
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={onRename}>
-                <Pencil className="mr-2 h-4 w-4" /> Rename
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={onDelete}
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash2 className="mr-2 h-4 w-4" /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                {row.signed_url && (
+                  <DropdownMenuItem asChild>
+                    <a href={row.signed_url} download={row.name} target="_blank" rel="noreferrer">
+                      <Download className="mr-2 h-4 w-4" /> Download
+                    </a>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={onRename}>
+                  <Pencil className="mr-2 h-4 w-4" /> Rename
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={onDelete}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
       <div className="space-y-1 p-3">
         <p className="truncate text-sm font-medium" title={row.name}>
