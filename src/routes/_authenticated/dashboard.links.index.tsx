@@ -456,6 +456,19 @@ function LinksPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {filtered.length > 0 && (
+          <label className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 text-xs text-muted-foreground">
+            <Checkbox
+              checked={allSelected ? true : someSelected ? "indeterminate" : false}
+              onCheckedChange={(v) => toggleSelectAll(v === true)}
+              aria-label="Select all links"
+              disabled={filteredIds.length === 0}
+            />
+            <span className="font-medium">
+              {selectedIds.size > 0 ? `${selectedIds.size} selected` : `Select all (${filtered.length})`}
+            </span>
+          </label>
+        )}
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
