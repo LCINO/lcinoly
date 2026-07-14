@@ -1145,6 +1145,22 @@ function EditDialog({
             onChange={setDomainId}
             helperText="Which domain hosts this link. Changing this may free up the current alias for reuse."
           />
+          <div className="space-y-2">
+            <Label htmlFor="edit-folder">Folder</Label>
+            <Select value={folderId} onValueChange={setFolderId}>
+              <SelectTrigger id="edit-folder">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="rounded-lg border border-border/60">
             <button
               type="button"
