@@ -450,13 +450,21 @@ function LinkDetailPage() {
             </CardTitle>
             <CardDescription>Daily click totals for this link.</CardDescription>
           </div>
-          <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
-            <TabsList>
-              <TabsTrigger value="7">7 days</TabsTrigger>
-              <TabsTrigger value="30">30 days</TabsTrigger>
-              <TabsTrigger value="90">90 days</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="flex items-center gap-2">
+            <ExportClicksButton
+              links={link && link !== "missing" ? [{ id: link.id, short_code: link.short_code, title: link.title, original_url: link.original_url }] : null}
+              days={parseInt(range, 10)}
+              totalClicksHint={link && link !== "missing" ? link.click_count : null}
+              filenamePrefix={link && link !== "missing" ? `lcinoly-${link.short_code}` : "lcinoly-link"}
+            />
+            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+              <TabsList>
+                <TabsTrigger value="7">7 days</TabsTrigger>
+                <TabsTrigger value="30">30 days</TabsTrigger>
+                <TabsTrigger value="90">90 days</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
         </CardHeader>
         <CardContent>
           {!series ? (
