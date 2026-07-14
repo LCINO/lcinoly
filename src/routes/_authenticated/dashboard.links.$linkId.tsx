@@ -430,6 +430,52 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
+      {link && link !== "missing" && link.track_conversions ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Card className="premium-card bg-card border-0">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+                <Target className="h-3.5 w-3.5" />
+                Conversions
+              </CardDescription>
+              <CardTitle className="text-3xl font-semibold tabular-nums">
+                {conversions === null ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : (
+                  conversions.toLocaleString()
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 text-xs text-muted-foreground">
+              Recorded conversions in the last {range} days.
+            </CardContent>
+          </Card>
+          <Card className="premium-card bg-card border-0">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5 text-xs uppercase tracking-wide">
+                <Target className="h-3.5 w-3.5" />
+                Conversion rate
+              </CardDescription>
+              <CardTitle className="text-3xl font-semibold tabular-nums">
+                {conversions === null || clicksInRange === null ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : clicksInRange === 0 ? (
+                  "—"
+                ) : (
+                  `${((conversions / clicksInRange) * 100).toFixed(1)}%`
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 text-xs text-muted-foreground">
+              Conversions ÷ clicks in the last {range} days
+              {clicksInRange !== null ? ` (${clicksInRange.toLocaleString()} clicks)` : ""}.
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
+
+
       <Card className="premium-card bg-card border-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
