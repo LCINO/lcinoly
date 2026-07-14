@@ -513,6 +513,19 @@ function LinksPage() {
             )}
           </PopoverContent>
         </Popover>
+        <Button
+          variant="outline"
+          className="relative h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+          onClick={() => setFiltersOpen(true)}
+        >
+          <SlidersHorizontal className="mr-2 h-4 w-4" />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+              {activeFilterCount}
+            </span>
+          )}
+        </Button>
       </div>
 
       {tagFilter.length > 0 && (
