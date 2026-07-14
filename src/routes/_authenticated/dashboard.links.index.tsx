@@ -779,6 +779,288 @@ function LinksPage() {
   );
 }
 
+function LinkCard({
+  link: l,
+  shortUrl,
+  folder,
+  domainLabel,
+  backupCount,
+  selected,
+  onSelect,
+  onCopy,
+  onShare,
+  onEdit,
+  onToggle,
+  onDelete,
+}: {
+  link: LinkRow;
+  shortUrl: string;
+  folder: LinkFolder | null;
+  domainLabel: string;
+  backupCount: number;
+  selected: boolean;
+  onSelect: (v: boolean) => void;
+  onCopy: () => void;
+  onShare: () => void;
+  onEdit: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const expired = l.expires_at && new Date(l.expires_at).getTime() <= Date.now();
+  const scheduled = l.starts_at && new Date(l.starts_at).getTime() > Date.now();
+  const hasUtm = hasAnyUtm(l);
+  const hasOg = hasAnyOg(l);
+  const hasPixel = !!(l.fb_pixel_id || l.ga_measurement_id);
+  const hasTags = (l.tags?.length ?? 0) > 0;
+  const hasExtraMeta = hasTags || !!folder || hasUtm || hasOg || hasPixel || backupCount > 0;
+
+  const statusBadge = expired ? (
+    <Badge variant="destructive">Expired</Badge>
+  ) : scheduled ? (
+    <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300">
+      Scheduled
+    </Badge>
+  ) : l.is_active ? (
+    <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300">
+      Active
+    </Badge>
+  ) : (
+    <Badge variant="secondary">Disabled</Badge>
+  );
+
+  return (
+    <div
+      className={`group rounded-xl border bg-card p-4 shadow-lg shadow-black/20 transition-colors ${
+        selected ? "border-primary/60 ring-1 ring-primary/40" : "border-border/60 hover:border-border"
+      }`}
+      data-state={selected ? "selected" : undefined}
+    >
+      <div className="flex items-start gap-3">
+        <div className="pt-1">
+          <Checkbox
+            checked={selected}
+            onCheckedChange={(v) => onSelect(v === true)}
+            aria-label="Select link"
+          />
+        </div>
+
+        {l.favicon_url ? (
+          <img
+            src={l.favicon_url}
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 rounded-md bg-muted p-1"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+            }}
+          />
+        ) : (
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-muted">
+            <Link2 className="h-4 w-4 text-muted-foreground" />
+          </span>
+        )}
+
+        <div className="min-w-0 flex-1">
+          {/* Title / short link */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <a
+              href={shortUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate font-medium text-primary hover:underline"
+            >
+              {shortUrl}
+            </a>
+            {l.password_hash && (
+              <Lock
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                aria-label="Password protected"
+              />
+            )}
+            {l.title?.trim() && (
+              <span className="truncate text-sm text-muted-foreground">
+                · {l.title}
+              </span>
+            )}
+          </div>
+
+          {/* Original URL */}
+          <p
+            className="mt-0.5 truncate text-xs text-muted-foreground"
+            title={l.original_url}
+          >
+            {l.original_url}
+          </p>
+
+          {/* At-a-glance badge row */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {statusBadge}
+            <Badge
+              variant="outline"
+              className="border-border/60 text-[10px] font-normal text-muted-foreground"
+            >
+              {domainLabel}
+            </Badge>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <BarChart3 className="h-3 w-3" />
+              {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
+            </span>
+          </div>
+
+          {/* Expandable details */}
+          {expanded && hasExtraMeta && (
+            <div className="mt-3 space-y-2 rounded-lg border border-border/60 bg-background/40 p-3 text-xs">
+              {folder && (
+                <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground">Folder</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                    <FolderIcon className="h-3 w-3" />
+                    {folder.name}
+                  </span>
+                </div>
+              )}
+              {hasTags && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted-foreground">Tags</span>
+                  <div className="flex flex-wrap gap-1">
+                    {l.tags?.map((t) => <TagBadge key={t} tag={t} />)}
+                  </div>
+                </div>
+              )}
+              {(hasUtm || hasOg || hasPixel || backupCount > 0) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted-foreground">Features</span>
+                  {backupCount > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      <Link2 className="h-3 w-3" />
+                      {backupCount} backup{backupCount === 1 ? "" : "s"}
+                    </span>
+                  )}
+                  {hasUtm && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/60 px-2 py-0.5 font-medium text-accent-foreground">
+                      <BarChart3 className="h-3 w-3" />
+                      UTM
+                    </span>
+                  )}
+                  {hasOg && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      <Share2 className="h-3 w-3" />
+                      Social preview
+                    </span>
+                  )}
+                  {hasPixel && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 font-medium text-indigo-300">
+                      <Target className="h-3 w-3" />
+                      Retargeting
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <span>Created</span>
+                <span className="font-medium text-foreground">
+                  {formatDate(l.created_at)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {hasExtraMeta ? (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                {expanded ? (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" /> Hide details
+                  </>
+                ) : (
+                  <>
+                    <ChevronRight className="h-3.5 w-3.5" /> View details
+                  </>
+                )}
+              </button>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {formatDate(l.created_at)}
+              </span>
+            )}
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                aria-label="View link details"
+              >
+                <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
+                  <Eye className="h-4 w-4" />
+                </RouterLink>
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onCopy}
+                aria-label="Copy short link"
+              >
+                <Copy className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onShare}
+                aria-label="Share link"
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onEdit}
+                aria-label="Edit link"
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={onToggle}
+                aria-label={l.is_active ? "Disable link" : "Enable link"}
+              >
+                {l.is_active ? (
+                  <ToggleRight className="h-4 w-4 text-green-600" />
+                ) : (
+                  <ToggleLeft className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-destructive hover:text-destructive"
+                onClick={onDelete}
+                aria-label="Delete link"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
 function EditDialog({
   row,
   folders,
