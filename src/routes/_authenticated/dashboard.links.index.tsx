@@ -12,12 +12,14 @@ import {
   Pencil,
   Search,
   Tag as TagIcon,
+  Target,
   ToggleLeft,
   ToggleRight,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
+import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
