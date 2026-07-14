@@ -301,6 +301,7 @@ export type Database = {
           browser: string | null
           city: string | null
           clicked_at: string
+          client_click_id: string | null
           country: string | null
           device_type: string | null
           id: string
@@ -315,6 +316,7 @@ export type Database = {
           browser?: string | null
           city?: string | null
           clicked_at?: string
+          client_click_id?: string | null
           country?: string | null
           device_type?: string | null
           id?: string
@@ -329,6 +331,7 @@ export type Database = {
           browser?: string | null
           city?: string | null
           clicked_at?: string
+          client_click_id?: string | null
           country?: string | null
           device_type?: string | null
           id?: string
@@ -342,6 +345,38 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "clicks_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversion_events: {
+        Row: {
+          client_click_id: string | null
+          converted_at: string
+          id: string
+          link_id: string
+          value: number | null
+        }
+        Insert: {
+          client_click_id?: string | null
+          converted_at?: string
+          id?: string
+          link_id: string
+          value?: number | null
+        }
+        Update: {
+          client_click_id?: string | null
+          converted_at?: string
+          id?: string
+          link_id?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversion_events_link_id_fkey"
             columns: ["link_id"]
             isOneToOne: false
             referencedRelation: "links"
@@ -402,6 +437,7 @@ export type Database = {
           short_code: string
           tags: string[]
           title: string | null
+          track_conversions: boolean
           updated_at: string
           user_id: string
         }
@@ -424,6 +460,7 @@ export type Database = {
           short_code: string
           tags?: string[]
           title?: string | null
+          track_conversions?: boolean
           updated_at?: string
           user_id: string
         }
@@ -446,6 +483,7 @@ export type Database = {
           short_code?: string
           tags?: string[]
           title?: string | null
+          track_conversions?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -816,6 +854,7 @@ export type Database = {
           has_password: boolean
           is_active: boolean
           original_url: string
+          track_conversions: boolean
         }[]
       }
       get_redirect_rate_retry_seconds: {
@@ -918,6 +957,23 @@ export type Database = {
             }
             Returns: undefined
           }
+        | {
+            Args: {
+              _ip_hash?: string
+              _referrer?: string
+              _short_code: string
+              _user_agent?: string
+              p_browser?: string
+              p_city?: string
+              p_client_click_id?: string
+              p_country?: string
+              p_device_type?: string
+              p_domain_id?: string
+              p_language?: string
+              p_os?: string
+            }
+            Returns: undefined
+          }
       pwa_last_dismissed_at: { Args: never; Returns: string }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       save_vercel_integration: {
@@ -940,6 +996,7 @@ export type Database = {
           fb_pixel_id: string
           google_ads_id: string
           original_url: string
+          track_conversions: boolean
         }[]
       }
     }
