@@ -104,6 +104,11 @@ function MediaPage() {
   const registerFn = useServerFn(registerMediaUpload);
   const renameFn = useServerFn(renameMedia);
   const deleteFn = useServerFn(deleteMedia);
+  const deleteManyFn = useServerFn(deleteManyMedia);
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState<null | "delete" | "download">(null);
 
   const [webpEnabled, setWebpEnabled] = useState(true);
   const [search, setSearch] = useState("");
