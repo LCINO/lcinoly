@@ -966,6 +966,12 @@ function EditDialog({
       setFbPixelId(row.fb_pixel_id ?? "");
       setGoogleAdsId(row.google_ads_id ?? "");
       setPixelsOpen(!!(row.fb_pixel_id || row.google_ads_id));
+      setUtmSource(row.utm_source ?? "");
+      setUtmMedium(row.utm_medium ?? "");
+      setUtmCampaign(row.utm_campaign ?? "");
+      setUtmTerm(row.utm_term ?? "");
+      setUtmContent(row.utm_content ?? "");
+      setUtmOpen(hasAnyUtm(row));
       if (row.expires_at) {
         // Convert ISO to local datetime-local format (YYYY-MM-DDTHH:mm)
         const d = new Date(row.expires_at);
