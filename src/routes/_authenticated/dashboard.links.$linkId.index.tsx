@@ -643,11 +643,9 @@ function LinkDetailPage() {
 
       {link && (
         <>
+          <TopCountriesCard scope={breakdownScope} compact />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <DeviceBreakdownCard scope={breakdownScope} compact />
-            <TopCountriesCard scope={breakdownScope} compact />
-          </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <TopLanguagesCard scope={breakdownScope} compact />
           </div>
         </>
