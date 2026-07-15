@@ -106,10 +106,6 @@ function DashboardPage() {
     };
   }, [links]);
 
-  const topLinks = useMemo(() => {
-    if (!links) return null;
-    return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
-  }, [links]);
 
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
