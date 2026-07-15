@@ -383,6 +383,11 @@ function AnalyticsPage() {
           </div>
         </CardHeader>
         <CardContent>
+          <RecentClicksStats
+            linkIds={links ? links.map((l) => l.id) : null}
+            days={parseInt(range, 10)}
+            channel={channelFilter}
+          />
           {!recent ? (
             <div className="space-y-2">
               {Array.from({ length: 5 }).map((_, i) => (
