@@ -17,7 +17,7 @@ import {
   AreaChart,
   ResponsiveContainer,
 } from "recharts";
-import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
