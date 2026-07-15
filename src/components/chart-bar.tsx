@@ -39,15 +39,15 @@ const TONES: Record<BarTone, Stops> = {
   },
   // Teal accent — for widgets that need to differentiate from primary bars.
   teal: {
-    top: "rgb(94 234 212)", // teal-300
+    top: "#5EEAD4", // teal-300
     topOpacity: 0.9,
-    bottom: "rgb(20 184 166)", // teal-500
+    bottom: "#14B8A6", // teal-500
     bottomOpacity: 0.6,
   },
   amber: {
-    top: "rgb(253 224 71)", // amber-300
+    top: "#FDE047", // amber-300
     topOpacity: 0.9,
-    bottom: "rgb(245 158 11)", // amber-500
+    bottom: "#F59E0B", // amber-500
     bottomOpacity: 0.6,
   },
 };
