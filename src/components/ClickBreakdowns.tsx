@@ -420,7 +420,7 @@ export function TopCountriesCard({
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[7fr_3fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
             <div className="min-w-0">
               <RankedBarList
                 data={b.countries}
@@ -432,10 +432,19 @@ export function TopCountriesCard({
                   if (!iso) return null;
                   return (
                     <span
-                      className={`fi fi-${iso} shrink-0 rounded-sm shadow-sm`}
-                      style={{ width: "1.25rem", height: "0.9375rem", backgroundSize: "cover" }}
+                      className="relative inline-block h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-border/60 shadow-sm"
                       aria-hidden="true"
-                    />
+                    >
+                      <span
+                        className={`fi fi-${iso} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2`}
+                        style={{
+                          width: "175%",
+                          height: "175%",
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }}
+                      />
+                    </span>
                   );
                 }}
               />
