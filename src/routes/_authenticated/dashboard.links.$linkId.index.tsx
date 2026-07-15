@@ -165,47 +165,28 @@ function LinkDetailPage() {
     setSeriesError(false);
     setClicksInRange(null);
     const days = parseInt(range, 10);
-    const since = startOfDay(new Date());
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("clicked_at")
+        .select("clicked_at, ip_hash")
         .eq("link_id", link.id)
         .gte("clicked_at", since.toISOString())
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const buckets = new Map<string, { fullDate: string; clicks: number }>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        buckets.set(fmtDay(d), { fullDate, clicks: 0 });
-      }
-      if (data) {
-        for (const row of data) {
-          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
-          const b = buckets.get(key);
-          if (b) b.clicks += 1;
-        }
-      }
-      setSeries(Array.from(buckets, ([date, v]) => ({ date, fullDate: v.fullDate, clicks: v.clicks })));
+      setSeries(bucketClicks(data ?? [], chartBucket, days));
       setClicksInRange(data?.length ?? 0);
     })();
     return () => {
       cancelled = true;
     };
-  }, [link, range, seriesReloadKey]);
+  }, [link, range, chartBucket, seriesReloadKey]);
 
   // Conversion count scoped to the same date range. Only fetched when the
   // link opts in to conversion tracking.
