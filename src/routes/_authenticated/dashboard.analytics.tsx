@@ -1,5 +1,5 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
-import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
 import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -7,6 +7,7 @@ import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import {
   ACQUISITION_CHANNEL_COLORS,
   categorizeReferrer,
