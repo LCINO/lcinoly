@@ -620,7 +620,7 @@ function LinkDetailPage() {
       </Card>
 
       <ClicksOverTimeCard
-        variant="line"
+        variant="bar"
         title="Clicks Over Time"
         description="Daily click totals for this link."
         headerActions={
@@ -643,19 +643,8 @@ function LinkDetailPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
-        lines={[
-          {
-            dataKey: "clicks",
-            name: "Clicks",
-            color: "url(#linkTotalStroke)",
-            strokeWidth: 3,
-            gradientStroke: {
-              id: "linkTotalStroke",
-              from: "var(--color-primary)",
-              to: "var(--color-primary-glow)",
-            },
-          },
-        ]}
+        barKey="clicks"
+        barName="Clicks"
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
       />
 

@@ -295,7 +295,7 @@ function AnalyticsPage() {
       </div>
 
       <ClicksOverTimeCard
-        variant="line"
+        variant="bar"
         title="Clicks Over Time"
         description="Daily click totals across all your links."
         headerActions={
@@ -319,19 +319,8 @@ function AnalyticsPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
-        lines={[
-          {
-            dataKey: "clicks",
-            name: "Clicks",
-            color: "url(#analyticsTotalStroke)",
-            strokeWidth: 3,
-            gradientStroke: {
-              id: "analyticsTotalStroke",
-              from: "var(--color-primary)",
-              to: "var(--color-primary-glow)",
-            },
-          },
-        ]}
+        barKey="clicks"
+        barName="Clicks"
         emptyMessage={
           links && links.length === 0
             ? "Create your first short link and share it to see daily click activity here."
