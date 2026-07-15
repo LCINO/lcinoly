@@ -27,7 +27,7 @@ function WorldMapFallback() {
     <div
       role="img"
       aria-label="World map unavailable"
-      className="relative flex h-[320px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-md border border-dashed border-border/60 bg-gradient-to-br from-muted/30 to-muted/5 text-center"
+      className="relative flex h-[190px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-md border border-dashed border-border/60 bg-gradient-to-br from-muted/30 to-muted/5 text-center sm:h-[240px] lg:h-[320px]"
     >
       <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_25%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_75%_60%,var(--color-primary-glow)_0%,transparent_40%)]" />
       <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
