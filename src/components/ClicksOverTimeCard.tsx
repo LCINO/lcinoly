@@ -245,7 +245,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
             ref={wrapperRef}
             role="img"
             aria-label={summaryLabel}
-            onWheel={onWheel}
+            
             className={`${CHART_HEIGHT} relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
             tabIndex={0}
           >
