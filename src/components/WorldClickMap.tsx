@@ -152,6 +152,8 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                 const value = byName ?? byId ?? null;
                 const hasData = value != null && value > 0;
                 const isHovered = hoveredGeoKey === geo.rsmKey;
+                const isPinned = pinned?.geoKey === geo.rsmKey;
+                const isActive = (isHovered || isPinned) && hasData;
 
                 const t = value ? value / maxValue : 0;
                 const dataFill = value
@@ -162,16 +164,18 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                   : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
 
                 const ariaLabel = hasData
-                  ? `${name}: ${value!.toLocaleString()} click${value === 1 ? "" : "s"}`
+                  ? `${name}: ${value!.toLocaleString()} click${value === 1 ? "" : "s"}${isPinned ? " (pinned)" : ""}`
                   : undefined;
 
                 return (
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    data-country-path="true"
                     tabIndex={hasData ? 0 : -1}
                     role={hasData ? "button" : "presentation"}
                     aria-label={ariaLabel}
+                    aria-pressed={hasData ? isPinned : undefined}
                     focusable={hasData ? true : undefined}
                     onMouseEnter={(e) => {
                       if (!hasData) return;
@@ -199,17 +203,71 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       setHoveredGeoKey((k) => (k === geo.rsmKey ? null : k));
                       setHover(null);
                     }}
+                    onClick={(e) => {
+                      if (!hasData) return;
+                      e.stopPropagation();
+                      // Toggle: clicking the pinned country again unpins it.
+                      if (pinned?.geoKey === geo.rsmKey) {
+                        setPinned(null);
+                        return;
+                      }
+                      const el = e.currentTarget as unknown as SVGGraphicsElement;
+                      const containerRect =
+                        containerRef.current?.getBoundingClientRect();
+                      const elRect = el.getBoundingClientRect();
+                      if (!containerRect) return;
+                      setPinned({
+                        geoKey: geo.rsmKey,
+                        state: {
+                          name: name || "Unknown",
+                          value: value!,
+                          x: elRect.left - containerRect.left + elRect.width / 2,
+                          y: elRect.top - containerRect.top + elRect.height / 2,
+                        },
+                      });
+                    }}
+                    onKeyDown={(e) => {
+                      if (!hasData) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (pinned?.geoKey === geo.rsmKey) {
+                          setPinned(null);
+                          return;
+                        }
+                        const el = e.currentTarget as unknown as SVGGraphicsElement;
+                        const containerRect =
+                          containerRef.current?.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        if (!containerRect) return;
+                        setPinned({
+                          geoKey: geo.rsmKey,
+                          state: {
+                            name: name || "Unknown",
+                            value: value!,
+                            x: elRect.left - containerRect.left + elRect.width / 2,
+                            y: elRect.top - containerRect.top + elRect.height / 2,
+                          },
+                        });
+                      }
+                    }}
                     style={{
                       default: {
-                        fill: isHovered && hasData ? hoverFill : dataFill,
-                        stroke: "color-mix(in oklab, var(--color-border) 80%, transparent)",
-                        strokeWidth: 0.4,
+                        fill: isActive ? hoverFill : dataFill,
+                        stroke: isPinned
+                          ? "var(--color-primary-glow)"
+                          : "color-mix(in oklab, var(--color-border) 80%, transparent)",
+                        strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
-                        transition: "fill 120ms ease",
+                        transition: "fill 120ms ease, stroke 120ms ease",
                         cursor: hasData ? "pointer" : "default",
                       },
                       hover: {
                         fill: hasData ? hoverFill : dataFill,
+                        stroke: isPinned
+                          ? "var(--color-primary-glow)"
+                          : "color-mix(in oklab, var(--color-border) 80%, transparent)",
+                        strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
                         cursor: hasData ? "pointer" : "default",
                       },
