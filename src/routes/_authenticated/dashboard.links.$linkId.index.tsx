@@ -613,15 +613,12 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      <Card className="premium-card bg-card border-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" /> Clicks Over Time
-            </CardTitle>
-            <CardDescription>Daily click totals for this link.</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+      <ClicksOverTimeCard
+        variant="bar"
+        title="Clicks Over Time"
+        description="Daily click totals for this link."
+        headerActions={
+          <>
             <ExportClicksButton
               links={link ? [{ id: link.id, short_code: link.short_code, title: link.title, original_url: link.original_url }] : null}
               days={parseInt(range, 10)}
@@ -635,28 +632,15 @@ function LinkDetailPage() {
                 <TabsTrigger value="90">90 days</TabsTrigger>
               </TabsList>
             </Tabs>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {!series ? (
-            <Skeleton className="h-[280px] w-full" />
-          ) : (
-            <div className="h-[280px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <BarGradient id={linkClicksGradientId} tone="indigo" />
-                  <CartesianGrid {...chartGridProps} />
-                  <XAxis {...clicksXAxisProps} />
-                  <YAxis {...clicksYAxisProps} />
-                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
-                  <Legend {...clicksLegendProps} />
-                  <Bar dataKey="clicks" name="Clicks" {...barVisualProps(linkClicksGradientId)} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+          </>
+        }
+        status={seriesError ? "error" : series === null ? "loading" : "ready"}
+        onRetry={() => setSeriesReloadKey((k) => k + 1)}
+        data={series}
+        barKey="clicks"
+        tone="indigo"
+        emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
+      />
 
       {link && (
         <>
