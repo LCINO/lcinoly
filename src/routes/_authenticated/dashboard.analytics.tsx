@@ -94,6 +94,8 @@ function AnalyticsPage() {
   const [clicksToday, setClicksToday] = useState<number | null>(null);
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
+  const [channelFilter, setChannelFilter] = useState<AcquisitionChannel | null>(null);
+  const [recent, setRecent] = useState<RecentClickRow[] | null>(null);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
