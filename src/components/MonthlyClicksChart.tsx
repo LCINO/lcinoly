@@ -137,6 +137,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
   const [zoom, setZoom] = useState<Zoom>("year");
   const [rows, setRows] = useState<Bucket[] | null>(null);
   const wheelLockRef = useRef(0);
+  const chartRef = useRef<HTMLDivElement | null>(null);
 
   const { scaffold, since, bucketOf } = useMemo(() => buildScaffold(zoom), [zoom]);
 
