@@ -1,3 +1,4 @@
+import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
