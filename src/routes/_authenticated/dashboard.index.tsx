@@ -18,6 +18,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
