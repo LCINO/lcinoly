@@ -92,7 +92,8 @@ function AnalyticsPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkLite[] | null>(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
+  const [chartBucket, setChartBucket] = useState<ClicksBucket>("day");
+  const [series, setSeries] = useState<ClicksSeriesRow[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
