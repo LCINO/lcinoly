@@ -632,14 +632,10 @@ function LinkDetailPage() {
                 <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <BarGradient id={linkClicksGradientId} tone="indigo" />
                   <CartesianGrid {...chartGridProps} />
-                  <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} tick={{ fill: "var(--color-muted-foreground)" }} />
-                  <YAxis fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "var(--color-muted-foreground)" }} />
-                  <Tooltip
-                    cursor={chartTooltipCursor}
-                    contentStyle={chartTooltipContentStyle}
-                    labelStyle={chartTooltipLabelStyle}
-                    itemStyle={chartTooltipItemStyle}
-                  />
+                  <XAxis {...clicksXAxisProps} />
+                  <YAxis {...clicksYAxisProps} />
+                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
+                  <Legend {...clicksLegendProps} />
                   <Bar dataKey="clicks" name="Clicks" {...barVisualProps(linkClicksGradientId)} />
                 </BarChart>
               </ResponsiveContainer>
