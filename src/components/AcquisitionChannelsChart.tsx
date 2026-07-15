@@ -331,7 +331,16 @@ export function AcquisitionChannelsChart({
             No data yet
           </div>
         ) : (
-          <div className="h-[320px] w-full">
+          <div
+            className="h-[320px] w-full"
+            role="img"
+            aria-label={(() => {
+              const totals = ACQUISITION_CHANNELS.map(
+                (c) => `${c} ${(rows ?? []).reduce((s, r) => s + r[c], 0)}`,
+              ).join(", ");
+              return `Acquisition channels stacked bar chart. ${description}. Totals: ${totals}. Total clicks ${total}.`;
+            })()}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={rows}
