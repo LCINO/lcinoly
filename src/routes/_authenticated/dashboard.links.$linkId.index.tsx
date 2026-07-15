@@ -1,7 +1,7 @@
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
 import { ShareLinkDialog } from "@/components/ShareLinkDialog";
 import { LinkQRCode } from "@/components/LinkQRCode";
 import { toast } from "sonner";
