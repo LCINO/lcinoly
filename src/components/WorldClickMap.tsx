@@ -117,7 +117,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   return (
     <div
       ref={containerRef}
-      className="relative h-[320px] w-full"
+      className="relative h-[190px] w-full sm:h-[240px] lg:h-[320px]"
       onClick={(e) => {
         // Clicking on empty map area (not a country path) clears the pin.
         const target = e.target as Element | null;
