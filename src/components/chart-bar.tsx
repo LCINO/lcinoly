@@ -94,7 +94,7 @@ export function barVisualProps(gradientId: string) {
       fill: `url(#${gradientId})`,
       style: {
         filter:
-          "brightness(1.18) drop-shadow(0 6px 16px color-mix(in oklab, var(--color-primary-glow) 60%, transparent))",
+          "brightness(1.22) saturate(1.1) drop-shadow(0 8px 20px rgb(99 102 241 / 0.55))",
         transition: "filter 150ms ease-out",
       },
     },
