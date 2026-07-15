@@ -443,7 +443,7 @@ export function TopCountriesCard({
                   if (!iso) return null;
                   return (
                     <span
-                      className={`fi fi-${iso} inline-block h-5 w-7 shrink-0 rounded-sm ring-1 ring-border/60 shadow-sm bg-cover bg-center`}
+                      className={`fi fi-${iso} inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-border/60 shadow-sm !bg-contain !bg-center !bg-no-repeat`}
                       aria-hidden="true"
                     />
                   );
