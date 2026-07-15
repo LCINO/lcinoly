@@ -532,22 +532,102 @@ function MediaPage() {
 
             {uploads.length > 0 && (
               <div className="space-y-2 border-t border-border/60 pt-4">
+                <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+                  <span>
+                    {uploads.filter((u) => u.status === "uploading").length > 0
+                      ? `Uploading ${uploads.filter((u) => u.status === "uploading").length} of ${uploads.length}…`
+                      : uploads.some((u) => u.status === "error")
+                        ? `${uploads.filter((u) => u.status === "error").length} failed`
+                        : "All uploads complete"}
+                  </span>
+                  {uploads.some((u) => u.status !== "uploading") && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                      onClick={() =>
+                        setUploads((list) => list.filter((x) => x.status === "uploading"))
+                      }
+                    >
+                      Clear completed
+                    </button>
+                  )}
+                </div>
                 {uploads.map((u) => (
-                  <div key={u.id} className="flex items-center gap-3 rounded-lg bg-secondary/40 px-3 py-2 text-sm">
+                  <div
+                    key={u.id}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors",
+                      u.status === "error"
+                        ? "border-destructive/40 bg-destructive/5"
+                        : u.status === "done"
+                          ? "border-emerald-500/40 bg-emerald-500/5"
+                          : "border-border/60 bg-secondary/40",
+                    )}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {u.status === "uploading" ? (
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+                    ) : u.status === "done" ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{u.name}</p>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="truncate font-medium">{u.name}</p>
+                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                          {u.status === "uploading"
+                            ? `${u.progress}%`
+                            : u.status === "done"
+                              ? "Done"
+                              : "Failed"}
+                        </span>
+                      </div>
                       {u.status === "error" ? (
-                        <p className="text-xs text-destructive">{u.message}</p>
+                        <p className="mt-0.5 truncate text-xs text-destructive" title={u.message}>
+                          {u.message}
+                        </p>
                       ) : (
-                        <Progress value={u.progress} className="mt-1 h-1.5" />
+                        <Progress
+                          value={u.status === "done" ? 100 : u.progress}
+                          className="mt-1 h-1.5"
+                        />
                       )}
                     </div>
-                    {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                     {u.status === "error" && (
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1 px-2 text-xs"
+                          onClick={() => void uploadOne(u.file, u.id)}
+                        >
+                          <RotateCw className="h-3.5 w-3.5" />
+                          Retry
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          aria-label="Dismiss"
+                          onClick={() =>
+                            setUploads((list) => list.filter((x) => x.id !== u.id))
+                          }
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                    {u.status === "done" && (
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={() => setUploads((list) => list.filter((x) => x.id !== u.id))}
+                        className="h-7 w-7 shrink-0"
+                        aria-label="Dismiss"
+                        onClick={() =>
+                          setUploads((list) => list.filter((x) => x.id !== u.id))
+                        }
                       >
                         <X className="h-4 w-4" />
                       </Button>
