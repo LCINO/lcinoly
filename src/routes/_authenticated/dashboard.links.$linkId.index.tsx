@@ -169,18 +169,24 @@ function LinkDetailPage() {
     if (!link || link === "missing") return;
     let cancelled = false;
     setSeries(null);
+    setSeriesError(false);
     setClicksInRange(null);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("clicks")
         .select("clicked_at")
         .eq("link_id", link.id)
         .gte("clicked_at", since.toISOString())
         .limit(10000);
       if (cancelled) return;
+      if (error) {
+        setSeriesError(true);
+        setSeries([]);
+        return;
+      }
       const buckets = new Map<string, { fullDate: string; clicks: number }>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
@@ -206,7 +212,7 @@ function LinkDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [link, range]);
+  }, [link, range, seriesReloadKey]);
 
   // Conversion count scoped to the same date range. Only fetched when the
   // link opts in to conversion tracking.
