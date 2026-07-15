@@ -275,6 +275,12 @@ function AnalyticsPage() {
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
 
+      <AcquisitionChannelsChart
+        linkIds={links ? links.map((l) => l.id) : null}
+        days={parseInt(range, 10)}
+        scopeLabel={`Last ${range} days`}
+      />
+
 
       <TopCountriesCard scope={scope} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
