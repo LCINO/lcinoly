@@ -51,8 +51,10 @@ import {
 // One canonical chart height for every "Clicks over time" surface. Keeps
 // the card silhouette identical across the dashboard, analytics, and
 // per-link pages regardless of surrounding layout.
-const CHART_HEIGHT = "h-[320px]";
-const CHART_MARGIN = { top: 8, right: 8, left: -20, bottom: 0 } as const;
+// Taller silhouette matches the airier reference design — more vertical
+// breathing room between the top of the tallest bar and the card chrome.
+const CHART_HEIGHT = "h-[400px]";
+const CHART_MARGIN = { top: 20, right: 8, left: -12, bottom: 8 } as const;
 // `barCategoryGap` and `maxBarSize` (set in barVisualProps) together give
 // consistent bar spacing regardless of how many days the range covers.
 const BAR_CATEGORY_GAP = "18%";
