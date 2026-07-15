@@ -637,6 +637,14 @@ function LinkDetailPage() {
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
       />
 
+      {link && link !== "missing" ? (
+        <AcquisitionChannelsChart
+          linkIds={[link.id]}
+          days={parseInt(range, 10)}
+          scopeLabel={`Last ${range} days`}
+        />
+      ) : null}
+
       {link && (
         <>
           <TopCountriesCard scope={breakdownScope} compact />
