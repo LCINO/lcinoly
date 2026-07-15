@@ -1,5 +1,11 @@
-import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
+import { chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
+import {
+  ClicksTooltip,
+  clicksLegendProps,
+  clicksXAxisProps,
+  clicksYAxisProps,
+} from "@/components/chart-clicks-tooltip";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
@@ -7,6 +13,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -74,7 +81,7 @@ function AnalyticsPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkLite[] | null>(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
+  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
@@ -144,19 +151,26 @@ function AnalyticsPage() {
         .order("clicked_at", { ascending: true })
         .limit(10000);
       if (cancelled) return;
-      const buckets = new Map<string, number>();
+      const buckets = new Map<string, { fullDate: string; clicks: number }>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
         d.setDate(since.getDate() + i);
-        buckets.set(fmtDay(d), 0);
+        const fullDate = d.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        buckets.set(fmtDay(d), { fullDate, clicks: 0 });
       }
       if (!error && data) {
         for (const row of data) {
           const key = fmtDay(startOfDay(new Date(row.clicked_at)));
-          if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1);
+          const b = buckets.get(key);
+          if (b) b.clicks += 1;
         }
       }
-      setSeries(Array.from(buckets, ([date, clicks]) => ({ date, clicks })));
+      setSeries(Array.from(buckets, ([date, v]) => ({ date, fullDate: v.fullDate, clicks: v.clicks })));
     })();
     return () => {
       cancelled = true;
@@ -255,26 +269,10 @@ function AnalyticsPage() {
                 <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <BarGradient id={clicksOverTimeGradientId} tone="indigo" />
                   <CartesianGrid {...chartGridProps} />
-                  <XAxis
-                    dataKey="date"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fill: "var(--color-muted-foreground)" }}
-                  />
-                  <YAxis
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                    allowDecimals={false}
-                    tick={{ fill: "var(--color-muted-foreground)" }}
-                  />
-                  <Tooltip
-                    cursor={chartTooltipCursor}
-                    contentStyle={chartTooltipContentStyle}
-                    labelStyle={chartTooltipLabelStyle}
-                    itemStyle={chartTooltipItemStyle}
-                  />
+                  <XAxis {...clicksXAxisProps} />
+                  <YAxis {...clicksYAxisProps} />
+                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
+                  <Legend {...clicksLegendProps} />
                   <Bar dataKey="clicks" name="Clicks" {...barVisualProps(clicksOverTimeGradientId)} />
                 </BarChart>
               </ResponsiveContainer>

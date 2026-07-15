@@ -14,6 +14,12 @@ import {
 import { toast } from "sonner";
 import { chartGridProps } from "@/components/chart-tooltip-style";
 import {
+  ClicksTooltip,
+  clicksLegendProps,
+  clicksXAxisProps,
+  clicksYAxisProps,
+} from "@/components/chart-clicks-tooltip";
+import {
   Area,
   AreaChart,
   CartesianGrid,
@@ -305,25 +311,13 @@ function DashboardPage() {
                       </linearGradient>
                     </defs>
                     <CartesianGrid {...chartGridProps} />
-                    <XAxis
-                      dataKey="date"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fill: "var(--color-muted-foreground)" }}
-                    />
-                    <YAxis
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      allowDecimals={false}
-                      tick={{ fill: "var(--color-muted-foreground)" }}
-                    />
+                    <XAxis {...clicksXAxisProps} />
+                    <YAxis {...clicksYAxisProps} />
                     <Tooltip
                       cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
                       content={<ClicksTooltip />}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Legend {...clicksLegendProps} />
                     <Line
                       type="monotone"
                       dataKey="Total"
@@ -593,62 +587,5 @@ function SummaryCard({
   );
 }
 
-type TooltipPayloadItem = {
-  dataKey?: string | number;
-  name?: string | number;
-  value?: number;
-  color?: string;
-  payload?: Record<string, number | string>;
-};
 
-function ClicksTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: TooltipPayloadItem[];
-}) {
-  if (!active || !payload || payload.length === 0) return null;
-  const fullDate = (payload[0]?.payload?.fullDate as string | undefined) ??
-    (payload[0]?.payload?.date as string | undefined) ??
-    "";
-  const items = [...payload].sort((a, b) => {
-    if (a.dataKey === "Total") return -1;
-    if (b.dataKey === "Total") return 1;
-    return (b.value ?? 0) - (a.value ?? 0);
-  });
-  return (
-    <div className="rounded-xl border border-border bg-background/95 px-3 py-2 text-xs shadow-2xl backdrop-blur-xl">
-      <div className="mb-1.5 font-medium text-foreground">{fullDate}</div>
-      <ul className="space-y-1">
-        {items.map((it) => (
-          <li
-            key={String(it.dataKey)}
-            className="flex items-center justify-between gap-4"
-          >
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <span
-                aria-hidden
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ background: it.color }}
-              />
-              <span
-                className={
-                  it.dataKey === "Total" ? "font-medium text-foreground" : ""
-                }
-              >
-                {String(it.name ?? it.dataKey)}
-              </span>
-            </span>
-            <span className="font-medium tabular-nums text-foreground">
-              {(it.value ?? 0).toLocaleString()}
-              <span className="ml-1 font-normal text-muted-foreground">
-                {(it.value ?? 0) === 1 ? "click" : "clicks"}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+
