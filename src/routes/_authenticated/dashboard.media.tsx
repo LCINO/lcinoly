@@ -217,10 +217,30 @@ function MediaPage() {
   }, [filesQuery.data, search, category, sort]);
 
   const uploadOne = useCallback(
-    async (raw: File) => {
+    async (raw: File, retryId?: string) => {
       if (!user) return;
-      const uploadId = crypto.randomUUID();
-      setUploads((u) => [...u, { id: uploadId, name: raw.name, progress: 0, status: "uploading" }]);
+      const uploadId = retryId ?? crypto.randomUUID();
+      if (retryId) {
+        setUploads((u) =>
+          u.map((x) =>
+            x.id === retryId
+              ? { ...x, progress: 0, status: "uploading", message: undefined }
+              : x,
+          ),
+        );
+      } else {
+        setUploads((u) => [
+          ...u,
+          {
+            id: uploadId,
+            name: raw.name,
+            size: raw.size,
+            progress: 0,
+            status: "uploading",
+            file: raw,
+          },
+        ]);
+      }
       try {
         const settings = settingsQuery.data;
         if (!settings) throw new Error("Settings still loading.");
@@ -248,7 +268,11 @@ function MediaPage() {
           const { file: converted, converted: didConvert } = await convertImageToWebp(raw);
           if (didConvert) {
             file = converted;
-            setUploads((u) => u.map((x) => (x.id === uploadId ? { ...x, name: converted.name } : x)));
+            setUploads((u) =>
+              u.map((x) =>
+                x.id === uploadId ? { ...x, name: converted.name, size: converted.size } : x,
+              ),
+            );
           }
         }
 
@@ -277,7 +301,7 @@ function MediaPage() {
         // Auto-remove completed rows after a moment
         setTimeout(() => {
           setUploads((u) => u.filter((x) => x.id !== uploadId));
-        }, 1500);
+        }, 2200);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Upload failed";
         setUploads((u) => u.map((x) => (x.id === uploadId ? { ...x, status: "error", message } : x)));
