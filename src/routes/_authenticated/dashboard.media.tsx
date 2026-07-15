@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import {
+  AlertCircle,
+  CheckCircle2,
   CheckSquare,
   CloudUpload,
   Copy,
@@ -15,6 +17,7 @@ import {
   Loader2,
   MoreVertical,
   Pencil,
+  RotateCw,
   Search,
   SquareDashed,
   Trash2,
@@ -116,7 +119,15 @@ function MediaPage() {
   const [category, setCategory] = useState<"all" | "image" | "video" | "doc" | "other">("all");
   const [sort, setSort] = useState<"recent" | "oldest" | "largest" | "name">("recent");
   const [uploads, setUploads] = useState<
-    Array<{ id: string; name: string; progress: number; status: "uploading" | "done" | "error"; message?: string }>
+    Array<{
+      id: string;
+      name: string;
+      size: number;
+      progress: number;
+      status: "uploading" | "done" | "error";
+      message?: string;
+      file: File;
+    }>
   >([]);
   const [renaming, setRenaming] = useState<MediaRow | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -206,10 +217,30 @@ function MediaPage() {
   }, [filesQuery.data, search, category, sort]);
 
   const uploadOne = useCallback(
-    async (raw: File) => {
+    async (raw: File, retryId?: string) => {
       if (!user) return;
-      const uploadId = crypto.randomUUID();
-      setUploads((u) => [...u, { id: uploadId, name: raw.name, progress: 0, status: "uploading" }]);
+      const uploadId = retryId ?? crypto.randomUUID();
+      if (retryId) {
+        setUploads((u) =>
+          u.map((x) =>
+            x.id === retryId
+              ? { ...x, progress: 0, status: "uploading", message: undefined }
+              : x,
+          ),
+        );
+      } else {
+        setUploads((u) => [
+          ...u,
+          {
+            id: uploadId,
+            name: raw.name,
+            size: raw.size,
+            progress: 0,
+            status: "uploading",
+            file: raw,
+          },
+        ]);
+      }
       try {
         const settings = settingsQuery.data;
         if (!settings) throw new Error("Settings still loading.");
@@ -237,7 +268,11 @@ function MediaPage() {
           const { file: converted, converted: didConvert } = await convertImageToWebp(raw);
           if (didConvert) {
             file = converted;
-            setUploads((u) => u.map((x) => (x.id === uploadId ? { ...x, name: converted.name } : x)));
+            setUploads((u) =>
+              u.map((x) =>
+                x.id === uploadId ? { ...x, name: converted.name, size: converted.size } : x,
+              ),
+            );
           }
         }
 
@@ -266,7 +301,7 @@ function MediaPage() {
         // Auto-remove completed rows after a moment
         setTimeout(() => {
           setUploads((u) => u.filter((x) => x.id !== uploadId));
-        }, 1500);
+        }, 2200);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Upload failed";
         setUploads((u) => u.map((x) => (x.id === uploadId ? { ...x, status: "error", message } : x)));
@@ -497,22 +532,102 @@ function MediaPage() {
 
             {uploads.length > 0 && (
               <div className="space-y-2 border-t border-border/60 pt-4">
+                <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+                  <span>
+                    {uploads.filter((u) => u.status === "uploading").length > 0
+                      ? `Uploading ${uploads.filter((u) => u.status === "uploading").length} of ${uploads.length}…`
+                      : uploads.some((u) => u.status === "error")
+                        ? `${uploads.filter((u) => u.status === "error").length} failed`
+                        : "All uploads complete"}
+                  </span>
+                  {uploads.some((u) => u.status !== "uploading") && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                      onClick={() =>
+                        setUploads((list) => list.filter((x) => x.status === "uploading"))
+                      }
+                    >
+                      Clear completed
+                    </button>
+                  )}
+                </div>
                 {uploads.map((u) => (
-                  <div key={u.id} className="flex items-center gap-3 rounded-lg bg-secondary/40 px-3 py-2 text-sm">
+                  <div
+                    key={u.id}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors",
+                      u.status === "error"
+                        ? "border-destructive/40 bg-destructive/5"
+                        : u.status === "done"
+                          ? "border-emerald-500/40 bg-emerald-500/5"
+                          : "border-border/60 bg-secondary/40",
+                    )}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {u.status === "uploading" ? (
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+                    ) : u.status === "done" ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{u.name}</p>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="truncate font-medium">{u.name}</p>
+                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                          {u.status === "uploading"
+                            ? `${u.progress}%`
+                            : u.status === "done"
+                              ? "Done"
+                              : "Failed"}
+                        </span>
+                      </div>
                       {u.status === "error" ? (
-                        <p className="text-xs text-destructive">{u.message}</p>
+                        <p className="mt-0.5 truncate text-xs text-destructive" title={u.message}>
+                          {u.message}
+                        </p>
                       ) : (
-                        <Progress value={u.progress} className="mt-1 h-1.5" />
+                        <Progress
+                          value={u.status === "done" ? 100 : u.progress}
+                          className="mt-1 h-1.5"
+                        />
                       )}
                     </div>
-                    {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                     {u.status === "error" && (
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1 px-2 text-xs"
+                          onClick={() => void uploadOne(u.file, u.id)}
+                        >
+                          <RotateCw className="h-3.5 w-3.5" />
+                          Retry
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          aria-label="Dismiss"
+                          onClick={() =>
+                            setUploads((list) => list.filter((x) => x.id !== u.id))
+                          }
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                    {u.status === "done" && (
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={() => setUploads((list) => list.filter((x) => x.id !== u.id))}
+                        className="h-7 w-7 shrink-0"
+                        aria-label="Dismiss"
+                        onClick={() =>
+                          setUploads((list) => list.filter((x) => x.id !== u.id))
+                        }
                       >
                         <X className="h-4 w-4" />
                       </Button>
