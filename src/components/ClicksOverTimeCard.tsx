@@ -383,6 +383,7 @@ function AccessibleBar({
   height,
   payload,
   gradientId,
+  dataKey,
   seriesName,
 }: AccessibleBarProps) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
@@ -390,7 +391,7 @@ function AccessibleBar({
   }
   const r = Math.min(10, width / 2, height);
   const path = roundedTopPath(x, y, width, height, r);
-  const clicks = Number(payload?.[/* filled by caller via barKey */ seriesName] ?? NaN);
+  const clicks = Number(payload?.[dataKey] ?? NaN);
   const uniqueRaw = payload?.uniqueClicks;
   const unique = typeof uniqueRaw === "number" ? uniqueRaw : null;
   const dateLabel = (payload?.fullDate as string | undefined) ?? (payload?.date as string | undefined) ?? "";
