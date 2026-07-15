@@ -1,6 +1,7 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { RecentClicksStats } from "@/components/RecentClicksStats";
-import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import {
   ACQUISITION_CHANNEL_COLORS,
   categorizeReferrer,
