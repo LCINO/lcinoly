@@ -1,24 +1,7 @@
-import { chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
-import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
-import {
-  ClicksTooltip,
-  clicksLegendProps,
-  clicksXAxisProps,
-  clicksYAxisProps,
-} from "@/components/chart-clicks-tooltip";
+import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
