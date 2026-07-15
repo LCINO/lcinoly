@@ -165,7 +165,7 @@ function AnalyticsPage() {
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("clicked_at, visitor_id")
+        .select("clicked_at, ip_hash")
         .in("link_id", links.map((l) => l.id))
         .gte("clicked_at", since.toISOString())
         .order("clicked_at", { ascending: true })
