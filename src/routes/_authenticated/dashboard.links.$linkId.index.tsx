@@ -230,22 +230,37 @@ function LinkDetailPage() {
   }, [link, range]);
 
 
+  // Recent clicks — scoped to the currently selected date range so that when
+  // a user drills down into an acquisition channel, the "10 most recent"
+  // reflect the same time window as the chart. Without a channel filter we
+  // just fetch the last 10 rows in-range; with a filter we fetch a wider
+  // page and categorize client-side (no server-side referrer regex needed).
   useEffect(() => {
     if (!link || link === "missing") return;
     let cancelled = false;
+    setRecent(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
     (async () => {
       const { data } = await supabase
         .from("clicks")
         .select("id, clicked_at, referrer")
         .eq("link_id", link.id)
+        .gte("clicked_at", since.toISOString())
         .order("clicked_at", { ascending: false })
-        .limit(10);
-      if (!cancelled) setRecent(data ?? []);
+        .limit(channelFilter ? 1000 : 10);
+      if (cancelled) return;
+      const rows = (data ?? []) as ClickRow[];
+      const filtered = channelFilter
+        ? rows.filter((r) => categorizeReferrer(r.referrer) === channelFilter).slice(0, 10)
+        : rows.slice(0, 10);
+      setRecent(filtered);
     })();
     return () => {
       cancelled = true;
     };
-  }, [link]);
+  }, [link, range, channelFilter]);
 
   const shortUrl = useMemo(
     () =>
