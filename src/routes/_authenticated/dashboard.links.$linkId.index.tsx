@@ -663,6 +663,10 @@ function LinkDetailPage() {
           linkIds={[link.id]}
           days={parseInt(range, 10)}
           scopeLabel={`Last ${range} days`}
+          activeChannel={channelFilter}
+          onSegmentClick={(c) =>
+            setChannelFilter((prev) => (prev === c ? null : c))
+          }
         />
       ) : null}
 
@@ -678,8 +682,32 @@ function LinkDetailPage() {
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>
-          <CardTitle>Recent Clicks</CardTitle>
-          <CardDescription>The 10 most recent visits to this link.</CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <CardTitle>Recent Clicks</CardTitle>
+              <CardDescription>
+                {channelFilter
+                  ? `10 most recent ${channelFilter} visits in the last ${range} days.`
+                  : `The 10 most recent visits in the last ${range} days.`}
+              </CardDescription>
+            </div>
+            {channelFilter ? (
+              <button
+                type="button"
+                onClick={() => setChannelFilter(null)}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ background: ACQUISITION_CHANNEL_COLORS[channelFilter] }}
+                />
+                <span>{channelFilter}</span>
+                <span className="text-muted-foreground">×</span>
+                <span className="sr-only">Clear channel filter</span>
+              </button>
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent>
           {!recent ? (
@@ -689,7 +717,11 @@ function LinkDetailPage() {
               ))}
             </div>
           ) : recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No clicks yet.</p>
+            <p className="text-sm text-muted-foreground">
+              {channelFilter
+                ? `No ${channelFilter} clicks in this range.`
+                : "No clicks yet."}
+            </p>
           ) : (
             <ul className="divide-y">
               {recent.map((c) => (
