@@ -275,8 +275,8 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
           <Skeleton className="h-[300px] w-full" />
         ) : (
           <div
+            ref={chartRef}
             className="h-[300px] w-full select-none"
-            onWheel={handleWheel}
             role="img"
             aria-label={`Clicks chart, ${ZOOM_LABEL[zoom]} view. ${totals.total.toLocaleString()} total clicks, ${totals.unique.toLocaleString()} unique. Scroll to change zoom.`}
           >
