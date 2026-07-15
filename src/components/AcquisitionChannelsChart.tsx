@@ -189,10 +189,14 @@ export function AcquisitionChannelsChart({
   linkIds,
   days,
   scopeLabel,
+  onSegmentClick,
+  activeChannel,
 }: {
   linkIds: string[] | null;
   days: number;
   scopeLabel?: string;
+  onSegmentClick?: (channel: AcquisitionChannel) => void;
+  activeChannel?: AcquisitionChannel | null;
 }) {
   const [rows, setRows] = useState<Bucket[] | null>(null);
   const [error, setError] = useState(false);
@@ -335,6 +339,7 @@ export function AcquisitionChannelsChart({
                 />
                 {ACQUISITION_CHANNELS.map((channel, idx) => {
                   const isTop = idx === ACQUISITION_CHANNELS.length - 1;
+                  const dimmed = activeChannel != null && activeChannel !== channel;
                   return (
                     <Bar
                       key={channel}
@@ -342,6 +347,7 @@ export function AcquisitionChannelsChart({
                       name={channel}
                       stackId="channels"
                       fill={ACQUISITION_CHANNEL_COLORS[channel]}
+                      fillOpacity={dimmed ? 0.25 : 1}
                       maxBarSize={44}
                       // Round the top of the topmost stack segment (Social).
                       // When Social=0 for a given column, Recharts still draws
@@ -349,6 +355,12 @@ export function AcquisitionChannelsChart({
                       // intentional; adding radius to every layer causes
                       // visible seams inside the stack.
                       radius={isTop ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                      onClick={
+                        onSegmentClick
+                          ? () => onSegmentClick(channel)
+                          : undefined
+                      }
+                      style={onSegmentClick ? { cursor: "pointer" } : undefined}
                     />
                   );
                 })}

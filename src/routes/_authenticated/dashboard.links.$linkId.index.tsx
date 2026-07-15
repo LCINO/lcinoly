@@ -1,5 +1,10 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import {
+  ACQUISITION_CHANNEL_COLORS,
+  categorizeReferrer,
+  type AcquisitionChannel,
+} from "@/lib/acquisition-channels";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
@@ -102,6 +107,7 @@ function LinkDetailPage() {
   const [clicksInRange, setClicksInRange] = useState<number | null>(null);
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
+  const [channelFilter, setChannelFilter] = useState<AcquisitionChannel | null>(null);
 
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
@@ -224,22 +230,37 @@ function LinkDetailPage() {
   }, [link, range]);
 
 
+  // Recent clicks — scoped to the currently selected date range so that when
+  // a user drills down into an acquisition channel, the "10 most recent"
+  // reflect the same time window as the chart. Without a channel filter we
+  // just fetch the last 10 rows in-range; with a filter we fetch a wider
+  // page and categorize client-side (no server-side referrer regex needed).
   useEffect(() => {
     if (!link || link === "missing") return;
     let cancelled = false;
+    setRecent(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
     (async () => {
       const { data } = await supabase
         .from("clicks")
         .select("id, clicked_at, referrer")
         .eq("link_id", link.id)
+        .gte("clicked_at", since.toISOString())
         .order("clicked_at", { ascending: false })
-        .limit(10);
-      if (!cancelled) setRecent(data ?? []);
+        .limit(channelFilter ? 1000 : 10);
+      if (cancelled) return;
+      const rows = (data ?? []) as ClickRow[];
+      const filtered = channelFilter
+        ? rows.filter((r) => categorizeReferrer(r.referrer) === channelFilter).slice(0, 10)
+        : rows.slice(0, 10);
+      setRecent(filtered);
     })();
     return () => {
       cancelled = true;
     };
-  }, [link]);
+  }, [link, range, channelFilter]);
 
   const shortUrl = useMemo(
     () =>
@@ -642,6 +663,10 @@ function LinkDetailPage() {
           linkIds={[link.id]}
           days={parseInt(range, 10)}
           scopeLabel={`Last ${range} days`}
+          activeChannel={channelFilter}
+          onSegmentClick={(c) =>
+            setChannelFilter((prev) => (prev === c ? null : c))
+          }
         />
       ) : null}
 
@@ -657,8 +682,32 @@ function LinkDetailPage() {
 
       <Card className="premium-card bg-card border-0">
         <CardHeader>
-          <CardTitle>Recent Clicks</CardTitle>
-          <CardDescription>The 10 most recent visits to this link.</CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <CardTitle>Recent Clicks</CardTitle>
+              <CardDescription>
+                {channelFilter
+                  ? `10 most recent ${channelFilter} visits in the last ${range} days.`
+                  : `The 10 most recent visits in the last ${range} days.`}
+              </CardDescription>
+            </div>
+            {channelFilter ? (
+              <button
+                type="button"
+                onClick={() => setChannelFilter(null)}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ background: ACQUISITION_CHANNEL_COLORS[channelFilter] }}
+                />
+                <span>{channelFilter}</span>
+                <span className="text-muted-foreground">×</span>
+                <span className="sr-only">Clear channel filter</span>
+              </button>
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent>
           {!recent ? (
@@ -668,7 +717,11 @@ function LinkDetailPage() {
               ))}
             </div>
           ) : recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No clicks yet.</p>
+            <p className="text-sm text-muted-foreground">
+              {channelFilter
+                ? `No ${channelFilter} clicks in this range.`
+                : "No clicks yet."}
+            </p>
           ) : (
             <ul className="divide-y">
               {recent.map((c) => (
