@@ -221,6 +221,47 @@ function AnalyticsPage() {
     [links, range],
   );
   const uniqueClicks = useUniqueClicks(scope);
+
+  const linkById = useMemo(() => {
+    const m = new Map<string, LinkLite>();
+    if (links) for (const l of links) m.set(l.id, l);
+    return m;
+  }, [links]);
+
+  // Recent clicks across all links, scoped to the selected date range.
+  // When an acquisition channel is selected, filter client-side (same pattern
+  // as the link details page) so no server-side referrer regex is needed.
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) {
+      setRecent([]);
+      return;
+    }
+    let cancelled = false;
+    setRecent(null);
+    const days = parseInt(range, 10);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { data } = await supabase
+        .from("clicks")
+        .select("id, clicked_at, referrer, link_id")
+        .in("link_id", links.map((l) => l.id))
+        .gte("clicked_at", since.toISOString())
+        .order("clicked_at", { ascending: false })
+        .limit(channelFilter ? 1000 : 10);
+      if (cancelled) return;
+      const rows = (data ?? []) as RecentClickRow[];
+      const filtered = channelFilter
+        ? rows.filter((r) => categorizeReferrer(r.referrer) === channelFilter).slice(0, 10)
+        : rows.slice(0, 10);
+      setRecent(filtered);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [links, range, channelFilter]);
+
   
 
   return (
