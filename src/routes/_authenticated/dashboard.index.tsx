@@ -276,80 +276,42 @@ function DashboardPage() {
 
       {/* Chart + Pro card */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2 premium-card overflow-hidden bg-card border-0">
-          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
-                  <LineChartIcon className="h-4 w-4" />
-                </span>
-                Clicks over time
-              </CardTitle>
-              <CardDescription>
-                Daily totals plus your top 5 individual links.
-              </CardDescription>
-            </div>
-            <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
-              <TabsList>
-                <TabsTrigger value="7">7d</TabsTrigger>
-                <TabsTrigger value="14">14d</TabsTrigger>
-                <TabsTrigger value="30">30d</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent>
-            {!series ? (
-              <Skeleton className="h-[300px] w-full" />
-            ) : series.length === 0 || !topLinks || topLinks.length === 0 ? (
-              <div className="flex h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-primary-glow/20">
-                  <LineChartIcon className="h-6 w-6 text-primary" />
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  No click data yet. Share a link to see activity here.
-                </p>
-              </div>
-            ) : (
-              <div className="h-[320px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="totalStroke" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="var(--color-primary)" />
-                        <stop offset="100%" stopColor="var(--color-primary-glow)" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid {...chartGridProps} />
-                    <XAxis {...clicksXAxisProps} />
-                    <YAxis {...clicksYAxisProps} />
-                    <Tooltip
-                      cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
-                      content={<ClicksTooltip />}
-                    />
-                    <Legend {...clicksLegendProps} />
-                    <Line
-                      type="monotone"
-                      dataKey="Total"
-                      stroke="url(#totalStroke)"
-                      strokeWidth={3}
-                      dot={false}
-                    />
-                    {topLinks.map((l, i) => (
-                      <Line
-                        key={l.id}
-                        type="monotone"
-                        dataKey={l.short_code}
-                        stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                        strokeWidth={1.75}
-                        dot={false}
-                      />
-                    ))}
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <div className="lg:col-span-2">
+          <ClicksOverTimeCard
+            variant="line"
+            title="Clicks over time"
+            description="Daily totals plus your top 5 individual links."
+            headerActions={
+              <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
+                <TabsList>
+                  <TabsTrigger value="7">7d</TabsTrigger>
+                  <TabsTrigger value="14">14d</TabsTrigger>
+                  <TabsTrigger value="30">30d</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            }
+            status={seriesError ? "error" : series === null ? "loading" : "ready"}
+            onRetry={() => setSeriesReloadKey((k) => k + 1)}
+            data={series}
+            emptyMessage="No click data yet. Share a link to see daily activity across your top 5 links here."
+            lines={[
+              {
+                dataKey: "Total",
+                color: "url(#totalStroke)",
+                strokeWidth: 3,
+                gradientStroke: {
+                  id: "totalStroke",
+                  from: "var(--color-primary)",
+                  to: "var(--color-primary-glow)",
+                },
+              },
+              ...(topLinks ?? []).map((l, i) => ({
+                dataKey: l.short_code,
+                color: SERIES_COLORS[i % SERIES_COLORS.length],
+              })),
+            ]}
+          />
+        </div>
 
         {/* Pro upgrade highlight */}
         <ProUpsell />
