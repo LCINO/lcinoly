@@ -10,7 +10,7 @@ export type ClicksBucket = "day" | "month" | "quarter" | "year";
 
 export type ClickInput = {
   clicked_at: string;
-  visitor_id?: string | null;
+  ip_hash?: string | null;
 };
 
 export type BucketedRow = {
