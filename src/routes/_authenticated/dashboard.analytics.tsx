@@ -1,5 +1,5 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
-import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
 import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -7,6 +7,7 @@ import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import {
   ACQUISITION_CHANNEL_COLORS,
   categorizeReferrer,
@@ -91,7 +92,8 @@ function AnalyticsPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkLite[] | null>(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
+  const [chartBucket, setChartBucket] = useState<ClicksBucket>("day");
+  const [series, setSeries] = useState<ClicksSeriesRow[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
@@ -143,7 +145,9 @@ function AnalyticsPage() {
     };
   }, [links]);
 
-  // Time series
+  // Time series — supports day / month / quarter / year bucketing. When
+  // bucket !== "day" we widen the query window to cover the full bucket
+  // range and let `bucketClicks` handle labelling + unique-visitor counts.
   useEffect(() => {
     if (!links) return;
     if (links.length === 0) {
@@ -155,48 +159,29 @@ function AnalyticsPage() {
     setSeries(null);
     setSeriesError(false);
     const days = parseInt(range, 10);
-    const since = startOfDay(new Date());
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
 
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("clicked_at")
+        .select("clicked_at, ip_hash")
         .in("link_id", links.map((l) => l.id))
         .gte("clicked_at", since.toISOString())
         .order("clicked_at", { ascending: true })
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const buckets = new Map<string, { fullDate: string; clicks: number }>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        buckets.set(fmtDay(d), { fullDate, clicks: 0 });
-      }
-      if (data) {
-        for (const row of data) {
-          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
-          const b = buckets.get(key);
-          if (b) b.clicks += 1;
-        }
-      }
-      setSeries(Array.from(buckets, ([date, v]) => ({ date, fullDate: v.fullDate, clicks: v.clicks })));
+      setSeries(bucketClicks(data ?? [], chartBucket, days));
     })();
     return () => {
       cancelled = true;
     };
-  }, [links, range, seriesReloadKey]);
+  }, [links, range, chartBucket, seriesReloadKey]);
 
   const summary = useMemo(() => {
     if (!links) return null;
@@ -306,12 +291,25 @@ function AnalyticsPage() {
               totalClicksHint={summary?.totalClicks ?? null}
               filenamePrefix="lcinoly-analytics"
             />
-            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+            <Tabs
+              value={chartBucket === "day" ? range : chartBucket}
+              onValueChange={(v) => {
+                if (v === "month" || v === "quarter" || v === "year") {
+                  setChartBucket(v);
+                } else {
+                  setChartBucket("day");
+                  setRange(v as Range);
+                }
+              }}
+            >
               <TabsList>
-                <TabsTrigger value="7">7 days</TabsTrigger>
-                <TabsTrigger value="14">14 days</TabsTrigger>
-                <TabsTrigger value="30">30 days</TabsTrigger>
-                <TabsTrigger value="90">90 days</TabsTrigger>
+                <TabsTrigger value="7">7d</TabsTrigger>
+                <TabsTrigger value="14">14d</TabsTrigger>
+                <TabsTrigger value="30">30d</TabsTrigger>
+                <TabsTrigger value="90">90d</TabsTrigger>
+                <TabsTrigger value="month">Month</TabsTrigger>
+                <TabsTrigger value="quarter">Quarter</TabsTrigger>
+                <TabsTrigger value="year">Year</TabsTrigger>
               </TabsList>
             </Tabs>
           </>
@@ -319,6 +317,7 @@ function AnalyticsPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
+        bucket={chartBucket}
         barKey="clicks"
         barName="Clicks"
         emptyMessage={

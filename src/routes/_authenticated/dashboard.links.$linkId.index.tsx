@@ -1,6 +1,7 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { RecentClicksStats } from "@/components/RecentClicksStats";
-import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import {
   ACQUISITION_CHANNEL_COLORS,
   categorizeReferrer,
@@ -101,7 +102,8 @@ function LinkDetailPage() {
   const { user } = useAuth();
   const [link, setLink] = useState<LinkFull | null | "missing">(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
+  const [series, setSeries] = useState<ClicksSeriesRow[] | null>(null);
+  const [chartBucket, setChartBucket] = useState<ClicksBucket>("day");
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
   const [domain, setDomain] = useState<DomainInfo | null>(null);
   const [conversions, setConversions] = useState<number | null>(null);
@@ -163,47 +165,28 @@ function LinkDetailPage() {
     setSeriesError(false);
     setClicksInRange(null);
     const days = parseInt(range, 10);
-    const since = startOfDay(new Date());
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("clicked_at")
+        .select("clicked_at, ip_hash")
         .eq("link_id", link.id)
         .gte("clicked_at", since.toISOString())
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const buckets = new Map<string, { fullDate: string; clicks: number }>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        buckets.set(fmtDay(d), { fullDate, clicks: 0 });
-      }
-      if (data) {
-        for (const row of data) {
-          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
-          const b = buckets.get(key);
-          if (b) b.clicks += 1;
-        }
-      }
-      setSeries(Array.from(buckets, ([date, v]) => ({ date, fullDate: v.fullDate, clicks: v.clicks })));
+      setSeries(bucketClicks(data ?? [], chartBucket, days));
       setClicksInRange(data?.length ?? 0);
     })();
     return () => {
       cancelled = true;
     };
-  }, [link, range, seriesReloadKey]);
+  }, [link, range, chartBucket, seriesReloadKey]);
 
   // Conversion count scoped to the same date range. Only fetched when the
   // link opts in to conversion tracking.
@@ -631,11 +614,24 @@ function LinkDetailPage() {
               totalClicksHint={link ? link.click_count : null}
               filenamePrefix={link ? `lcinoly-${link.short_code}` : "lcinoly-link"}
             />
-            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+            <Tabs
+              value={chartBucket === "day" ? range : chartBucket}
+              onValueChange={(v) => {
+                if (v === "month" || v === "quarter" || v === "year") {
+                  setChartBucket(v);
+                } else {
+                  setChartBucket("day");
+                  setRange(v as Range);
+                }
+              }}
+            >
               <TabsList>
-                <TabsTrigger value="7">7 days</TabsTrigger>
-                <TabsTrigger value="30">30 days</TabsTrigger>
-                <TabsTrigger value="90">90 days</TabsTrigger>
+                <TabsTrigger value="7">7d</TabsTrigger>
+                <TabsTrigger value="30">30d</TabsTrigger>
+                <TabsTrigger value="90">90d</TabsTrigger>
+                <TabsTrigger value="month">Month</TabsTrigger>
+                <TabsTrigger value="quarter">Quarter</TabsTrigger>
+                <TabsTrigger value="year">Year</TabsTrigger>
               </TabsList>
             </Tabs>
           </>
@@ -643,6 +639,7 @@ function LinkDetailPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
+        bucket={chartBucket}
         barKey="clicks"
         barName="Clicks"
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."

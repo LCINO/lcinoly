@@ -18,6 +18,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
+import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
@@ -63,6 +64,7 @@ function DashboardPage() {
   const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "friend";
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
+  const [chartBucket, setChartBucket] = useState<ClicksBucket>("day");
   const [series, setSeries] = useState<Array<ClicksSeriesRow> | null>(null);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
@@ -104,15 +106,11 @@ function DashboardPage() {
     };
   }, [links]);
 
-  const topLinks = useMemo(() => {
-    if (!links) return null;
-    return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
-  }, [links]);
 
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
   useEffect(() => {
-    if (!links || !topLinks) return;
+    if (!links) return;
     if (links.length === 0) {
       setSeries([]);
       setSeriesError(false);
@@ -122,62 +120,38 @@ function DashboardPage() {
     setSeries(null);
     setSeriesError(false);
     const days = parseInt(range, 10);
-    const since = new Date();
-    since.setHours(0, 0, 0, 0);
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
 
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("link_id, clicked_at")
+        .select("clicked_at, ip_hash")
         .in("link_id", links.map((l) => l.id))
         .gte("clicked_at", since.toISOString())
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const topIds = new Set(topLinks.map((l) => l.id));
-      const rows: Array<ClicksSeriesRow> = [];
-      const idx = new Map<string, number>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        const row: ClicksSeriesRow = { date: key, fullDate, Total: 0 };
-        for (const l of topLinks) row[l.short_code] = 0;
-        idx.set(key, rows.length);
-        rows.push(row);
-      }
-      if (data) {
-        for (const c of data) {
-          const d = new Date(c.clicked_at);
-          d.setHours(0, 0, 0, 0);
-          const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-          const i = idx.get(key);
-          if (i === undefined) continue;
-          const row = rows[i];
-          row.Total = (row.Total as number) + 1;
-          if (topIds.has(c.link_id)) {
-            const sc = topLinks.find((l) => l.id === c.link_id)?.short_code;
-            if (sc) row[sc] = (row[sc] as number) + 1;
-          }
-        }
-      }
-      setSeries(rows);
+      const bucketed = bucketClicks(data ?? [], chartBucket, days);
+      // The dashboard card uses `barKey="Total"`, so mirror `clicks` into
+      // a `Total` field while keeping `uniqueClicks` for the tooltip.
+      setSeries(
+        bucketed.map((r) => ({
+          date: r.date,
+          fullDate: r.fullDate,
+          Total: r.clicks,
+          uniqueClicks: r.uniqueClicks,
+        })),
+      );
     })();
     return () => {
       cancelled = true;
     };
-  }, [links, topLinks, range, seriesReloadKey]);
+  }, [links, range, chartBucket, seriesReloadKey]);
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
@@ -269,17 +243,31 @@ function DashboardPage() {
             title="Clicks over time"
             description="Daily click totals across all your links."
             headerActions={
-              <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
+              <Tabs
+                value={chartBucket === "day" ? range : chartBucket}
+                onValueChange={(v) => {
+                  if (v === "month" || v === "quarter" || v === "year") {
+                    setChartBucket(v);
+                  } else {
+                    setChartBucket("day");
+                    setRange(v as "7" | "14" | "30");
+                  }
+                }}
+              >
                 <TabsList>
                   <TabsTrigger value="7">7d</TabsTrigger>
                   <TabsTrigger value="14">14d</TabsTrigger>
                   <TabsTrigger value="30">30d</TabsTrigger>
+                  <TabsTrigger value="month">Month</TabsTrigger>
+                  <TabsTrigger value="quarter">Quarter</TabsTrigger>
+                  <TabsTrigger value="year">Year</TabsTrigger>
                 </TabsList>
               </Tabs>
             }
             status={seriesError ? "error" : series === null ? "loading" : "ready"}
             onRetry={() => setSeriesReloadKey((k) => k + 1)}
             data={series}
+            bucket={chartBucket}
             emptyMessage="No click data yet. Share a link to see daily activity here."
             barKey="Total"
             barName="Clicks"

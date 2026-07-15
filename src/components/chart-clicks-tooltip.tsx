@@ -48,6 +48,13 @@ export function ClicksTooltip({
   const fullDate =
     (first?.fullDate as string | undefined) ??
     toFullDate(first?.date as string | undefined);
+  const rawUnique = first?.uniqueClicks;
+  const unique =
+    typeof rawUnique === "number"
+      ? rawUnique
+      : typeof rawUnique === "string"
+        ? Number(rawUnique)
+        : null;
   const items = [...payload].sort((a, b) => {
     if (a.dataKey === "Total") return -1;
     if (b.dataKey === "Total") return 1;
@@ -86,6 +93,23 @@ export function ClicksTooltip({
             </span>
           </li>
         ))}
+        {unique !== null && Number.isFinite(unique) ? (
+          <li className="flex items-center justify-between gap-4 border-t border-border/60 pt-1">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full border border-foreground/40"
+              />
+              <span>Unique</span>
+            </span>
+            <span className="font-medium tabular-nums text-foreground">
+              {unique.toLocaleString()}
+              <span className="ml-1 font-normal text-muted-foreground">
+                {unique === 1 ? "visitor" : "visitors"}
+              </span>
+            </span>
+          </li>
+        ) : null}
       </ul>
     </div>
   );
