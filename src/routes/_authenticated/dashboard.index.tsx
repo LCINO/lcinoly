@@ -247,17 +247,31 @@ function DashboardPage() {
             title="Clicks over time"
             description="Daily click totals across all your links."
             headerActions={
-              <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
+              <Tabs
+                value={chartBucket === "day" ? range : chartBucket}
+                onValueChange={(v) => {
+                  if (v === "month" || v === "quarter" || v === "year") {
+                    setChartBucket(v);
+                  } else {
+                    setChartBucket("day");
+                    setRange(v as "7" | "14" | "30");
+                  }
+                }}
+              >
                 <TabsList>
                   <TabsTrigger value="7">7d</TabsTrigger>
                   <TabsTrigger value="14">14d</TabsTrigger>
                   <TabsTrigger value="30">30d</TabsTrigger>
+                  <TabsTrigger value="month">Month</TabsTrigger>
+                  <TabsTrigger value="quarter">Quarter</TabsTrigger>
+                  <TabsTrigger value="year">Year</TabsTrigger>
                 </TabsList>
               </Tabs>
             }
             status={seriesError ? "error" : series === null ? "loading" : "ready"}
             onRetry={() => setSeriesReloadKey((k) => k + 1)}
             data={series}
+            bucket={chartBucket}
             emptyMessage="No click data yet. Share a link to see daily activity here."
             barKey="Total"
             barName="Clicks"
