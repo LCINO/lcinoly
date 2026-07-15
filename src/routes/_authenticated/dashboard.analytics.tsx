@@ -145,7 +145,9 @@ function AnalyticsPage() {
     };
   }, [links]);
 
-  // Time series
+  // Time series — supports day / month / quarter / year bucketing. When
+  // bucket !== "day" we widen the query window to cover the full bucket
+  // range and let `bucketClicks` handle labelling + unique-visitor counts.
   useEffect(() => {
     if (!links) return;
     if (links.length === 0) {
@@ -157,48 +159,29 @@ function AnalyticsPage() {
     setSeries(null);
     setSeriesError(false);
     const days = parseInt(range, 10);
-    const since = startOfDay(new Date());
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
 
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("clicked_at")
+        .select("clicked_at, visitor_id")
         .in("link_id", links.map((l) => l.id))
         .gte("clicked_at", since.toISOString())
         .order("clicked_at", { ascending: true })
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const buckets = new Map<string, { fullDate: string; clicks: number }>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        buckets.set(fmtDay(d), { fullDate, clicks: 0 });
-      }
-      if (data) {
-        for (const row of data) {
-          const key = fmtDay(startOfDay(new Date(row.clicked_at)));
-          const b = buckets.get(key);
-          if (b) b.clicks += 1;
-        }
-      }
-      setSeries(Array.from(buckets, ([date, v]) => ({ date, fullDate: v.fullDate, clicks: v.clicks })));
+      setSeries(bucketClicks(data ?? [], chartBucket, days));
     })();
     return () => {
       cancelled = true;
     };
-  }, [links, range, seriesReloadKey]);
+  }, [links, range, chartBucket, seriesReloadKey]);
 
   const summary = useMemo(() => {
     if (!links) return null;
