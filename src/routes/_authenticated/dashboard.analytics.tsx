@@ -225,7 +225,7 @@ function AnalyticsPage() {
       </div>
 
       <ClicksOverTimeCard
-        variant="bar"
+        variant="line"
         title="Clicks Over Time"
         description="Daily click totals across all your links."
         headerActions={
