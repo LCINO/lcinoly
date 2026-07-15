@@ -95,6 +95,22 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
     });
   };
 
+  const setHoverFromElement = (
+    el: SVGGraphicsElement,
+    name: string,
+    value: number,
+  ) => {
+    const containerRect = containerRef.current?.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (!containerRect) return;
+    setHover({
+      name,
+      value,
+      x: elRect.left - containerRect.left + elRect.width / 2,
+      y: elRect.top - containerRect.top + elRect.height / 2,
+    });
+  };
+
   return (
     <div ref={containerRef} className="relative h-[320px] w-full">
       <ComposableMap
@@ -103,6 +119,8 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
         height={400}
         preserveAspectRatio="xMidYMid meet"
         style={{ width: "100%", height: "100%" }}
+        role="img"
+        aria-label="World map of clicks by country"
       >
         <Geographies geography={WORLD_TOPOJSON_URL}>
           {({ geographies }) => (
@@ -112,48 +130,72 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                 const byName = lookup.get(normalize(name));
                 const byId = numericLookup.get(String(geo.id).padStart(3, "0"));
                 const value = byName ?? byId ?? null;
+                const hasData = value != null && value > 0;
                 const isHovered = hoveredGeoKey === geo.rsmKey;
 
-                // Intensity for countries WITH click data.
                 const t = value ? value / maxValue : 0;
                 const dataFill = value
                   ? `color-mix(in oklab, var(--color-primary) ${18 + Math.round(t * 32)}%, var(--color-card))`
                   : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
                 const hoverFill = value
                   ? `color-mix(in oklab, var(--color-primary-glow) ${45 + Math.round(t * 30)}%, var(--color-card))`
-                  : "color-mix(in oklab, var(--color-primary) 28%, var(--color-card))";
+                  : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
+
+                const ariaLabel = hasData
+                  ? `${name}: ${value!.toLocaleString()} click${value === 1 ? "" : "s"}`
+                  : undefined;
 
                 return (
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    tabIndex={hasData ? 0 : -1}
+                    role={hasData ? "button" : "presentation"}
+                    aria-label={ariaLabel}
+                    focusable={hasData ? true : undefined}
                     onMouseEnter={(e) => {
+                      if (!hasData) return;
                       setHoveredGeoKey(geo.rsmKey);
                       setHoverFromEvent(e, name || "Unknown", value);
                     }}
                     onMouseMove={(e) => {
+                      if (!hasData) return;
                       setHoverFromEvent(e, name || "Unknown", value);
                     }}
                     onMouseLeave={() => {
                       setHoveredGeoKey((k) => (k === geo.rsmKey ? null : k));
                       setHover(null);
                     }}
+                    onFocus={(e) => {
+                      if (!hasData) return;
+                      setHoveredGeoKey(geo.rsmKey);
+                      setHoverFromElement(
+                        e.currentTarget as unknown as SVGGraphicsElement,
+                        name || "Unknown",
+                        value!,
+                      );
+                    }}
+                    onBlur={() => {
+                      setHoveredGeoKey((k) => (k === geo.rsmKey ? null : k));
+                      setHover(null);
+                    }}
                     style={{
                       default: {
-                        fill: isHovered ? hoverFill : dataFill,
+                        fill: isHovered && hasData ? hoverFill : dataFill,
                         stroke: "color-mix(in oklab, var(--color-border) 80%, transparent)",
                         strokeWidth: 0.4,
                         outline: "none",
                         transition: "fill 120ms ease",
-                        cursor: "pointer",
+                        cursor: hasData ? "pointer" : "default",
                       },
                       hover: {
-                        fill: hoverFill,
+                        fill: hasData ? hoverFill : dataFill,
                         outline: "none",
-                        cursor: "pointer",
+                        cursor: hasData ? "pointer" : "default",
                       },
                       pressed: { outline: "none" },
                     }}
+                    className={hasData ? "focus:outline-none focus-visible:[stroke:var(--color-primary-glow)] focus-visible:[stroke-width:1.5]" : undefined}
                   />
                 );
               })}
@@ -166,7 +208,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                 const centroid = geoCentroid(geo as never) as [number, number];
                 if (!centroid || Number.isNaN(centroid[0])) return null;
                 const t = value / maxValue;
-                const r = 3 + Math.sqrt(t) * 7; // 3px..10px
+                const r = 3 + Math.sqrt(t) * 7;
                 const opacity = 0.55 + t * 0.4;
                 return (
                   <Marker
@@ -193,21 +235,23 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
           )}
         </Geographies>
       </ComposableMap>
-      {hover && (
+      {hover && hover.value != null && (
         <div
+          role="tooltip"
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
           style={{ left: hover.x, top: hover.y - 10 }}
         >
           <div className="font-medium">{hover.name}</div>
-          {hover.value != null ? (
-            <div className="text-muted-foreground">
-              {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
-            </div>
-          ) : (
-            <div className="text-muted-foreground">No clicks</div>
-          )}
+          <div className="text-muted-foreground">
+            {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
+          </div>
         </div>
       )}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {hover && hover.value != null
+          ? `${hover.name}, ${hover.value.toLocaleString()} click${hover.value === 1 ? "" : "s"}`
+          : ""}
+      </div>
     </div>
   );
 }

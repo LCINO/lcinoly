@@ -420,11 +420,20 @@ export function TopCountriesCard({
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
             {b.total > 0 && b.countries.length > 0 ? (
               <div className="min-w-0 overflow-hidden rounded-lg border border-border/60 bg-muted/30 p-2">
                 <Suspense
-                  fallback={<Skeleton className="h-[280px] w-full" />}
+                  fallback={
+                    <div
+                      role="status"
+                      aria-label="Loading world map"
+                      className="relative h-[320px] w-full overflow-hidden rounded-md bg-gradient-to-br from-muted/40 to-muted/10"
+                    >
+                      <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_30%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_70%_60%,var(--color-primary-glow)_0%,transparent_40%)] opacity-20" />
+                      <span className="sr-only">Loading world map…</span>
+                    </div>
+                  }
                 >
                   <WorldClickMap data={b.countries} />
                 </Suspense>
