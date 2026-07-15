@@ -161,8 +161,15 @@ function AdminMediaPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="premium-card">
           <CardHeader>
-            <CardTitle>Quota &amp; size</CardTitle>
-            <CardDescription>Values are in megabytes.</CardDescription>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+                <HardDrive className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle>Quota &amp; size</CardTitle>
+                <CardDescription>Values are in megabytes.</CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -204,10 +211,15 @@ function AdminMediaPage() {
 
         <Card className="premium-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-amber-500" /> Adult content
-            </CardTitle>
-            <CardDescription>Block filenames matching any keyword below.</CardDescription>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-400/10">
+                <ShieldAlert className="h-5 w-5 text-amber-500" />
+              </div>
+              <div>
+                <CardTitle>Adult content</CardTitle>
+                <CardDescription>Block filenames matching any keyword below.</CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <label className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-secondary/40 p-3">
