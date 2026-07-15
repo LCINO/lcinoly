@@ -122,14 +122,18 @@ function DashboardPage() {
     return [...links].sort((a, b) => b.click_count - a.click_count).slice(0, 5);
   }, [links]);
 
+  const [seriesError, setSeriesError] = useState(false);
+  const [seriesReloadKey, setSeriesReloadKey] = useState(0);
   useEffect(() => {
     if (!links || !topLinks) return;
     if (links.length === 0) {
       setSeries([]);
+      setSeriesError(false);
       return;
     }
     let cancelled = false;
     setSeries(null);
+    setSeriesError(false);
     const days = parseInt(range, 10);
     const since = new Date();
     since.setHours(0, 0, 0, 0);
@@ -143,6 +147,11 @@ function DashboardPage() {
         .gte("clicked_at", since.toISOString())
         .limit(10000);
       if (cancelled) return;
+      if (error) {
+        setSeriesError(true);
+        setSeries([]);
+        return;
+      }
       const topIds = new Set(topLinks.map((l) => l.id));
       const rows: Array<Record<string, number | string>> = [];
       const idx = new Map<string, number>();
@@ -161,7 +170,7 @@ function DashboardPage() {
         idx.set(key, rows.length);
         rows.push(row);
       }
-      if (!error && data) {
+      if (data) {
         for (const c of data) {
           const d = new Date(c.clicked_at);
           d.setHours(0, 0, 0, 0);
@@ -181,7 +190,7 @@ function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [links, topLinks, range]);
+  }, [links, topLinks, range, seriesReloadKey]);
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
