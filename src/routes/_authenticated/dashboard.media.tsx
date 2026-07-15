@@ -119,7 +119,15 @@ function MediaPage() {
   const [category, setCategory] = useState<"all" | "image" | "video" | "doc" | "other">("all");
   const [sort, setSort] = useState<"recent" | "oldest" | "largest" | "name">("recent");
   const [uploads, setUploads] = useState<
-    Array<{ id: string; name: string; progress: number; status: "uploading" | "done" | "error"; message?: string }>
+    Array<{
+      id: string;
+      name: string;
+      size: number;
+      progress: number;
+      status: "uploading" | "done" | "error";
+      message?: string;
+      file: File;
+    }>
   >([]);
   const [renaming, setRenaming] = useState<MediaRow | null>(null);
   const [renameValue, setRenameValue] = useState("");
