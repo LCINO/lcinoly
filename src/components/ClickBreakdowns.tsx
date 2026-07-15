@@ -420,7 +420,7 @@ export function TopCountriesCard({
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
             {b.total > 0 && b.countries.length > 0 ? (
               <div className="min-w-0 overflow-hidden rounded-lg border border-border/60 bg-muted/30 p-2">
                 <Suspense
@@ -443,7 +443,7 @@ export function TopCountriesCard({
                   if (!iso) return null;
                   return (
                     <span
-                      className={`fi fi-${iso} inline-block h-5 w-7 shrink-0 rounded-sm ring-1 ring-border/60 shadow-sm bg-cover bg-center`}
+                      className={`fi fi-${iso} inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-border/60 shadow-sm !bg-contain !bg-center !bg-no-repeat`}
                       aria-hidden="true"
                     />
                   );
