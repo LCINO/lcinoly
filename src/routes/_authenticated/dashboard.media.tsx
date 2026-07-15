@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import {
+  AlertCircle,
+  CheckCircle2,
   CheckSquare,
   CloudUpload,
   Copy,
@@ -15,6 +17,7 @@ import {
   Loader2,
   MoreVertical,
   Pencil,
+  RotateCw,
   Search,
   SquareDashed,
   Trash2,
