@@ -139,7 +139,8 @@ export function bucketClicks(
     const i = idx.get(key);
     if (i === undefined) continue;
     out[i].clicks += 1;
-    if (row.visitor_id) uniques[i].add(row.visitor_id);
+    const id = row.ip_hash?.trim();
+    if (id) uniques[i].add(id);
     else anonymousBuckets.add(i);
   }
 
