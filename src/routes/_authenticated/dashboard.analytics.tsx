@@ -347,7 +347,88 @@ function AnalyticsPage() {
         linkIds={links ? links.map((l) => l.id) : null}
         days={parseInt(range, 10)}
         scopeLabel={`Last ${range} days`}
+        activeChannel={channelFilter}
+        onSegmentClick={(c) =>
+          setChannelFilter((prev) => (prev === c ? null : c))
+        }
       />
+
+      <Card className="premium-card bg-card border-0">
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <CardTitle>Recent Clicks</CardTitle>
+              <CardDescription>
+                {channelFilter
+                  ? `10 most recent ${channelFilter} visits in the last ${range} days.`
+                  : `The 10 most recent visits in the last ${range} days.`}
+              </CardDescription>
+            </div>
+            {channelFilter ? (
+              <button
+                type="button"
+                onClick={() => setChannelFilter(null)}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ background: ACQUISITION_CHANNEL_COLORS[channelFilter] }}
+                />
+                <span>{channelFilter}</span>
+                <span className="text-muted-foreground">×</span>
+                <span className="sr-only">Clear channel filter</span>
+              </button>
+            ) : null}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {!recent ? (
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-8 w-full" />
+              ))}
+            </div>
+          ) : recent.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {channelFilter
+                ? `No ${channelFilter} clicks in this range.`
+                : "No clicks yet."}
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {recent.map((c) => {
+                const l = linkById.get(c.link_id);
+                return (
+                  <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span className="text-muted-foreground">{relativeTime(c.clicked_at)}</span>
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+                      {l ? (
+                        <RouterLink
+                          to="/dashboard/links/$linkId"
+                          params={{ linkId: l.id }}
+                          className="truncate text-primary hover:underline"
+                        >
+                          {buildShortUrl(l.short_code, l.domain_id ? domainNameById.get(l.domain_id) ?? null : null)}
+                        </RouterLink>
+                      ) : null}
+                      <span className="truncate max-w-[45%] text-right">
+                        {c.referrer?.trim() ? (
+                          <span title={c.referrer}>{c.referrer}</span>
+                        ) : (
+                          <span className="text-muted-foreground">Direct</span>
+                        )}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+
 
 
       <TopCountriesCard scope={scope} />
