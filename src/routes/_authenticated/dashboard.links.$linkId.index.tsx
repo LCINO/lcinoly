@@ -1,5 +1,11 @@
-import { chartTooltipContentStyle, chartTooltipLabelStyle, chartTooltipItemStyle, chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
+import { chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
 import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
+import {
+  ClicksTooltip,
+  clicksLegendProps,
+  clicksXAxisProps,
+  clicksYAxisProps,
+} from "@/components/chart-clicks-tooltip";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
@@ -9,6 +15,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
