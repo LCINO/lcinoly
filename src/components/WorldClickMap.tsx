@@ -96,12 +96,12 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   };
 
   return (
-    <div ref={containerRef} className="relative h-[280px] w-full">
+    <div ref={containerRef} className="relative h-[320px] w-full">
       <ComposableMap
-        projectionConfig={{ scale: 140 }}
+        projectionConfig={{ scale: 155 }}
         width={800}
-        height={460}
-        preserveAspectRatio="xMidYMid slice"
+        height={400}
+        preserveAspectRatio="xMidYMid meet"
         style={{ width: "100%", height: "100%" }}
       >
         <Geographies geography={WORLD_TOPOJSON_URL}>
