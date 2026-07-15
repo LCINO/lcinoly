@@ -249,8 +249,19 @@ function AnalyticsPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
-        barKey="clicks"
-        tone="indigo"
+        lines={[
+          {
+            dataKey: "clicks",
+            name: "Clicks",
+            color: "url(#analyticsTotalStroke)",
+            strokeWidth: 3,
+            gradientStroke: {
+              id: "analyticsTotalStroke",
+              from: "var(--color-primary)",
+              to: "var(--color-primary-glow)",
+            },
+          },
+        ]}
         emptyMessage={
           links && links.length === 0
             ? "Create your first short link and share it to see daily click activity here."
