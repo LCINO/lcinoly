@@ -140,7 +140,7 @@ function DashboardPage() {
         return;
       }
       const topIds = new Set(topLinks.map((l) => l.id));
-      const rows: Array<Record<string, number | string>> = [];
+      const rows: Array<ClicksSeriesRow> = [];
       const idx = new Map<string, number>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
