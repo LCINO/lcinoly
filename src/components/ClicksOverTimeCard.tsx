@@ -145,21 +145,23 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
     return data.slice(Math.max(0, s), Math.min(data.length, e));
   }, [data, zoom]);
 
-  const onWheel = useCallback(
-    (ev: React.WheelEvent<HTMLDivElement>) => {
-      if (!data || data.length <= MIN_VISIBLE) return;
-      // Only intercept when we can actually change the window in this
-      // direction; otherwise let the page scroll normally.
+  // React attaches wheel listeners as passive by default, so we register a
+  // native non-passive listener to be able to preventDefault when we
+  // actually change the visible window.
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || !data || data.length <= MIN_VISIBLE) return;
+
+    const handler = (ev: WheelEvent) => {
       const [curStart, curEnd] = zoom ?? [0, data.length];
       const curLen = curEnd - curStart;
-      const wheelingIn = ev.deltaY < 0; // wheel up = zoom in / narrow
+      const wheelingIn = ev.deltaY < 0;
       const atMinIn = wheelingIn && curLen <= MIN_VISIBLE;
       const atMaxOut = !wheelingIn && curLen >= data.length && !ev.shiftKey;
       if (atMinIn || atMaxOut) return;
       ev.preventDefault();
 
       if (ev.shiftKey) {
-        // Pan the current window.
         const step = Math.max(1, Math.round(curLen * 0.1));
         const dir = wheelingIn ? -1 : 1;
         let ns = curStart + dir * step;
@@ -176,11 +178,9 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
         return;
       }
 
-      // Zoom around the cursor position within the chart wrapper.
-      const rect = wrapperRef.current?.getBoundingClientRect();
-      const relX = rect ? (ev.clientX - rect.left) / Math.max(1, rect.width) : 0.5;
+      const rect = el.getBoundingClientRect();
+      const relX = (ev.clientX - rect.left) / Math.max(1, rect.width);
       const anchorIdx = curStart + relX * curLen;
-
       const zoomFactor = wheelingIn ? 0.8 : 1.25;
       let newLen = Math.round(curLen * zoomFactor);
       newLen = Math.max(MIN_VISIBLE, Math.min(data.length, newLen));
@@ -198,9 +198,11 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
       ns = Math.max(0, ns);
       ne = Math.min(data.length, ne);
       setZoom(ns === 0 && ne === data.length ? null : [ns, ne]);
-    },
-    [data, zoom],
-  );
+    };
+
+    el.addEventListener("wheel", handler, { passive: false });
+    return () => el.removeEventListener("wheel", handler);
+  }, [data, zoom]);
 
   const isEmpty = data !== null && rowsAreEmpty(data, props);
   const zoomed = zoom !== null;
