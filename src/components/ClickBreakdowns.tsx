@@ -471,7 +471,7 @@ export function TopCountriesCard({
                       <div
                         role="status"
                         aria-label="Loading world map"
-                        className="relative h-[320px] w-full overflow-hidden rounded-md bg-gradient-to-br from-muted/40 to-muted/10"
+                        className="relative h-[190px] w-full overflow-hidden rounded-md bg-gradient-to-br from-muted/40 to-muted/10 sm:h-[240px] lg:h-[320px]"
                       >
                         <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_30%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_70%_60%,var(--color-primary-glow)_0%,transparent_40%)] opacity-20" />
                         <span className="sr-only">Loading world map…</span>
