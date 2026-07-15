@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import { geoCentroid } from "d3-geo";
 import countries from "i18n-iso-countries";
@@ -35,17 +35,21 @@ function normalize(name: string): string {
 
 export type CountryDatum = { name: string; value: number };
 
+type HoverState = {
+  name: string;
+  value: number | null;
+  x: number;
+  y: number;
+};
+
 /**
  * Dark-theme world map with click markers per country, sized by volume.
  * Renders SSR-safe: the topojson is fetched client-side after mount.
  */
 export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
-  const [hover, setHover] = useState<{
-    name: string;
-    value: number;
-    x: number;
-    y: number;
-  } | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [hover, setHover] = useState<HoverState | null>(null);
+  const [hoveredGeoKey, setHoveredGeoKey] = useState<string | null>(null);
 
   // Build lookup: normalized country name → click count. Skip "Unknown".
   const lookup = useMemo(() => {
@@ -76,8 +80,23 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
     return m;
   }, [data]);
 
+  const setHoverFromEvent = (
+    e: React.MouseEvent,
+    name: string,
+    value: number | null,
+  ) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setHover({
+      name,
+      value,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  };
+
   return (
-    <div className="relative w-full">
+    <div ref={containerRef} className="relative w-full">
       <ComposableMap
         projectionConfig={{ scale: 140 }}
         width={800}
@@ -87,25 +106,56 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
         <Geographies geography={WORLD_TOPOJSON_URL}>
           {({ geographies }) => (
             <>
-              {geographies.map((geo) => (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  style={{
-                    default: {
-                      fill: "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))",
-                      stroke: "color-mix(in oklab, var(--color-border) 80%, transparent)",
-                      strokeWidth: 0.4,
-                      outline: "none",
-                    },
-                    hover: {
-                      fill: "color-mix(in oklab, var(--color-primary) 18%, var(--color-card))",
-                      outline: "none",
-                    },
-                    pressed: { outline: "none" },
-                  }}
-                />
-              ))}
+              {geographies.map((geo) => {
+                const name = (geo.properties as { name?: string }).name ?? "";
+                const byName = lookup.get(normalize(name));
+                const byId = numericLookup.get(String(geo.id).padStart(3, "0"));
+                const value = byName ?? byId ?? null;
+                const isHovered = hoveredGeoKey === geo.rsmKey;
+
+                // Intensity for countries WITH click data.
+                const t = value ? value / maxValue : 0;
+                const dataFill = value
+                  ? `color-mix(in oklab, var(--color-primary) ${18 + Math.round(t * 32)}%, var(--color-card))`
+                  : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
+                const hoverFill = value
+                  ? `color-mix(in oklab, var(--color-primary-glow) ${45 + Math.round(t * 30)}%, var(--color-card))`
+                  : "color-mix(in oklab, var(--color-primary) 28%, var(--color-card))";
+
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    onMouseEnter={(e) => {
+                      setHoveredGeoKey(geo.rsmKey);
+                      setHoverFromEvent(e, name || "Unknown", value);
+                    }}
+                    onMouseMove={(e) => {
+                      setHoverFromEvent(e, name || "Unknown", value);
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredGeoKey((k) => (k === geo.rsmKey ? null : k));
+                      setHover(null);
+                    }}
+                    style={{
+                      default: {
+                        fill: isHovered ? hoverFill : dataFill,
+                        stroke: "color-mix(in oklab, var(--color-border) 80%, transparent)",
+                        strokeWidth: 0.4,
+                        outline: "none",
+                        transition: "fill 120ms ease",
+                        cursor: "pointer",
+                      },
+                      hover: {
+                        fill: hoverFill,
+                        outline: "none",
+                        cursor: "pointer",
+                      },
+                      pressed: { outline: "none" },
+                    }}
+                  />
+                );
+              })}
               {geographies.map((geo) => {
                 const name = (geo.properties as { name?: string }).name ?? "";
                 const byName = lookup.get(normalize(name));
@@ -121,19 +171,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                   <Marker
                     key={`m-${geo.rsmKey}`}
                     coordinates={centroid}
-                    onMouseEnter={(e) => {
-                      const rect = (
-                        e.currentTarget.ownerSVGElement as SVGSVGElement
-                      )?.getBoundingClientRect();
-                      const pt = e.currentTarget.getBoundingClientRect();
-                      setHover({
-                        name,
-                        value,
-                        x: rect ? pt.left - rect.left + pt.width / 2 : 0,
-                        y: rect ? pt.top - rect.top : 0,
-                      });
-                    }}
-                    onMouseLeave={() => setHover(null)}
+                    style={{ default: { pointerEvents: "none" } as never }}
                   >
                     <circle
                       r={r + 4}
@@ -146,7 +184,6 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       fillOpacity={opacity}
                       stroke="var(--color-primary)"
                       strokeWidth={0.8}
-                      style={{ cursor: "pointer" }}
                     />
                   </Marker>
                 );
@@ -157,13 +194,17 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
       </ComposableMap>
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg"
-          style={{ left: hover.x, top: hover.y - 6 }}
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
+          style={{ left: hover.x, top: hover.y - 10 }}
         >
           <div className="font-medium">{hover.name}</div>
-          <div className="text-muted-foreground">
-            {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
-          </div>
+          {hover.value != null ? (
+            <div className="text-muted-foreground">
+              {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
+            </div>
+          ) : (
+            <div className="text-muted-foreground">No clicks</div>
+          )}
         </div>
       )}
     </div>
