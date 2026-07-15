@@ -313,22 +313,49 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
           )}
         </Geographies>
       </ComposableMap>
-      {hover && hover.value != null && (
-        <div
-          role="tooltip"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
-          style={{ left: hover.x, top: hover.y - 10 }}
-        >
-          <div className="font-medium">{hover.name}</div>
-          <div className="text-muted-foreground">
-            {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
+      {(() => {
+        const active = hover ?? pinned?.state ?? null;
+        if (!active || active.value == null) return null;
+        const isPinned = !hover && !!pinned;
+        return (
+          <div
+            role="tooltip"
+            className="pointer-events-auto absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
+            style={{ left: active.x, top: active.y - 10 }}
+          >
+            <div className="flex items-center gap-1.5 font-medium">
+              {active.name}
+              {isPinned && (
+                <span className="rounded-sm bg-primary/20 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-primary">
+                  Pinned
+                </span>
+              )}
+            </div>
+            <div className="text-muted-foreground">
+              {active.value.toLocaleString()} click{active.value === 1 ? "" : "s"}
+            </div>
+            {isPinned && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPinned(null);
+                }}
+                className="mt-1 text-[10px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              >
+                Unpin (Esc)
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {hover && hover.value != null
-          ? `${hover.name}, ${hover.value.toLocaleString()} click${hover.value === 1 ? "" : "s"}`
-          : ""}
+        {(() => {
+          const active = hover ?? pinned?.state ?? null;
+          if (!active || active.value == null) return "";
+          const suffix = !hover && pinned ? ", pinned" : "";
+          return `${active.name}, ${active.value.toLocaleString()} click${active.value === 1 ? "" : "s"}${suffix}`;
+        })()}
       </div>
     </div>
   );
