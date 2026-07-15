@@ -50,6 +50,9 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
   const [hoveredGeoKey, setHoveredGeoKey] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<
+    { geoKey: string; state: HoverState } | null
+  >(null);
 
   // Build lookup: normalized country name → click count. Skip "Unknown".
   const lookup = useMemo(() => {
@@ -112,7 +115,24 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   };
 
   return (
-    <div ref={containerRef} className="relative h-[320px] w-full">
+    <div
+      ref={containerRef}
+      className="relative h-[320px] w-full"
+      onClick={(e) => {
+        // Clicking on empty map area (not a country path) clears the pin.
+        const target = e.target as Element | null;
+        if (!target || !target.closest("[data-country-path='true']")) {
+          setPinned(null);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && pinned) {
+          setPinned(null);
+          setHover(null);
+          setHoveredGeoKey(null);
+        }
+      }}
+    >
       <ComposableMap
         projectionConfig={{ scale: 155 }}
         width={800}
@@ -132,6 +152,8 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                 const value = byName ?? byId ?? null;
                 const hasData = value != null && value > 0;
                 const isHovered = hoveredGeoKey === geo.rsmKey;
+                const isPinned = pinned?.geoKey === geo.rsmKey;
+                const isActive = (isHovered || isPinned) && hasData;
 
                 const t = value ? value / maxValue : 0;
                 const dataFill = value
@@ -142,16 +164,18 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                   : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
 
                 const ariaLabel = hasData
-                  ? `${name}: ${value!.toLocaleString()} click${value === 1 ? "" : "s"}`
+                  ? `${name}: ${value!.toLocaleString()} click${value === 1 ? "" : "s"}${isPinned ? " (pinned)" : ""}`
                   : undefined;
 
                 return (
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    data-country-path="true"
                     tabIndex={hasData ? 0 : -1}
                     role={hasData ? "button" : "presentation"}
                     aria-label={ariaLabel}
+                    aria-pressed={hasData ? isPinned : undefined}
                     focusable={hasData ? true : undefined}
                     onMouseEnter={(e) => {
                       if (!hasData) return;
@@ -179,17 +203,71 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       setHoveredGeoKey((k) => (k === geo.rsmKey ? null : k));
                       setHover(null);
                     }}
+                    onClick={(e) => {
+                      if (!hasData) return;
+                      e.stopPropagation();
+                      // Toggle: clicking the pinned country again unpins it.
+                      if (pinned?.geoKey === geo.rsmKey) {
+                        setPinned(null);
+                        return;
+                      }
+                      const el = e.currentTarget as unknown as SVGGraphicsElement;
+                      const containerRect =
+                        containerRef.current?.getBoundingClientRect();
+                      const elRect = el.getBoundingClientRect();
+                      if (!containerRect) return;
+                      setPinned({
+                        geoKey: geo.rsmKey,
+                        state: {
+                          name: name || "Unknown",
+                          value: value!,
+                          x: elRect.left - containerRect.left + elRect.width / 2,
+                          y: elRect.top - containerRect.top + elRect.height / 2,
+                        },
+                      });
+                    }}
+                    onKeyDown={(e) => {
+                      if (!hasData) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (pinned?.geoKey === geo.rsmKey) {
+                          setPinned(null);
+                          return;
+                        }
+                        const el = e.currentTarget as unknown as SVGGraphicsElement;
+                        const containerRect =
+                          containerRef.current?.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        if (!containerRect) return;
+                        setPinned({
+                          geoKey: geo.rsmKey,
+                          state: {
+                            name: name || "Unknown",
+                            value: value!,
+                            x: elRect.left - containerRect.left + elRect.width / 2,
+                            y: elRect.top - containerRect.top + elRect.height / 2,
+                          },
+                        });
+                      }
+                    }}
                     style={{
                       default: {
-                        fill: isHovered && hasData ? hoverFill : dataFill,
-                        stroke: "color-mix(in oklab, var(--color-border) 80%, transparent)",
-                        strokeWidth: 0.4,
+                        fill: isActive ? hoverFill : dataFill,
+                        stroke: isPinned
+                          ? "var(--color-primary-glow)"
+                          : "color-mix(in oklab, var(--color-border) 80%, transparent)",
+                        strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
-                        transition: "fill 120ms ease",
+                        transition: "fill 120ms ease, stroke 120ms ease",
                         cursor: hasData ? "pointer" : "default",
                       },
                       hover: {
                         fill: hasData ? hoverFill : dataFill,
+                        stroke: isPinned
+                          ? "var(--color-primary-glow)"
+                          : "color-mix(in oklab, var(--color-border) 80%, transparent)",
+                        strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
                         cursor: hasData ? "pointer" : "default",
                       },
@@ -235,22 +313,49 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
           )}
         </Geographies>
       </ComposableMap>
-      {hover && hover.value != null && (
-        <div
-          role="tooltip"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
-          style={{ left: hover.x, top: hover.y - 10 }}
-        >
-          <div className="font-medium">{hover.name}</div>
-          <div className="text-muted-foreground">
-            {hover.value.toLocaleString()} click{hover.value === 1 ? "" : "s"}
+      {(() => {
+        const active = hover ?? pinned?.state ?? null;
+        if (!active || active.value == null) return null;
+        const isPinned = !hover && !!pinned;
+        return (
+          <div
+            role="tooltip"
+            className="pointer-events-auto absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg whitespace-nowrap"
+            style={{ left: active.x, top: active.y - 10 }}
+          >
+            <div className="flex items-center gap-1.5 font-medium">
+              {active.name}
+              {isPinned && (
+                <span className="rounded-sm bg-primary/20 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-primary">
+                  Pinned
+                </span>
+              )}
+            </div>
+            <div className="text-muted-foreground">
+              {active.value.toLocaleString()} click{active.value === 1 ? "" : "s"}
+            </div>
+            {isPinned && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPinned(null);
+                }}
+                className="mt-1 text-[10px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              >
+                Unpin (Esc)
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {hover && hover.value != null
-          ? `${hover.name}, ${hover.value.toLocaleString()} click${hover.value === 1 ? "" : "s"}`
-          : ""}
+        {(() => {
+          const active = hover ?? pinned?.state ?? null;
+          if (!active || active.value == null) return "";
+          const suffix = !hover && pinned ? ", pinned" : "";
+          return `${active.name}, ${active.value.toLocaleString()} click${active.value === 1 ? "" : "s"}${suffix}`;
+        })()}
       </div>
     </div>
   );
