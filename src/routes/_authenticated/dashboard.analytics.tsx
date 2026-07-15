@@ -193,7 +193,7 @@ function AnalyticsPage() {
     [links, range],
   );
   const uniqueClicks = useUniqueClicks(scope);
-  const clicksOverTimeGradientId = useBarGradientId("clicks-over-time");
+  
 
   return (
     <TooltipProvider delayDuration={100}>
