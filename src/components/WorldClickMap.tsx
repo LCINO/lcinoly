@@ -115,7 +115,24 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   };
 
   return (
-    <div ref={containerRef} className="relative h-[320px] w-full">
+    <div
+      ref={containerRef}
+      className="relative h-[320px] w-full"
+      onClick={(e) => {
+        // Clicking on empty map area (not a country path) clears the pin.
+        const target = e.target as Element | null;
+        if (!target || !target.closest("[data-country-path='true']")) {
+          setPinned(null);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && pinned) {
+          setPinned(null);
+          setHover(null);
+          setHoveredGeoKey(null);
+        }
+      }}
+    >
       <ComposableMap
         projectionConfig={{ scale: 155 }}
         width={800}
