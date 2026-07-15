@@ -51,7 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AppShell } from "@/components/AppShell";
+
 import { cn } from "@/lib/utils";
 import { convertImageToWebp, getImageDimensions } from "@/lib/webp";
 import {
@@ -408,7 +408,7 @@ function MediaPage() {
     filtered.length > 0 && filtered.every((r) => selected.has(r.id));
 
   return (
-    <AppShell>
+    <>
       <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Usage ring + summary */}
         <Card className="premium-card overflow-hidden">
@@ -676,7 +676,7 @@ function MediaPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </AppShell>
+    </>
   );
 }
 
