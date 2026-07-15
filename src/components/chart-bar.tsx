@@ -21,12 +21,14 @@ export type BarTone = "indigo" | "violet" | "teal" | "amber";
 type Stops = { top: string; topOpacity: number; bottom: string; bottomOpacity: number };
 
 const TONES: Record<BarTone, Stops> = {
-  // Default — matches our Midnight Indigo primary accent.
+  // Default — Midnight Indigo palette. Bright indigo top fading into deep
+  // midnight indigo at the base for a premium, dashboard-native feel.
+  // Top: indigo-400 (#818CF8), Bottom: indigo-950 (#1E1B4B).
   indigo: {
-    top: "var(--color-primary-glow)",
-    topOpacity: 0.95,
-    bottom: "var(--color-primary)",
-    bottomOpacity: 0.65,
+    top: "rgb(129 140 248)",
+    topOpacity: 1,
+    bottom: "rgb(30 27 75)",
+    bottomOpacity: 0.95,
   },
   // Slightly cooler variant — good for secondary overview charts.
   violet: {
