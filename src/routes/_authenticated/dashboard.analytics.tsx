@@ -1,24 +1,7 @@
-import { chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
-import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
-import {
-  ClicksTooltip,
-  clicksLegendProps,
-  clicksXAxisProps,
-  clicksYAxisProps,
-} from "@/components/chart-clicks-tooltip";
+import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
@@ -83,6 +66,8 @@ function AnalyticsPage() {
   const [range, setRange] = useState<Range>("7");
   const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
+  const [seriesError, setSeriesError] = useState(false);
+  const [seriesReloadKey, setSeriesReloadKey] = useState(0);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
@@ -134,10 +119,12 @@ function AnalyticsPage() {
     if (!links) return;
     if (links.length === 0) {
       setSeries([]);
+      setSeriesError(false);
       return;
     }
     let cancelled = false;
     setSeries(null);
+    setSeriesError(false);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
@@ -151,6 +138,11 @@ function AnalyticsPage() {
         .order("clicked_at", { ascending: true })
         .limit(10000);
       if (cancelled) return;
+      if (error) {
+        setSeriesError(true);
+        setSeries([]);
+        return;
+      }
       const buckets = new Map<string, { fullDate: string; clicks: number }>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
@@ -163,7 +155,7 @@ function AnalyticsPage() {
         });
         buckets.set(fmtDay(d), { fullDate, clicks: 0 });
       }
-      if (!error && data) {
+      if (data) {
         for (const row of data) {
           const key = fmtDay(startOfDay(new Date(row.clicked_at)));
           const b = buckets.get(key);
@@ -175,7 +167,7 @@ function AnalyticsPage() {
     return () => {
       cancelled = true;
     };
-  }, [links, range]);
+  }, [links, range, seriesReloadKey]);
 
   const summary = useMemo(() => {
     if (!links) return null;
@@ -201,7 +193,7 @@ function AnalyticsPage() {
     [links, range],
   );
   const uniqueClicks = useUniqueClicks(scope);
-  const clicksOverTimeGradientId = useBarGradientId("clicks-over-time");
+  
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -232,18 +224,12 @@ function AnalyticsPage() {
         <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
 
-      <Card className="premium-card bg-card border-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
-                <BarChart3 className="h-4 w-4" />
-              </span>
-              Clicks Over Time
-            </CardTitle>
-            <CardDescription>Daily click totals across all your links.</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+      <ClicksOverTimeCard
+        variant="bar"
+        title="Clicks Over Time"
+        description="Daily click totals across all your links."
+        headerActions={
+          <>
             <ExportClicksButton
               links={links ? links.map((l) => ({ id: l.id, short_code: l.short_code, title: l.title, original_url: l.original_url })) : null}
               days={parseInt(range, 10)}
@@ -258,28 +244,19 @@ function AnalyticsPage() {
                 <TabsTrigger value="90">90 days</TabsTrigger>
               </TabsList>
             </Tabs>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {!series ? (
-            <Skeleton className="h-[280px] w-full" />
-          ) : (
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <BarGradient id={clicksOverTimeGradientId} tone="indigo" />
-                  <CartesianGrid {...chartGridProps} />
-                  <XAxis {...clicksXAxisProps} />
-                  <YAxis {...clicksYAxisProps} />
-                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
-                  <Legend {...clicksLegendProps} />
-                  <Bar dataKey="clicks" name="Clicks" {...barVisualProps(clicksOverTimeGradientId)} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+          </>
+        }
+        status={seriesError ? "error" : series === null ? "loading" : "ready"}
+        onRetry={() => setSeriesReloadKey((k) => k + 1)}
+        data={series}
+        barKey="clicks"
+        tone="indigo"
+        emptyMessage={
+          links && links.length === 0
+            ? "Create your first short link and share it to see daily click activity here."
+            : "No clicks in this range yet. Try a wider window or share your links to drive traffic."
+        }
+      />
       <LiveClickstream
         links={links ? links.map((l) => ({ id: l.id, short_code: l.short_code, title: l.title })) : null}
       />

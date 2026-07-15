@@ -1,26 +1,9 @@
-import { chartTooltipCursor, chartGridProps } from "@/components/chart-tooltip-style";
-import { BarGradient, barVisualProps, useBarGradientId } from "@/components/chart-bar";
-import {
-  ClicksTooltip,
-  clicksLegendProps,
-  clicksXAxisProps,
-  clicksYAxisProps,
-} from "@/components/chart-clicks-tooltip";
+import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Copy, Info, Link2, MousePointerClick, QrCode, Share2, Target, Users } from "lucide-react";
 import { ShareLinkDialog } from "@/components/ShareLinkDialog";
 import { LinkQRCode } from "@/components/LinkQRCode";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -116,7 +99,8 @@ function LinkDetailPage() {
   const [domain, setDomain] = useState<DomainInfo | null>(null);
   const [conversions, setConversions] = useState<number | null>(null);
   const [clicksInRange, setClicksInRange] = useState<number | null>(null);
-  const linkClicksGradientId = useBarGradientId("link-clicks-over-time");
+  const [seriesError, setSeriesError] = useState(false);
+  const [seriesReloadKey, setSeriesReloadKey] = useState(0);
 
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
@@ -168,18 +152,24 @@ function LinkDetailPage() {
     if (!link || link === "missing") return;
     let cancelled = false;
     setSeries(null);
+    setSeriesError(false);
     setClicksInRange(null);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("clicks")
         .select("clicked_at")
         .eq("link_id", link.id)
         .gte("clicked_at", since.toISOString())
         .limit(10000);
       if (cancelled) return;
+      if (error) {
+        setSeriesError(true);
+        setSeries([]);
+        return;
+      }
       const buckets = new Map<string, { fullDate: string; clicks: number }>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
@@ -205,7 +195,7 @@ function LinkDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [link, range]);
+  }, [link, range, seriesReloadKey]);
 
   // Conversion count scoped to the same date range. Only fetched when the
   // link opts in to conversion tracking.
@@ -606,15 +596,12 @@ function LinkDetailPage() {
         </CardContent>
       </Card>
 
-      <Card className="premium-card bg-card border-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" /> Clicks Over Time
-            </CardTitle>
-            <CardDescription>Daily click totals for this link.</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+      <ClicksOverTimeCard
+        variant="bar"
+        title="Clicks Over Time"
+        description="Daily click totals for this link."
+        headerActions={
+          <>
             <ExportClicksButton
               links={link ? [{ id: link.id, short_code: link.short_code, title: link.title, original_url: link.original_url }] : null}
               days={parseInt(range, 10)}
@@ -628,28 +615,15 @@ function LinkDetailPage() {
                 <TabsTrigger value="90">90 days</TabsTrigger>
               </TabsList>
             </Tabs>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {!series ? (
-            <Skeleton className="h-[280px] w-full" />
-          ) : (
-            <div className="h-[280px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <BarGradient id={linkClicksGradientId} tone="indigo" />
-                  <CartesianGrid {...chartGridProps} />
-                  <XAxis {...clicksXAxisProps} />
-                  <YAxis {...clicksYAxisProps} />
-                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
-                  <Legend {...clicksLegendProps} />
-                  <Bar dataKey="clicks" name="Clicks" {...barVisualProps(linkClicksGradientId)} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+          </>
+        }
+        status={seriesError ? "error" : series === null ? "loading" : "ready"}
+        onRetry={() => setSeriesReloadKey((k) => k + 1)}
+        data={series}
+        barKey="clicks"
+        tone="indigo"
+        emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
+      />
 
       {link && (
         <>
