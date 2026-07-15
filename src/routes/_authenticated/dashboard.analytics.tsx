@@ -136,10 +136,12 @@ function AnalyticsPage() {
     if (!links) return;
     if (links.length === 0) {
       setSeries([]);
+      setSeriesError(false);
       return;
     }
     let cancelled = false;
     setSeries(null);
+    setSeriesError(false);
     const days = parseInt(range, 10);
     const since = startOfDay(new Date());
     since.setDate(since.getDate() - (days - 1));
@@ -153,6 +155,11 @@ function AnalyticsPage() {
         .order("clicked_at", { ascending: true })
         .limit(10000);
       if (cancelled) return;
+      if (error) {
+        setSeriesError(true);
+        setSeries([]);
+        return;
+      }
       const buckets = new Map<string, { fullDate: string; clicks: number }>();
       for (let i = 0; i < days; i++) {
         const d = new Date(since);
@@ -165,7 +172,7 @@ function AnalyticsPage() {
         });
         buckets.set(fmtDay(d), { fullDate, clicks: 0 });
       }
-      if (!error && data) {
+      if (data) {
         for (const row of data) {
           const key = fmtDay(startOfDay(new Date(row.clicked_at)));
           const b = buckets.get(key);
@@ -177,7 +184,7 @@ function AnalyticsPage() {
     return () => {
       cancelled = true;
     };
-  }, [links, range]);
+  }, [links, range, seriesReloadKey]);
 
   const summary = useMemo(() => {
     if (!links) return null;
