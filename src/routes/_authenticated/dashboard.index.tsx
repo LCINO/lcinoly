@@ -63,7 +63,7 @@ function DashboardPage() {
   const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "friend";
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
-  const [series, setSeries] = useState<Array<Record<string, number | string>> | null>(null);
+  const [series, setSeries] = useState<Array<ClicksSeriesRow> | null>(null);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
