@@ -366,6 +366,7 @@ type AccessibleBarProps = {
   height: number;
   payload?: ClicksSeriesRow;
   gradientId: string;
+  dataKey: string;
   seriesName: string;
 };
 
