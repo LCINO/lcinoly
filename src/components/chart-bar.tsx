@@ -86,7 +86,7 @@ export function BarGradient({
 export function barVisualProps(gradientId: string) {
   return {
     fill: `url(#${gradientId})`,
-    radius: [6, 6, 0, 0] as [number, number, number, number],
+    radius: [10, 10, 0, 0] as [number, number, number, number],
     maxBarSize: 44,
     activeBar: {
       fill: `url(#${gradientId})`,
