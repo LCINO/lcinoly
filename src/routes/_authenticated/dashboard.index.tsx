@@ -265,9 +265,9 @@ function DashboardPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <ClicksOverTimeCard
-            variant="line"
+            variant="bar"
             title="Clicks over time"
-            description="Daily totals plus your top 5 individual links."
+            description="Daily click totals across all your links."
             headerActions={
               <Tabs value={range} onValueChange={(v) => setRange(v as "7" | "14" | "30")}>
                 <TabsList>
@@ -280,23 +280,9 @@ function DashboardPage() {
             status={seriesError ? "error" : series === null ? "loading" : "ready"}
             onRetry={() => setSeriesReloadKey((k) => k + 1)}
             data={series}
-            emptyMessage="No click data yet. Share a link to see daily activity across your top 5 links here."
-            lines={[
-              {
-                dataKey: "Total",
-                color: "url(#totalStroke)",
-                strokeWidth: 3,
-                gradientStroke: {
-                  id: "totalStroke",
-                  from: "var(--color-primary)",
-                  to: "var(--color-primary-glow)",
-                },
-              },
-              ...(topLinks ?? []).map((l, i) => ({
-                dataKey: l.short_code,
-                color: SERIES_COLORS[i % SERIES_COLORS.length],
-              })),
-            ]}
+            emptyMessage="No click data yet. Share a link to see daily activity here."
+            barKey="Total"
+            barName="Clicks"
           />
         </div>
 
