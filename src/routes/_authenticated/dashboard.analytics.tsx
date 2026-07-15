@@ -1,5 +1,6 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
