@@ -14,6 +14,12 @@ import {
 import { toast } from "sonner";
 import { chartGridProps } from "@/components/chart-tooltip-style";
 import {
+  ClicksTooltip,
+  clicksLegendProps,
+  clicksXAxisProps,
+  clicksYAxisProps,
+} from "@/components/chart-clicks-tooltip";
+import {
   Area,
   AreaChart,
   CartesianGrid,
