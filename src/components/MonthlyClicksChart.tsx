@@ -203,23 +203,29 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
     return `Total and unique clicks per day for ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}.`;
   }, [zoom]);
 
-  function handleWheel(e: React.WheelEvent<HTMLDivElement>) {
-    // Only capture wheel when the pointer is actually hovering the chart
-    // area. Prevent the page from also scrolling so the gesture feels
-    // like a real zoom, not accidental drift.
-    if (Math.abs(e.deltaY) < 4) return;
-    e.preventDefault();
-    const now = Date.now();
-    if (now - wheelLockRef.current < 220) return; // throttle
-    wheelLockRef.current = now;
-    setZoom((prev) => {
-      const idx = ZOOM_ORDER.indexOf(prev);
-      // deltaY > 0 = scroll down = zoom OUT (toward year, smaller index)
-      const next = e.deltaY > 0 ? idx - 1 : idx + 1;
-      if (next < 0 || next >= ZOOM_ORDER.length) return prev;
-      return ZOOM_ORDER[next];
-    });
-  }
+  // Attach the wheel listener as non-passive so we can preventDefault the
+  // page scroll while zooming. React's synthetic onWheel is passive by
+  // default in modern React and would fire a console warning.
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelLockRef.current < 220) return;
+      wheelLockRef.current = now;
+      setZoom((prev) => {
+        const idx = ZOOM_ORDER.indexOf(prev);
+        // deltaY > 0 = scroll down = zoom OUT (toward year)
+        const next = e.deltaY > 0 ? idx - 1 : idx + 1;
+        if (next < 0 || next >= ZOOM_ORDER.length) return prev;
+        return ZOOM_ORDER[next];
+      });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [rows]);
 
   return (
     <Card className="premium-card bg-card border-0">
