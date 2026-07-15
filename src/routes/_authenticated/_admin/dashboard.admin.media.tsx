@@ -268,8 +268,15 @@ function AdminMediaPage() {
 
       <Card className="premium-card">
         <CardHeader>
-          <CardTitle>Allowed file types</CardTitle>
-          <CardDescription>Toggle presets or add custom MIME types.</CardDescription>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+              <FileType2 className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle>Allowed file types</CardTitle>
+              <CardDescription>Toggle presets or add custom MIME types.</CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3">
@@ -326,8 +333,15 @@ function AdminMediaPage() {
 
       <Card className="premium-card">
         <CardHeader>
-          <CardTitle>Top users by storage</CardTitle>
-          <CardDescription>Snapshot of the heaviest media consumers.</CardDescription>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+              <BarChart3 className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle>Top users by storage</CardTitle>
+              <CardDescription>Snapshot of the heaviest media consumers.</CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {topUsersQuery.isLoading ? (
@@ -335,24 +349,29 @@ function AdminMediaPage() {
           ) : (topUsersQuery.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">No media uploaded yet.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                  <th className="py-2">User</th>
-                  <th className="py-2">Files</th>
-                  <th className="py-2 text-right">Used</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(topUsersQuery.data ?? []).map((r) => (
-                  <tr key={r.user_id} className="border-b border-border/40 last:border-0">
-                    <td className="py-2 font-medium">{r.email ?? r.user_id.slice(0, 8)}</td>
-                    <td className="py-2">{Number(r.file_count)}</td>
-                    <td className="py-2 text-right">{formatBytes(Number(r.used_bytes))}</td>
+            <div className="overflow-hidden rounded-lg border border-border/60">
+              <table className="w-full text-sm">
+                <thead className="bg-secondary/40">
+                  <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-2.5 font-medium">User</th>
+                    <th className="px-4 py-2.5 font-medium">Files</th>
+                    <th className="px-4 py-2.5 text-right font-medium">Used</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(topUsersQuery.data ?? []).map((r) => (
+                    <tr
+                      key={r.user_id}
+                      className="border-t border-border/40 transition-colors hover:bg-secondary/30"
+                    >
+                      <td className="px-4 py-2.5 font-medium">{r.email ?? r.user_id.slice(0, 8)}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">{Number(r.file_count)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{formatBytes(Number(r.used_bytes))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>
