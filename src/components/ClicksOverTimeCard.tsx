@@ -22,7 +22,7 @@
 //      year. Bucketing itself happens at the call site (it owns the data
 //      query).
 import { AlertCircle, BarChart3, LineChart as LineChartIcon, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
