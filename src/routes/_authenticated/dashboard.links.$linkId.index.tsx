@@ -614,11 +614,24 @@ function LinkDetailPage() {
               totalClicksHint={link ? link.click_count : null}
               filenamePrefix={link ? `lcinoly-${link.short_code}` : "lcinoly-link"}
             />
-            <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+            <Tabs
+              value={chartBucket === "day" ? range : chartBucket}
+              onValueChange={(v) => {
+                if (v === "month" || v === "quarter" || v === "year") {
+                  setChartBucket(v);
+                } else {
+                  setChartBucket("day");
+                  setRange(v as Range);
+                }
+              }}
+            >
               <TabsList>
-                <TabsTrigger value="7">7 days</TabsTrigger>
-                <TabsTrigger value="30">30 days</TabsTrigger>
-                <TabsTrigger value="90">90 days</TabsTrigger>
+                <TabsTrigger value="7">7d</TabsTrigger>
+                <TabsTrigger value="30">30d</TabsTrigger>
+                <TabsTrigger value="90">90d</TabsTrigger>
+                <TabsTrigger value="month">Month</TabsTrigger>
+                <TabsTrigger value="quarter">Quarter</TabsTrigger>
+                <TabsTrigger value="year">Year</TabsTrigger>
               </TabsList>
             </Tabs>
           </>
@@ -626,6 +639,7 @@ function LinkDetailPage() {
         status={seriesError ? "error" : series === null ? "loading" : "ready"}
         onRetry={() => setSeriesReloadKey((k) => k + 1)}
         data={series}
+        bucket={chartBucket}
         barKey="clicks"
         barName="Clicks"
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
