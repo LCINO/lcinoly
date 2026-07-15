@@ -114,7 +114,7 @@ function DashboardPage() {
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
   useEffect(() => {
-    if (!links || !topLinks) return;
+    if (!links) return;
     if (links.length === 0) {
       setSeries([]);
       setSeriesError(false);
@@ -124,62 +124,38 @@ function DashboardPage() {
     setSeries(null);
     setSeriesError(false);
     const days = parseInt(range, 10);
-    const since = new Date();
-    since.setHours(0, 0, 0, 0);
-    since.setDate(since.getDate() - (days - 1));
+    const since = bucketSince(chartBucket, days);
+    const limit = chartBucket === "day" ? 10000 : 50000;
 
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("link_id, clicked_at")
+        .select("clicked_at, ip_hash")
         .in("link_id", links.map((l) => l.id))
         .gte("clicked_at", since.toISOString())
-        .limit(10000);
+        .limit(limit);
       if (cancelled) return;
       if (error) {
         setSeriesError(true);
         setSeries([]);
         return;
       }
-      const topIds = new Set(topLinks.map((l) => l.id));
-      const rows: Array<ClicksSeriesRow> = [];
-      const idx = new Map<string, number>();
-      for (let i = 0; i < days; i++) {
-        const d = new Date(since);
-        d.setDate(since.getDate() + i);
-        const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-        const fullDate = d.toLocaleDateString("en-GB", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-        const row: ClicksSeriesRow = { date: key, fullDate, Total: 0 };
-        for (const l of topLinks) row[l.short_code] = 0;
-        idx.set(key, rows.length);
-        rows.push(row);
-      }
-      if (data) {
-        for (const c of data) {
-          const d = new Date(c.clicked_at);
-          d.setHours(0, 0, 0, 0);
-          const key = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
-          const i = idx.get(key);
-          if (i === undefined) continue;
-          const row = rows[i];
-          row.Total = (row.Total as number) + 1;
-          if (topIds.has(c.link_id)) {
-            const sc = topLinks.find((l) => l.id === c.link_id)?.short_code;
-            if (sc) row[sc] = (row[sc] as number) + 1;
-          }
-        }
-      }
-      setSeries(rows);
+      const bucketed = bucketClicks(data ?? [], chartBucket, days);
+      // The dashboard card uses `barKey="Total"`, so mirror `clicks` into
+      // a `Total` field while keeping `uniqueClicks` for the tooltip.
+      setSeries(
+        bucketed.map((r) => ({
+          date: r.date,
+          fullDate: r.fullDate,
+          Total: r.clicks,
+          uniqueClicks: r.uniqueClicks,
+        })),
+      );
     })();
     return () => {
       cancelled = true;
     };
-  }, [links, topLinks, range, seriesReloadKey]);
+  }, [links, range, chartBucket, seriesReloadKey]);
 
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
