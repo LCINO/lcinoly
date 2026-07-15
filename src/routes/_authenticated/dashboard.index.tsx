@@ -311,25 +311,13 @@ function DashboardPage() {
                       </linearGradient>
                     </defs>
                     <CartesianGrid {...chartGridProps} />
-                    <XAxis
-                      dataKey="date"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fill: "var(--color-muted-foreground)" }}
-                    />
-                    <YAxis
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      allowDecimals={false}
-                      tick={{ fill: "var(--color-muted-foreground)" }}
-                    />
+                    <XAxis {...clicksXAxisProps} />
+                    <YAxis {...clicksYAxisProps} />
                     <Tooltip
                       cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
                       content={<ClicksTooltip />}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Legend {...clicksLegendProps} />
                     <Line
                       type="monotone"
                       dataKey="Total"
