@@ -107,6 +107,7 @@ function LinkDetailPage() {
   const [clicksInRange, setClicksInRange] = useState<number | null>(null);
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
+  const [channelFilter, setChannelFilter] = useState<AcquisitionChannel | null>(null);
 
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
