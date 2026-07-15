@@ -111,7 +111,7 @@ function LinkDetailPage() {
   const { user } = useAuth();
   const [link, setLink] = useState<LinkFull | null | "missing">(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
+  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
   const [recent, setRecent] = useState<ClickRow[] | null>(null);
   const [domain, setDomain] = useState<DomainInfo | null>(null);
   const [conversions, setConversions] = useState<number | null>(null);
