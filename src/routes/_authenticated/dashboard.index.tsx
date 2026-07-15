@@ -152,7 +152,7 @@ function DashboardPage() {
           month: "short",
           year: "numeric",
         });
-        const row: Record<string, number | string> = { date: key, fullDate, Total: 0 };
+        const row: ClicksSeriesRow = { date: key, fullDate, Total: 0 };
         for (const l of topLinks) row[l.short_code] = 0;
         idx.set(key, rows.length);
         rows.push(row);
