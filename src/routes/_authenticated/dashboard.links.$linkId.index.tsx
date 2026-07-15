@@ -1,4 +1,5 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
+import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import {
   ACQUISITION_CHANNEL_COLORS,
