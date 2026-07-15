@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import {
+  ACQUISITION_CHANNEL_COLORS,
+  categorizeReferrer,
+  type AcquisitionChannel,
+} from "@/lib/acquisition-channels";
+import {
   BrowserBreakdownCard,
   DeviceBreakdownCard,
   OSBreakdownCard,
