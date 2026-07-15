@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+
+const WorldClickMap = lazy(() => import("@/components/WorldClickMap"));
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Globe2, MonitorSmartphone, AppWindow, Cpu, Languages } from "lucide-react";
 import countries from "i18n-iso-countries";
