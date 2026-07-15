@@ -283,6 +283,43 @@ export function AcquisitionChannelsChart({
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {onSegmentClick ? (
+          <div
+            role="group"
+            aria-label="Filter by acquisition channel"
+            className="mb-3 flex flex-wrap gap-2"
+          >
+            {ACQUISITION_CHANNELS.map((c) => {
+              const pressed = activeChannel === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={pressed}
+                  aria-label={
+                    pressed
+                      ? `Clear ${c} filter`
+                      : `Filter Recent Clicks by ${c}`
+                  }
+                  onClick={() => onSegmentClick(c)}
+                  className={
+                    "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
+                    (pressed
+                      ? "border-primary/60 bg-primary/15 text-foreground"
+                      : "border-border bg-muted/40 text-muted-foreground hover:bg-muted")
+                  }
+                >
+                  <span
+                    aria-hidden
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ background: ACQUISITION_CHANNEL_COLORS[c] }}
+                  />
+                  <span>{c}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
         {!rows ? (
           <Skeleton className="h-[320px] w-full" />
         ) : error ? (
@@ -294,7 +331,16 @@ export function AcquisitionChannelsChart({
             No data yet
           </div>
         ) : (
-          <div className="h-[320px] w-full">
+          <div
+            className="h-[320px] w-full"
+            role="img"
+            aria-label={(() => {
+              const totals = ACQUISITION_CHANNELS.map(
+                (c) => `${c} ${(rows ?? []).reduce((s, r) => s + r[c], 0)}`,
+              ).join(", ");
+              return `Acquisition channels stacked bar chart. ${description}. Totals: ${totals}. Total clicks ${total}.`;
+            })()}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={rows}

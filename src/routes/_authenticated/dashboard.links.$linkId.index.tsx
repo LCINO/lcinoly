@@ -1,4 +1,5 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
+import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import {
   ACQUISITION_CHANNEL_COLORS,
@@ -710,6 +711,13 @@ function LinkDetailPage() {
           </div>
         </CardHeader>
         <CardContent>
+          {link ? (
+            <RecentClicksStats
+              linkIds={[link.id]}
+              days={parseInt(range, 10)}
+              channel={channelFilter}
+            />
+          ) : null}
           {!recent ? (
             <div className="space-y-2">
               {Array.from({ length: 5 }).map((_, i) => (

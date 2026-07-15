@@ -1,5 +1,6 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
+import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Info, Link2, MousePointerClick, Power, TrendingUp, Users } from "lucide-react";
@@ -383,6 +384,11 @@ function AnalyticsPage() {
           </div>
         </CardHeader>
         <CardContent>
+          <RecentClicksStats
+            linkIds={links ? links.map((l) => l.id) : null}
+            days={parseInt(range, 10)}
+            channel={channelFilter}
+          />
           {!recent ? (
             <div className="space-y-2">
               {Array.from({ length: 5 }).map((_, i) => (
