@@ -189,10 +189,14 @@ export function AcquisitionChannelsChart({
   linkIds,
   days,
   scopeLabel,
+  onSegmentClick,
+  activeChannel,
 }: {
   linkIds: string[] | null;
   days: number;
   scopeLabel?: string;
+  onSegmentClick?: (channel: AcquisitionChannel) => void;
+  activeChannel?: AcquisitionChannel | null;
 }) {
   const [rows, setRows] = useState<Bucket[] | null>(null);
   const [error, setError] = useState(false);
