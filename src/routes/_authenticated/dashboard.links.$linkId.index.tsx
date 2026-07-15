@@ -116,7 +116,8 @@ function LinkDetailPage() {
   const [domain, setDomain] = useState<DomainInfo | null>(null);
   const [conversions, setConversions] = useState<number | null>(null);
   const [clicksInRange, setClicksInRange] = useState<number | null>(null);
-  const linkClicksGradientId = useBarGradientId("link-clicks-over-time");
+  const [seriesError, setSeriesError] = useState(false);
+  const [seriesReloadKey, setSeriesReloadKey] = useState(0);
 
 
   // Unique clicks (COUNT DISTINCT ip_hash) scoped to this link + selected range.
