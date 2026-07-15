@@ -285,6 +285,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                       <AccessibleBar
                         {...(shapeProps as AccessibleBarProps)}
                         gradientId={barGradientId}
+                        dataKey={props.barKey}
                         seriesName={props.barName ?? "Clicks"}
                       />
                     )}
