@@ -81,7 +81,7 @@ function AnalyticsPage() {
   const { user } = useAuth();
   const [links, setLinks] = useState<LinkLite[] | null>(null);
   const [range, setRange] = useState<Range>("7");
-  const [series, setSeries] = useState<{ date: string; clicks: number }[] | null>(null);
+  const [series, setSeries] = useState<{ date: string; fullDate: string; clicks: number }[] | null>(null);
   const [clicksToday, setClicksToday] = useState<number | null>(null);
   const { domains } = useCustomDomains();
   const domainNameById = useMemo(() => {
