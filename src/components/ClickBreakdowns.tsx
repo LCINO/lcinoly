@@ -412,7 +412,7 @@ export function TopCountriesCard({
           <CardDescription>Where your clicks are coming from.</CardDescription>
         )}
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         {b.loading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -420,23 +420,36 @@ export function TopCountriesCard({
             ))}
           </div>
         ) : (
-          <RankedBarList
-            data={b.countries}
-            total={b.total}
-            topN={topN}
-            expandable={!compact}
-            renderLeading={(name) => {
-              const iso = countryNameToIso2(name);
-              if (!iso) return null;
-              return (
-                <span
-                  className={`fi fi-${iso} shrink-0 rounded-sm shadow-sm`}
-                  style={{ width: "1.25rem", height: "0.9375rem", backgroundSize: "cover" }}
-                  aria-hidden="true"
-                />
-              );
-            }}
-          />
+          <>
+            {b.total > 0 && b.countries.length > 0 && (
+              <div className="overflow-hidden rounded-lg border border-border/60 bg-muted/30 p-2">
+                <Suspense
+                  fallback={
+                    <Skeleton className={compact ? "h-[180px] w-full" : "h-[260px] w-full"} />
+                  }
+                >
+                  <WorldClickMap data={b.countries} />
+                </Suspense>
+              </div>
+            )}
+            <RankedBarList
+              data={b.countries}
+              total={b.total}
+              topN={topN}
+              expandable={!compact}
+              renderLeading={(name) => {
+                const iso = countryNameToIso2(name);
+                if (!iso) return null;
+                return (
+                  <span
+                    className={`fi fi-${iso} shrink-0 rounded-sm shadow-sm`}
+                    style={{ width: "1.25rem", height: "0.9375rem", backgroundSize: "cover" }}
+                    aria-hidden="true"
+                  />
+                );
+              }}
+            />
+          </>
         )}
       </CardContent>
     </Card>
