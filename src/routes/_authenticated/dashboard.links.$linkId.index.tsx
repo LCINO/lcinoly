@@ -1,3 +1,4 @@
+import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -635,6 +636,14 @@ function LinkDetailPage() {
         ]}
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
       />
+
+      {link ? (
+        <AcquisitionChannelsChart
+          linkIds={[link.id]}
+          days={parseInt(range, 10)}
+          scopeLabel={`Last ${range} days`}
+        />
+      ) : null}
 
       {link && (
         <>

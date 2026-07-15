@@ -1,3 +1,4 @@
+import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -273,6 +274,12 @@ function AnalyticsPage() {
       />
 
       <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+
+      <AcquisitionChannelsChart
+        linkIds={links ? links.map((l) => l.id) : null}
+        days={parseInt(range, 10)}
+        scopeLabel={`Last ${range} days`}
+      />
 
 
       <TopCountriesCard scope={scope} />
