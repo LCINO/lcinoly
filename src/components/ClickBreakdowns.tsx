@@ -1,6 +1,48 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Globe, AlertTriangle } from "lucide-react";
 
 const WorldClickMap = lazy(() => import("@/components/WorldClickMap"));
+
+class WorldMapErrorBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    if (typeof console !== "undefined") {
+      console.error("[WorldClickMap] failed to render:", error);
+    }
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
+function WorldMapFallback() {
+  return (
+    <div
+      role="img"
+      aria-label="World map unavailable"
+      className="relative flex h-[320px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-md border border-dashed border-border/60 bg-gradient-to-br from-muted/30 to-muted/5 text-center"
+    >
+      <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_25%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_75%_60%,var(--color-primary-glow)_0%,transparent_40%)]" />
+      <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
+        <Globe className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div className="relative flex items-center gap-1.5 text-sm font-medium text-foreground">
+        <AlertTriangle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        Map couldn't load
+      </div>
+      <p className="relative max-w-[220px] px-4 text-xs text-muted-foreground">
+        Country data is still shown in the list on the right.
+      </p>
+    </div>
+  );
+}
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Globe2, MonitorSmartphone, AppWindow, Cpu, Languages } from "lucide-react";
 import countries from "i18n-iso-countries";
