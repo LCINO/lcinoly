@@ -12,25 +12,12 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
-import { chartGridProps } from "@/components/chart-tooltip-style";
-import {
-  ClicksTooltip,
-  clicksLegendProps,
-  clicksXAxisProps,
-  clicksYAxisProps,
-} from "@/components/chart-clicks-tooltip";
 import {
   Area,
   AreaChart,
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
 } from "recharts";
+import { ClicksOverTimeCard } from "@/components/ClicksOverTimeCard";
 import { supabase } from "@/integrations/supabase/client";
 import { MonthlyClicksChart } from "@/components/MonthlyClicksChart";
 import { useAuth } from "@/hooks/use-auth";
