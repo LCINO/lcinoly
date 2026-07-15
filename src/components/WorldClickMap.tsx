@@ -50,6 +50,9 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
   const [hoveredGeoKey, setHoveredGeoKey] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<
+    { geoKey: string; state: HoverState } | null
+  >(null);
 
   // Build lookup: normalized country name → click count. Skip "Unknown".
   const lookup = useMemo(() => {
