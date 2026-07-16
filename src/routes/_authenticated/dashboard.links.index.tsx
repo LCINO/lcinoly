@@ -134,6 +134,8 @@ type LinkRow = {
   og_image_url: string | null;
   og_platform_overrides: unknown;
   has_redirect_rules: boolean | null;
+  cloaking_enabled: boolean | null;
+
 
 };
 
