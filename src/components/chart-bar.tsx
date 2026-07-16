@@ -97,7 +97,7 @@ export function barVisualProps(gradientId: string) {
     maxBarSize: 44,
     activeBar: {
       fill: `url(#${gradientId}-active)`,
-      radius: [10, 10, 0, 0] as [number, number, number, number],
+
       style: {
         filter: "drop-shadow(0 8px 20px rgb(168 85 247 / 0.55))",
         transition: "filter 150ms ease-out",
