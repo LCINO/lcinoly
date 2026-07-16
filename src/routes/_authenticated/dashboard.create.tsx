@@ -522,7 +522,25 @@ function CreateLinkPage() {
     }
 
     setLastCreated(data);
+    // Persist any configured redirect rules for the new link. Non-fatal:
+    // the link itself was created successfully — surface an error toast if
+    // rule insertion fails but still navigate on.
+    if (rules.length > 0) {
+      const { error: rulesErr } = await (supabase as any)
+        .from("link_redirect_rules")
+        .insert(
+          rules.map((r) => ({
+            link_id: data.id,
+            target_country: r.target_country,
+            target_os: r.target_os,
+            target_browser: r.target_browser,
+            redirect_url: r.redirect_url,
+          })),
+        );
+      if (rulesErr) toast.error(rulesErr.message ?? "Failed to save redirect rules");
+    }
     toast.success("Short link created");
+
     setTimeout(() => {
       navigate({ to: "/dashboard/links" });
     }, 900);
