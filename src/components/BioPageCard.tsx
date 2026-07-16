@@ -778,31 +778,13 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Background image</Label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex">
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="hidden"
-                        onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadBg(f); e.target.value = ""; }}
-                      />
-                      <Button asChild type="button" variant="outline" size="sm" disabled={uploadingBg}>
-                        <span>{uploadingBg ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Upload image</span>
-                      </Button>
-                    </label>
-                    {state.background_image_url && (
-                      <Button type="button" variant="ghost" size="sm" onClick={() => patch({ background_image_url: null })}>
-                        <X className="mr-1.5 h-4 w-4" /> Remove
-                      </Button>
-                    )}
-                  </div>
-                  {state.background_image_url && (
-                    <div className="mt-2 h-24 w-full rounded-md border border-border/60 bg-cover bg-center" style={{ backgroundImage: `url(${state.background_image_url})` }} />
-                  )}
-                  <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
-                </div>
+                <BackgroundImageField
+                  value={state.background_image_url}
+                  onChange={(v) => patch({ background_image_url: v })}
+                  onUploadFile={onUploadBg}
+                  uploading={uploadingBg}
+                />
+
 
                 <div className="space-y-2">
                   <Label>Font family</Label>
