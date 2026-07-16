@@ -27,7 +27,10 @@ import {
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
+import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { serializeOverrides, type OgOverrides } from "@/lib/og";
+
 import {
   Select,
   SelectContent,
