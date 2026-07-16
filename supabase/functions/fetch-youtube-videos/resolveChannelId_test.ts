@@ -127,7 +127,7 @@ Deno.test("resolveChannelId: full URL @handle resolved via forHandle", async () 
   const seen: string[] = [];
   const restore = stubFetch((url) => {
     seen.push(url);
-    if (url.includes("forHandle=%40DigitalMentee")) {
+    if (url.includes("forHandle=@DigitalMentee")) {
       return { ok: true, body: { items: [{ id: VALID_UC }] } };
     }
     return { ok: false, body: {} };
