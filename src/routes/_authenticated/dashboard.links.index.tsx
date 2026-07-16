@@ -131,6 +131,8 @@ type LinkRow = {
   og_description: string | null;
   og_image_url: string | null;
   og_platform_overrides: unknown;
+  has_redirect_rules: boolean | null;
+
 };
 
 type LinkFolder = { id: string; name: string };
