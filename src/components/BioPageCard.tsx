@@ -122,6 +122,7 @@ type BioState = {
   show_share_button: boolean;
   show_header: boolean;
   show_footer: boolean;
+  brand_hover_enabled: boolean;
   domain_id: string | null;
   use_subdomain: boolean;
 };
@@ -150,6 +151,7 @@ const DEFAULTS: BioState = {
   show_share_button: true,
   show_header: true,
   show_footer: true,
+  brand_hover_enabled: true,
   domain_id: null,
   use_subdomain: false,
 };
@@ -264,6 +266,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
         show_header: (p as { show_header?: boolean }).show_header !== false,
         show_footer: (p as { show_footer?: boolean }).show_footer !== false,
+        brand_hover_enabled: (p as { brand_hover_enabled?: boolean }).brand_hover_enabled !== false,
         domain_id: (p as { domain_id?: string | null }).domain_id ?? null,
         use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
@@ -436,6 +439,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
+        brand_hover_enabled: state.brand_hover_enabled,
         domain_id: serverIds.values.domain_id,
         use_subdomain: effectiveUseSubdomain,
       } as never)
@@ -971,6 +975,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
                 <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
                 <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
+                <ToggleRow label="Brand color hover effect" checked={state.brand_hover_enabled} onChange={(v) => patch({ brand_hover_enabled: v })} />
 
               </CollapsibleContent>
             </Collapsible>
@@ -1148,6 +1153,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     display_template: state.display_template,
                     show_verified_icon: state.show_verified_icon,
                     show_share_button: state.show_share_button,
+                    brand_hover_enabled: state.brand_hover_enabled,
                   }}
                   blocks={blocks.length ? blocks : [
                     { id: "demo1", type: "heading", config: { text: "My links" }, display_order: 0 },

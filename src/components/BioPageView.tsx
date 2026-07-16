@@ -41,6 +41,7 @@ import {
   kofiHref,
   paypalHref,
 } from "@/lib/bio-blocks";
+import { SOCIAL_BRAND_COLORS, BRAND_COLORS, pickReadableForeground } from "@/lib/brand-colors";
 
 export type BioViewData = {
   display_name: string | null;
@@ -60,6 +61,7 @@ export type BioViewData = {
   show_share_button?: boolean | null;
   show_header?: boolean | null;
   show_footer?: boolean | null;
+  brand_hover_enabled?: boolean | null;
 };
 
 type Props = {
@@ -104,8 +106,21 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
   const template = profile.display_template || "centered";
   const showVerified = !!profile.show_verified_icon;
   const showShare = profile.show_share_button !== false;
+  const brandHoverEnabled = profile.brand_hover_enabled !== false;
   const hasBgImage = !!profile.background_image_url;
   const initial = (profile.display_name || profile.username || "?").slice(0, 1).toUpperCase();
+
+  /** Merge brand-hover className+CSS vars onto a block when the toggle is on. */
+  function brandHover(brand: string | null): { className: string; style: React.CSSProperties } {
+    if (!brandHoverEnabled || !brand) return { className: "", style: {} };
+    return {
+      className: "brand-hover",
+      style: {
+        ["--brand" as string]: brand,
+        ["--brand-fg" as string]: pickReadableForeground(brand),
+      } as React.CSSProperties,
+    };
+  }
 
   useEffect(() => {
     if (previewMode) return;
@@ -201,6 +216,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       cfg.platform === "custom"
         ? (cfg.custom_icon_label ?? "").trim() || meta.label
         : meta.label;
+    const bh = brandHover(SOCIAL_BRAND_COLORS[cfg.platform] ?? null);
     return (
       <a
         href={previewMode ? undefined : href}
@@ -209,8 +225,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         rel="noopener noreferrer"
         aria-label={label}
         title={label}
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${GLASS}`}
-        style={textShadow}
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${GLASS} ${bh.className}`}
+        style={{ ...textShadow, ...bh.style }}
       >
         <Icon className="h-5 w-5" />
       </a>
@@ -451,8 +467,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       return t.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     };
 
+    const bh = brandHover(BRAND_COLORS.rss);
     return (
-      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15 ${bh.className}`} style={bh.style}>
         <div className="mb-2 flex items-center gap-2" style={textShadow}>
           <Rss className="h-4 w-4 opacity-80" />
           <h3 className="text-sm font-semibold">{heading || "Latest posts"}</h3>
@@ -519,8 +536,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       return () => { cancelled = true; };
     }, [channel]);
 
+    const bh = brandHover(BRAND_COLORS.youtube);
     return (
-      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15 ${bh.className}`} style={bh.style}>
         <div className="mb-3 flex items-center gap-2" style={textShadow}>
           <Youtube className="h-4 w-4 opacity-80" />
           <h3 className="text-sm font-semibold">{heading || "Latest videos"}</h3>
@@ -646,6 +664,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       const defaultLabel = isKofi ? KOFI_DEFAULT_LABEL : PAYPAL_DEFAULT_LABEL;
       const label = (cfg.button_label ?? "").trim() || defaultLabel;
       const Icon = isKofi ? Coffee : HandCoins;
+      const bh = brandHover(isKofi ? BRAND_COLORS.kofi : BRAND_COLORS.paypal);
 
       if (variant === "grid") {
         return (
@@ -654,8 +673,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             target="_blank"
             rel="noopener noreferrer"
             onClick={linkClick}
-            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
-            style={textShadow}
+            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS} ${bh.className}`}
+            style={{ ...textShadow, ...bh.style }}
           >
             <Icon className="h-5 w-5 opacity-80" />
             <span className="line-clamp-2 leading-tight">{label}</span>
@@ -669,8 +688,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             target="_blank"
             rel="noopener noreferrer"
             onClick={linkClick}
-            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
-            style={textShadow}
+            className={`group inline-flex items-center gap-1.5 rounded-md px-1 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition ${bh.className}`}
+            style={{ ...textShadow, ...bh.style }}
           >
             <Icon className="h-4 w-4 opacity-70" />
             <span>{label}</span>
@@ -683,8 +702,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           target="_blank"
           rel="noopener noreferrer"
           onClick={linkClick}
-          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
-          style={textShadow}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS} ${bh.className}`}
+          style={{ ...textShadow, ...bh.style }}
         >
           <span className="flex items-center gap-2.5">
             <Icon className="h-4 w-4 shrink-0 opacity-80" />
