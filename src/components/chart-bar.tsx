@@ -76,14 +76,19 @@ export function BarGradient({
         <stop offset="0%" stopColor={s.top} stopOpacity={s.topOpacity} />
         <stop offset="100%" stopColor={s.bottom} stopOpacity={s.bottomOpacity} />
       </linearGradient>
+      {/* Active/hover gradient — bright purple regardless of resting tone. */}
+      <linearGradient id={`${id}-active`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#C084FC" stopOpacity={1} />
+        <stop offset="100%" stopColor="#7C3AED" stopOpacity={1} />
+      </linearGradient>
     </defs>
   );
 }
 
 /**
  * Props to spread onto a Recharts <Bar />. Applies the gradient fill, a
- * subtle rounded top, a sensible max width, and a soft hover state
- * (brightness bump + primary-glow drop shadow) via `activeBar`.
+ * subtle rounded top, a sensible max width, and a purple hover state
+ * via `activeBar` referencing the sibling `${id}-active` gradient.
  */
 export function barVisualProps(gradientId: string) {
   return {
@@ -91,12 +96,13 @@ export function barVisualProps(gradientId: string) {
     radius: [10, 10, 0, 0] as [number, number, number, number],
     maxBarSize: 44,
     activeBar: {
-      fill: `url(#${gradientId})`,
+      fill: `url(#${gradientId}-active)`,
+
       style: {
-        filter:
-          "brightness(1.22) saturate(1.1) drop-shadow(0 8px 20px rgb(99 102 241 / 0.55))",
+        filter: "drop-shadow(0 8px 20px rgb(168 85 247 / 0.55))",
         transition: "filter 150ms ease-out",
       },
     },
   } as const;
 }
+
