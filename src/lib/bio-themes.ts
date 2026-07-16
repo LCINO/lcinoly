@@ -37,12 +37,25 @@ export const BIO_FONT_OPTIONS = [
   "system-ui",
 ] as const;
 
-export const BIO_TEMPLATES = [
+export type BioTemplate = {
+  id: string;
+  label: string;
+  hint?: string;
+};
+
+export const BIO_TEMPLATES: readonly BioTemplate[] = [
   { id: "centered", label: "Centered" },
   { id: "list", label: "List" },
   { id: "grid", label: "Grid" },
   { id: "card-stack", label: "Card Stack" },
   { id: "minimal", label: "Minimal" },
+  { id: "profile-card", label: "Profile Card" },
+  { id: "banner", label: "Banner/Header" },
+  { id: "split", label: "Split" },
+  { id: "bento", label: "Bento Grid" },
+  { id: "tabs", label: "Tabs", hint: "Needs at least 2 Heading blocks to show tabs; otherwise falls back to a single list." },
+  { id: "compact-chips", label: "Compact Chips" },
+  { id: "story", label: "Story / Full-bleed" },
 ] as const;
 
 export function findPreset(id: string | null | undefined): BioThemePreset | null {
