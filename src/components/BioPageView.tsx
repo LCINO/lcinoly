@@ -753,6 +753,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           <a
             href={href}
             onClick={linkClick}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
             style={textShadow}
           >
