@@ -216,7 +216,17 @@ function EditLinkPage() {
       setDomainId(r.domain_id ?? null);
       setFolderId(r.folder_id ?? NO_FOLDER);
       setTrackConversions(r.track_conversions ?? false);
+      setRules(
+        ((ruleRows ?? []) as Array<LinkRedirectRuleDraft & { id: string }>).map((rr) => ({
+          id: rr.id,
+          target_country: rr.target_country,
+          target_os: rr.target_os,
+          target_browser: rr.target_browser,
+          redirect_url: rr.redirect_url,
+        })),
+      );
       setLoading(false);
+
     })();
     return () => {
       cancelled = true;
