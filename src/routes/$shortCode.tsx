@@ -539,7 +539,7 @@ function RootSlug() {
       }));
       setBioBlocks(mapped);
       setStatus("bio");
-      void supabase.rpc("log_bio_page_view", bioRpcArgs as never);
+      void supabase.rpc("log_bio_page_view", bioRpcArgs as never).then(() => {}, () => {});
 
       // Load cached brand colors for link_button destination domains.
       const domains = Array.from(new Set(
