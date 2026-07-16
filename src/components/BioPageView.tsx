@@ -100,6 +100,7 @@ const AVATAR_RING = "ring-2 ring-white/50 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4
 export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId }: Props) {
   const [adultAccepted, setAdultAccepted] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
   const template = profile.display_template || "centered";
   const showVerified = !!profile.show_verified_icon;
   const showShare = profile.show_share_button !== false;
