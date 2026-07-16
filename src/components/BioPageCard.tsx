@@ -151,7 +151,7 @@ const DEFAULTS: BioState = {
   show_share_button: true,
   show_header: true,
   show_footer: true,
-  brand_hover_enabled: true,
+  brand_hover_style: "background_fill",
   domain_id: null,
   use_subdomain: false,
 };
