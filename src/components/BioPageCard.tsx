@@ -122,7 +122,7 @@ type BioState = {
   show_share_button: boolean;
   show_header: boolean;
   show_footer: boolean;
-  brand_hover_enabled: boolean;
+  brand_hover_style: "none" | "background_fill" | "element_color";
   domain_id: string | null;
   use_subdomain: boolean;
 };
@@ -151,7 +151,7 @@ const DEFAULTS: BioState = {
   show_share_button: true,
   show_header: true,
   show_footer: true,
-  brand_hover_enabled: true,
+  brand_hover_style: "background_fill",
   domain_id: null,
   use_subdomain: false,
 };
@@ -266,7 +266,12 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
         show_header: (p as { show_header?: boolean }).show_header !== false,
         show_footer: (p as { show_footer?: boolean }).show_footer !== false,
-        brand_hover_enabled: (p as { brand_hover_enabled?: boolean }).brand_hover_enabled !== false,
+        brand_hover_style: (() => {
+          const s = (p as { brand_hover_style?: string }).brand_hover_style;
+          if (s === "none" || s === "background_fill" || s === "element_color") return s;
+          const legacy = (p as { brand_hover_enabled?: boolean }).brand_hover_enabled;
+          return legacy === false ? "none" : "background_fill";
+        })(),
         domain_id: (p as { domain_id?: string | null }).domain_id ?? null,
         use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
@@ -439,7 +444,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        brand_hover_enabled: state.brand_hover_enabled,
+        brand_hover_style: state.brand_hover_style,
         domain_id: serverIds.values.domain_id,
         use_subdomain: effectiveUseSubdomain,
       } as never)
@@ -483,6 +488,24 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     setSavingBlocks(false);
     setDirty(false);
     toast.success("Page content saved");
+
+    // Fire-and-forget brand-color extraction for link_button destination
+    // domains. Fails open — never blocks the save or surfaces errors.
+    void (async () => {
+      const seen = new Set<string>();
+      for (const b of blocks) {
+        if (b.type !== "link_button") continue;
+        const raw = b.link_original_url ?? "";
+        if (!raw) continue;
+        try {
+          const host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname
+            .toLowerCase().replace(/^www\./, "");
+          if (!host || seen.has(host)) continue;
+          seen.add(host);
+          await supabase.functions.invoke("extract-domain-brand-color", { body: { domain: host } });
+        } catch { /* ignore */ }
+      }
+    })();
   }
 
   async function onUploadBg(file: File) {
@@ -975,7 +998,22 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
                 <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
                 <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
-                <ToggleRow label="Brand color hover effect" checked={state.brand_hover_enabled} onChange={(v) => patch({ brand_hover_enabled: v })} />
+                <div className="flex items-center justify-between gap-3">
+                  <Label className="text-sm">Brand color hover effect</Label>
+                  <Select
+                    value={state.brand_hover_style}
+                    onValueChange={(v) => patch({ brand_hover_style: v as "none" | "background_fill" | "element_color" })}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="background_fill">Background Fill</SelectItem>
+                      <SelectItem value="element_color">Element Color</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
               </CollapsibleContent>
             </Collapsible>
@@ -1153,7 +1191,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     display_template: state.display_template,
                     show_verified_icon: state.show_verified_icon,
                     show_share_button: state.show_share_button,
-                    brand_hover_enabled: state.brand_hover_enabled,
+                    brand_hover_style: state.brand_hover_style,
                   }}
                   blocks={blocks.length ? blocks : [
                     { id: "demo1", type: "heading", config: { text: "My links" }, display_order: 0 },

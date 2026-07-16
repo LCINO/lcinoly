@@ -41,7 +41,7 @@ import {
   kofiHref,
   paypalHref,
 } from "@/lib/bio-blocks";
-import { SOCIAL_BRAND_COLORS, BRAND_COLORS, pickReadableForeground } from "@/lib/brand-colors";
+import { SOCIAL_BRAND_COLORS, BRAND_COLORS, pickReadableForeground, pickReadableBrandOn, type BrandHoverStyle } from "@/lib/brand-colors";
 
 export type BioViewData = {
   display_name: string | null;
@@ -62,6 +62,7 @@ export type BioViewData = {
   show_header?: boolean | null;
   show_footer?: boolean | null;
   brand_hover_enabled?: boolean | null;
+  brand_hover_style?: BrandHoverStyle | string | null;
 };
 
 type Props = {
@@ -72,6 +73,8 @@ type Props = {
   scale?: number;
   /** Editor-driven highlight: outlines and identifies the matching block. */
   highlightedBlockId?: string | null;
+  /** Cached brand colors keyed by domain, for generic link_button blocks. */
+  domainColors?: Record<string, string>;
 };
 
 
@@ -99,27 +102,56 @@ const GLASS =
   "backdrop-blur-md bg-white/15 border border-white/25 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.25)] transition duration-200 hover:bg-white/25 hover:scale-[1.02] hover:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.35)] active:scale-[0.98]";
 const AVATAR_RING = "ring-2 ring-white/50 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4)]";
 
-export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId }: Props) {
+export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId, domainColors }: Props) {
   const [adultAccepted, setAdultAccepted] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const template = profile.display_template || "centered";
   const showVerified = !!profile.show_verified_icon;
   const showShare = profile.show_share_button !== false;
-  const brandHoverEnabled = profile.brand_hover_enabled !== false;
+  // Derive hover style, migrating legacy boolean when needed.
+  const brandHoverStyle: BrandHoverStyle = (() => {
+    const s = profile.brand_hover_style;
+    if (s === "none" || s === "background_fill" || s === "element_color") return s;
+    if (profile.brand_hover_enabled === false) return "none";
+    return "background_fill";
+  })();
   const hasBgImage = !!profile.background_image_url;
   const initial = (profile.display_name || profile.username || "?").slice(0, 1).toUpperCase();
 
-  /** Merge brand-hover className+CSS vars onto a block when the toggle is on. */
+  /** Merge brand-hover className+CSS vars onto a block per the page style. */
   function brandHover(brand: string | null): { className: string; style: React.CSSProperties } {
-    if (!brandHoverEnabled || !brand) return { className: "", style: {} };
+    if (brandHoverStyle === "none" || !brand) return { className: "", style: {} };
+    if (brandHoverStyle === "element_color") {
+      const readable = pickReadableBrandOn(brand, profile.background_color ?? "#FFFFFF");
+      return {
+        className: "brand-hover-outline",
+        style: {
+          ["--brand" as string]: brand,
+          ["--brand-el" as string]: readable,
+        } as React.CSSProperties,
+      };
+    }
     return {
-      className: "brand-hover",
+      className: "brand-hover-fill",
       style: {
         ["--brand" as string]: brand,
         ["--brand-fg" as string]: pickReadableForeground(brand),
       } as React.CSSProperties,
     };
+  }
+
+  /** Look up a brand color for a link_button's destination domain. */
+  function domainBrandFor(url: string | null | undefined): string | null {
+    if (!url || !domainColors) return null;
+    try {
+      const host = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+      return domainColors[host] ?? null;
+    } catch {
+      return null;
+    }
   }
 
   useEffect(() => {
@@ -752,6 +784,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         }
       }
 
+      const linkBrand = domainBrandFor(block.link_original_url);
+      const lbh = brandHover(linkBrand);
+
       if (variant === "grid") {
         return (
           <a
@@ -759,8 +794,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             onClick={linkClick}
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
-            style={textShadow}
+            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS} ${lbh.className}`}
+            style={{ ...textShadow, ...lbh.style }}
           >
             <ExternalLink className="h-5 w-5 opacity-80" />
             <span className="line-clamp-2 leading-tight">{label}</span>
@@ -774,8 +809,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             onClick={linkClick}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
-            style={textShadow}
+            className={`group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition ${lbh.className}`}
+            style={{ ...textShadow, ...lbh.style }}
           >
             <span>{label}</span>
             <ExternalLink className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100 transition" />
@@ -789,8 +824,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           onClick={linkClick}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
-          style={textShadow}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS} ${lbh.className}`}
+          style={{ ...textShadow, ...lbh.style }}
         >
           <span className="flex-1 truncate">{label}</span>
           <ExternalLink className="h-4 w-4 shrink-0 opacity-70" />

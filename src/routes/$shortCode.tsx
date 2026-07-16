@@ -333,6 +333,7 @@ function RootSlug() {
   // Bio page state (only used when status === "bio")
   const [bioProfile, setBioProfile] = useState<BioProfileRow | null>(null);
   const [bioBlocks, setBioBlocks] = useState<BioBlock[]>([]);
+  const [domainColors, setDomainColors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -523,6 +524,7 @@ function RootSlug() {
         show_header: (first as unknown as { show_header?: boolean }).show_header,
         show_footer: (first as unknown as { show_footer?: boolean }).show_footer,
         brand_hover_enabled: (first as unknown as { brand_hover_enabled?: boolean }).brand_hover_enabled,
+        brand_hover_style: (first as unknown as { brand_hover_style?: string }).brand_hover_style as never,
         facebook_pixel_id: first.facebook_pixel_id,
         google_analytics_id: first.google_analytics_id,
       });
@@ -538,6 +540,31 @@ function RootSlug() {
       setBioBlocks(mapped);
       setStatus("bio");
       void supabase.rpc("log_bio_page_view", bioRpcArgs as never);
+
+      // Load cached brand colors for link_button destination domains.
+      const domains = Array.from(new Set(
+        mapped
+          .filter((b) => b.type === "link_button" && !!b.link_original_url)
+          .map((b) => {
+            try {
+              const raw = b.link_original_url!;
+              return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname
+                .toLowerCase().replace(/^www\./, "");
+            } catch { return null; }
+          })
+          .filter((h): h is string => !!h),
+      ));
+      if (domains.length > 0) {
+        const { data: colorRows } = await supabase
+          .from("domain_brand_colors")
+          .select("domain, color_hex")
+          .in("domain", domains);
+        if (!cancelled && colorRows) {
+          const map: Record<string, string> = {};
+          for (const r of colorRows) map[(r as { domain: string }).domain] = (r as { color_hex: string }).color_hex;
+          setDomainColors(map);
+        }
+      }
     }
 
     run();
@@ -811,7 +838,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     return (
       <div className={`flex flex-col ${minH}`}>
         <div className="flex-1">
-          <BioPageView profile={bioProfile} blocks={bioBlocks} />
+          <BioPageView profile={bioProfile} blocks={bioBlocks} domainColors={domainColors} />
         </div>
         {!hideBioFooter && (
           <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">

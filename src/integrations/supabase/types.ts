@@ -198,6 +198,7 @@ export type Database = {
           background_image_url: string | null
           bio_text: string | null
           brand_hover_enabled: boolean
+          brand_hover_style: string
           created_at: string
           display_name: string | null
           display_template: string | null
@@ -228,6 +229,7 @@ export type Database = {
           background_image_url?: string | null
           bio_text?: string | null
           brand_hover_enabled?: boolean
+          brand_hover_style?: string
           created_at?: string
           display_name?: string | null
           display_template?: string | null
@@ -258,6 +260,7 @@ export type Database = {
           background_image_url?: string | null
           bio_text?: string | null
           brand_hover_enabled?: boolean
+          brand_hover_style?: string
           created_at?: string
           display_name?: string | null
           display_template?: string | null
@@ -417,6 +420,24 @@ export type Database = {
           is_primary?: boolean
           user_id?: string
           verification_status?: string
+        }
+        Relationships: []
+      }
+      domain_brand_colors: {
+        Row: {
+          color_hex: string
+          domain: string
+          extracted_at: string
+        }
+        Insert: {
+          color_hex: string
+          domain: string
+          extracted_at?: string
+        }
+        Update: {
+          color_hex?: string
+          domain?: string
+          extracted_at?: string
         }
         Relationships: []
       }
@@ -925,6 +946,7 @@ export type Database = {
               background_image_url: string
               bio_text: string
               brand_hover_enabled: boolean
+              brand_hover_style: string
               display_name: string
               display_order: number
               display_template: string
