@@ -989,14 +989,13 @@ function LinkCard({
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {statusChip}
             <Chip>{domainLabel}</Chip>
-            <span
-              className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-primary bg-primary px-2 text-[11px] font-medium leading-none text-white [&_svg]:text-white"
-              style={{ color: "#FFFFFF" }}
+            <Chip
+              tone="border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-400/15 dark:text-indigo-300"
               title={`${l.click_count} ${l.click_count === 1 ? "click" : "clicks"}`}
             >
-              <BarChart3 className="h-3 w-3" style={{ color: "#FFFFFF" }} />
+              <BarChart3 className="h-3 w-3" />
               {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
-            </span>
+            </Chip>
 
             {visibleTags.map((t) => (
               <Chip key={t} tone={tagColorClass(t)}>
