@@ -15,3 +15,11 @@ verify_jwt = false
 [functions.track-conversion]
 verify_jwt = false
 
+# resolve-redirect is called from the public redirect page for anonymous
+# visitors, so JWT verification is disabled. It only reads through the
+# resolve_link_redirect_rule RPC (STABLE, SECURITY DEFINER) and returns
+# just the matched redirect URL — no user data is exposed.
+[functions.resolve-redirect]
+verify_jwt = false
+
+

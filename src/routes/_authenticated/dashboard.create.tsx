@@ -27,7 +27,10 @@ import {
 import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
+import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { serializeOverrides, type OgOverrides } from "@/lib/og";
+
 import {
   Select,
   SelectContent,
@@ -158,9 +161,12 @@ function CreateLinkPage() {
   const [ogDescription, setOgDescription] = useState("");
   const [ogImageUrl, setOgImageUrl] = useState("");
   const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
+  const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
+  const [rulesOpen, setRulesOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
   const [rateLimit, setRateLimit] = useState<{ retryAfter: number; windowSeconds: number } | null>(null);
@@ -516,7 +522,25 @@ function CreateLinkPage() {
     }
 
     setLastCreated(data);
+    // Persist any configured redirect rules for the new link. Non-fatal:
+    // the link itself was created successfully — surface an error toast if
+    // rule insertion fails but still navigate on.
+    if (rules.length > 0) {
+      const { error: rulesErr } = await (supabase as any)
+        .from("link_redirect_rules")
+        .insert(
+          rules.map((r) => ({
+            link_id: data.id,
+            target_country: r.target_country,
+            target_os: r.target_os,
+            target_browser: r.target_browser,
+            redirect_url: r.redirect_url,
+          })),
+        );
+      if (rulesErr) toast.error(rulesErr.message ?? "Failed to save redirect rules");
+    }
     toast.success("Short link created");
+
     setTimeout(() => {
       navigate({ to: "/dashboard/links" });
     }, 900);
@@ -902,6 +926,15 @@ function CreateLinkPage() {
               overrides={ogOverrides}
               setOverrides={setOgOverrides}
             />
+
+            <RedirectRulesEditor
+              open={rulesOpen}
+              setOpen={setRulesOpen}
+              rules={rules}
+              onChange={setRules}
+            />
+
+
 
 
 

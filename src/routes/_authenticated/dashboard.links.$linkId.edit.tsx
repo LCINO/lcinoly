@@ -29,10 +29,13 @@ import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
+import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { hasAnyUtm } from "@/lib/utm";
 import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGaMeasurementId } from "@/lib/retargeting";
+
 
 const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
@@ -137,7 +140,10 @@ function EditLinkPage() {
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
+  const [rulesOpen, setRulesOpen] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [errors, setErrors] = useState<{
     url?: string;
     title?: string;
@@ -156,7 +162,7 @@ function EditLinkPage() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const [{ data: linkData, error: linkErr }, { data: fs }] = await Promise.all([
+      const [{ data: linkData, error: linkErr }, { data: fs }, { data: ruleRows }] = await Promise.all([
         supabase
           .from("links")
           .select(LINK_SELECT_COLS)
@@ -168,7 +174,13 @@ function EditLinkPage() {
           .select("id, name")
           .eq("user_id", user.id)
           .order("name", { ascending: true }),
+        (supabase as any)
+          .from("link_redirect_rules")
+          .select("id, target_country, target_os, target_browser, redirect_url, created_at")
+          .eq("link_id", linkId)
+          .order("created_at", { ascending: true }),
       ]);
+
       if (cancelled) return;
       if (linkErr || !linkData) {
         toast.error("Link not found");
@@ -204,7 +216,17 @@ function EditLinkPage() {
       setDomainId(r.domain_id ?? null);
       setFolderId(r.folder_id ?? NO_FOLDER);
       setTrackConversions(r.track_conversions ?? false);
+      setRules(
+        ((ruleRows ?? []) as Array<LinkRedirectRuleDraft & { id: string }>).map((rr) => ({
+          id: rr.id,
+          target_country: rr.target_country,
+          target_os: rr.target_os,
+          target_browser: rr.target_browser,
+          redirect_url: rr.redirect_url,
+        })),
+      );
       setLoading(false);
+
     })();
     return () => {
       cancelled = true;
@@ -338,9 +360,9 @@ function EditLinkPage() {
         updated_at: new Date().toISOString(),
       })
       .eq("id", row.id);
-    setSaving(false);
 
     if (error) {
+      setSaving(false);
       if ((error as any).code === "23505") {
         setErrors({ code: "This alias is already in use, please choose another." });
       } else {
@@ -349,9 +371,42 @@ function EditLinkPage() {
       return;
     }
 
+    // Persist the current set of redirect rules for this link. Simplest safe
+    // strategy: delete all existing rows for this link_id, then insert the
+    // current list. RLS scopes both ops to the link's owner.
+    const { error: delErr } = await (supabase as any)
+      .from("link_redirect_rules")
+      .delete()
+      .eq("link_id", row.id);
+    if (delErr) {
+      setSaving(false);
+      toast.error(delErr.message ?? "Failed to save redirect rules");
+      return;
+    }
+    if (rules.length > 0) {
+      const { error: insErr } = await (supabase as any)
+        .from("link_redirect_rules")
+        .insert(
+          rules.map((r) => ({
+            link_id: row.id,
+            target_country: r.target_country,
+            target_os: r.target_os,
+            target_browser: r.target_browser,
+            redirect_url: r.redirect_url,
+          })),
+        );
+      if (insErr) {
+        setSaving(false);
+        toast.error(insErr.message ?? "Failed to save redirect rules");
+        return;
+      }
+    }
+
+    setSaving(false);
     toast.success("Link updated");
     navigate({ to: "/dashboard/links" });
   };
+
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14 space-y-8">
@@ -574,6 +629,16 @@ function EditLinkPage() {
                 setOverrides={setOgOverrides}
                 idPrefix="edit-og"
               />
+
+              <RedirectRulesEditor
+                open={rulesOpen}
+                setOpen={setRulesOpen}
+                rules={rules}
+                onChange={setRules}
+                idPrefix="edit-rules"
+              />
+
+
 
               <div className="space-y-2 rounded-lg border border-border/60 p-4">
                 <div className="flex items-center justify-between gap-3">

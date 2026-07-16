@@ -248,6 +248,20 @@ function logClick(
   }
 }
 
+async function resolveRuleTarget(linkId: string | null | undefined): Promise<string | null> {
+  if (!linkId) return null;
+  try {
+    const { data, error } = await supabase.functions.invoke("resolve-redirect", {
+      body: { link_id: linkId },
+    });
+    if (error) return null;
+    const url = (data as { url?: string | null } | null)?.url;
+    return typeof url === "string" && url.length > 0 ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -285,6 +299,7 @@ async function resolveAndRedirect(
     window.location.replace("/");
   }
 }
+
 
 
 type BioProfileRow = BioViewData & {
@@ -470,9 +485,22 @@ function RootSlug() {
             return;
           }
           if (cancelled) return;
+          // Fast-path: for links with no custom redirect rules configured
+          // (the overwhelming majority), skip the server rule lookup entirely
+          // and use original_url exactly as before. When rules exist, ask the
+          // edge fn for the most-specific matching rule's URL; if it returns
+          // one, use it as the primary target (backups + liveness still
+          // apply). Failure/timeout falls back to original_url.
+          let primaryTarget: string = row.original_url;
+          if ((row as { has_redirect_rules?: boolean }).has_redirect_rules) {
+            const linkId = (row as { link_id?: string | null }).link_id ?? null;
+            const ruleUrl = await resolveRuleTarget(linkId);
+            if (cancelled) return;
+            if (ruleUrl) primaryTarget = ruleUrl;
+          }
           await resolveAndRedirect(
             shortCode,
-            [row.original_url, row.backup_url_1, row.backup_url_2],
+            [primaryTarget, row.backup_url_1, row.backup_url_2],
             localIpHash,
             resolvedDomainId,
             row.fb_pixel_id,
@@ -485,6 +513,7 @@ function RootSlug() {
           return;
         }
       }
+
 
       // 2) Bio page lookup (scoped to resolved domain + subdomain mode).
       const bioDomainArg = resolvedDomainId ?? undefined;
@@ -671,9 +700,28 @@ gtag('config', ${JSON.stringify(gaId)});`;
       return;
     }
     setStatus("redirect-loading");
+    // After password unlock, apply the same redirect-rule flow. Look up
+    // link_id + has_redirect_rules cheaply via get_link_for_redirect (which
+    // doesn't leak the destination for password-protected links but does
+    // return the metadata we need to decide whether to consult the rules).
+    let primaryTarget: string = url;
+    try {
+      const { data: metaRows } = await supabase.rpc("get_link_for_redirect", {
+        p_short_code: shortCode,
+        p_domain_id: domainId ?? undefined,
+      });
+      const meta = Array.isArray(metaRows) ? metaRows[0] : null;
+      if (meta && (meta as { has_redirect_rules?: boolean }).has_redirect_rules) {
+        const linkId = (meta as { link_id?: string | null }).link_id ?? null;
+        const ruleUrl = await resolveRuleTarget(linkId);
+        if (ruleUrl) primaryTarget = ruleUrl;
+      }
+    } catch {
+      // fall through — keep default target
+    }
     await resolveAndRedirect(
       shortCode,
-      [url, row?.backup_url_1, row?.backup_url_2],
+      [primaryTarget, row?.backup_url_1, row?.backup_url_2],
       ipHash,
       domainId,
       row?.fb_pixel_id,
@@ -684,6 +732,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
 
   };
+
 
   if (status === "checking" || status === "redirect-loading") {
     return (

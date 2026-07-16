@@ -462,6 +462,44 @@ export type Database = {
         }
         Relationships: []
       }
+      link_redirect_rules: {
+        Row: {
+          created_at: string
+          id: string
+          link_id: string
+          redirect_url: string
+          target_browser: string | null
+          target_country: string | null
+          target_os: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link_id: string
+          redirect_url: string
+          target_browser?: string | null
+          target_country?: string | null
+          target_os?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link_id?: string
+          redirect_url?: string
+          target_browser?: string | null
+          target_country?: string | null
+          target_os?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_redirect_rules_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       links: {
         Row: {
           backup_url_1: string | null
@@ -476,6 +514,7 @@ export type Database = {
           folder_id: string | null
           ga_measurement_id: string | null
           google_ads_id: string | null
+          has_redirect_rules: boolean
           id: string
           is_active: boolean
           is_safe: boolean
@@ -511,6 +550,7 @@ export type Database = {
           folder_id?: string | null
           ga_measurement_id?: string | null
           google_ads_id?: string | null
+          has_redirect_rules?: boolean
           id?: string
           is_active?: boolean
           is_safe?: boolean
@@ -546,6 +586,7 @@ export type Database = {
           folder_id?: string | null
           ga_measurement_id?: string | null
           google_ads_id?: string | null
+          has_redirect_rules?: boolean
           id?: string
           is_active?: boolean
           is_safe?: boolean
@@ -1030,7 +1071,9 @@ export type Database = {
           ga_measurement_id: string
           google_ads_id: string
           has_password: boolean
+          has_redirect_rules: boolean
           is_active: boolean
+          link_id: string
           not_yet_active: boolean
           original_url: string
           track_conversions: boolean
@@ -1178,6 +1221,15 @@ export type Database = {
             Returns: undefined
           }
       pwa_last_dismissed_at: { Args: never; Returns: string }
+      resolve_link_redirect_rule: {
+        Args: {
+          _browser: string
+          _country: string
+          _link_id: string
+          _os: string
+        }
+        Returns: string
+      }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
       save_vercel_integration: {
         Args: { _project_id: string; _team_id: string; _token: string }
