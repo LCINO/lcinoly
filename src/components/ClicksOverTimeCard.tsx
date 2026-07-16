@@ -100,6 +100,12 @@ type BarVariantProps = CommonProps & {
   barKey: string;
   barName?: string;
   tone?: BarTone;
+  /** Optional second series rendered as a grouped bar next to the primary
+   *  series with a distinct tone. When set, the primary bar represents
+   *  Total clicks and this one Unique clicks. */
+  uniqueBarKey?: string;
+  uniqueBarName?: string;
+  uniqueTone?: BarTone;
 };
 
 type LineVariantProps = CommonProps & {
@@ -124,6 +130,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
   } = props;
 
   const barGradientId = useBarGradientId("clicks-over-time");
+  const uniqueBarGradientId = useBarGradientId("clicks-over-time-unique");
   const Icon = variant === "line" ? LineChartIcon : BarChart3;
 
   // Wheel-zoom state. `null` = full range; otherwise a half-open [start, end).
@@ -275,6 +282,9 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                 >
                   <defs>
                     <BarGradient id={barGradientId} tone={props.tone ?? "indigo"} />
+                    {props.uniqueBarKey ? (
+                      <BarGradient id={uniqueBarGradientId} tone={props.uniqueTone ?? "teal"} />
+                    ) : null}
                   </defs>
                   <CartesianGrid {...chartGridProps} />
                   <XAxis {...clicksXAxisProps} />
@@ -286,17 +296,32 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   <Legend {...clicksLegendProps} />
                   <Bar
                     dataKey={props.barKey}
-                    name={props.barName ?? "Clicks"}
+                    name={props.barName ?? "Total clicks"}
                     {...barVisualProps(barGradientId)}
                     shape={(shapeProps: unknown) => (
                       <AccessibleBar
                         {...(shapeProps as AccessibleBarProps)}
                         gradientId={barGradientId}
                         dataKey={props.barKey}
-                        seriesName={props.barName ?? "Clicks"}
+                        seriesName={props.barName ?? "Total clicks"}
                       />
                     )}
                   />
+                  {props.uniqueBarKey ? (
+                    <Bar
+                      dataKey={props.uniqueBarKey}
+                      name={props.uniqueBarName ?? "Unique clicks"}
+                      {...barVisualProps(uniqueBarGradientId)}
+                      shape={(shapeProps: unknown) => (
+                        <AccessibleBar
+                          {...(shapeProps as AccessibleBarProps)}
+                          gradientId={uniqueBarGradientId}
+                          dataKey={props.uniqueBarKey!}
+                          seriesName={props.uniqueBarName ?? "Unique clicks"}
+                        />
+                      )}
+                    />
+                  ) : null}
                 </BarChart>
               ) : (
                 <LineChart data={visible} margin={CHART_MARGIN}>

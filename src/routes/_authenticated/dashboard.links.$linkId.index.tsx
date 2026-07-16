@@ -641,7 +641,9 @@ function LinkDetailPage() {
         data={series}
         bucket={chartBucket}
         barKey="clicks"
-        barName="Clicks"
+        barName="Total clicks"
+        uniqueBarKey="uniqueClicks"
+        uniqueBarName="Unique clicks"
         emptyMessage="No clicks in this range yet. Try a wider window, or share this link to start seeing activity."
       />
 
