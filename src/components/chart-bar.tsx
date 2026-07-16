@@ -61,7 +61,22 @@ export function useBarGradientId(suffix?: string): string {
   return `barfill-${base}${suffix ? `-${suffix}` : ""}`;
 }
 
-/** Renders the <defs><linearGradient/></defs> block for a bar fill. */
+/**
+ * Renders the resting + active `<linearGradient/>` elements for a bar fill.
+ *
+ * IMPORTANT: this component must be placed inside a native `<defs>` element,
+ * NOT as a direct child of a Recharts chart. Recharts filters its children
+ * by recognised component type and silently drops unknown function
+ * components — so `<BarGradient/>` as a direct BarChart child never renders,
+ * every `fill="url(#…)"` resolves to nothing, and bars turn invisible.
+ * Native `<defs>` is a recognised chart child, and React renders our
+ * fragment as its content:
+ *
+ *   <BarChart>
+ *     <defs><BarGradient id={gid} /></defs>
+ *     ...
+ *   </BarChart>
+ */
 export function BarGradient({
   id,
   tone = "indigo",
@@ -71,7 +86,7 @@ export function BarGradient({
 }) {
   const s = TONES[tone];
   return (
-    <defs>
+    <>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor={s.top} stopOpacity={s.topOpacity} />
         <stop offset="100%" stopColor={s.bottom} stopOpacity={s.bottomOpacity} />
@@ -81,7 +96,7 @@ export function BarGradient({
         <stop offset="0%" stopColor="#C084FC" stopOpacity={1} />
         <stop offset="100%" stopColor="#7C3AED" stopOpacity={1} />
       </linearGradient>
-    </defs>
+    </>
   );
 }
 
