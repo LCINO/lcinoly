@@ -115,10 +115,22 @@ Deno.serve(async (req) => {
       `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=6&playlistId=${uploadsPlaylistId}&key=${apiKey}`,
     ).catch(() => null);
     if (!res || !res.ok) {
+      if (res) {
+        const body = await res.clone().text().catch(() => "");
+        console.error("[fetch-youtube-videos] YouTube API error", { status: res.status, body, endpoint: "playlistItems" });
+      } else {
+        console.error("[fetch-youtube-videos] YouTube API fetch threw", { endpoint: "playlistItems" });
+      }
       // Fallback: derived ID can fail for channels with unusual states — try channels.list
       const chRes = await fetch(
         `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${channelId}&key=${apiKey}`,
       ).catch(() => null);
+      if (chRes && !chRes.ok) {
+        const body = await chRes.clone().text().catch(() => "");
+        console.error("[fetch-youtube-videos] YouTube API error", { status: chRes.status, body, endpoint: "channels" });
+      } else if (!chRes) {
+        console.error("[fetch-youtube-videos] YouTube API fetch threw", { endpoint: "channels" });
+      }
       const uploads = chRes && chRes.ok
         ? (await chRes.json())?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads
         : null;
@@ -132,11 +144,14 @@ Deno.serve(async (req) => {
         `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=6&playlistId=${uploads}&key=${apiKey}`,
       );
       if (!retry.ok) {
+        const body = await retry.clone().text().catch(() => "");
+        console.error("[fetch-youtube-videos] YouTube API error", { status: retry.status, body, endpoint: "playlistItems (retry)" });
         return new Response(
           JSON.stringify({ videos: [], error: "fetch_failed" }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
+
       const data = await retry.json();
       return new Response(
         JSON.stringify({ videos: mapVideos(data), error: null }),
