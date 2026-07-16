@@ -662,6 +662,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       const defaultLabel = isKofi ? KOFI_DEFAULT_LABEL : PAYPAL_DEFAULT_LABEL;
       const label = (cfg.button_label ?? "").trim() || defaultLabel;
       const Icon = isKofi ? Coffee : HandCoins;
+      const bh = brandHover(isKofi ? BRAND_COLORS.kofi : BRAND_COLORS.paypal);
 
       if (variant === "grid") {
         return (
@@ -670,8 +671,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             target="_blank"
             rel="noopener noreferrer"
             onClick={linkClick}
-            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
-            style={textShadow}
+            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS} ${bh.className}`}
+            style={{ ...textShadow, ...bh.style }}
           >
             <Icon className="h-5 w-5 opacity-80" />
             <span className="line-clamp-2 leading-tight">{label}</span>
@@ -685,8 +686,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             target="_blank"
             rel="noopener noreferrer"
             onClick={linkClick}
-            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
-            style={textShadow}
+            className={`group inline-flex items-center gap-1.5 rounded-md px-1 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition ${bh.className}`}
+            style={{ ...textShadow, ...bh.style }}
           >
             <Icon className="h-4 w-4 opacity-70" />
             <span>{label}</span>
@@ -699,8 +700,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           target="_blank"
           rel="noopener noreferrer"
           onClick={linkClick}
-          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
-          style={textShadow}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS} ${bh.className}`}
+          style={{ ...textShadow, ...bh.style }}
         >
           <span className="flex items-center gap-2.5">
             <Icon className="h-4 w-4 shrink-0 opacity-80" />
