@@ -73,6 +73,8 @@ type Props = {
   scale?: number;
   /** Editor-driven highlight: outlines and identifies the matching block. */
   highlightedBlockId?: string | null;
+  /** Cached brand colors keyed by domain, for generic link_button blocks. */
+  domainColors?: Record<string, string>;
 };
 
 
