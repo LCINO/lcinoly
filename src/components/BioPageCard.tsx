@@ -798,15 +798,16 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
                 <div className="space-y-2">
                   <Label>Layout template</Label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                     {BIO_TEMPLATES.map((t) => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => patch({ display_template: t.id })}
+                        title={t.hint}
                         className={`rounded-lg border-2 p-3 text-left transition ${state.display_template === t.id ? "border-primary ring-2 ring-primary/30" : "border-border/60"}`}
                       >
-                        <div className="mb-2 flex h-16 items-center justify-center rounded bg-muted">
+                        <div className="mb-2 flex h-16 items-center justify-center rounded bg-muted overflow-hidden">
                           {t.id === "centered" && (
                             <div className="flex flex-col items-center gap-1">
                               <div className="h-4 w-4 rounded-full bg-foreground/40" />
@@ -846,8 +847,85 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                               <div className="h-[2px] w-12 bg-foreground/30" />
                             </div>
                           )}
+                          {t.id === "profile-card" && (
+                            <div className="flex w-full flex-col gap-1 px-3">
+                              <div className="flex items-center gap-1.5 rounded bg-foreground/10 p-1">
+                                <div className="h-3 w-3 rounded-full bg-foreground/40" />
+                                <div className="space-y-0.5">
+                                  <div className="h-[2px] w-8 rounded bg-foreground/30" />
+                                  <div className="h-[2px] w-6 rounded bg-foreground/20" />
+                                </div>
+                              </div>
+                              <div className="h-1.5 w-full rounded bg-foreground/25" />
+                              <div className="h-1.5 w-full rounded bg-foreground/25" />
+                            </div>
+                          )}
+                          {t.id === "banner" && (
+                            <div className="flex w-full flex-col gap-1">
+                              <div className="relative h-4 w-full bg-foreground/30">
+                                <div className="absolute left-1/2 -bottom-1 h-3 w-3 -translate-x-1/2 rounded-full bg-foreground/60 ring-1 ring-background" />
+                              </div>
+                              <div className="mt-2 flex flex-col items-center gap-0.5">
+                                <div className="h-1 w-10 rounded bg-foreground/30" />
+                                <div className="h-1.5 w-12 rounded bg-foreground/25" />
+                              </div>
+                            </div>
+                          )}
+                          {t.id === "split" && (
+                            <div className="grid w-full grid-cols-2 gap-1 px-3">
+                              <div className="flex flex-col items-center gap-1">
+                                <div className="h-3 w-3 rounded-full bg-foreground/40" />
+                                <div className="h-1 w-6 rounded bg-foreground/25" />
+                              </div>
+                              <div className="space-y-1">
+                                <div className="h-1.5 w-full rounded bg-foreground/30" />
+                                <div className="h-1.5 w-full rounded bg-foreground/30" />
+                                <div className="h-1.5 w-full rounded bg-foreground/30" />
+                              </div>
+                            </div>
+                          )}
+                          {t.id === "bento" && (
+                            <div className="grid w-14 grid-cols-3 gap-0.5">
+                              <div className="col-span-3 h-1.5 rounded bg-foreground/30" />
+                              <div className="col-span-2 row-span-2 h-6 rounded bg-foreground/40" />
+                              <div className="h-2.5 rounded bg-foreground/25" />
+                              <div className="h-2.5 rounded bg-foreground/25" />
+                            </div>
+                          )}
+                          {t.id === "tabs" && (
+                            <div className="flex w-full flex-col gap-1 px-3">
+                              <div className="flex gap-1">
+                                <div className="h-2 w-6 rounded bg-foreground/40" />
+                                <div className="h-2 w-6 rounded bg-foreground/20" />
+                                <div className="h-2 w-6 rounded bg-foreground/20" />
+                              </div>
+                              <div className="mt-1 h-1.5 w-full rounded bg-foreground/25" />
+                              <div className="h-1.5 w-full rounded bg-foreground/25" />
+                            </div>
+                          )}
+                          {t.id === "compact-chips" && (
+                            <div className="flex w-full flex-wrap justify-center gap-1 px-3">
+                              <div className="h-2 w-6 rounded-full bg-foreground/35" />
+                              <div className="h-2 w-8 rounded-full bg-foreground/35" />
+                              <div className="h-2 w-5 rounded-full bg-foreground/35" />
+                              <div className="h-2 w-7 rounded-full bg-foreground/35" />
+                              <div className="h-2 w-6 rounded-full bg-foreground/35" />
+                            </div>
+                          )}
+                          {t.id === "story" && (
+                            <div className="relative h-12 w-10 overflow-hidden rounded bg-gradient-to-b from-foreground/30 to-foreground/60">
+                              <div className="absolute left-1/2 top-2 h-2 w-2 -translate-x-1/2 rounded-full bg-background/80" />
+                              <div className="absolute inset-x-1 bottom-1 space-y-0.5">
+                                <div className="h-[2px] w-full rounded bg-background/70" />
+                                <div className="h-[2px] w-3/4 rounded bg-background/60" />
+                              </div>
+                            </div>
+                          )}
                         </div>
                         <p className="text-sm font-medium">{t.label}</p>
+                        {t.hint && (
+                          <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">{t.hint}</p>
+                        )}
                       </button>
                     ))}
                   </div>
