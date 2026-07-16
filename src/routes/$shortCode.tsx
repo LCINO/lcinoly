@@ -721,6 +721,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     // doesn't leak the destination for password-protected links but does
     // return the metadata we need to decide whether to consult the rules).
     let primaryTarget: string = url;
+    let cloakSetup: CloakSetup | null = null;
     try {
       const { data: metaRows } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
@@ -732,6 +733,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
         const ruleUrl = await resolveRuleTarget(linkId);
         if (ruleUrl) primaryTarget = ruleUrl;
       }
+      if (meta) cloakSetup = extractCloakSetup(meta);
     } catch {
       // fall through — keep default target
     }
@@ -745,6 +747,11 @@ gtag('config', ${JSON.stringify(gaId)});`;
       (row as { ga_measurement_id?: string | null } | null | undefined)?.ga_measurement_id ?? null,
       (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
       (row ?? null) as UtmParams | null,
+      cloakSetup,
+      (target, banner) => {
+        setCloakState({ url: target, banner });
+        setStatus("cloaked");
+      },
     );
 
   };
