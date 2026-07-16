@@ -838,7 +838,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     return (
       <div className={`flex flex-col ${minH}`}>
         <div className="flex-1">
-          <BioPageView profile={bioProfile} blocks={bioBlocks} />
+          <BioPageView profile={bioProfile} blocks={bioBlocks} domainColors={domainColors} />
         </div>
         {!hideBioFooter && (
           <p className="py-6 text-center text-[10px] uppercase tracking-widest opacity-40">
