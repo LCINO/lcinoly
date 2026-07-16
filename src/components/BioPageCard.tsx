@@ -1224,6 +1224,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         <LinkButtonDialog
           open
           block={null}
+          brandHoverStyle={state.brand_hover_style}
+          backgroundColor={state.background_color}
           onClose={() => setAddingType(null)}
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
