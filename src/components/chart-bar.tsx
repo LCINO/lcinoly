@@ -93,10 +93,12 @@ export function BarGradient({
         <stop offset="0%" stopColor={s.top} stopOpacity={s.topOpacity} />
         <stop offset="100%" stopColor={s.bottom} stopOpacity={s.bottomOpacity} />
       </linearGradient>
-      {/* Active/hover gradient — bright purple regardless of resting tone. */}
+      {/* Active/hover gradient — same tone as resting, kept at full opacity
+          so hover reads as a brighter version of the series colour rather
+          than switching hue. */}
       <linearGradient id={`${id}-active`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#C084FC" stopOpacity={1} />
-        <stop offset="100%" stopColor="#7C3AED" stopOpacity={1} />
+        <stop offset="0%" stopColor={s.top} stopOpacity={1} />
+        <stop offset="100%" stopColor={s.bottom} stopOpacity={1} />
       </linearGradient>
     </>
   );
