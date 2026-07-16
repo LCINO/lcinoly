@@ -216,6 +216,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       cfg.platform === "custom"
         ? (cfg.custom_icon_label ?? "").trim() || meta.label
         : meta.label;
+    const bh = brandHover(SOCIAL_BRAND_COLORS[cfg.platform] ?? null);
     return (
       <a
         href={previewMode ? undefined : href}
@@ -224,8 +225,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         rel="noopener noreferrer"
         aria-label={label}
         title={label}
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${GLASS}`}
-        style={textShadow}
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${GLASS} ${bh.className}`}
+        style={{ ...textShadow, ...bh.style }}
       >
         <Icon className="h-5 w-5" />
       </a>
