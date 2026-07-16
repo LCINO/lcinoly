@@ -228,6 +228,17 @@ function EditLinkPage() {
           redirect_url: rr.redirect_url,
         })),
       );
+      const rr = r as unknown as Record<string, unknown>;
+      setCloakCfg({
+        cloaking_enabled: !!rr.cloaking_enabled,
+        cta_banner_enabled: !!rr.cta_banner_enabled,
+        cta_banner_logo_url: (rr.cta_banner_logo_url as string | null) ?? null,
+        cta_banner_text: (rr.cta_banner_text as string | null) ?? null,
+        cta_banner_redirect_url: (rr.cta_banner_redirect_url as string | null) ?? null,
+        cta_banner_bg_color: (rr.cta_banner_bg_color as string | null) ?? defaultCloakingConfig.cta_banner_bg_color,
+        cta_banner_text_color: (rr.cta_banner_text_color as string | null) ?? defaultCloakingConfig.cta_banner_text_color,
+        cta_banner_position: ((rr.cta_banner_position as CloakingConfig["cta_banner_position"]) ?? defaultCloakingConfig.cta_banner_position),
+      });
       setLoading(false);
 
     })();
