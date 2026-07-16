@@ -17,10 +17,48 @@ type Video = {
   publishedAt: string;
 };
 
+function extractChannelInput(raw: string): { channelId?: string; handle?: string; name?: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return {};
+  // Already a channel ID
+  if (/^UC[A-Za-z0-9_-]{22}$/.test(trimmed)) return { channelId: trimmed };
+  // Plain @handle
+  if (trimmed.startsWith("@")) {
+    const h = trimmed.slice(1).split(/[/?#]/)[0];
+    return h ? { handle: h } : {};
+  }
+  // Full URL?
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const u = new URL(trimmed);
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (parts.length === 0) return {};
+      const first = parts[0];
+      if (first.startsWith("@")) {
+        const h = first.slice(1);
+        return h ? { handle: h } : {};
+      }
+      if (first === "channel" && parts[1]) {
+        if (/^UC[A-Za-z0-9_-]{22}$/.test(parts[1])) return { channelId: parts[1] };
+        return { name: parts[1] };
+      }
+      if ((first === "c" || first === "user") && parts[1]) {
+        return { name: parts[1] };
+      }
+      // Bare /Something
+      return { name: first };
+    } catch {
+      // fall through
+    }
+  }
+  // Plain custom name
+  return { name: trimmed.split(/[/?#]/)[0] };
+}
+
 async function resolveChannelId(input: string, apiKey: string): Promise<string | null> {
-  const raw = input.trim();
-  if (/^UC[A-Za-z0-9_-]{22}$/.test(raw)) return raw;
-  const handle = raw.replace(/^@/, "").split(/[/?#]/)[0];
+  const parsed = extractChannelInput(input);
+  if (parsed.channelId) return parsed.channelId;
+  const handle = parsed.handle ?? parsed.name;
   if (!handle) return null;
   // Try forHandle first (most quota-efficient — 1 unit)
   const byHandle = await fetch(

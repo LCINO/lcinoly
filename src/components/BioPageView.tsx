@@ -549,18 +549,21 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
     const heading = (cfg.heading ?? "").trim();
     const [videos, setVideos] = useState<Array<{ videoId: string; title: string; thumbnailUrl: string; publishedAt: string }>>([]);
     const [state, setState] = useState<"loading" | "ok" | "error" | "empty">("loading");
+    const [errorCode, setErrorCode] = useState<string | null>(null);
 
     useEffect(() => {
       if (!channel) { setState("empty"); return; }
-      if (previewMode) { setState("empty"); return; }
       let cancelled = false;
       (async () => {
         const { data, error } = await supabase.functions.invoke("fetch-youtube-videos", {
           body: { channel },
         });
         if (cancelled) return;
-        if (error) { setState("error"); return; }
-        const list = (data as { videos?: typeof videos })?.videos ?? [];
+        if (error) { setErrorCode("fetch_failed"); setState("error"); return; }
+        const payload = data as { videos?: typeof videos; error?: string | null } | null;
+        const list = payload?.videos ?? [];
+        const errCode = payload?.error ?? null;
+        if (errCode) { setErrorCode(errCode); setState("error"); return; }
         if (list.length === 0) { setState("empty"); return; }
         setVideos(list);
         setState("ok");
@@ -569,20 +572,38 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
     }, [channel]);
 
     const bh = brandHover(BRAND_COLORS.youtube);
+
+    // In the editor preview, surface specific errors so the page owner can self-diagnose.
+    // On the public page, keep the generic empty state (fail-open).
+    const editorErrorMessage = (code: string | null): string => {
+      switch (code) {
+        case "missing_api_key": return "YouTube API key not configured.";
+        case "channel_not_found": return "Channel not found — check the URL or handle.";
+        case "invalid_input": return "Invalid channel input.";
+        case "fetch_failed": return "Failed to fetch videos from YouTube.";
+        case "server_error": return "YouTube service error.";
+        default: return "Couldn't load videos.";
+      }
+    };
+
     return (
       <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15 ${bh.className}`} style={bh.style}>
         <div className="mb-3 flex items-center gap-2" style={textShadow}>
           <Youtube className="h-4 w-4 opacity-80" />
           <h3 className="text-sm font-semibold">{heading || "Latest videos"}</h3>
         </div>
-        {previewMode ? (
-          <p className="text-xs opacity-70" style={textShadow}>Preview — videos load on your live page.</p>
-        ) : state === "loading" ? (
+        {state === "loading" ? (
           <div className="flex items-center gap-2 text-xs opacity-80" style={textShadow}>
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading videos…
           </div>
         ) : state === "error" ? (
-          <p className="text-xs opacity-70" style={textShadow}>Couldn't load videos.</p>
+          previewMode ? (
+            <p className="text-xs opacity-90 rounded-md bg-amber-500/20 border border-amber-400/40 px-2 py-1.5" style={textShadow}>
+              {editorErrorMessage(errorCode)}
+            </p>
+          ) : (
+            <p className="text-xs opacity-70" style={textShadow}>No videos to show.</p>
+          )
         ) : state === "empty" ? (
           <p className="text-xs opacity-70" style={textShadow}>No videos to show.</p>
         ) : (
@@ -595,6 +616,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
                 rel="noopener noreferrer"
                 className="group block overflow-hidden rounded-lg border border-white/20 bg-black/20 transition hover:bg-white/10"
                 style={textShadow}
+                onClick={previewMode ? (e) => e.preventDefault() : undefined}
               >
                 <div className="aspect-video w-full overflow-hidden">
                   <img
@@ -614,6 +636,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       </div>
     );
   }
+
 
   /** Render a single content block. `variant` controls link-button styling. */
   function BlockView({
