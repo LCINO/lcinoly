@@ -106,8 +106,21 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
   const template = profile.display_template || "centered";
   const showVerified = !!profile.show_verified_icon;
   const showShare = profile.show_share_button !== false;
+  const brandHoverEnabled = profile.brand_hover_enabled !== false;
   const hasBgImage = !!profile.background_image_url;
   const initial = (profile.display_name || profile.username || "?").slice(0, 1).toUpperCase();
+
+  /** Merge brand-hover className+CSS vars onto a block when the toggle is on. */
+  function brandHover(brand: string | null): { className: string; style: React.CSSProperties } {
+    if (!brandHoverEnabled || !brand) return { className: "", style: {} };
+    return {
+      className: "brand-hover",
+      style: {
+        ["--brand" as string]: brand,
+        ["--brand-fg" as string]: pickReadableForeground(brand),
+      } as React.CSSProperties,
+    };
+  }
 
   useEffect(() => {
     if (previewMode) return;
