@@ -540,6 +540,31 @@ function RootSlug() {
       setBioBlocks(mapped);
       setStatus("bio");
       void supabase.rpc("log_bio_page_view", bioRpcArgs as never);
+
+      // Load cached brand colors for link_button destination domains.
+      const domains = Array.from(new Set(
+        mapped
+          .filter((b) => b.type === "link_button" && !!b.link_original_url)
+          .map((b) => {
+            try {
+              const raw = b.link_original_url!;
+              return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname
+                .toLowerCase().replace(/^www\./, "");
+            } catch { return null; }
+          })
+          .filter((h): h is string => !!h),
+      ));
+      if (domains.length > 0) {
+        const { data: colorRows } = await supabase
+          .from("domain_brand_colors")
+          .select("domain, color_hex")
+          .in("domain", domains);
+        if (!cancelled && colorRows) {
+          const map: Record<string, string> = {};
+          for (const r of colorRows) map[(r as { domain: string }).domain] = (r as { color_hex: string }).color_hex;
+          setDomainColors(map);
+        }
+      }
     }
 
     run();
