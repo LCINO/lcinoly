@@ -111,7 +111,7 @@ function AdminRolesPage() {
         </p>
       </div>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle className="text-lg">Grant admin</CardTitle>
           <CardDescription>
@@ -144,7 +144,7 @@ function AdminRolesPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle className="text-lg">Current admins</CardTitle>
           <CardDescription>
