@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
 import type { BioBlock } from "@/lib/bio-blocks";
 import { setBioHeaderHidden } from "@/lib/bio-chrome";
+import { CloakedView, type CloakBanner } from "@/components/CloakedView";
 
 type BotOgData = {
   bot: true;
