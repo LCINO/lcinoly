@@ -262,7 +262,10 @@ async function resolveRuleTarget(linkId: string | null | undefined): Promise<str
     return typeof url === "string" && url.length > 0 ? url : null;
   } catch {
     return null;
+  }
 }
+
+
 
 function extractCloakSetup(row: Record<string, unknown> | null | undefined): CloakSetup | null {
   if (!row) return null;
