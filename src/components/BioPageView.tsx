@@ -984,6 +984,282 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       );
     }
 
+    if (template === "profile-card") {
+      return (
+        <div className="mx-auto w-full max-w-[520px] px-5 py-12 sm:py-16 space-y-8">
+          <div className={`rounded-3xl p-5 ${GLASS} !bg-white/25 hover:!scale-100`}>
+            <div className="flex items-start gap-4">
+              <Avatar className={`h-20 w-20 shrink-0 ${AVATAR_RING}`}>
+                <AvatarImage
+                  src={profile.avatar_url ?? undefined}
+                  alt={profile.display_name ?? profile.username}
+                  className="object-cover"
+                />
+                <AvatarFallback className="text-xl">{initial}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <h1
+                  className="flex items-center gap-1.5 text-xl font-semibold tracking-tight"
+                  style={textShadow}
+                >
+                  <span className="truncate">{profile.display_name || `@${profile.username}`}</span>
+                  {showVerified && <BadgeCheck className="h-5 w-5 fill-sky-500 text-white shrink-0" />}
+                </h1>
+                <p className="mt-0.5 text-sm opacity-75" style={textShadow}>@{profile.username}</p>
+                {profile.bio_text && (
+                  <p className="mt-2 text-sm whitespace-pre-line opacity-90 leading-relaxed" style={textShadow}>
+                    {profile.bio_text}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          <BlockStream variant="button" />
+        </div>
+      );
+    }
+
+    if (template === "banner") {
+      const bannerBg = profile.background_image_url
+        ? `url(${JSON.stringify(profile.background_image_url)}) center/cover no-repeat`
+        : profile.gradient_color
+          ? `linear-gradient(160deg, ${profile.background_color || "#334155"}, ${profile.gradient_color})`
+          : profile.background_color || "#334155";
+      return (
+        <div className="w-full">
+          <div
+            className="relative w-full"
+            style={{ height: "30vh", minHeight: 180, background: bannerBg }}
+          >
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-black/25" />
+            <div className="absolute left-1/2 -bottom-12 -translate-x-1/2">
+              <Avatar className={`h-24 w-24 ${AVATAR_RING}`}>
+                <AvatarImage
+                  src={profile.avatar_url ?? undefined}
+                  alt={profile.display_name ?? profile.username}
+                  className="object-cover"
+                />
+                <AvatarFallback className="text-2xl">{initial}</AvatarFallback>
+              </Avatar>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-[520px] px-5 pt-16 pb-12 sm:pb-16 space-y-6 text-center">
+            <div>
+              <h1 className="flex justify-center items-center gap-1.5 text-2xl font-semibold tracking-tight" style={textShadow}>
+                <span className="truncate">{profile.display_name || `@${profile.username}`}</span>
+                {showVerified && <BadgeCheck className="h-5 w-5 fill-sky-500 text-white shrink-0" />}
+              </h1>
+              <p className="mt-1 text-sm opacity-75" style={textShadow}>@{profile.username}</p>
+              {profile.bio_text && (
+                <p className="mt-3 text-sm whitespace-pre-line opacity-90 leading-relaxed" style={textShadow}>
+                  {profile.bio_text}
+                </p>
+              )}
+            </div>
+            <BlockStream variant="button" />
+          </div>
+        </div>
+      );
+    }
+
+    if (template === "split") {
+      return (
+        <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:py-16">
+          <div className="grid gap-8 md:grid-cols-2 md:gap-10 md:items-start">
+            <div className="md:sticky md:top-8">
+              <ProfileHeader />
+            </div>
+            <div>
+              <BlockStream variant="button" />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (template === "bento") {
+      const spanFor = (b: BioBlock): string => {
+        switch (b.type) {
+          case "heading":
+          case "paragraph":
+            return "col-span-2 md:col-span-4";
+          case "image_gallery":
+            return "col-span-2 md:col-span-2 row-span-2";
+          case "embed_code":
+          case "map_address":
+          case "youtube_videos":
+          case "rss_feed":
+          case "email_capture":
+            return "col-span-2 md:col-span-2";
+          case "social_link":
+          case "link_button":
+          case "kofi_donation":
+          case "paypal_donation":
+          default:
+            return "col-span-1";
+        }
+      };
+      return (
+        <div className="mx-auto w-full max-w-[720px] px-5 py-12 sm:py-16 space-y-8">
+          <ProfileHeader />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 auto-rows-[minmax(110px,auto)]">
+            {blocks.map((b) => (
+              <div key={b.id} className={spanFor(b)}>
+                {wrapBlock(b.id, <BlockView block={b} variant="grid" />)}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (template === "tabs") {
+      const headingIdxs: number[] = [];
+      blocks.forEach((b, i) => {
+        if (b.type === "heading" && ((b.config as TextBlockConfig).text ?? "").trim()) {
+          headingIdxs.push(i);
+        }
+      });
+      if (headingIdxs.length < 2) {
+        return (
+          <div className="mx-auto w-full max-w-[480px] px-5 py-12 sm:py-16 space-y-10">
+            <ProfileHeader />
+            <BlockStream variant="button" />
+          </div>
+        );
+      }
+      const sections = headingIdxs.map((start, i) => {
+        const end = headingIdxs[i + 1] ?? blocks.length;
+        const head = blocks[start];
+        const body = blocks.slice(start + 1, end);
+        return {
+          label: ((head.config as TextBlockConfig).text ?? "").trim() || `Section ${i + 1}`,
+          body,
+        };
+      });
+      const idx = Math.min(activeTab, sections.length - 1);
+      return (
+        <div className="mx-auto w-full max-w-[520px] px-5 py-12 sm:py-16 space-y-8">
+          <ProfileHeader />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {sections.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setActiveTab(i)}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                  i === idx
+                    ? "bg-white/30 border border-white/40"
+                    : "bg-white/10 border border-white/20 hover:bg-white/20"
+                }`}
+                style={textShadow}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-3">
+            {(() => {
+              const items = groupStream(sections[idx].body);
+              return items.map((it) =>
+                it.kind === "socials"
+                  ? wrapBlock(it.items[0].id, <SocialRow items={it.items} />)
+                  : wrapBlock(it.block.id, <BlockView block={it.block} variant="button" />),
+              );
+            })()}
+          </div>
+        </div>
+      );
+    }
+
+    if (template === "compact-chips") {
+      // Group runs of link_buttons into chip clusters; other blocks render normally.
+      const nodes: React.ReactNode[] = [];
+      let chipBucket: BioBlock[] = [];
+      const flushChips = () => {
+        if (chipBucket.length === 0) return;
+        const items = chipBucket;
+        chipBucket = [];
+        nodes.push(
+          <div key={`chips-${items[0].id}`} className="flex flex-wrap justify-center gap-2">
+            {items.map((b) => {
+              if (!b.link_short_code) return null;
+              const label = linkButtonLabel(b);
+              const href = shortHref(b.link_short_code);
+              return (
+                <a
+                  key={b.id}
+                  href={href}
+                  onClick={linkClick}
+                  data-block-id={b.id}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium ${GLASS} ${highlightedBlockId === b.id ? "ring-2 ring-primary ring-offset-2 ring-offset-transparent" : ""}`}
+                  style={textShadow}
+                >
+                  <span>{label}</span>
+                  <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                </a>
+              );
+            })}
+          </div>,
+        );
+      };
+      const items = groupStream(blocks);
+      for (const it of items) {
+        if (it.kind === "socials") {
+          flushChips();
+          nodes.push(wrapBlock(it.items[0].id, <SocialRow items={it.items} />));
+          continue;
+        }
+        const b = it.block;
+        if (b.type === "link_button") {
+          chipBucket.push(b);
+        } else {
+          flushChips();
+          nodes.push(wrapBlock(b.id, <BlockView block={b} variant="button" />));
+        }
+      }
+      flushChips();
+      return (
+        <div className="mx-auto w-full max-w-[520px] px-5 py-12 sm:py-16 space-y-8">
+          <ProfileHeader />
+          <div className="space-y-4">{nodes}</div>
+        </div>
+      );
+    }
+
+    if (template === "story") {
+      return (
+        <div className="relative min-h-screen w-full">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-black/40 to-black/70" />
+          <div className="relative mx-auto flex min-h-screen w-full max-w-[520px] flex-col justify-end px-5 pb-14 pt-24 space-y-8 text-white">
+            <div style={{ textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}>
+              <div className="flex flex-col items-center text-center">
+                <Avatar className={`h-24 w-24 ${AVATAR_RING}`}>
+                  <AvatarImage
+                    src={profile.avatar_url ?? undefined}
+                    alt={profile.display_name ?? profile.username}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="text-2xl">{initial}</AvatarFallback>
+                </Avatar>
+                <h1 className="mt-4 flex items-center gap-1.5 text-2xl font-semibold tracking-tight">
+                  <span className="truncate">{profile.display_name || `@${profile.username}`}</span>
+                  {showVerified && <BadgeCheck className="h-5 w-5 fill-sky-500 text-white shrink-0" />}
+                </h1>
+                <p className="mt-1 text-sm opacity-85">@{profile.username}</p>
+                {profile.bio_text && (
+                  <p className="mt-3 text-sm whitespace-pre-line opacity-95 leading-relaxed">
+                    {profile.bio_text}
+                  </p>
+                )}
+              </div>
+            </div>
+            <BlockStream variant="button" />
+          </div>
+        </div>
+      );
+    }
+
     // centered (default)
     return (
       <div className="mx-auto w-full max-w-[480px] px-5 py-12 sm:py-16 space-y-10">
