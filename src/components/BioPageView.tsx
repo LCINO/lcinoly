@@ -536,8 +536,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       return () => { cancelled = true; };
     }, [channel]);
 
+    const bh = brandHover(BRAND_COLORS.youtube);
     return (
-      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15 ${bh.className}`} style={bh.style}>
         <div className="mb-3 flex items-center gap-2" style={textShadow}>
           <Youtube className="h-4 w-4 opacity-80" />
           <h3 className="text-sm font-semibold">{heading || "Latest videos"}</h3>
