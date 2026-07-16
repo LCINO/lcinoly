@@ -530,7 +530,7 @@ function DomainsPage() {
 
       <DefaultDomainCard />
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-primary" />

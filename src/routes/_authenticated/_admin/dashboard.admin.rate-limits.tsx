@@ -176,7 +176,7 @@ function ClickRetentionCard() {
   };
 
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Database className="h-5 w-5 text-primary" /> Click data retention
@@ -278,7 +278,7 @@ function BioPageLimitCard() {
   };
 
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="text-lg">Max bio pages per user</CardTitle>
         <CardDescription>
@@ -369,7 +369,7 @@ function UsageChart({ settings }: { settings: Setting[] }) {
   const redirectSetting = settings.find((s) => s.key === "redirect");
 
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="premium-card">
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div>
           <CardTitle className="text-lg">Recent usage</CardTitle>
@@ -573,7 +573,7 @@ function SettingCard({
   const perWindow = describeWindow(Number(windowSeconds) || row.window_seconds);
 
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="text-lg">{meta.title}</CardTitle>
         <CardDescription>{meta.description}</CardDescription>

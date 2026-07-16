@@ -541,7 +541,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
   if (notFound) {
     return (
-      <Card className="rounded-xl border-border/60">
+      <Card className="premium-card">
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
           This bio page doesn't exist or was deleted.
         </CardContent>
@@ -556,7 +556,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
 
-        <Card className="rounded-xl border-border/60">
+        <Card className="premium-card">
           <CardContent className="flex items-center gap-3 py-4">
             <Eye className="h-5 w-5 text-primary" />
             <div>
@@ -565,7 +565,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-border/60">
+        <Card className="premium-card">
           <CardContent className="flex items-center gap-3 py-4">
             <BarChart3 className="h-5 w-5 text-primary" />
             <div>
@@ -576,7 +576,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         </Card>
       </div>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Link2 className="h-5 w-5 text-primary" />
@@ -1046,7 +1046,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
 
       {/* Right column: sticky live preview (unsticks when taller than viewport) */}
       <aside className="mt-6 lg:mt-0 lg:sticky lg:top-[min(1rem,calc(100vh-100%-1rem))] lg:self-start">
-        <Card className="rounded-xl border-border/60 shadow-sm">
+        <Card className="premium-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 text-primary" />

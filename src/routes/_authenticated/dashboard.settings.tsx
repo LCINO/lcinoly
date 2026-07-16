@@ -188,7 +188,7 @@ function SettingsPage() {
         <p className="text-sm text-muted-foreground">Manage your profile and account.</p>
       </div>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-2">
             <UserIcon className="h-5 w-5 text-primary" />
@@ -288,7 +288,7 @@ function SettingsPage() {
 
 
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-primary" />
@@ -326,7 +326,7 @@ function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-primary" />
@@ -350,7 +350,7 @@ function SettingsPage() {
       </Card>
 
 
-      <Card className="rounded-xl border-destructive/40 shadow-sm">
+      <Card className="premium-card border-destructive/40">
         <CardHeader>
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />

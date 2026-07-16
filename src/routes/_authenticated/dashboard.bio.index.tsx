@@ -297,7 +297,7 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
   };
 
   return (
-    <Card className="rounded-xl border-border/60 shadow-sm">
+    <Card className="premium-card">
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

@@ -121,7 +121,7 @@ function AdminIntegrationsPage() {
         </p>
       </div>
 
-      <Card className="rounded-xl border-border/60 shadow-sm">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle className="text-lg">Vercel</CardTitle>
           <CardDescription>
