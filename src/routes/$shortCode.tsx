@@ -524,6 +524,7 @@ function RootSlug() {
         show_header: (first as unknown as { show_header?: boolean }).show_header,
         show_footer: (first as unknown as { show_footer?: boolean }).show_footer,
         brand_hover_enabled: (first as unknown as { brand_hover_enabled?: boolean }).brand_hover_enabled,
+        brand_hover_style: (first as unknown as { brand_hover_style?: string }).brand_hover_style as never,
         facebook_pixel_id: first.facebook_pixel_id,
         google_analytics_id: first.google_analytics_id,
       });
