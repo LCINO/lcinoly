@@ -55,7 +55,7 @@ export function extractChannelInput(raw: string): { channelId?: string; handle?:
   return { name: trimmed.split(/[/?#]/)[0] };
 }
 
-async function resolveChannelId(input: string, apiKey: string): Promise<string | null> {
+export async function resolveChannelId(input: string, apiKey: string): Promise<string | null> {
   const parsed = extractChannelInput(input);
   if (parsed.channelId) return parsed.channelId;
   const handle = parsed.handle ?? parsed.name;
