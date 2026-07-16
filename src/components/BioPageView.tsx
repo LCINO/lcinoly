@@ -1199,6 +1199,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
                   key={b.id}
                   href={href}
                   onClick={linkClick}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-block-id={b.id}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium ${GLASS} ${highlightedBlockId === b.id ? "ring-2 ring-primary ring-offset-2 ring-offset-transparent" : ""}`}
                   style={textShadow}
