@@ -266,6 +266,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
         show_header: (p as { show_header?: boolean }).show_header !== false,
         show_footer: (p as { show_footer?: boolean }).show_footer !== false,
+        brand_hover_enabled: (p as { brand_hover_enabled?: boolean }).brand_hover_enabled !== false,
         domain_id: (p as { domain_id?: string | null }).domain_id ?? null,
         use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
