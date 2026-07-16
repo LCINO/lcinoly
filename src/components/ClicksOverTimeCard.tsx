@@ -282,6 +282,9 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                 >
                   <defs>
                     <BarGradient id={barGradientId} tone={props.tone ?? "indigo"} />
+                    {props.uniqueBarKey ? (
+                      <BarGradient id={uniqueBarGradientId} tone={props.uniqueTone ?? "teal"} />
+                    ) : null}
                   </defs>
                   <CartesianGrid {...chartGridProps} />
                   <XAxis {...clicksXAxisProps} />
@@ -293,17 +296,32 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   <Legend {...clicksLegendProps} />
                   <Bar
                     dataKey={props.barKey}
-                    name={props.barName ?? "Clicks"}
+                    name={props.barName ?? "Total clicks"}
                     {...barVisualProps(barGradientId)}
                     shape={(shapeProps: unknown) => (
                       <AccessibleBar
                         {...(shapeProps as AccessibleBarProps)}
                         gradientId={barGradientId}
                         dataKey={props.barKey}
-                        seriesName={props.barName ?? "Clicks"}
+                        seriesName={props.barName ?? "Total clicks"}
                       />
                     )}
                   />
+                  {props.uniqueBarKey ? (
+                    <Bar
+                      dataKey={props.uniqueBarKey}
+                      name={props.uniqueBarName ?? "Unique clicks"}
+                      {...barVisualProps(uniqueBarGradientId)}
+                      shape={(shapeProps: unknown) => (
+                        <AccessibleBar
+                          {...(shapeProps as AccessibleBarProps)}
+                          gradientId={uniqueBarGradientId}
+                          dataKey={props.uniqueBarKey!}
+                          seriesName={props.uniqueBarName ?? "Unique clicks"}
+                        />
+                      )}
+                    />
+                  ) : null}
                 </BarChart>
               ) : (
                 <LineChart data={visible} margin={CHART_MARGIN}>
