@@ -140,7 +140,10 @@ function EditLinkPage() {
   const [folderId, setFolderId] = useState<string>(NO_FOLDER);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
+  const [rulesOpen, setRulesOpen] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [errors, setErrors] = useState<{
     url?: string;
     title?: string;
