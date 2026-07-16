@@ -87,6 +87,7 @@ import {
   EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
+import { pickReadableBrandOn, pickReadableForeground } from "@/lib/brand-colors";
 import { DomainSelect } from "@/components/DomainSelect";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 
@@ -1223,6 +1224,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         <LinkButtonDialog
           open
           block={null}
+          brandHoverStyle={state.brand_hover_style}
+          backgroundColor={state.background_color}
           onClose={() => setAddingType(null)}
           onSubmit={(b) => { addBlock(b); setAddingType(null); }}
         />
@@ -1325,6 +1328,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         <LinkButtonDialog
           open
           block={editingBlock}
+          brandHoverStyle={state.brand_hover_style}
+          backgroundColor={state.background_color}
           onClose={() => setEditingBlockId(null)}
           onSubmit={(patched) => {
             updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
@@ -1624,11 +1629,15 @@ function LinkButtonDialog({
   block,
   onClose,
   onSubmit,
+  brandHoverStyle,
+  backgroundColor,
 }: {
   open: boolean;
   block: EditorBlock | null;
   onClose: () => void;
   onSubmit: (b: EditorBlock) => void;
+  brandHoverStyle: "none" | "background_fill" | "element_color";
+  backgroundColor: string;
 }) {
   const { user } = useAuth();
   const editing = !!block;
@@ -1636,7 +1645,67 @@ function LinkButtonDialog({
   const [label, setLabel] = useState(((block?.config as LinkButtonConfig)?.custom_label ?? "") as string);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canEditUrl = !editing; // Editing preserves the underlying short link.
+  const [brandColor, setBrandColor] = useState<string | null>(null);
+  const [detecting, setDetecting] = useState(false);
+  const canEditUrl = !editing;
+
+  // Detect domain brand color (favicon-derived) with debounce; check cache first, then invoke edge fn.
+  const host = useMemo(() => {
+    const raw = url.trim();
+    if (!raw) return null;
+    try {
+      return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname
+        .toLowerCase().replace(/^www\./, "");
+    } catch { return null; }
+  }, [url]);
+
+  useEffect(() => {
+    if (!host) { setBrandColor(null); setDetecting(false); return; }
+    let cancelled = false;
+    setDetecting(true);
+    setBrandColor(null);
+    const t = setTimeout(async () => {
+      try {
+        const { data: cached } = await supabase
+          .from("domain_brand_colors")
+          .select("color_hex")
+          .eq("domain", host)
+          .maybeSingle();
+        if (cancelled) return;
+        if (cached?.color_hex) {
+          setBrandColor(cached.color_hex);
+          setDetecting(false);
+          return;
+        }
+        const { data } = await supabase.functions.invoke("extract-domain-brand-color", { body: { domain: host } });
+        if (cancelled) return;
+        const c = (data as { ok?: boolean; color?: string } | null)?.color ?? null;
+        setBrandColor(c);
+      } catch { /* ignore */ }
+      finally { if (!cancelled) setDetecting(false); }
+    }, 400);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [host]);
+
+  const previewLabel = label.trim() || block?.link_title || (host ?? "Link button");
+  const hoverClass =
+    brandHoverStyle === "none" || !brandColor
+      ? ""
+      : brandHoverStyle === "element_color"
+        ? "brand-hover-outline"
+        : "brand-hover-fill";
+  const hoverStyle: React.CSSProperties = brandColor
+    ? brandHoverStyle === "element_color"
+      ? {
+          ["--brand" as string]: brandColor,
+          ["--brand-el" as string]: pickReadableBrandOn(brandColor, backgroundColor),
+        } as React.CSSProperties
+      : {
+          ["--brand" as string]: brandColor,
+          ["--brand-fg" as string]: pickReadableForeground(brandColor),
+        } as React.CSSProperties
+    : {};
+  const favicon = host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64` : null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -1665,7 +1734,6 @@ function LinkButtonDialog({
       setError(result.error);
       return;
     }
-    // Fetch the resolved link info for immediate hydration.
     const { data: lr } = await supabase
       .from("links")
       .select("short_code, original_url, title")
@@ -1731,6 +1799,58 @@ function LinkButtonDialog({
               autoFocus={editing}
             />
           </div>
+
+          {/* Inline preview */}
+          {host && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs">Hover preview</Label>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  {detecting ? (
+                    <><Loader2 className="h-3 w-3 animate-spin" /> Detecting brand color…</>
+                  ) : brandColor ? (
+                    <>
+                      <span
+                        aria-hidden
+                        className="h-3 w-3 rounded-full border border-border/60"
+                        style={{ background: brandColor }}
+                      />
+                      <span className="font-mono">{brandColor.toUpperCase()}</span>
+                    </>
+                  ) : (
+                    <span className="italic">No brand color detected</span>
+                  )}
+                </div>
+              </div>
+              <div
+                className="rounded-md border border-border/60 p-3"
+                style={{ background: backgroundColor }}
+              >
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  className={`flex w-full items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground ${hoverClass}`}
+                  style={hoverStyle}
+                >
+                  {favicon && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={favicon} alt="" className="h-4 w-4 rounded-sm" />
+                  )}
+                  <span className="truncate">{previewLabel}</span>
+                </button>
+                <p className="mt-1.5 text-[10px] text-muted-foreground">
+                  Hover the button to preview the{" "}
+                  {brandHoverStyle === "none"
+                    ? "(no hover effect)"
+                    : brandHoverStyle === "element_color"
+                      ? "Element Color"
+                      : "Background Fill"}{" "}
+                  style.
+                </p>
+              </div>
+            </div>
+          )}
+
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
