@@ -778,31 +778,13 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Background image</Label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex">
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="hidden"
-                        onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadBg(f); e.target.value = ""; }}
-                      />
-                      <Button asChild type="button" variant="outline" size="sm" disabled={uploadingBg}>
-                        <span>{uploadingBg ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Upload image</span>
-                      </Button>
-                    </label>
-                    {state.background_image_url && (
-                      <Button type="button" variant="ghost" size="sm" onClick={() => patch({ background_image_url: null })}>
-                        <X className="mr-1.5 h-4 w-4" /> Remove
-                      </Button>
-                    )}
-                  </div>
-                  {state.background_image_url && (
-                    <div className="mt-2 h-24 w-full rounded-md border border-border/60 bg-cover bg-center" style={{ backgroundImage: `url(${state.background_image_url})` }} />
-                  )}
-                  <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5MB.</p>
-                </div>
+                <BackgroundImageField
+                  value={state.background_image_url}
+                  onChange={(v) => patch({ background_image_url: v })}
+                  onUploadFile={onUploadBg}
+                  uploading={uploadingBg}
+                />
+
 
                 <div className="space-y-2">
                   <Label>Font family</Label>
@@ -1741,6 +1723,129 @@ function ToggleRow({ label, checked, onChange }: { label: string; checked: boole
     <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-2">
       <span className="text-sm">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+function BackgroundImageField({
+  value,
+  onChange,
+  onUploadFile,
+  uploading,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+  onUploadFile: (f: File) => void | Promise<void>;
+  uploading: boolean;
+}) {
+  const [mode, setMode] = useState<"upload" | "url">(value && /^https?:\/\//i.test(value) ? "url" : "upload");
+  const [urlDraft, setUrlDraft] = useState<string>(value ?? "");
+  const [urlError, setUrlError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  async function applyUrl() {
+    setUrlError(null);
+    const url = urlDraft.trim();
+    if (!url) { onChange(null); return; }
+    if (!/^https?:\/\//i.test(url)) {
+      setUrlError("URL must start with http:// or https://");
+      return;
+    }
+    setChecking(true);
+    try {
+      // Basic HEAD probe — best-effort; some hosts block HEAD/CORS, so fall back to accepting the URL.
+      try {
+        const res = await fetch(url, { method: "HEAD", mode: "cors" });
+        if (res.ok) {
+          const ct = res.headers.get("content-type") || "";
+          if (ct && !ct.startsWith("image/")) {
+            setUrlError("That URL doesn't point to an image.");
+            setChecking(false);
+            return;
+          }
+        }
+      } catch {
+        // Ignore network/CORS errors — accept URL, image tag will handle failures.
+      }
+      onChange(url);
+      toast.success("Background URL set — remember to save");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label>Background image</Label>
+        <div className="inline-flex rounded-md border border-border/60 p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMode("upload")}
+            className={`rounded px-2 py-1 transition ${mode === "upload" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Upload
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("url")}
+            className={`rounded px-2 py-1 transition ${mode === "url" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Paste URL
+          </button>
+        </div>
+      </div>
+
+      {mode === "upload" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUploadFile(f); e.target.value = ""; }}
+            />
+            <Button asChild type="button" variant="outline" size="sm" disabled={uploading}>
+              <span>{uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Upload image</span>
+            </Button>
+          </label>
+          {value && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+              <X className="mr-1.5 h-4 w-4" /> Remove
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="url"
+              inputMode="url"
+              placeholder="https://example.com/image.jpg"
+              value={urlDraft}
+              onChange={(e) => { setUrlDraft(e.target.value); setUrlError(null); }}
+              className="min-w-0 flex-1"
+            />
+            <Button type="button" variant="outline" size="sm" onClick={() => void applyUrl()} disabled={checking}>
+              {checking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Apply
+            </Button>
+            {value && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => { onChange(null); setUrlDraft(""); }}>
+                <X className="mr-1.5 h-4 w-4" /> Remove
+              </Button>
+            )}
+          </div>
+          {urlError && <p className="text-xs text-destructive">{urlError}</p>}
+        </div>
+      )}
+
+      {value && (
+        <div className="mt-2 h-24 w-full rounded-md border border-border/60 bg-cover bg-center" style={{ backgroundImage: `url(${value})` }} />
+      )}
+      <p className="text-xs text-muted-foreground">
+        {mode === "upload" ? "JPG, PNG or WebP, up to 5MB." : "Paste a direct link to a JPG, PNG or WebP image."}
+      </p>
     </div>
   );
 }
