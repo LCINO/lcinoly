@@ -262,7 +262,24 @@ async function resolveRuleTarget(linkId: string | null | undefined): Promise<str
     return typeof url === "string" && url.length > 0 ? url : null;
   } catch {
     return null;
-  }
+}
+
+function extractCloakSetup(row: Record<string, unknown> | null | undefined): CloakSetup | null {
+  if (!row) return null;
+  if (!(row as { cloaking_enabled?: boolean }).cloaking_enabled) return null;
+  const banner: CloakBanner | null = (row as { cta_banner_enabled?: boolean }).cta_banner_enabled
+    ? {
+        logo_url: (row as { cta_banner_logo_url?: string | null }).cta_banner_logo_url ?? null,
+        text: (row as { cta_banner_text?: string | null }).cta_banner_text ?? null,
+        redirect_url:
+          (row as { cta_banner_redirect_url?: string | null }).cta_banner_redirect_url ?? null,
+        bg_color: (row as { cta_banner_bg_color?: string | null }).cta_banner_bg_color ?? null,
+        text_color: (row as { cta_banner_text_color?: string | null }).cta_banner_text_color ?? null,
+        position:
+          ((row as { cta_banner_position?: CloakBanner["position"] }).cta_banner_position ?? null),
+      }
+    : null;
+  return { banner };
 }
 
 async function resolveAndRedirect(
