@@ -25,10 +25,10 @@ const TONES: Record<BarTone, Stops> = {
   // midnight indigo at the base for a premium, dashboard-native feel.
   // Top: indigo-400 (#818CF8), Bottom: indigo-950 (#1E1B4B).
   indigo: {
-    top: "#818CF8",
+    top: "#C084FC",
     topOpacity: 1,
-    bottom: "#1E1B4B",
-    bottomOpacity: 0.95,
+    bottom: "#7C3AED",
+    bottomOpacity: 1,
   },
   // Slightly cooler variant — good for secondary overview charts.
   violet: {
