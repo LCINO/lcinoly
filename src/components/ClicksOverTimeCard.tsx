@@ -100,6 +100,12 @@ type BarVariantProps = CommonProps & {
   barKey: string;
   barName?: string;
   tone?: BarTone;
+  /** Optional second series rendered as a grouped bar next to the primary
+   *  series with a distinct tone. When set, the primary bar represents
+   *  Total clicks and this one Unique clicks. */
+  uniqueBarKey?: string;
+  uniqueBarName?: string;
+  uniqueTone?: BarTone;
 };
 
 type LineVariantProps = CommonProps & {
