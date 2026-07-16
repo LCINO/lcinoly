@@ -205,7 +205,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       <a
         href={previewMode ? undefined : href}
         onClick={linkClick}
-        target={cfg.platform === "email" ? undefined : "_blank"}
+        target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
         title={label}
