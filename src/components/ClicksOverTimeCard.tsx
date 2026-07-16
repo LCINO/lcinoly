@@ -273,7 +273,9 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   margin={CHART_MARGIN}
                   barCategoryGap={BAR_CATEGORY_GAP}
                 >
-                  <BarGradient id={barGradientId} tone={props.tone ?? "indigo"} />
+                  <defs>
+                    <BarGradient id={barGradientId} tone={props.tone ?? "indigo"} />
+                  </defs>
                   <CartesianGrid {...chartGridProps} />
                   <XAxis {...clicksXAxisProps} />
                   <YAxis {...clicksYAxisProps} />
