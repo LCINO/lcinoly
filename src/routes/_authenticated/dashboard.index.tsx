@@ -270,7 +270,9 @@ function DashboardPage() {
             bucket={chartBucket}
             emptyMessage="No click data yet. Share a link to see daily activity here."
             barKey="Total"
-            barName="Clicks"
+            barName="Total clicks"
+            uniqueBarKey="uniqueClicks"
+            uniqueBarName="Unique clicks"
           />
         </div>
 
