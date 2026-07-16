@@ -346,6 +346,7 @@ function RootSlug() {
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
+  const [cloak, setCloakState] = useState<{ url: string; banner: CloakBanner | null } | null>(null);
 
   // Only reveal the verification animation if the redirect takes noticeably
   // long — keeps fast redirects visually instant (no flash of the loader).
