@@ -971,6 +971,13 @@ function LinkCard({
                 aria-label="Password protected"
               />
             )}
+            {l.has_redirect_rules && (
+              <RouteIcon
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                aria-label="Has custom redirect rules"
+              />
+            )}
+
             {l.title?.trim() && (
               <span className="truncate text-sm text-muted-foreground">
                 · {l.title}
