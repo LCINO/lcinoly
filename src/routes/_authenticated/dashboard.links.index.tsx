@@ -916,8 +916,8 @@ function LinkCard({
   return (
     <TooltipProvider delayDuration={150}>
     <div
-      className={`group rounded-xl border bg-card p-4 shadow-lg shadow-black/20 transition-colors ${
-        selected ? "border-primary/60 ring-1 ring-primary/40" : "border-border/60 hover:border-border"
+      className={`group premium-card p-4 ${
+        selected ? "!border-primary/60 ring-1 ring-primary/40" : ""
       }`}
       data-state={selected ? "selected" : undefined}
     >
