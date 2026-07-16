@@ -122,7 +122,11 @@ function BioListPage() {
     const hits = new Map<string, number>();
     if (pageIds.length > 0) {
       const [{ data: links }, { data: viewRows }] = await Promise.all([
-        supabase.from("bio_links").select("bio_page_id").in("bio_page_id", pageIds),
+        supabase
+          .from("bio_page_blocks")
+          .select("bio_page_id")
+          .eq("block_type", "link_button")
+          .in("bio_page_id", pageIds),
         supabase.rpc("get_bio_page_view_counts", { _bio_page_ids: pageIds }),
       ]);
       for (const row of links ?? []) {
