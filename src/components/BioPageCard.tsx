@@ -975,6 +975,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
                 <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
                 <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
+                <ToggleRow label="Brand color hover effect" checked={state.brand_hover_enabled} onChange={(v) => patch({ brand_hover_enabled: v })} />
 
               </CollapsibleContent>
             </Collapsible>
