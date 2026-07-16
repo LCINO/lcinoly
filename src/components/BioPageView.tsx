@@ -102,27 +102,56 @@ const GLASS =
   "backdrop-blur-md bg-white/15 border border-white/25 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.25)] transition duration-200 hover:bg-white/25 hover:scale-[1.02] hover:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.35)] active:scale-[0.98]";
 const AVATAR_RING = "ring-2 ring-white/50 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4)]";
 
-export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId }: Props) {
+export function BioPageView({ profile, blocks, previewMode = false, scale, highlightedBlockId, domainColors }: Props) {
   const [adultAccepted, setAdultAccepted] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const template = profile.display_template || "centered";
   const showVerified = !!profile.show_verified_icon;
   const showShare = profile.show_share_button !== false;
-  const brandHoverEnabled = profile.brand_hover_enabled !== false;
+  // Derive hover style, migrating legacy boolean when needed.
+  const brandHoverStyle: BrandHoverStyle = (() => {
+    const s = profile.brand_hover_style;
+    if (s === "none" || s === "background_fill" || s === "element_color") return s;
+    if (profile.brand_hover_enabled === false) return "none";
+    return "background_fill";
+  })();
   const hasBgImage = !!profile.background_image_url;
   const initial = (profile.display_name || profile.username || "?").slice(0, 1).toUpperCase();
 
-  /** Merge brand-hover className+CSS vars onto a block when the toggle is on. */
+  /** Merge brand-hover className+CSS vars onto a block per the page style. */
   function brandHover(brand: string | null): { className: string; style: React.CSSProperties } {
-    if (!brandHoverEnabled || !brand) return { className: "", style: {} };
+    if (brandHoverStyle === "none" || !brand) return { className: "", style: {} };
+    if (brandHoverStyle === "element_color") {
+      const readable = pickReadableBrandOn(brand, profile.background_color ?? "#FFFFFF");
+      return {
+        className: "brand-hover-outline",
+        style: {
+          ["--brand" as string]: brand,
+          ["--brand-el" as string]: readable,
+        } as React.CSSProperties,
+      };
+    }
     return {
-      className: "brand-hover",
+      className: "brand-hover-fill",
       style: {
         ["--brand" as string]: brand,
         ["--brand-fg" as string]: pickReadableForeground(brand),
       } as React.CSSProperties,
     };
+  }
+
+  /** Look up a brand color for a link_button's destination domain. */
+  function domainBrandFor(url: string | null | undefined): string | null {
+    if (!url || !domainColors) return null;
+    try {
+      const host = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+      return domainColors[host] ?? null;
+    } catch {
+      return null;
+    }
   }
 
   useEffect(() => {
