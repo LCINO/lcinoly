@@ -660,6 +660,14 @@ function EditLinkPage() {
                 idPrefix="edit-rules"
               />
 
+              <CloakingSection
+                open={cloakOpen}
+                setOpen={setCloakOpen}
+                value={cloakCfg}
+                onChange={setCloakCfg}
+                idPrefix="edit-cloak"
+              />
+
 
 
               <div className="space-y-2 rounded-lg border border-border/60 p-4">
