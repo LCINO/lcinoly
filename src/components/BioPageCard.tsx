@@ -1026,8 +1026,9 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       </Card>
       </div>
 
-      {/* Right column: sticky live preview (unsticks when taller than viewport) */}
-      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-[min(1rem,calc(100vh-100%-1rem))] lg:self-start">
+      {/* Right column: sticky live preview — top always visible; scrolls with page once taller than viewport */}
+      <aside className="mt-6 lg:mt-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+
         <Card className="premium-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">

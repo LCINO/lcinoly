@@ -18,7 +18,7 @@ export const BIO_THEME_PRESETS: BioThemePreset[] = [
   { id: "sunset-vivid", label: "Sunset", background_color: "#F97316", gradient_color: "#A855F7", text_color: "#FFFFFF" },
   { id: "forest", label: "Forest", background_color: "#14532D", gradient_color: null, text_color: "#FEF9E7" },
   { id: "rose-gold", label: "Rose Gold", background_color: "#FDE2E4", gradient_color: null, text_color: "#92400E" },
-  { id: "monochrome", label: "Monochrome", background_color: "#000000", gradient_color: null, text_color: "#FFFFFF" },
+  
   { id: "cream-beige", label: "Cream Beige", background_color: "#F5EFE6", gradient_color: null, text_color: "#57534E" },
   { id: "neon-cyber", label: "Neon Cyber", background_color: "#0A0A0F", gradient_color: "#7C3AED", text_color: "#F0ABFC" },
   { id: "slate-gray", label: "Slate Gray", background_color: "#334155", gradient_color: null, text_color: "#F1F5F9" },
