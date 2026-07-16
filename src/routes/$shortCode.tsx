@@ -248,6 +248,20 @@ function logClick(
   }
 }
 
+async function resolveRuleTarget(linkId: string | null | undefined): Promise<string | null> {
+  if (!linkId) return null;
+  try {
+    const { data, error } = await supabase.functions.invoke("resolve-redirect", {
+      body: { link_id: linkId },
+    });
+    if (error) return null;
+    const url = (data as { url?: string | null } | null)?.url;
+    return typeof url === "string" && url.length > 0 ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -285,6 +299,7 @@ async function resolveAndRedirect(
     window.location.replace("/");
   }
 }
+
 
 
 type BioProfileRow = BioViewData & {
