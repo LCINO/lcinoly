@@ -30,6 +30,7 @@ import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { hasAnyUtm } from "@/lib/utm";
 import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
