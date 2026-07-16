@@ -17,7 +17,7 @@ type Video = {
   publishedAt: string;
 };
 
-function extractChannelInput(raw: string): { channelId?: string; handle?: string; name?: string } {
+export function extractChannelInput(raw: string): { channelId?: string; handle?: string; name?: string } {
   const trimmed = raw.trim();
   if (!trimmed) return {};
   // Already a channel ID
