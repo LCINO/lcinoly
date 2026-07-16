@@ -233,3 +233,16 @@
 @utility animate-pulse-glow {
   animation: pulse-glow 2.4s ease-out infinite;
 }
+
+/* Brand-color hover fill for public bio page blocks. */
+.brand-hover {
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.brand-hover:hover {
+  background: var(--brand) !important;
+  color: var(--brand-fg, #fff) !important;
+  border-color: var(--brand) !important;
+}
+.brand-hover:hover * {
+  color: var(--brand-fg, #fff) !important;
+}
