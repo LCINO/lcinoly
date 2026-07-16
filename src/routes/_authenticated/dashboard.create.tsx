@@ -945,6 +945,14 @@ function CreateLinkPage() {
               onChange={setRules}
             />
 
+            <CloakingSection
+              open={cloakOpen}
+              setOpen={setCloakOpen}
+              value={cloakCfg}
+              onChange={setCloakCfg}
+            />
+
+
 
 
 
