@@ -162,7 +162,7 @@ function EditLinkPage() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const [{ data: linkData, error: linkErr }, { data: fs }] = await Promise.all([
+      const [{ data: linkData, error: linkErr }, { data: fs }, { data: ruleRows }] = await Promise.all([
         supabase
           .from("links")
           .select(LINK_SELECT_COLS)
@@ -174,7 +174,13 @@ function EditLinkPage() {
           .select("id, name")
           .eq("user_id", user.id)
           .order("name", { ascending: true }),
+        (supabase as any)
+          .from("link_redirect_rules")
+          .select("id, target_country, target_os, target_browser, redirect_url, created_at")
+          .eq("link_id", linkId)
+          .order("created_at", { ascending: true }),
       ]);
+
       if (cancelled) return;
       if (linkErr || !linkData) {
         toast.error("Link not found");
