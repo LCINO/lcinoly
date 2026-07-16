@@ -275,6 +275,8 @@ async function resolveAndRedirect(
   gaMeasurementId?: string | null,
   trackConversions?: boolean | null,
   utm?: UtmParams | null,
+  cloak?: CloakSetup | null,
+  onCloak?: (target: string, banner: CloakBanner | null) => void,
 ) {
   const target = await resolveLiveUrl(candidates);
   // Mint a per-click UUID for conversion correlation ONLY when the link
@@ -297,6 +299,10 @@ async function resolveAndRedirect(
   }
   if (target) {
     const finalUrl = buildFinalUrl(target, utm ?? null, clientClickId);
+    if (cloak && onCloak) {
+      onCloak(finalUrl, cloak.banner);
+      return;
+    }
     window.location.replace(finalUrl);
   } else {
     window.location.replace("/");
