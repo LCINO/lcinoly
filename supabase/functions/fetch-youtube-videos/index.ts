@@ -17,7 +17,7 @@ type Video = {
   publishedAt: string;
 };
 
-function extractChannelInput(raw: string): { channelId?: string; handle?: string; name?: string } {
+export function extractChannelInput(raw: string): { channelId?: string; handle?: string; name?: string } {
   const trimmed = raw.trim();
   if (!trimmed) return {};
   // Already a channel ID
@@ -55,7 +55,7 @@ function extractChannelInput(raw: string): { channelId?: string; handle?: string
   return { name: trimmed.split(/[/?#]/)[0] };
 }
 
-async function resolveChannelId(input: string, apiKey: string): Promise<string | null> {
+export async function resolveChannelId(input: string, apiKey: string): Promise<string | null> {
   const parsed = extractChannelInput(input);
   if (parsed.channelId) return parsed.channelId;
   const handle = parsed.handle ?? parsed.name;
