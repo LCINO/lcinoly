@@ -444,7 +444,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: state.show_share_button,
         show_header: state.show_header,
         show_footer: state.show_footer,
-        brand_hover_enabled: state.brand_hover_enabled,
+        brand_hover_style: state.brand_hover_style,
         domain_id: serverIds.values.domain_id,
         use_subdomain: effectiveUseSubdomain,
       } as never)
