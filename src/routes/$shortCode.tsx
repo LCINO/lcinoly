@@ -700,9 +700,28 @@ gtag('config', ${JSON.stringify(gaId)});`;
       return;
     }
     setStatus("redirect-loading");
+    // After password unlock, apply the same redirect-rule flow. Look up
+    // link_id + has_redirect_rules cheaply via get_link_for_redirect (which
+    // doesn't leak the destination for password-protected links but does
+    // return the metadata we need to decide whether to consult the rules).
+    let primaryTarget: string = url;
+    try {
+      const { data: metaRows } = await supabase.rpc("get_link_for_redirect", {
+        p_short_code: shortCode,
+        p_domain_id: domainId ?? undefined,
+      });
+      const meta = Array.isArray(metaRows) ? metaRows[0] : null;
+      if (meta && (meta as { has_redirect_rules?: boolean }).has_redirect_rules) {
+        const linkId = (meta as { link_id?: string | null }).link_id ?? null;
+        const ruleUrl = await resolveRuleTarget(linkId);
+        if (ruleUrl) primaryTarget = ruleUrl;
+      }
+    } catch {
+      // fall through — keep default target
+    }
     await resolveAndRedirect(
       shortCode,
-      [url, row?.backup_url_1, row?.backup_url_2],
+      [primaryTarget, row?.backup_url_1, row?.backup_url_2],
       ipHash,
       domainId,
       row?.fb_pixel_id,
@@ -713,6 +732,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     );
 
   };
+
 
   if (status === "checking" || status === "redirect-loading") {
     return (
