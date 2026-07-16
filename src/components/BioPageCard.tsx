@@ -266,7 +266,12 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         show_share_button: p.show_share_button !== false,
         show_header: (p as { show_header?: boolean }).show_header !== false,
         show_footer: (p as { show_footer?: boolean }).show_footer !== false,
-        brand_hover_enabled: (p as { brand_hover_enabled?: boolean }).brand_hover_enabled !== false,
+        brand_hover_style: (() => {
+          const s = (p as { brand_hover_style?: string }).brand_hover_style;
+          if (s === "none" || s === "background_fill" || s === "element_color") return s;
+          const legacy = (p as { brand_hover_enabled?: boolean }).brand_hover_enabled;
+          return legacy === false ? "none" : "background_fill";
+        })(),
         domain_id: (p as { domain_id?: string | null }).domain_id ?? null,
         use_subdomain: !!(p as { use_subdomain?: boolean }).use_subdomain,
       });
