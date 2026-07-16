@@ -205,7 +205,7 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       <a
         href={previewMode ? undefined : href}
         onClick={linkClick}
-        target={cfg.platform === "email" ? undefined : "_blank"}
+        target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
         title={label}
@@ -721,6 +721,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
               <a
                 href={href}
                 onClick={linkClick}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
                 aria-label={`Open ${label}`}
               >
@@ -736,6 +738,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           <a
             href={href}
             onClick={linkClick}
+            target="_blank"
+            rel="noopener noreferrer"
             className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
             style={textShadow}
           >
@@ -749,6 +753,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           <a
             href={href}
             onClick={linkClick}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
             style={textShadow}
           >
@@ -762,6 +768,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         <a
           href={href}
           onClick={linkClick}
+          target="_blank"
+          rel="noopener noreferrer"
           className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
           style={textShadow}
         >
@@ -1191,6 +1199,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
                   key={b.id}
                   href={href}
                   onClick={linkClick}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-block-id={b.id}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium ${GLASS} ${highlightedBlockId === b.id ? "ring-2 ring-primary ring-offset-2 ring-offset-transparent" : ""}`}
                   style={textShadow}
