@@ -143,6 +143,8 @@ function EditLinkPage() {
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
   const [rulesOpen, setRulesOpen] = useState(true);
+  const [cloakOpen, setCloakOpen] = useState(true);
+  const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [saving, setSaving] = useState(false);
 
   const [errors, setErrors] = useState<{
