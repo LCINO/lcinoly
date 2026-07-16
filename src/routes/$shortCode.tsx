@@ -333,6 +333,7 @@ function RootSlug() {
   // Bio page state (only used when status === "bio")
   const [bioProfile, setBioProfile] = useState<BioProfileRow | null>(null);
   const [bioBlocks, setBioBlocks] = useState<BioBlock[]>([]);
+  const [domainColors, setDomainColors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let cancelled = false;
