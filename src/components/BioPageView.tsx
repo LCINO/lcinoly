@@ -41,6 +41,7 @@ import {
   kofiHref,
   paypalHref,
 } from "@/lib/bio-blocks";
+import { SOCIAL_BRAND_COLORS, BRAND_COLORS, pickReadableForeground } from "@/lib/brand-colors";
 
 export type BioViewData = {
   display_name: string | null;
