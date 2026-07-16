@@ -510,7 +510,15 @@ function CreateLinkPage() {
         og_description: ogDescription.trim() || null,
         og_image_url: ogImageUrl.trim() || null,
         og_platform_overrides: serializeOverrides(ogOverrides),
-      })
+        cloaking_enabled: cloakCfg.cloaking_enabled,
+        cta_banner_enabled: cloakCfg.cloaking_enabled && cloakCfg.cta_banner_enabled,
+        cta_banner_logo_url: cloakCfg.cta_banner_logo_url,
+        cta_banner_text: cloakCfg.cta_banner_text,
+        cta_banner_redirect_url: cloakCfg.cta_banner_redirect_url,
+        cta_banner_bg_color: cloakCfg.cta_banner_bg_color,
+        cta_banner_text_color: cloakCfg.cta_banner_text_color,
+        cta_banner_position: cloakCfg.cta_banner_position,
+      } as never)
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
     setSubmitting(false);
