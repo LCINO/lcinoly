@@ -87,6 +87,7 @@ import {
   EMAIL_CAPTURE_DEFAULT_BUTTON,
 } from "@/lib/bio-blocks";
 import { ensureLinkForBio, isValidHttpUrl } from "@/lib/bio-link-create";
+import { pickReadableBrandOn, pickReadableForeground } from "@/lib/brand-colors";
 import { DomainSelect } from "@/components/DomainSelect";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 
