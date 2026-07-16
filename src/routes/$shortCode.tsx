@@ -146,7 +146,9 @@ export const Route = createFileRoute("/$shortCode")({
   component: RootSlug,
 });
 
-type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "not-yet-active" | "rate-limited" | "password" | "bio" | "domain-not-connected";
+type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "not-yet-active" | "rate-limited" | "password" | "bio" | "domain-not-connected" | "cloaked";
+
+type CloakSetup = { banner: CloakBanner | null };
 
 function getClientKey(): string | undefined {
   try {
