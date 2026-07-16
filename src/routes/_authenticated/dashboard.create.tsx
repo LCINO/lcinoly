@@ -927,6 +927,15 @@ function CreateLinkPage() {
               setOverrides={setOgOverrides}
             />
 
+            <RedirectRulesEditor
+              open={rulesOpen}
+              setOpen={setRulesOpen}
+              rules={rules}
+              onChange={setRules}
+            />
+
+
+
 
 
 
