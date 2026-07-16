@@ -16,7 +16,6 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ShortCodeRouteImport } from './routes/$shortCode'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DebugChartRouteImport } from './routes/debug/chart'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
@@ -69,11 +68,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DebugChartRoute = DebugChartRouteImport.update({
-  id: '/debug/chart',
-  path: '/debug/chart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -196,7 +190,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
-  '/debug/chart': typeof DebugChartRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
@@ -222,7 +215,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/debug/chart': typeof DebugChartRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
@@ -251,7 +243,6 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
-  '/debug/chart': typeof DebugChartRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/create': typeof AuthenticatedDashboardCreateRoute
   '/_authenticated/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
@@ -280,7 +271,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
-    | '/debug/chart'
     | '/dashboard/analytics'
     | '/dashboard/create'
     | '/dashboard/domains'
@@ -306,7 +296,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
-    | '/debug/chart'
     | '/dashboard/analytics'
     | '/dashboard/create'
     | '/dashboard/domains'
@@ -334,7 +323,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_authenticated/_admin'
     | '/_authenticated/dashboard'
-    | '/debug/chart'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/create'
     | '/_authenticated/dashboard/domains'
@@ -362,7 +350,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
-  DebugChartRoute: typeof DebugChartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -414,13 +401,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/debug/chart': {
-      id: '/debug/chart'
-      path: '/debug/chart'
-      fullPath: '/debug/chart'
-      preLoaderRoute: typeof DebugChartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -660,7 +640,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
-  DebugChartRoute: DebugChartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
