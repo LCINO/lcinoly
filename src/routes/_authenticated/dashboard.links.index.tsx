@@ -151,7 +151,8 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, has_redirect_rules";
+
 
 
 
