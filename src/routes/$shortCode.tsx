@@ -508,6 +508,7 @@ function RootSlug() {
             if (cancelled) return;
             if (ruleUrl) primaryTarget = ruleUrl;
           }
+          const cloakSetup = extractCloakSetup(row);
           await resolveAndRedirect(
             shortCode,
             [primaryTarget, row.backup_url_1, row.backup_url_2],
@@ -518,6 +519,11 @@ function RootSlug() {
             (row as { ga_measurement_id?: string | null }).ga_measurement_id ?? null,
             (row as { track_conversions?: boolean | null }).track_conversions ?? false,
             row as UtmParams,
+            cloakSetup,
+            (target, banner) => {
+              setCloakState({ url: target, banner });
+              setStatus("cloaked");
+            },
           );
 
           return;
