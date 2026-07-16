@@ -164,6 +164,8 @@ function CreateLinkPage() {
   const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
   const [rulesOpen, setRulesOpen] = useState(true);
+  const [cloakOpen, setCloakOpen] = useState(true);
+  const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
