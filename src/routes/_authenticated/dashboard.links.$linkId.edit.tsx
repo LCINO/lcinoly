@@ -30,6 +30,7 @@ import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { hasAnyUtm } from "@/lib/utm";
 import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
@@ -41,7 +42,7 @@ const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, cloaking_enabled, cta_banner_enabled, cta_banner_logo_url, cta_banner_text, cta_banner_redirect_url, cta_banner_bg_color, cta_banner_text_color, cta_banner_position";
 
 const urlSchema = z
   .string()
@@ -142,6 +143,8 @@ function EditLinkPage() {
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
   const [rulesOpen, setRulesOpen] = useState(true);
+  const [cloakOpen, setCloakOpen] = useState(true);
+  const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [saving, setSaving] = useState(false);
 
   const [errors, setErrors] = useState<{
@@ -225,6 +228,17 @@ function EditLinkPage() {
           redirect_url: rr.redirect_url,
         })),
       );
+      const rr = r as unknown as Record<string, unknown>;
+      setCloakCfg({
+        cloaking_enabled: !!rr.cloaking_enabled,
+        cta_banner_enabled: !!rr.cta_banner_enabled,
+        cta_banner_logo_url: (rr.cta_banner_logo_url as string | null) ?? null,
+        cta_banner_text: (rr.cta_banner_text as string | null) ?? null,
+        cta_banner_redirect_url: (rr.cta_banner_redirect_url as string | null) ?? null,
+        cta_banner_bg_color: (rr.cta_banner_bg_color as string | null) ?? defaultCloakingConfig.cta_banner_bg_color,
+        cta_banner_text_color: (rr.cta_banner_text_color as string | null) ?? defaultCloakingConfig.cta_banner_text_color,
+        cta_banner_position: ((rr.cta_banner_position as CloakingConfig["cta_banner_position"]) ?? defaultCloakingConfig.cta_banner_position),
+      });
       setLoading(false);
 
     })();
@@ -356,9 +370,17 @@ function EditLinkPage() {
         og_description: ogDescription.trim() || null,
         og_image_url: ogImageUrl.trim() || null,
         og_platform_overrides: serializeOverrides(ogOverrides),
+        cloaking_enabled: cloakCfg.cloaking_enabled,
+        cta_banner_enabled: cloakCfg.cloaking_enabled && cloakCfg.cta_banner_enabled,
+        cta_banner_logo_url: cloakCfg.cta_banner_logo_url,
+        cta_banner_text: cloakCfg.cta_banner_text,
+        cta_banner_redirect_url: cloakCfg.cta_banner_redirect_url,
+        cta_banner_bg_color: cloakCfg.cta_banner_bg_color,
+        cta_banner_text_color: cloakCfg.cta_banner_text_color,
+        cta_banner_position: cloakCfg.cta_banner_position,
         ...passwordPayload,
         updated_at: new Date().toISOString(),
-      })
+      } as never)
       .eq("id", row.id);
 
     if (error) {
@@ -636,6 +658,14 @@ function EditLinkPage() {
                 rules={rules}
                 onChange={setRules}
                 idPrefix="edit-rules"
+              />
+
+              <CloakingSection
+                open={cloakOpen}
+                setOpen={setCloakOpen}
+                value={cloakCfg}
+                onChange={setCloakCfg}
+                idPrefix="edit-cloak"
               />
 
 

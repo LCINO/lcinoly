@@ -28,6 +28,7 @@ import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { serializeOverrides, type OgOverrides } from "@/lib/og";
 
@@ -163,6 +164,8 @@ function CreateLinkPage() {
   const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
   const [rulesOpen, setRulesOpen] = useState(true);
+  const [cloakOpen, setCloakOpen] = useState(true);
+  const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -507,7 +510,15 @@ function CreateLinkPage() {
         og_description: ogDescription.trim() || null,
         og_image_url: ogImageUrl.trim() || null,
         og_platform_overrides: serializeOverrides(ogOverrides),
-      })
+        cloaking_enabled: cloakCfg.cloaking_enabled,
+        cta_banner_enabled: cloakCfg.cloaking_enabled && cloakCfg.cta_banner_enabled,
+        cta_banner_logo_url: cloakCfg.cta_banner_logo_url,
+        cta_banner_text: cloakCfg.cta_banner_text,
+        cta_banner_redirect_url: cloakCfg.cta_banner_redirect_url,
+        cta_banner_bg_color: cloakCfg.cta_banner_bg_color,
+        cta_banner_text_color: cloakCfg.cta_banner_text_color,
+        cta_banner_position: cloakCfg.cta_banner_position,
+      } as never)
       .select("id, short_code, original_url, created_at, domain_id")
       .single();
     setSubmitting(false);
@@ -933,6 +944,14 @@ function CreateLinkPage() {
               rules={rules}
               onChange={setRules}
             />
+
+            <CloakingSection
+              open={cloakOpen}
+              setOpen={setCloakOpen}
+              value={cloakCfg}
+              onChange={setCloakCfg}
+            />
+
 
 
 

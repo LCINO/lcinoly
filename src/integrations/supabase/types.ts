@@ -505,7 +505,15 @@ export type Database = {
           backup_url_1: string | null
           backup_url_2: string | null
           click_count: number
+          cloaking_enabled: boolean
           created_at: string
+          cta_banner_bg_color: string | null
+          cta_banner_enabled: boolean
+          cta_banner_logo_url: string | null
+          cta_banner_position: string | null
+          cta_banner_redirect_url: string | null
+          cta_banner_text: string | null
+          cta_banner_text_color: string | null
           custom_alias: boolean
           domain_id: string | null
           expires_at: string | null
@@ -541,7 +549,15 @@ export type Database = {
           backup_url_1?: string | null
           backup_url_2?: string | null
           click_count?: number
+          cloaking_enabled?: boolean
           created_at?: string
+          cta_banner_bg_color?: string | null
+          cta_banner_enabled?: boolean
+          cta_banner_logo_url?: string | null
+          cta_banner_position?: string | null
+          cta_banner_redirect_url?: string | null
+          cta_banner_text?: string | null
+          cta_banner_text_color?: string | null
           custom_alias?: boolean
           domain_id?: string | null
           expires_at?: string | null
@@ -577,7 +593,15 @@ export type Database = {
           backup_url_1?: string | null
           backup_url_2?: string | null
           click_count?: number
+          cloaking_enabled?: boolean
           created_at?: string
+          cta_banner_bg_color?: string | null
+          cta_banner_enabled?: boolean
+          cta_banner_logo_url?: string | null
+          cta_banner_position?: string | null
+          cta_banner_redirect_url?: string | null
+          cta_banner_text?: string | null
+          cta_banner_text_color?: string | null
           custom_alias?: boolean
           domain_id?: string | null
           expires_at?: string | null
@@ -1066,6 +1090,14 @@ export type Database = {
         Returns: {
           backup_url_1: string
           backup_url_2: string
+          cloaking_enabled: boolean
+          cta_banner_bg_color: string
+          cta_banner_enabled: boolean
+          cta_banner_logo_url: string
+          cta_banner_position: string
+          cta_banner_redirect_url: string
+          cta_banner_text: string
+          cta_banner_text_color: string
           expires_at: string
           fb_pixel_id: string
           ga_measurement_id: string

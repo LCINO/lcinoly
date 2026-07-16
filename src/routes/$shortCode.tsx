@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { BioPageView, type BioViewData } from "@/components/BioPageView";
 import type { BioBlock } from "@/lib/bio-blocks";
 import { setBioHeaderHidden } from "@/lib/bio-chrome";
+import { CloakedView, type CloakBanner } from "@/components/CloakedView";
 
 type BotOgData = {
   bot: true;
@@ -145,7 +146,9 @@ export const Route = createFileRoute("/$shortCode")({
   component: RootSlug,
 });
 
-type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "not-yet-active" | "rate-limited" | "password" | "bio" | "domain-not-connected";
+type RedirectStatus = "checking" | "redirect-loading" | "not-found" | "not-yet-active" | "rate-limited" | "password" | "bio" | "domain-not-connected" | "cloaked";
+
+type CloakSetup = { banner: CloakBanner | null };
 
 function getClientKey(): string | undefined {
   try {
@@ -262,6 +265,26 @@ async function resolveRuleTarget(linkId: string | null | undefined): Promise<str
   }
 }
 
+
+
+function extractCloakSetup(row: Record<string, unknown> | null | undefined): CloakSetup | null {
+  if (!row) return null;
+  if (!(row as { cloaking_enabled?: boolean }).cloaking_enabled) return null;
+  const banner: CloakBanner | null = (row as { cta_banner_enabled?: boolean }).cta_banner_enabled
+    ? {
+        logo_url: (row as { cta_banner_logo_url?: string | null }).cta_banner_logo_url ?? null,
+        text: (row as { cta_banner_text?: string | null }).cta_banner_text ?? null,
+        redirect_url:
+          (row as { cta_banner_redirect_url?: string | null }).cta_banner_redirect_url ?? null,
+        bg_color: (row as { cta_banner_bg_color?: string | null }).cta_banner_bg_color ?? null,
+        text_color: (row as { cta_banner_text_color?: string | null }).cta_banner_text_color ?? null,
+        position:
+          ((row as { cta_banner_position?: CloakBanner["position"] }).cta_banner_position ?? null),
+      }
+    : null;
+  return { banner };
+}
+
 async function resolveAndRedirect(
   shortCode: string,
   candidates: Array<string | null | undefined>,
@@ -272,6 +295,8 @@ async function resolveAndRedirect(
   gaMeasurementId?: string | null,
   trackConversions?: boolean | null,
   utm?: UtmParams | null,
+  cloak?: CloakSetup | null,
+  onCloak?: (target: string, banner: CloakBanner | null) => void,
 ) {
   const target = await resolveLiveUrl(candidates);
   // Mint a per-click UUID for conversion correlation ONLY when the link
@@ -294,6 +319,10 @@ async function resolveAndRedirect(
   }
   if (target) {
     const finalUrl = buildFinalUrl(target, utm ?? null, clientClickId);
+    if (cloak && onCloak) {
+      onCloak(finalUrl, cloak.banner);
+      return;
+    }
     window.location.replace(finalUrl);
   } else {
     window.location.replace("/");
@@ -337,6 +366,7 @@ function RootSlug() {
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
+  const [cloak, setCloakState] = useState<{ url: string; banner: CloakBanner | null } | null>(null);
 
   // Only reveal the verification animation if the redirect takes noticeably
   // long — keeps fast redirects visually instant (no flash of the loader).
@@ -498,6 +528,7 @@ function RootSlug() {
             if (cancelled) return;
             if (ruleUrl) primaryTarget = ruleUrl;
           }
+          const cloakSetup = extractCloakSetup(row);
           await resolveAndRedirect(
             shortCode,
             [primaryTarget, row.backup_url_1, row.backup_url_2],
@@ -508,6 +539,11 @@ function RootSlug() {
             (row as { ga_measurement_id?: string | null }).ga_measurement_id ?? null,
             (row as { track_conversions?: boolean | null }).track_conversions ?? false,
             row as UtmParams,
+            cloakSetup,
+            (target, banner) => {
+              setCloakState({ url: target, banner });
+              setStatus("cloaked");
+            },
           );
 
           return;
@@ -705,6 +741,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     // doesn't leak the destination for password-protected links but does
     // return the metadata we need to decide whether to consult the rules).
     let primaryTarget: string = url;
+    let cloakSetup: CloakSetup | null = null;
     try {
       const { data: metaRows } = await supabase.rpc("get_link_for_redirect", {
         p_short_code: shortCode,
@@ -716,6 +753,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
         const ruleUrl = await resolveRuleTarget(linkId);
         if (ruleUrl) primaryTarget = ruleUrl;
       }
+      if (meta) cloakSetup = extractCloakSetup(meta);
     } catch {
       // fall through — keep default target
     }
@@ -729,10 +767,19 @@ gtag('config', ${JSON.stringify(gaId)});`;
       (row as { ga_measurement_id?: string | null } | null | undefined)?.ga_measurement_id ?? null,
       (row as { track_conversions?: boolean | null } | null | undefined)?.track_conversions ?? false,
       (row ?? null) as UtmParams | null,
+      cloakSetup,
+      (target, banner) => {
+        setCloakState({ url: target, banner });
+        setStatus("cloaked");
+      },
     );
 
   };
 
+
+  if (status === "cloaked" && cloak) {
+    return <CloakedView targetUrl={cloak.url} banner={cloak.banner} />;
+  }
 
   if (status === "checking" || status === "redirect-loading") {
     return (
