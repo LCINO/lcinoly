@@ -28,6 +28,7 @@ import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { serializeOverrides, type OgOverrides } from "@/lib/og";
 
