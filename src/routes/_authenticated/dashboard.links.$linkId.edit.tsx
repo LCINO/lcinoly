@@ -42,7 +42,7 @@ const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, cloaking_enabled, cta_banner_enabled, cta_banner_logo_url, cta_banner_text, cta_banner_redirect_url, cta_banner_bg_color, cta_banner_text_color, cta_banner_position";
 
 const urlSchema = z
   .string()
