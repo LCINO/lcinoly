@@ -990,7 +990,7 @@ function LinkCard({
             {statusChip}
             <Chip>{domainLabel}</Chip>
             <Chip
-              tone="border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-400/15 dark:text-indigo-300"
+              tone="border-indigo-500/35 bg-indigo-500/20 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/25 dark:text-indigo-200"
               title={`${l.click_count} ${l.click_count === 1 ? "click" : "clicks"}`}
             >
               <BarChart3 className="h-3 w-3" />
