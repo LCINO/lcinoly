@@ -718,6 +718,9 @@ gtag('config', ${JSON.stringify(gaId)});`;
             <span className="text-sm text-muted-foreground">
               Verifying secure link…
             </span>
+            <p className="max-w-xs text-center text-xs text-muted-foreground/80">
+              This will only take a moment. Some destination sites may show their own quick security check before loading.
+            </p>
             {/* Indeterminate progress bar */}
             <div
               className="relative h-1 w-48 overflow-hidden rounded-full bg-muted"
