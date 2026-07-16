@@ -777,6 +777,10 @@ gtag('config', ${JSON.stringify(gaId)});`;
   };
 
 
+  if (status === "cloaked" && cloak) {
+    return <CloakedView targetUrl={cloak.url} banner={cloak.banner} />;
+  }
+
   if (status === "checking" || status === "redirect-loading") {
     return (
       <div
