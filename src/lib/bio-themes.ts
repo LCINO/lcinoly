@@ -12,7 +12,16 @@ export const BIO_THEME_PRESETS: BioThemePreset[] = [
   { id: "warm", label: "Warm", background_color: "#FEF3C7", gradient_color: "#FCA5A5", text_color: "#7C2D12" },
   { id: "cool", label: "Cool", background_color: "#DBEAFE", gradient_color: "#A5B4FC", text_color: "#1E3A8A" },
   { id: "mint", label: "Mint", background_color: "#D1FAE5", gradient_color: "#6EE7B7", text_color: "#064E3B" },
-  { id: "sunset", label: "Sunset", background_color: "#FDE68A", gradient_color: "#F472B6", text_color: "#831843" },
+  { id: "sunset-soft", label: "Sunset Soft", background_color: "#FDE68A", gradient_color: "#F472B6", text_color: "#831843" },
+  { id: "midnight-indigo", label: "Midnight Indigo", background_color: "#0F1123", gradient_color: null, text_color: "#E0E7FF" },
+  { id: "ocean-blue", label: "Ocean Blue", background_color: "#0369A1", gradient_color: "#06B6D4", text_color: "#F0F9FF" },
+  { id: "sunset", label: "Sunset", background_color: "#F97316", gradient_color: "#A855F7", text_color: "#FFFFFF" },
+  { id: "forest", label: "Forest", background_color: "#14532D", gradient_color: null, text_color: "#FEF9E7" },
+  { id: "rose-gold", label: "Rose Gold", background_color: "#FDE2E4", gradient_color: null, text_color: "#92400E" },
+  { id: "monochrome", label: "Monochrome", background_color: "#000000", gradient_color: null, text_color: "#FFFFFF" },
+  { id: "cream-beige", label: "Cream Beige", background_color: "#F5EFE6", gradient_color: null, text_color: "#57534E" },
+  { id: "neon-cyber", label: "Neon Cyber", background_color: "#0A0A0F", gradient_color: "#7C3AED", text_color: "#F0ABFC" },
+  { id: "slate-gray", label: "Slate Gray", background_color: "#334155", gradient_color: null, text_color: "#F1F5F9" },
 ];
 
 export const BIO_FONT_OPTIONS = [
