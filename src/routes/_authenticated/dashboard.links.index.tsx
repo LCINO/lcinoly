@@ -990,10 +990,11 @@ function LinkCard({
             {statusChip}
             <Chip>{domainLabel}</Chip>
             <span
-              className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-primary bg-primary px-2 text-[11px] font-medium leading-none text-primary-foreground"
+              className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-primary bg-primary px-2 text-[11px] font-medium leading-none text-white [&_svg]:text-white"
+              style={{ color: "#FFFFFF" }}
               title={`${l.click_count} ${l.click_count === 1 ? "click" : "clicks"}`}
             >
-              <BarChart3 className="h-3 w-3" />
+              <BarChart3 className="h-3 w-3" style={{ color: "#FFFFFF" }} />
               {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
             </span>
 
