@@ -980,6 +980,13 @@ function LinkCard({
                 aria-label="Has custom redirect rules"
               />
             )}
+            {l.cloaking_enabled && (
+              <Frame
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                aria-label="Cloaked redirect"
+              />
+            )}
+
 
             {l.title?.trim() && (
               <span className="truncate text-sm text-muted-foreground">
