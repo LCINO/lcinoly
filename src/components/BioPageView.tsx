@@ -467,8 +467,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
       return t.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     };
 
+    const bh = brandHover(BRAND_COLORS.rss);
     return (
-      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15`}>
+      <div className={`w-full rounded-2xl p-4 ${GLASS} !hover:scale-100 !hover:bg-white/15 ${bh.className}`} style={bh.style}>
         <div className="mb-2 flex items-center gap-2" style={textShadow}>
           <Rss className="h-4 w-4 opacity-80" />
           <h3 className="text-sm font-semibold">{heading || "Latest posts"}</h3>
