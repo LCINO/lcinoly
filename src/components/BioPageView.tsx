@@ -784,6 +784,9 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
         }
       }
 
+      const linkBrand = domainBrandFor(block.link_original_url);
+      const lbh = brandHover(linkBrand);
+
       if (variant === "grid") {
         return (
           <a
@@ -791,8 +794,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             onClick={linkClick}
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
-            style={textShadow}
+            className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS} ${lbh.className}`}
+            style={{ ...textShadow, ...lbh.style }}
           >
             <ExternalLink className="h-5 w-5 opacity-80" />
             <span className="line-clamp-2 leading-tight">{label}</span>
@@ -806,8 +809,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
             onClick={linkClick}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition"
-            style={textShadow}
+            className={`group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 decoration-current/40 hover:decoration-current transition ${lbh.className}`}
+            style={{ ...textShadow, ...lbh.style }}
           >
             <span>{label}</span>
             <ExternalLink className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100 transition" />
@@ -821,8 +824,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           onClick={linkClick}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS}`}
-          style={textShadow}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-medium ${GLASS} ${lbh.className}`}
+          style={{ ...textShadow, ...lbh.style }}
         >
           <span className="flex-1 truncate">{label}</span>
           <ExternalLink className="h-4 w-4 shrink-0 opacity-70" />
