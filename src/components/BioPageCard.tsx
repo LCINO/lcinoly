@@ -980,7 +980,22 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 <ToggleRow label="Show share button" checked={state.show_share_button} onChange={(v) => patch({ show_share_button: v })} />
                 <ToggleRow label="Show header" checked={state.show_header} onChange={(v) => patch({ show_header: v })} />
                 <ToggleRow label="Show footer" checked={state.show_footer} onChange={(v) => patch({ show_footer: v })} />
-                <ToggleRow label="Brand color hover effect" checked={state.brand_hover_enabled} onChange={(v) => patch({ brand_hover_enabled: v })} />
+                <div className="flex items-center justify-between gap-3">
+                  <Label className="text-sm">Brand color hover effect</Label>
+                  <Select
+                    value={state.brand_hover_style}
+                    onValueChange={(v) => patch({ brand_hover_style: v as "none" | "background_fill" | "element_color" })}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="background_fill">Background Fill</SelectItem>
+                      <SelectItem value="element_color">Element Color</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
               </CollapsibleContent>
             </Collapsible>
