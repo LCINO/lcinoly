@@ -50,7 +50,7 @@ import {
   useBarGradientId,
   type BarTone,
 } from "@/components/chart-bar";
-import { chartGridProps, chartTooltipCursor } from "@/components/chart-tooltip-style";
+import { chartGridProps } from "@/components/chart-tooltip-style";
 import {
   ClicksTooltip,
   clicksLegendProps,
