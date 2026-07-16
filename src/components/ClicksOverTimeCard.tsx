@@ -50,7 +50,7 @@ import {
   useBarGradientId,
   type BarTone,
 } from "@/components/chart-bar";
-import { chartGridProps } from "@/components/chart-tooltip-style";
+import { chartGridProps, chartTooltipCursor } from "@/components/chart-tooltip-style";
 import {
   ClicksTooltip,
   clicksLegendProps,
@@ -277,13 +277,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   <CartesianGrid {...chartGridProps} />
                   <XAxis {...clicksXAxisProps} />
                   <YAxis {...clicksYAxisProps} />
-                  <Tooltip
-                    cursor={{
-                      fill: "color-mix(in oklab, var(--color-primary) 18%, transparent)",
-                      radius: 10,
-                    }}
-                    content={<ClicksTooltip />}
-                  />
+                  <Tooltip cursor={chartTooltipCursor} content={<ClicksTooltip />} />
                   <Legend {...clicksLegendProps} />
                   <Bar
                     dataKey={props.barKey}
