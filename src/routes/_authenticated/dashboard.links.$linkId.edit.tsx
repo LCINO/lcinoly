@@ -29,10 +29,13 @@ import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
+import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { hasAnyUtm } from "@/lib/utm";
 import { hasAnyOg, parseOverrides, serializeOverrides, type OgOverrides } from "@/lib/og";
 import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGaMeasurementId } from "@/lib/retargeting";
+
 
 const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
