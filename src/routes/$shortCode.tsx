@@ -485,9 +485,22 @@ function RootSlug() {
             return;
           }
           if (cancelled) return;
+          // Fast-path: for links with no custom redirect rules configured
+          // (the overwhelming majority), skip the server rule lookup entirely
+          // and use original_url exactly as before. When rules exist, ask the
+          // edge fn for the most-specific matching rule's URL; if it returns
+          // one, use it as the primary target (backups + liveness still
+          // apply). Failure/timeout falls back to original_url.
+          let primaryTarget: string = row.original_url;
+          if ((row as { has_redirect_rules?: boolean }).has_redirect_rules) {
+            const linkId = (row as { link_id?: string | null }).link_id ?? null;
+            const ruleUrl = await resolveRuleTarget(linkId);
+            if (cancelled) return;
+            if (ruleUrl) primaryTarget = ruleUrl;
+          }
           await resolveAndRedirect(
             shortCode,
-            [row.original_url, row.backup_url_1, row.backup_url_2],
+            [primaryTarget, row.backup_url_1, row.backup_url_2],
             localIpHash,
             resolvedDomainId,
             row.fb_pixel_id,
@@ -500,6 +513,7 @@ function RootSlug() {
           return;
         }
       }
+
 
       // 2) Bio page lookup (scoped to resolved domain + subdomain mode).
       const bioDomainArg = resolvedDomainId ?? undefined;
