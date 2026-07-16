@@ -39,18 +39,20 @@ type SharePlatform = {
   build: (url: string, text: string) => string;
 };
 
+import { BRAND_COLORS } from "@/lib/brand-colors";
+
 const PLATFORMS: SharePlatform[] = [
   {
     key: "facebook",
     label: "Facebook",
-    brand: "#1877F2",
+    brand: BRAND_COLORS.facebook,
     icon: FaFacebookF,
     build: (u) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`,
   },
   {
     key: "twitter",
     label: "X",
-    brand: "#000000",
+    brand: BRAND_COLORS.x,
     icon: FaXTwitter,
     build: (u, t) =>
       `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
@@ -58,14 +60,14 @@ const PLATFORMS: SharePlatform[] = [
   {
     key: "whatsapp",
     label: "WhatsApp",
-    brand: "#25D366",
+    brand: BRAND_COLORS.whatsapp,
     icon: FaWhatsapp,
     build: (u, t) => `https://wa.me/?text=${encodeURIComponent(`${t} ${u}`.trim())}`,
   },
   {
     key: "telegram",
     label: "Telegram",
-    brand: "#26A5E4",
+    brand: BRAND_COLORS.telegram,
     icon: FaTelegram,
     build: (u, t) =>
       `https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
@@ -73,14 +75,14 @@ const PLATFORMS: SharePlatform[] = [
   {
     key: "linkedin",
     label: "LinkedIn",
-    brand: "#0A66C2",
+    brand: BRAND_COLORS.linkedin,
     icon: FaLinkedinIn,
     build: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
   },
   {
     key: "pinterest",
     label: "Pinterest",
-    brand: "#E60023",
+    brand: BRAND_COLORS.pinterest,
     icon: FaPinterestP,
     build: (u, t) =>
       `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(u)}&description=${encodeURIComponent(t)}`,
@@ -88,7 +90,7 @@ const PLATFORMS: SharePlatform[] = [
   {
     key: "messenger",
     label: "Messenger",
-    brand: "#0084FF",
+    brand: BRAND_COLORS.messenger,
     icon: FaFacebookMessenger,
     build: (u) =>
       `https://www.facebook.com/dialog/send?link=${encodeURIComponent(u)}&app_id=291494419107518&redirect_uri=${encodeURIComponent(u)}`,
@@ -96,7 +98,7 @@ const PLATFORMS: SharePlatform[] = [
   {
     key: "email",
     label: "Email",
-    brand: "#6366F1",
+    brand: BRAND_COLORS.email,
     icon: Mail,
     build: (u, t) =>
       `mailto:?subject=${encodeURIComponent(t || "Check this out")}&body=${encodeURIComponent(`${t ? `${t}\n\n` : ""}${u}`)}`,
