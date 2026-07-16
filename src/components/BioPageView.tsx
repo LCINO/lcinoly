@@ -62,6 +62,7 @@ export type BioViewData = {
   show_header?: boolean | null;
   show_footer?: boolean | null;
   brand_hover_enabled?: boolean | null;
+  brand_hover_style?: BrandHoverStyle | string | null;
 };
 
 type Props = {
