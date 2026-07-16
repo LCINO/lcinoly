@@ -360,9 +360,9 @@ function EditLinkPage() {
         updated_at: new Date().toISOString(),
       })
       .eq("id", row.id);
-    setSaving(false);
 
     if (error) {
+      setSaving(false);
       if ((error as any).code === "23505") {
         setErrors({ code: "This alias is already in use, please choose another." });
       } else {
@@ -371,9 +371,42 @@ function EditLinkPage() {
       return;
     }
 
+    // Persist the current set of redirect rules for this link. Simplest safe
+    // strategy: delete all existing rows for this link_id, then insert the
+    // current list. RLS scopes both ops to the link's owner.
+    const { error: delErr } = await (supabase as any)
+      .from("link_redirect_rules")
+      .delete()
+      .eq("link_id", row.id);
+    if (delErr) {
+      setSaving(false);
+      toast.error(delErr.message ?? "Failed to save redirect rules");
+      return;
+    }
+    if (rules.length > 0) {
+      const { error: insErr } = await (supabase as any)
+        .from("link_redirect_rules")
+        .insert(
+          rules.map((r) => ({
+            link_id: row.id,
+            target_country: r.target_country,
+            target_os: r.target_os,
+            target_browser: r.target_browser,
+            redirect_url: r.redirect_url,
+          })),
+        );
+      if (insErr) {
+        setSaving(false);
+        toast.error(insErr.message ?? "Failed to save redirect rules");
+        return;
+      }
+    }
+
+    setSaving(false);
     toast.success("Link updated");
     navigate({ to: "/dashboard/links" });
   };
+
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14 space-y-8">
