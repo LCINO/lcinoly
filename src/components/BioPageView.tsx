@@ -738,6 +738,8 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
           <a
             href={href}
             onClick={linkClick}
+            target="_blank"
+            rel="noopener noreferrer"
             className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center text-sm font-medium ${GLASS}`}
             style={textShadow}
           >
