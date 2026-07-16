@@ -8,6 +8,7 @@ import {
   Eye,
   Folder as FolderIcon,
   FolderPlus,
+  Frame,
   Image as ImageIcon,
   Inbox,
   Link2,
