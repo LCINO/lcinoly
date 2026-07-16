@@ -278,7 +278,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   <XAxis {...clicksXAxisProps} />
                   <YAxis {...clicksYAxisProps} />
                   <Tooltip
-                    cursor={false}
+                    cursor={{ fill: "color-mix(in oklab, var(--color-primary) 18%, transparent)", radius: 10 }}
                     content={<ClicksTooltip />}
                   />
                   <Legend {...clicksLegendProps} />
