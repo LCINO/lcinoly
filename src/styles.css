@@ -234,15 +234,24 @@
   animation: pulse-glow 2.4s ease-out infinite;
 }
 
-/* Brand-color hover fill for public bio page blocks. */
-.brand-hover {
+/* Brand-color hover styles for public bio page blocks. */
+.brand-hover-fill,
+.brand-hover-outline {
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
-.brand-hover:hover {
+.brand-hover-fill:hover {
   background: var(--brand) !important;
   color: var(--brand-fg, #fff) !important;
   border-color: var(--brand) !important;
 }
-.brand-hover:hover * {
+.brand-hover-fill:hover * {
   color: var(--brand-fg, #fff) !important;
+}
+.brand-hover-outline:hover {
+  color: var(--brand-el, var(--brand)) !important;
+  border-color: var(--brand-el, var(--brand)) !important;
+  box-shadow: 0 0 0 1px var(--brand-el, var(--brand)) inset;
+}
+.brand-hover-outline:hover * {
+  color: var(--brand-el, var(--brand)) !important;
 }
