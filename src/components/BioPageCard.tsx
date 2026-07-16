@@ -122,6 +122,7 @@ type BioState = {
   show_share_button: boolean;
   show_header: boolean;
   show_footer: boolean;
+  brand_hover_enabled: boolean;
   domain_id: string | null;
   use_subdomain: boolean;
 };
