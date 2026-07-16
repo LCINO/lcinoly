@@ -630,6 +630,16 @@ function EditLinkPage() {
                 idPrefix="edit-og"
               />
 
+              <RedirectRulesEditor
+                open={rulesOpen}
+                setOpen={setRulesOpen}
+                rules={rules}
+                onChange={setRules}
+                idPrefix="edit-rules"
+              />
+
+
+
               <div className="space-y-2 rounded-lg border border-border/60 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
