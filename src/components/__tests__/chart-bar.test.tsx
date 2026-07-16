@@ -65,4 +65,18 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     expect(props.fill).toBe("url(#xyz)");
     expect(props.activeBar.fill).toBe("url(#xyz-active)");
   });
+
+  it("teal tone emits #5EEAD4 → #0D9488 for resting and -active gradients", () => {
+    const { container } = render(
+      <svg>
+        <BarGradient id="t" tone="teal" />
+      </svg>,
+    );
+    const resting = container.querySelectorAll("#t stop");
+    expect(resting[0].getAttribute("stop-color")).toBe("#5EEAD4");
+    expect(resting[1].getAttribute("stop-color")).toBe("#0D9488");
+    const active = container.querySelectorAll("#t-active stop");
+    expect(active[0].getAttribute("stop-color")).toBe("#5EEAD4");
+    expect(active[1].getAttribute("stop-color")).toBe("#0D9488");
+  });
 });
