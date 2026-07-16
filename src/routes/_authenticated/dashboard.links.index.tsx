@@ -984,14 +984,18 @@ function LinkCard({
           </p>
 
 
-          {/* At-a-glance chip row — every child is a Chip/IconChip for identical height & alignment */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {/* At-a-glance chip row + actions — chips left, action icons right, same row when possible */}
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {statusChip}
             <Chip>{domainLabel}</Chip>
-            <Chip>
+            <span
+              className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-primary bg-primary px-2 text-[11px] font-medium leading-none text-primary-foreground"
+              title={`${l.click_count} ${l.click_count === 1 ? "click" : "clicks"}`}
+            >
               <BarChart3 className="h-3 w-3" />
               {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
-            </Chip>
+            </span>
 
             {visibleTags.map((t) => (
               <Chip key={t} tone={tagColorClass(t)}>
@@ -1050,10 +1054,10 @@ function LinkCard({
                 tone="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300"
               />
             )}
-          </div>
+            </div>
 
-          {/* Actions */}
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
+            {/* Actions — same row as chips on wide cards, wraps below on narrow */}
+            <div className="ml-auto flex shrink-0 items-center gap-1">
               <Button
                 asChild
                 size="icon"
@@ -1116,6 +1120,7 @@ function LinkCard({
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
+            </div>
           </div>
         </div>
         </div>
