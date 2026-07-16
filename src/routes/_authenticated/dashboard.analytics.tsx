@@ -319,7 +319,9 @@ function AnalyticsPage() {
         data={series}
         bucket={chartBucket}
         barKey="clicks"
-        barName="Clicks"
+        barName="Total clicks"
+        uniqueBarKey="uniqueClicks"
+        uniqueBarName="Unique clicks"
         emptyMessage={
           links && links.length === 0
             ? "Create your first short link and share it to see daily click activity here."
