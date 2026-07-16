@@ -1328,6 +1328,8 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
         <LinkButtonDialog
           open
           block={editingBlock}
+          brandHoverStyle={state.brand_hover_style}
+          backgroundColor={state.background_color}
           onClose={() => setEditingBlockId(null)}
           onSubmit={(patched) => {
             updateBlock(editingBlock.id, () => ({ ...editingBlock, ...patched, id: editingBlock.id }));
