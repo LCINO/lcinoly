@@ -37,12 +37,14 @@ const TONES: Record<BarTone, Stops> = {
     bottom: "var(--color-primary)",
     bottomOpacity: 0.5,
   },
-  // Teal accent — for widgets that need to differentiate from primary bars.
+  // Teal accent — used for Unique clicks alongside indigo Total bars.
+  // Top: teal-300 (#5EEAD4), Bottom: teal-600 (#0D9488) at full opacity so
+  // the fill reads solid on both light and dark surfaces.
   teal: {
-    top: "rgb(94 234 212)", // teal-300
-    topOpacity: 0.9,
-    bottom: "rgb(20 184 166)", // teal-500
-    bottomOpacity: 0.6,
+    top: "#5EEAD4",
+    topOpacity: 1,
+    bottom: "#0D9488",
+    bottomOpacity: 1,
   },
   amber: {
     top: "rgb(253 224 71)", // amber-300
