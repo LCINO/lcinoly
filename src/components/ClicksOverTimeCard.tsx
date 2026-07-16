@@ -130,6 +130,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
   } = props;
 
   const barGradientId = useBarGradientId("clicks-over-time");
+  const uniqueBarGradientId = useBarGradientId("clicks-over-time-unique");
   const Icon = variant === "line" ? LineChartIcon : BarChart3;
 
   // Wheel-zoom state. `null` = full range; otherwise a half-open [start, end).
