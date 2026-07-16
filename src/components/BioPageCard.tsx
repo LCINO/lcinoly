@@ -1153,6 +1153,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     display_template: state.display_template,
                     show_verified_icon: state.show_verified_icon,
                     show_share_button: state.show_share_button,
+                    brand_hover_enabled: state.brand_hover_enabled,
                   }}
                   blocks={blocks.length ? blocks : [
                     { id: "demo1", type: "heading", config: { text: "My links" }, display_order: 0 },
