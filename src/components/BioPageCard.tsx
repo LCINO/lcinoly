@@ -488,6 +488,24 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
     setSavingBlocks(false);
     setDirty(false);
     toast.success("Page content saved");
+
+    // Fire-and-forget brand-color extraction for link_button destination
+    // domains. Fails open — never blocks the save or surfaces errors.
+    void (async () => {
+      const seen = new Set<string>();
+      for (const b of blocks) {
+        if (b.type !== "link_button") continue;
+        const raw = b.link_original_url ?? "";
+        if (!raw) continue;
+        try {
+          const host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname
+            .toLowerCase().replace(/^www\./, "");
+          if (!host || seen.has(host)) continue;
+          seen.add(host);
+          await supabase.functions.invoke("extract-domain-brand-color", { body: { domain: host } });
+        } catch { /* ignore */ }
+      }
+    })();
   }
 
   async function onUploadBg(file: File) {
