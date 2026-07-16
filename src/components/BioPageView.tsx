@@ -117,7 +117,11 @@ export function BioPageView({ profile, blocks, previewMode = false, scale, highl
     }
   }, [profile.username, previewMode]);
 
-  const style = useMemo(() => bgStyle(profile), [profile]);
+  const suppressPageBgImage = template === "banner";
+  const style = useMemo(
+    () => bgStyle(suppressPageBgImage ? { ...profile, background_image_url: null } : profile),
+    [profile, suppressPageBgImage],
+  );
   const textShadow: React.CSSProperties = hasBgImage
     ? { textShadow: "0 1px 3px rgba(0,0,0,0.45)" }
     : {};
