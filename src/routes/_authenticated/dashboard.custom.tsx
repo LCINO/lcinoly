@@ -26,6 +26,7 @@ import {
   WIDGET_DEFS,
   WIDGET_LIST,
   WidgetRenderer,
+  type LinkLite,
   type WidgetType,
 } from "@/components/custom-dashboard/widgets";
 import { toast } from "sonner";
