@@ -330,6 +330,7 @@ function CustomDashboardPage() {
                   type={it.widget_type}
                   editing={editing}
                   onRemove={() => removeWidget(it.id)}
+                  data={{ links, days: dateRangeDays }}
                 />
               </div>
             ))}
