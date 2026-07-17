@@ -89,6 +89,7 @@ const ADMIN_NAV: Array<{
 
 function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/analytics")) return "Analytics";
+  if (pathname.startsWith("/dashboard/custom")) return "Custom Dashboard";
   if (pathname.startsWith("/dashboard/links")) return "Links";
   if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
   if (pathname.startsWith("/dashboard/media")) return "Media";
