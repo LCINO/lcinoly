@@ -22,6 +22,7 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardMediaRouteImport } from './routes/_authenticated/dashboard.media'
 import { Route as AuthenticatedDashboardDomainsRouteImport } from './routes/_authenticated/dashboard.domains'
+import { Route as AuthenticatedDashboardCustomRouteImport } from './routes/_authenticated/dashboard.custom'
 import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_authenticated/dashboard.create'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
 import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_authenticated/dashboard.links.index'
@@ -101,6 +102,12 @@ const AuthenticatedDashboardDomainsRoute =
   AuthenticatedDashboardDomainsRouteImport.update({
     id: '/domains',
     path: '/domains',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardCustomRoute =
+  AuthenticatedDashboardCustomRouteImport.update({
+    id: '/custom',
+    path: '/custom',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardCreateRoute =
@@ -192,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
+  '/dashboard/custom': typeof AuthenticatedDashboardCustomRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
   '/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
@@ -217,6 +225,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/create': typeof AuthenticatedDashboardCreateRoute
+  '/dashboard/custom': typeof AuthenticatedDashboardCustomRoute
   '/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
   '/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
@@ -245,6 +254,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/create': typeof AuthenticatedDashboardCreateRoute
+  '/_authenticated/dashboard/custom': typeof AuthenticatedDashboardCustomRoute
   '/_authenticated/dashboard/domains': typeof AuthenticatedDashboardDomainsRoute
   '/_authenticated/dashboard/media': typeof AuthenticatedDashboardMediaRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/analytics'
     | '/dashboard/create'
+    | '/dashboard/custom'
     | '/dashboard/domains'
     | '/dashboard/media'
     | '/dashboard/settings'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard/analytics'
     | '/dashboard/create'
+    | '/dashboard/custom'
     | '/dashboard/domains'
     | '/dashboard/media'
     | '/dashboard/settings'
@@ -325,6 +337,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/create'
+    | '/_authenticated/dashboard/custom'
     | '/_authenticated/dashboard/domains'
     | '/_authenticated/dashboard/media'
     | '/_authenticated/dashboard/settings'
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/domains'
       fullPath: '/dashboard/domains'
       preLoaderRoute: typeof AuthenticatedDashboardDomainsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/custom': {
+      id: '/_authenticated/dashboard/custom'
+      path: '/custom'
+      fullPath: '/dashboard/custom'
+      preLoaderRoute: typeof AuthenticatedDashboardCustomRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/create': {
@@ -587,6 +607,7 @@ const AuthenticatedDashboardLinksLinkIdRouteWithChildren =
 interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
   AuthenticatedDashboardCreateRoute: typeof AuthenticatedDashboardCreateRoute
+  AuthenticatedDashboardCustomRoute: typeof AuthenticatedDashboardCustomRoute
   AuthenticatedDashboardDomainsRoute: typeof AuthenticatedDashboardDomainsRoute
   AuthenticatedDashboardMediaRoute: typeof AuthenticatedDashboardMediaRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
@@ -601,6 +622,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
     AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
     AuthenticatedDashboardCreateRoute: AuthenticatedDashboardCreateRoute,
+    AuthenticatedDashboardCustomRoute: AuthenticatedDashboardCustomRoute,
     AuthenticatedDashboardDomainsRoute: AuthenticatedDashboardDomainsRoute,
     AuthenticatedDashboardMediaRoute: AuthenticatedDashboardMediaRoute,
     AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
@@ -644,13 +666,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

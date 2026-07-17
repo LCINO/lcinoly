@@ -39,6 +39,7 @@ const NAV = [
   { label: "Bio Page", to: "/dashboard/bio" as const, icon: Contact, match: "prefix" as const },
   { label: "Media", to: "/dashboard/media" as const, icon: FolderOpen, match: "prefix" as const },
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
+  { label: "Custom Dashboard", to: "/dashboard/custom" as const, icon: LayoutDashboard, match: "prefix" as const },
   { label: "Domains", to: "/dashboard/domains" as const, icon: Globe, match: "prefix" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
@@ -88,6 +89,7 @@ const ADMIN_NAV: Array<{
 
 function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/analytics")) return "Analytics";
+  if (pathname.startsWith("/dashboard/custom")) return "Custom Dashboard";
   if (pathname.startsWith("/dashboard/links")) return "Links";
   if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
   if (pathname.startsWith("/dashboard/media")) return "Media";
