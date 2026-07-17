@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import RGL, { Responsive, WidthProvider, type Layout as RGLLayout } from "react-grid-layout";
+import { Responsive, WidthProvider, type LayoutItem } from "react-grid-layout/legacy";
 import { Plus, Pencil, Check, LayoutGrid } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
