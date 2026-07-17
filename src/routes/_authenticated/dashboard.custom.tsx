@@ -72,6 +72,21 @@ function CustomDashboardPage() {
   const [addOpen, setAddOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialized = useRef(false);
+  const [links, setLinks] = useState<LinkLite[] | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("links")
+        .select("id, short_code, title, original_url, click_count, is_active")
+        .eq("user_id", user.id);
+      if (cancelled) return;
+      setLinks(error ? [] : (data ?? []));
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   // Fetch initial layout
   useEffect(() => {
