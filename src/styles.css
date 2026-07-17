@@ -257,3 +257,31 @@
 .brand-hover-outline:hover * {
   color: var(--brand-el, var(--brand)) !important;
 }
+
+/* react-grid-layout theming (Midnight Indigo) */
+.react-grid-item.react-grid-placeholder {
+  background: color-mix(in oklch, var(--primary) 20%, transparent) !important;
+  border: 1.5px dashed var(--primary);
+  border-radius: 0.75rem;
+  opacity: 0.9;
+}
+.react-grid-item > .react-resizable-handle {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 0.8;
+}
+.react-grid-item > .react-resizable-handle::after {
+  border-right-color: var(--muted-foreground);
+  border-bottom-color: var(--muted-foreground);
+}
+.react-grid-item.react-draggable-dragging {
+  z-index: 10;
+  cursor: grabbing !important;
+}
+.custom-dashboard-grid.edit-mode .react-grid-item {
+  outline: 1px dashed color-mix(in oklch, var(--primary) 40%, transparent);
+  outline-offset: -1px;
+  border-radius: 0.75rem;
+}
