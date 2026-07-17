@@ -105,7 +105,7 @@ function CustomDashboardPage() {
         .upsert(
           {
             user_id: user.id,
-            layout: nextItems as unknown as object,
+            layout: nextItems as unknown as import("@/integrations/supabase/types").Json,
             date_range_days: nextDateRange,
           },
           { onConflict: "user_id" },
