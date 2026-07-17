@@ -129,7 +129,7 @@ function CustomDashboardPage() {
   );
 
   const handleLayoutChange = useCallback(
-    (layout: Layout[]) => {
+    (layout: readonly LayoutItem[]) => {
       if (!initialized.current || !editing) return;
       setItems((prev) => {
         const byId = new Map(layout.map((l) => [l.i, l]));
@@ -191,7 +191,7 @@ function CustomDashboardPage() {
   );
 
   const layouts = useMemo(() => {
-    const lg: Layout[] = items.map((it) => {
+    const lg: LayoutItem[] = items.map((it) => {
       const def = WIDGET_DEFS[it.widget_type];
       return {
         i: it.id,
