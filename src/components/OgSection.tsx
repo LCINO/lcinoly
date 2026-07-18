@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Upload, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Sparkles, Upload, X } from "lucide-react";
 import {
   SiFacebook,
   SiX,
