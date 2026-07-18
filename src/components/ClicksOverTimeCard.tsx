@@ -133,7 +133,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
   const Icon = variant === "line" ? LineChartIcon : BarChart3;
 
   const visible = data ?? [];
-
+  const isEmpty = data !== null && rowsAreEmpty(data, props);
 
   const summaryLabel = useMemo(() => {
     if (!visible.length || variant !== "bar") return title;
