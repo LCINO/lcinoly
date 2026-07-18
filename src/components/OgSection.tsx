@@ -367,7 +367,25 @@ export function OgSection({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${idPrefix}-desc`}>Description</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor={`${idPrefix}-desc`}>Description</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 gap-1.5 px-2 text-xs text-primary hover:bg-primary/10"
+                      disabled={!canSuggest || suggesting}
+                      onClick={handleSuggestDescription}
+                      title={canSuggest ? "Suggest a description with AI" : "Enter a destination URL first"}
+                    >
+                      {suggesting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5" />
+                      )}
+                      {suggesting ? "Suggesting…" : "Suggest with AI"}
+                    </Button>
+                  </div>
                   <Textarea
                     id={`${idPrefix}-desc`}
                     value={ogDescription}
@@ -377,6 +395,42 @@ export function OgSection({
                     rows={3}
                     className="rounded-lg"
                   />
+                  {suggestError && (
+                    <p className="text-[11px] text-destructive">{suggestError}</p>
+                  )}
+                  {suggestion && (
+                    <div className="rounded-md border border-primary/20 bg-primary/5 p-2 space-y-1.5">
+                      <p className="text-xs text-foreground">{suggestion.text}</p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                          onClick={() => {
+                            setOgDescription(suggestion.text.slice(0, 300));
+                            setSuggestion(null);
+                          }}
+                        >
+                          Use this
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-muted-foreground"
+                          onClick={() => setSuggestion(null)}
+                        >
+                          Dismiss
+                        </Button>
+                        {!suggestion.contentAvailable && (
+                          <span className="ml-auto text-[11px] italic text-muted-foreground">
+                            Based on URL only — destination content unavailable.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={`${idPrefix}-image`}>Preview image</Label>
