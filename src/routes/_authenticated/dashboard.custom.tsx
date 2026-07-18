@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/dialog";
 import {
   EmptyDashboardState,
+  WIDGET_CATEGORIES,
   WIDGET_DEFS,
   WIDGET_LIST,
   WidgetRenderer,
   type LinkLite,
   type WidgetType,
 } from "@/components/custom-dashboard/widgets";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +67,11 @@ function genId() {
 
 function CustomDashboardPage() {
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
+  const visibleWidgets = useMemo(
+    () => WIDGET_LIST.filter((w) => !w.adminOnly || isAdmin === true),
+    [isAdmin],
+  );
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [items, setItems] = useState<WidgetLayoutItem[]>([]);
@@ -254,33 +261,46 @@ function CustomDashboardPage() {
                     Add Widget
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Add a widget</DialogTitle>
                     <DialogDescription>
                       Pick a widget to add to your dashboard. You can resize and reposition it after.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    {WIDGET_LIST.map((def) => {
-                      const Icon = def.icon;
+                  <div className="space-y-5 pt-2">
+                    {WIDGET_CATEGORIES.map((cat) => {
+                      const items = visibleWidgets.filter((w) => w.category === cat);
+                      if (items.length === 0) return null;
                       return (
-                        <button
-                          type="button"
-                          key={def.type}
-                          onClick={() => addWidget(def.type)}
-                          className="group text-left rounded-xl border border-border bg-card p-4 hover:border-primary/60 hover:bg-primary/5 transition-colors flex items-start gap-3"
-                        >
-                          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold">{def.title}</div>
-                            <div className="text-xs text-muted-foreground mt-0.5">
-                              {def.description}
-                            </div>
+                        <div key={cat}>
+                          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            {cat}
                           </div>
-                        </button>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {items.map((def) => {
+                              const Icon = def.icon;
+                              return (
+                                <button
+                                  type="button"
+                                  key={def.type}
+                                  onClick={() => addWidget(def.type)}
+                                  className="group text-left rounded-xl border border-border bg-card p-4 hover:border-primary/60 hover:bg-primary/5 transition-colors flex items-start gap-3"
+                                >
+                                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                                    <Icon className="h-4 w-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-sm font-semibold">{def.title}</div>
+                                    <div className="text-xs text-muted-foreground mt-0.5">
+                                      {def.description}
+                                    </div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
