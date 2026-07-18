@@ -2,13 +2,22 @@ import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from
 import {
   BarChart3,
   Chrome,
+  Compass,
+  Eye,
+  Gauge,
   Globe2,
+  HardDrive,
+  Languages,
   LayoutGrid,
   Link2,
+  MailOpen,
   MonitorSmartphone,
   MousePointerClick,
   GripVertical,
   Power,
+  ShieldAlert,
+  Smartphone,
+  Target,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -16,10 +25,14 @@ import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recha
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
+import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
 import { bucketClicks } from "@/lib/clicks-bucketing";
 import {
   chartTooltipContentStyle,
@@ -42,17 +55,31 @@ export type WidgetType =
   | "top_links"
   | "top_countries"
   | "device_breakdown"
-  | "browser_breakdown";
+  | "browser_breakdown"
+  | "bio_pages_summary"
+  | "subscribers_count"
+  | "domain_status"
+  | "conversions_summary"
+  | "rate_limit_usage"
+  | "malicious_url_blocks"
+  | "media_storage"
+  | "pwa_install_funnel"
+  | "languages_card"
+  | "acquisition_channels";
+
+export type WidgetCategory = "Analytics" | "Bio Page" | "Trust & Safety" | "System";
 
 export type WidgetDef = {
   type: WidgetType;
   title: string;
   description: string;
   icon: ComponentType<{ className?: string }>;
+  category: WidgetCategory;
   minW: number;
   minH: number;
   defaultW: number;
   defaultH: number;
+  adminOnly?: boolean;
 };
 
 export const WIDGET_DEFS: Record<WidgetType, WidgetDef> = {
@@ -60,47 +87,126 @@ export const WIDGET_DEFS: Record<WidgetType, WidgetDef> = {
     type: "kpi_summary",
     title: "KPI Summary",
     description: "Total links, clicks, active links, and clicks today.",
-    icon: MousePointerClick,
+    icon: MousePointerClick, category: "Analytics",
     minW: 4, minH: 3, defaultW: 12, defaultH: 3,
   },
   clicks_chart: {
     type: "clicks_chart",
     title: "Clicks over time",
     description: "A trend chart of clicks across your selected range.",
-    icon: BarChart3,
+    icon: BarChart3, category: "Analytics",
     minW: 6, minH: 6, defaultW: 8, defaultH: 8,
   },
   top_links: {
     type: "top_links",
     title: "Top links",
     description: "Your best performing short links.",
-    icon: Link2,
+    icon: Link2, category: "Analytics",
     minW: 3, minH: 5, defaultW: 4, defaultH: 8,
   },
   top_countries: {
     type: "top_countries",
     title: "Top countries",
     description: "Where your clicks come from geographically.",
-    icon: Globe2,
+    icon: Globe2, category: "Analytics",
     minW: 3, minH: 5, defaultW: 4, defaultH: 6,
   },
   device_breakdown: {
     type: "device_breakdown",
     title: "Device breakdown",
     description: "Mobile, desktop, and tablet share of clicks.",
-    icon: MonitorSmartphone,
+    icon: MonitorSmartphone, category: "Analytics",
     minW: 3, minH: 5, defaultW: 4, defaultH: 6,
   },
   browser_breakdown: {
     type: "browser_breakdown",
     title: "Browser breakdown",
     description: "Which browsers your visitors use.",
-    icon: Chrome,
+    icon: Chrome, category: "Analytics",
     minW: 3, minH: 5, defaultW: 4, defaultH: 6,
+  },
+  languages_card: {
+    type: "languages_card",
+    title: "Top languages",
+    description: "Browser-reported preferred languages of your visitors.",
+    icon: Languages, category: "Analytics",
+    minW: 3, minH: 5, defaultW: 4, defaultH: 6,
+  },
+  acquisition_channels: {
+    type: "acquisition_channels",
+    title: "Acquisition channels",
+    description: "Direct, referral, organic search, and social — stacked over time.",
+    icon: Compass, category: "Analytics",
+    minW: 6, minH: 7, defaultW: 8, defaultH: 9,
+  },
+  conversions_summary: {
+    type: "conversions_summary",
+    title: "Conversions",
+    description: "Total conversion events and overall conversion rate.",
+    icon: Target, category: "Analytics",
+    minW: 3, minH: 3, defaultW: 4, defaultH: 4,
+  },
+  bio_pages_summary: {
+    type: "bio_pages_summary",
+    title: "Bio pages summary",
+    description: "Total bio pages, total views, and your top performer.",
+    icon: Eye, category: "Bio Page",
+    minW: 3, minH: 4, defaultW: 4, defaultH: 5,
+  },
+  subscribers_count: {
+    type: "subscribers_count",
+    title: "Email subscribers",
+    description: "Total email-capture subscribers, plus new in the selected range.",
+    icon: MailOpen, category: "Bio Page",
+    minW: 3, minH: 3, defaultW: 4, defaultH: 4,
+  },
+  domain_status: {
+    type: "domain_status",
+    title: "Custom domains",
+    description: "Verified vs pending custom domains at a glance.",
+    icon: Globe2, category: "System",
+    minW: 3, minH: 3, defaultW: 4, defaultH: 4,
+  },
+  media_storage: {
+    type: "media_storage",
+    title: "Media storage",
+    description: "How much of your media quota you've used.",
+    icon: HardDrive, category: "System",
+    minW: 3, minH: 3, defaultW: 4, defaultH: 4,
+  },
+  malicious_url_blocks: {
+    type: "malicious_url_blocks",
+    title: "Malicious URL blocks",
+    description: "Links blocked by the Google Safe Browsing check.",
+    icon: ShieldAlert, category: "Trust & Safety",
+    minW: 3, minH: 3, defaultW: 4, defaultH: 4,
+  },
+  rate_limit_usage: {
+    type: "rate_limit_usage",
+    title: "Rate limit usage",
+    description: "Allowed vs blocked requests over the last 24 hours (admin only).",
+    icon: Gauge, category: "System",
+    minW: 4, minH: 5, defaultW: 6, defaultH: 6,
+    adminOnly: true,
+  },
+  pwa_install_funnel: {
+    type: "pwa_install_funnel",
+    title: "PWA install funnel",
+    description: "Prompt shown → accepted → installed (admin only).",
+    icon: Smartphone, category: "System",
+    minW: 4, minH: 5, defaultW: 6, defaultH: 6,
+    adminOnly: true,
   },
 };
 
 export const WIDGET_LIST: WidgetDef[] = Object.values(WIDGET_DEFS);
+
+export const WIDGET_CATEGORIES: WidgetCategory[] = [
+  "Analytics",
+  "Bio Page",
+  "Trust & Safety",
+  "System",
+];
 
 export type LinkLite = {
   id: string;
