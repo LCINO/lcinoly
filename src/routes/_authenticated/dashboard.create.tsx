@@ -189,6 +189,67 @@ function CreateLinkPage() {
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
 
+  const urlIsValid = useMemo(() => urlSchema.safeParse(url).success, [url]);
+
+  const runAliasAvailabilityCheck = async (candidate: string) => {
+    const parsedAlias = validateAlias(candidate);
+    if (!parsedAlias.ok) {
+      setAliasError(parsedAlias.error);
+      return;
+    }
+    setAliasError(null);
+    const { data: available, error } = await supabase.rpc(
+      "is_short_code_available",
+      { _code: parsedAlias.value, _domain_id: domainId ?? undefined },
+    );
+    if (error) return;
+    if (available === false) {
+      setAliasError("This alias is already in use, please choose another.");
+    }
+  };
+
+  const handleSuggest = async () => {
+    if (!urlIsValid || suggesting) return;
+    setSuggesting(true);
+    setSuggestError(null);
+    setSuggestion(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("suggest-link-metadata", {
+        body: { original_url: url.trim() },
+      });
+      if (error) {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      } else if (data && typeof data === "object" && "error" in data) {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      } else if (data && Array.isArray((data as any).tags) && typeof (data as any).alias === "string") {
+        setSuggestion({ tags: (data as any).tags, alias: (data as any).alias });
+      } else {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      }
+    } catch {
+      setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const addSuggestedTag = (t: string) => {
+    setTags((prev) => (prev.includes(t) ? prev : [...prev, t]));
+  };
+  const addAllSuggestedTags = () => {
+    if (!suggestion) return;
+    setTags((prev) => {
+      const next = [...prev];
+      for (const t of suggestion.tags) if (!next.includes(t)) next.push(t);
+      return next;
+    });
+  };
+  const useSuggestedAlias = () => {
+    if (!suggestion) return;
+    setAlias(suggestion.alias);
+    void runAliasAvailabilityCheck(suggestion.alias);
+  };
+
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
