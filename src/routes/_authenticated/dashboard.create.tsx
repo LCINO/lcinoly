@@ -169,6 +169,9 @@ function CreateLinkPage() {
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ tags: string[]; alias: string } | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
 
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
