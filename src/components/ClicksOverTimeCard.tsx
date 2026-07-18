@@ -265,14 +265,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                 <RotateCcw className="h-3 w-3" />
                 Reset zoom
               </button>
-            ) : (
-              <span
-                aria-hidden
-                className="absolute right-2 top-2 z-10 hidden rounded-full border border-border/60 bg-background/60 px-2 py-0.5 text-[10px] text-muted-foreground/80 backdrop-blur sm:inline"
-              >
-                Scroll to zoom · Shift+scroll to pan
-              </span>
-            )}
+            ) : null}
             <ResponsiveContainer width="100%" height="100%">
               {variant === "bar" ? (
                 <BarChart
