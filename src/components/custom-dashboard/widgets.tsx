@@ -622,6 +622,525 @@ function BrowserBreakdownWidget({ data }: { data: DashboardData }) {
   return <DonutWidget rows={rows} />;
 }
 
+// ---------- Languages ----------
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English", es: "Spanish", fr: "French", de: "German", pt: "Portuguese",
+  it: "Italian", nl: "Dutch", ru: "Russian", pl: "Polish", tr: "Turkish",
+  ja: "Japanese", zh: "Chinese", ko: "Korean", ar: "Arabic", hi: "Hindi",
+  id: "Indonesian", vi: "Vietnamese", th: "Thai", bn: "Bengali", sv: "Swedish",
+  no: "Norwegian", da: "Danish", fi: "Finnish", cs: "Czech", el: "Greek",
+  he: "Hebrew", uk: "Ukrainian", ro: "Romanian", hu: "Hungarian",
+};
+function languageCodeToName(code: string | null | undefined): string {
+  if (!code) return "Unknown";
+  const c = String(code).trim().toLowerCase();
+  if (!c) return "Unknown";
+  const primary = c.split(/[-_]/)[0];
+  return LANGUAGE_NAMES[primary] ?? primary.toUpperCase();
+}
+
+function LanguagesWidget({ data }: { data: DashboardData }) {
+  const { links, days } = data;
+  const [rows, setRows] = useState<Array<{ name: string; value: number }> | null>(null);
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) { setRows([]); return; }
+    let cancelled = false;
+    setRows(null);
+    const ids = links.map((l) => l.id);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { data: raw } = await supabase
+        .from("clicks")
+        .select("language")
+        .in("link_id", ids)
+        .gte("clicked_at", since.toISOString())
+        .limit(50000);
+      if (cancelled) return;
+      const m = new Map<string, number>();
+      for (const r of raw ?? []) {
+        const label = languageCodeToName((r as { language: string | null }).language);
+        m.set(label, (m.get(label) ?? 0) + 1);
+      }
+      setRows(Array.from(m, ([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value));
+    })();
+    return () => { cancelled = true; };
+  }, [links, days]);
+
+  if (rows === null) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-6 w-full" />)}
+      </div>
+    );
+  }
+  const total = rows.reduce((s, r) => s + r.value, 0);
+  if (total === 0) return <EmptyMessage />;
+  const max = rows[0]?.value ?? 1;
+  return (
+    <ul className="space-y-2.5">
+      {rows.slice(0, 5).map((row) => {
+        const pct = (row.value / total) * 100;
+        const width = (row.value / max) * 100;
+        return (
+          <li key={row.name} className="space-y-1">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="truncate">{row.name}</span>
+              <span className="tabular-nums text-muted-foreground text-xs">
+                {row.value.toLocaleString()} ({pct.toFixed(1)}%)
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${width}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ---------- Acquisition Channels ----------
+
+function AcquisitionChannelsWidget({ data }: { data: DashboardData }) {
+  const linkIds = data.links ? data.links.map((l) => l.id) : null;
+  return (
+    <div className="h-full -mx-2 -my-1 [&_.premium-card]:!bg-transparent [&_.premium-card]:!shadow-none [&_.premium-card]:!border-0 [&_.premium-card]:!p-0">
+      <AcquisitionChannelsChart linkIds={linkIds} days={data.days} />
+    </div>
+  );
+}
+
+// ---------- Conversions ----------
+
+function ConversionsSummaryWidget({ data }: { data: DashboardData }) {
+  const { links, days } = data;
+  const [conversions, setConversions] = useState<number | null>(null);
+  const [clicks, setClicks] = useState<number | null>(null);
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) { setConversions(0); setClicks(0); return; }
+    let cancelled = false;
+    setConversions(null); setClicks(null);
+    const ids = links.map((l) => l.id);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const [convRes, clickRes] = await Promise.all([
+        supabase.from("conversion_events").select("id", { count: "exact", head: true })
+          .in("link_id", ids).gte("converted_at", since.toISOString()),
+        supabase.from("clicks").select("id", { count: "exact", head: true })
+          .in("link_id", ids).gte("clicked_at", since.toISOString()),
+      ]);
+      if (cancelled) return;
+      setConversions(convRes.count ?? 0);
+      setClicks(clickRes.count ?? 0);
+    })();
+    return () => { cancelled = true; };
+  }, [links, days]);
+  if (conversions === null || clicks === null) {
+    return <div className="space-y-2"><Skeleton className="h-8 w-24" /><Skeleton className="h-4 w-32" /></div>;
+  }
+  const rate = clicks > 0 ? (conversions / clicks) * 100 : 0;
+  return (
+    <div className="flex h-full flex-col justify-center gap-3">
+      <div>
+        <div className="text-xs text-muted-foreground">Conversions (last {days}d)</div>
+        <div className="text-3xl font-semibold tabular-nums">{conversions.toLocaleString()}</div>
+      </div>
+      <div>
+        <div className="text-xs text-muted-foreground">Overall conversion rate</div>
+        <div className="text-xl font-semibold tabular-nums text-primary">{rate.toFixed(2)}%</div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Bio pages summary ----------
+
+function BioPagesSummaryWidget() {
+  const { user } = useAuth();
+  const [state, setState] = useState<
+    | null
+    | { total: number; totalViews: number; top: { username: string; views: number } | null }
+  >(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setState(null);
+    (async () => {
+      const { data: pages } = await supabase
+        .from("bio_pages")
+        .select("id, username")
+        .eq("user_id", user.id);
+      if (cancelled) return;
+      const list = pages ?? [];
+      if (list.length === 0) { setState({ total: 0, totalViews: 0, top: null }); return; }
+      const ids = list.map((p) => p.id);
+      const { data: counts } = await supabase.rpc("get_bio_page_view_counts", { _bio_page_ids: ids });
+      if (cancelled) return;
+      const rows = (counts ?? []) as Array<{ bio_page_id: string; total: number }>;
+      const totalViews = rows.reduce((s, r) => s + Number(r.total ?? 0), 0);
+      let top: { username: string; views: number } | null = null;
+      for (const r of rows) {
+        const p = list.find((x) => x.id === r.bio_page_id);
+        if (!p) continue;
+        const v = Number(r.total ?? 0);
+        if (!top || v > top.views) top = { username: p.username, views: v };
+      }
+      setState({ total: list.length, totalViews, top });
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+  if (!state) {
+    return <div className="space-y-2"><Skeleton className="h-8 w-24" /><Skeleton className="h-4 w-40" /><Skeleton className="h-4 w-32" /></div>;
+  }
+  return (
+    <div className="flex h-full flex-col justify-center gap-3">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-border bg-muted/30 p-3">
+          <div className="text-xs text-muted-foreground">Total bio pages</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums">{state.total.toLocaleString()}</div>
+        </div>
+        <div className="rounded-lg border border-border bg-muted/30 p-3">
+          <div className="text-xs text-muted-foreground">Total views</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums">{state.totalViews.toLocaleString()}</div>
+        </div>
+      </div>
+      <div className="rounded-lg border border-border bg-gradient-to-br from-primary/10 to-transparent p-3">
+        <div className="text-xs text-muted-foreground">Top performer</div>
+        {state.top ? (
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="truncate text-sm font-semibold">@{state.top.username}</span>
+            <span className="tabular-nums text-sm text-primary">{state.top.views.toLocaleString()} views</span>
+          </div>
+        ) : (
+          <div className="mt-1 text-sm text-muted-foreground">No views yet</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Subscribers count ----------
+
+function SubscribersCountWidget({ data }: { data: DashboardData }) {
+  const { user } = useAuth();
+  const { days } = data;
+  const [state, setState] = useState<{ total: number; recent: number } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setState(null);
+    (async () => {
+      const { data: pages } = await supabase
+        .from("bio_pages")
+        .select("id")
+        .eq("user_id", user.id);
+      if (cancelled) return;
+      const ids = (pages ?? []).map((p) => p.id);
+      if (ids.length === 0) { setState({ total: 0, recent: 0 }); return; }
+      const since = startOfDay(new Date());
+      since.setDate(since.getDate() - (days - 1));
+      const [totalRes, recentRes] = await Promise.all([
+        supabase.from("bio_page_subscribers").select("id", { count: "exact", head: true }).in("bio_page_id", ids),
+        supabase.from("bio_page_subscribers").select("id", { count: "exact", head: true }).in("bio_page_id", ids).gte("created_at", since.toISOString()),
+      ]);
+      if (cancelled) return;
+      setState({ total: totalRes.count ?? 0, recent: recentRes.count ?? 0 });
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, days]);
+  if (!state) return <div className="space-y-2"><Skeleton className="h-8 w-24" /><Skeleton className="h-4 w-40" /></div>;
+  return (
+    <div className="flex h-full flex-col justify-center gap-2">
+      <div>
+        <div className="text-xs text-muted-foreground">Total subscribers</div>
+        <div className="text-3xl font-semibold tabular-nums">{state.total.toLocaleString()}</div>
+      </div>
+      <div className="flex items-center gap-2 text-sm">
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-400">
+          <TrendingUp className="h-3 w-3" />+{state.recent.toLocaleString()}
+        </span>
+        <span className="text-xs text-muted-foreground">new in the last {days} days</span>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Domain status ----------
+
+function DomainStatusWidget() {
+  const { user } = useAuth();
+  const [state, setState] = useState<{ verified: number; pending: number; failed: number } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setState(null);
+    (async () => {
+      const { data } = await supabase
+        .from("custom_domains")
+        .select("verification_status")
+        .eq("user_id", user.id);
+      if (cancelled) return;
+      let v = 0, p = 0, f = 0;
+      for (const row of data ?? []) {
+        const s = (row as { verification_status: string }).verification_status;
+        if (s === "verified") v++;
+        else if (s === "failed") f++;
+        else p++;
+      }
+      setState({ verified: v, pending: p, failed: f });
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+  if (!state) return <div className="grid grid-cols-2 gap-3"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>;
+  const total = state.verified + state.pending + state.failed;
+  if (total === 0) return <EmptyMessage label="No custom domains yet" />;
+  return (
+    <div className="flex h-full flex-col justify-center gap-2">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
+          <div className="text-xs text-emerald-400">Verified</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-400">{state.verified}</div>
+        </div>
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+          <div className="text-xs text-amber-400">Pending</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-amber-400">{state.pending}</div>
+        </div>
+      </div>
+      {state.failed > 0 && (
+        <div className="text-xs text-destructive">{state.failed} failed verification</div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Media storage ----------
+
+function formatBytes(bytes: number): string {
+  if (!bytes) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+function MediaStorageWidget() {
+  const { user } = useAuth();
+  const [state, setState] = useState<{ used: number; quota: number; files: number } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setState(null);
+    (async () => {
+      const { data } = await supabase.rpc("get_media_usage", { _user_id: user.id });
+      if (cancelled) return;
+      const row = (data ?? [])[0] as { used_bytes: number; file_count: number; quota_bytes: number } | undefined;
+      setState({
+        used: Number(row?.used_bytes ?? 0),
+        quota: Number(row?.quota_bytes ?? 0),
+        files: Number(row?.file_count ?? 0),
+      });
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+  if (!state) return <div className="space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-2 w-full" /></div>;
+  const pct = state.quota > 0 ? Math.min(100, (state.used / state.quota) * 100) : 0;
+  return (
+    <div className="flex h-full flex-col justify-center gap-3">
+      <div>
+        <div className="text-xs text-muted-foreground">Storage used</div>
+        <div className="text-2xl font-semibold tabular-nums">
+          {formatBytes(state.used)}
+          {state.quota > 0 && (
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
+              / {formatBytes(state.quota)}
+            </span>
+          )}
+        </div>
+      </div>
+      {state.quota > 0 && (
+        <div className="space-y-1">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60">
+            <div
+              className={cn(
+                "h-full rounded-full bg-gradient-to-r",
+                pct > 85 ? "from-destructive to-destructive/70" : "from-primary to-primary-glow",
+              )}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <div className="text-xs text-muted-foreground">{pct.toFixed(1)}% used · {state.files.toLocaleString()} files</div>
+        </div>
+      )}
+      {state.quota === 0 && (
+        <div className="text-xs text-muted-foreground">{state.files.toLocaleString()} files · no quota configured</div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Malicious URL blocks ----------
+
+function MaliciousUrlBlocksWidget() {
+  // Safe-Browsing rejections are enforced at create-time and not persisted to a
+  // dedicated log table, so this widget shows the current tracked count (0)
+  // with an inline note — kept as a placeholder shell so users can pin it now
+  // and start seeing values once the block-log table lands.
+  return (
+    <div className="flex h-full flex-col justify-center gap-2">
+      <div>
+        <div className="text-xs text-muted-foreground">Blocked create attempts</div>
+        <div className="text-3xl font-semibold tabular-nums">0</div>
+      </div>
+      <div className="text-xs text-muted-foreground">
+        Google Safe Browsing rejections aren't logged yet. This widget will populate once persisted blocking is enabled.
+      </div>
+    </div>
+  );
+}
+
+// ---------- Rate limit usage (admin) ----------
+
+type RateUsageRow = {
+  action_type: "create_link" | "redirect";
+  bucket_start: string;
+  allowed_count: number;
+  blocked_count: number;
+};
+
+function RateLimitUsageWidget() {
+  const isAdmin = useIsAdmin();
+  const [rows, setRows] = useState<RateUsageRow[] | null>(null);
+  const [forbidden, setForbidden] = useState(false);
+  useEffect(() => {
+    if (isAdmin !== true) return;
+    let cancelled = false;
+    setRows(null);
+    (async () => {
+      const { data, error } = await supabase.rpc("admin_rate_limit_usage", {
+        _lookback_seconds: 86400,
+        _bucket_seconds: 3600,
+      });
+      if (cancelled) return;
+      if (error) { setForbidden(true); setRows([]); return; }
+      setRows((data ?? []) as RateUsageRow[]);
+    })();
+    return () => { cancelled = true; };
+  }, [isAdmin]);
+  if (isAdmin === null) return <Skeleton className="h-full w-full" />;
+  if (!isAdmin || forbidden) {
+    return <EmptyMessage label="Admin-only widget" />;
+  }
+  if (rows === null) return <Skeleton className="h-full w-full" />;
+  const totals = {
+    create_link: { allowed: 0, blocked: 0 },
+    redirect: { allowed: 0, blocked: 0 },
+  };
+  for (const r of rows) {
+    const t = totals[r.action_type];
+    if (!t) continue;
+    t.allowed += Number(r.allowed_count ?? 0);
+    t.blocked += Number(r.blocked_count ?? 0);
+  }
+  const items: Array<{ label: string; key: "create_link" | "redirect" }> = [
+    { label: "Link creation", key: "create_link" },
+    { label: "Redirect visits", key: "redirect" },
+  ];
+  return (
+    <div className="flex h-full flex-col gap-4">
+      {items.map((it) => {
+        const t = totals[it.key];
+        const total = t.allowed + t.blocked;
+        const pctBlocked = total > 0 ? (t.blocked / total) * 100 : 0;
+        return (
+          <div key={it.key} className="space-y-1.5">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">{it.label}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t.allowed.toLocaleString()} allowed · {t.blocked.toLocaleString()} blocked
+              </span>
+            </div>
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/60">
+              <div className="bg-emerald-500/70" style={{ width: `${100 - pctBlocked}%` }} />
+              <div className="bg-destructive/80" style={{ width: `${pctBlocked}%` }} />
+            </div>
+          </div>
+        );
+      })}
+      <div className="mt-auto text-xs text-muted-foreground">Last 24 hours · 1h buckets</div>
+    </div>
+  );
+}
+
+// ---------- PWA install funnel (admin) ----------
+
+function PwaInstallFunnelWidget({ data }: { data: DashboardData }) {
+  const isAdmin = useIsAdmin();
+  const { days } = data;
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [forbidden, setForbidden] = useState(false);
+  useEffect(() => {
+    if (isAdmin !== true) return;
+    let cancelled = false;
+    setCounts(null);
+    (async () => {
+      const start = new Date();
+      start.setDate(start.getDate() - (days - 1));
+      start.setHours(0, 0, 0, 0);
+      const end = new Date();
+      const { data: rows, error } = await supabase.rpc("admin_pwa_event_counts", {
+        _start: start.toISOString(),
+        _end: end.toISOString(),
+      });
+      if (cancelled) return;
+      if (error) { setForbidden(true); setCounts({}); return; }
+      const m: Record<string, number> = {};
+      for (const r of (rows ?? []) as Array<{ event: string; count: number }>) {
+        m[r.event] = Number(r.count ?? 0);
+      }
+      setCounts(m);
+    })();
+    return () => { cancelled = true; };
+  }, [isAdmin, days]);
+  if (isAdmin === null) return <Skeleton className="h-full w-full" />;
+  if (!isAdmin || forbidden) return <EmptyMessage label="Admin-only widget" />;
+  if (!counts) return <Skeleton className="h-full w-full" />;
+  const shown = counts["prompt_shown"] ?? 0;
+  const accepted = counts["prompt_accepted"] ?? 0;
+  const installed = counts["installed"] ?? 0;
+  if (shown + accepted + installed === 0) return <EmptyMessage />;
+  const max = Math.max(shown, accepted, installed, 1);
+  const steps: Array<{ label: string; value: number; color: string }> = [
+    { label: "Prompt shown", value: shown, color: "from-primary to-primary-glow" },
+    { label: "Accepted", value: accepted, color: "from-primary to-primary-glow" },
+    { label: "Installed", value: installed, color: "from-emerald-500 to-emerald-400" },
+  ];
+  return (
+    <div className="flex h-full flex-col gap-3">
+      {steps.map((s) => {
+        const w = (s.value / max) * 100;
+        return (
+          <div key={s.label} className="space-y-1">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">{s.label}</span>
+              <span className="tabular-nums text-muted-foreground">{s.value.toLocaleString()}</span>
+            </div>
+            <div className="h-3 w-full overflow-hidden rounded-full bg-muted/60">
+              <div className={cn("h-full rounded-full bg-gradient-to-r", s.color)} style={{ width: `${w}%` }} />
+            </div>
+          </div>
+        );
+      })}
+      <div className="mt-auto text-xs text-muted-foreground">
+        Conversion: {shown > 0 ? `${((installed / shown) * 100).toFixed(1)}%` : "—"} · last {days} days
+      </div>
+    </div>
+  );
+}
+
 // ---------- exported entry ----------
 
 export function WidgetRenderer({
@@ -651,6 +1170,16 @@ export function WidgetRenderer({
     case "top_countries": body = <TopCountriesWidget data={data} />; break;
     case "device_breakdown": body = <DeviceBreakdownWidget data={data} />; break;
     case "browser_breakdown": body = <BrowserBreakdownWidget data={data} />; break;
+    case "languages_card": body = <LanguagesWidget data={data} />; break;
+    case "acquisition_channels": body = <AcquisitionChannelsWidget data={data} />; break;
+    case "conversions_summary": body = <ConversionsSummaryWidget data={data} />; break;
+    case "bio_pages_summary": body = <BioPagesSummaryWidget />; break;
+    case "subscribers_count": body = <SubscribersCountWidget data={data} />; break;
+    case "domain_status": body = <DomainStatusWidget />; break;
+    case "media_storage": body = <MediaStorageWidget />; break;
+    case "malicious_url_blocks": body = <MaliciousUrlBlocksWidget />; break;
+    case "rate_limit_usage": body = <RateLimitUsageWidget />; break;
+    case "pwa_install_funnel": body = <PwaInstallFunnelWidget data={data} />; break;
   }
   return (
     <WidgetShell def={def} editing={editing} onRemove={onRemove}>
