@@ -217,7 +217,7 @@ export function OgSection({
 }) {
   const [tab, setTab] = useState<"default" | OgPlatform>("default");
   const [suggesting, setSuggesting] = useState(false);
-  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean } | null>(null);
+  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean; viral: string[]; niche: string[] } | null>(null);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
   const canSuggest = (() => {
