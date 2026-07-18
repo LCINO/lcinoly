@@ -62,7 +62,6 @@ import type { ClicksBucket } from "@/lib/clicks-bucketing";
 const CHART_HEIGHT = "h-[400px]";
 const CHART_MARGIN = { top: 20, right: 8, left: -12, bottom: 8 } as const;
 const BAR_CATEGORY_GAP = "18%";
-const MIN_VISIBLE = 3;
 
 export type ClicksSeriesRow = Record<string, number | string> & {
   date: string;
