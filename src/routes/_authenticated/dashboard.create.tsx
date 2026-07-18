@@ -221,14 +221,29 @@ function CreateLinkPage() {
     setSuggestion(null);
     try {
       const { data, error } = await supabase.functions.invoke("suggest-link-metadata", {
-        body: { original_url: url.trim() },
+        body: {
+          original_url: url.trim(),
+          folder_names: folders.map((f) => f.name),
+        },
       });
       if (error) {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
       } else if (data && typeof data === "object" && "error" in data) {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
-      } else if (data && Array.isArray((data as any).tags) && typeof (data as any).alias === "string") {
-        setSuggestion({ tags: (data as any).tags, alias: (data as any).alias });
+      } else if (
+        data &&
+        Array.isArray((data as any).tags) &&
+        typeof (data as any).alias === "string"
+      ) {
+        const d = data as any;
+        setSuggestion({
+          tags: d.tags,
+          alias: d.alias,
+          title: typeof d.title === "string" ? d.title : "",
+          suggested_folder:
+            typeof d.suggested_folder === "string" ? d.suggested_folder : null,
+          contentAvailable: Boolean(d.contentAvailable),
+        });
       } else {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
       }
@@ -254,6 +269,17 @@ function CreateLinkPage() {
     if (!suggestion) return;
     setAlias(suggestion.alias);
     void runAliasAvailabilityCheck(suggestion.alias);
+  };
+  const useSuggestedTitle = () => {
+    if (!suggestion || !suggestion.title) return;
+    setTitle(suggestion.title);
+  };
+  const useSuggestedFolder = () => {
+    if (!suggestion || !suggestion.suggested_folder) return;
+    const match = folders.find(
+      (f) => f.name.toLowerCase() === suggestion.suggested_folder!.toLowerCase(),
+    );
+    if (match) setFolderId(match.id);
   };
 
   useEffect(() => {
