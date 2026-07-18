@@ -59,12 +59,12 @@ Deno.serve(async (req) => {
     if (meta.title) promptLines.push(`Page title: ${meta.title}`);
     if (meta.description) promptLines.push(`Page description: ${meta.description}`);
     if (!contentAvailable) {
-      promptLines.push(
-        "NOTE: The destination page's real content could NOT be retrieved. Write a HONEST, generic social description based only on the URL structure. Do not fabricate specific claims about the page's content.",
-      );
-    }
     promptLines.push(
-      `Write a compelling social-media-style description, 1-2 sentences, under ${OG_MAX} characters, suitable for an OG description meta tag. No hashtags, no emojis. Return JSON: {"suggestion":"..."}.`,
+      `Return JSON exactly matching {"suggestion":"...", "hashtags":{"viral":["...","...","..."],"niche":["...","..."]}}. ` +
+      `The suggestion is a compelling social-media-style description, 1-2 sentences, under ${OG_MAX} characters, suitable for an OG description meta tag; no hashtags in the suggestion text, no emojis. ` +
+      `hashtags.viral: EXACTLY 3 popular, high-search-volume, broad-reach tags generic to the content's category. ` +
+      `hashtags.niche: EXACTLY 2 targeted tags specific to the exact content. ` +
+      `All hashtags: lowercase, no spaces, no punctuation, no leading '#'.`,
     );
 
     const controller = new AbortController();
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
             {
               role: "system",
               content:
-                `You write concise social-preview descriptions for shared links. Reply with ONLY valid minified JSON {"suggestion":"..."}. Keep it under ${OG_MAX} characters, 1-2 sentences, engaging but honest. No hashtags, no emojis, no wrapping quotes, no markdown, no code fences.`,
+                `You write concise social-preview descriptions and hashtags for shared links. Reply with ONLY valid minified JSON — no markdown, no code fences, no wrapping quotes. Description must be under ${OG_MAX} characters, 1-2 sentences, engaging but honest, no emojis, no hashtags inside it. Hashtags: 3 viral + 2 niche, lowercase, no '#', no spaces, no punctuation.`,
             },
             { role: "user", content: promptLines.join("\n") },
           ],
@@ -106,8 +106,30 @@ Deno.serve(async (req) => {
       }
       if (suggestion.length > OG_MAX) suggestion = suggestion.slice(0, OG_MAX).trimEnd();
       if (!suggestion) return fail();
+
+      const rawViral = Array.isArray(parsed2?.hashtags?.viral) ? parsed2.hashtags.viral : [];
+      const rawNiche = Array.isArray(parsed2?.hashtags?.niche) ? parsed2.hashtags.niche : [];
+      const seen = new Set<string>();
+      const viral: string[] = [];
+      for (const h of rawViral) {
+        const s = sanitizeHashtag(h);
+        if (s && !seen.has(s)) { seen.add(s); viral.push(s); }
+        if (viral.length === 3) break;
+      }
+      const niche: string[] = [];
+      for (const h of rawNiche) {
+        const s = sanitizeHashtag(h);
+        if (s && !seen.has(s)) { seen.add(s); niche.push(s); }
+        if (niche.length === 2) break;
+      }
+
       return new Response(
-        JSON.stringify({ suggestion, contentAvailable }),
+        JSON.stringify({
+          suggestion,
+          hashtags: [...viral, ...niche],
+          hashtag_groups: { viral, niche },
+          contentAvailable,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     } catch (err) {
