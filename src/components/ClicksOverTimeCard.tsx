@@ -21,8 +21,8 @@
 //      x-axis + sr-only table label format between day / month / quarter /
 //      year. Bucketing itself happens at the call site (it owns the data
 //      query).
-import { AlertCircle, BarChart3, LineChart as LineChartIcon, RotateCcw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AlertCircle, BarChart3, LineChart as LineChartIcon } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -62,7 +62,6 @@ import type { ClicksBucket } from "@/lib/clicks-bucketing";
 const CHART_HEIGHT = "h-[400px]";
 const CHART_MARGIN = { top: 20, right: 8, left: -12, bottom: 8 } as const;
 const BAR_CATEGORY_GAP = "18%";
-const MIN_VISIBLE = 3;
 
 export type ClicksSeriesRow = Record<string, number | string> & {
   date: string;
@@ -133,86 +132,8 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
   const uniqueBarGradientId = useBarGradientId("clicks-over-time-unique");
   const Icon = variant === "line" ? LineChartIcon : BarChart3;
 
-  // Wheel-zoom state. `null` = full range; otherwise a half-open [start, end).
-  const [zoom, setZoom] = useState<[number, number] | null>(null);
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-
-  // Any time the underlying data length changes, reset zoom so a range
-  // switch (e.g. 7d → 30d, or day → month) doesn't strand us on an
-  // out-of-bounds window.
-  const dataLen = data?.length ?? 0;
-  useEffect(() => {
-    setZoom(null);
-  }, [dataLen, bucket]);
-
-  const visible = useMemo<ClicksSeriesRow[]>(() => {
-    if (!data) return [];
-    if (!zoom) return data;
-    const [s, e] = zoom;
-    return data.slice(Math.max(0, s), Math.min(data.length, e));
-  }, [data, zoom]);
-
-  // React attaches wheel listeners as passive by default, so we register a
-  // native non-passive listener to be able to preventDefault when we
-  // actually change the visible window.
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el || !data || data.length <= MIN_VISIBLE) return;
-
-    const handler = (ev: WheelEvent) => {
-      const [curStart, curEnd] = zoom ?? [0, data.length];
-      const curLen = curEnd - curStart;
-      const wheelingIn = ev.deltaY < 0;
-      const atMinIn = wheelingIn && curLen <= MIN_VISIBLE;
-      const atMaxOut = !wheelingIn && curLen >= data.length && !ev.shiftKey;
-      if (atMinIn || atMaxOut) return;
-      ev.preventDefault();
-
-      if (ev.shiftKey) {
-        const step = Math.max(1, Math.round(curLen * 0.1));
-        const dir = wheelingIn ? -1 : 1;
-        let ns = curStart + dir * step;
-        let ne = curEnd + dir * step;
-        if (ns < 0) {
-          ne -= ns;
-          ns = 0;
-        }
-        if (ne > data.length) {
-          ns -= ne - data.length;
-          ne = data.length;
-        }
-        setZoom(ns === 0 && ne === data.length ? null : [ns, ne]);
-        return;
-      }
-
-      const rect = el.getBoundingClientRect();
-      const relX = (ev.clientX - rect.left) / Math.max(1, rect.width);
-      const anchorIdx = curStart + relX * curLen;
-      const zoomFactor = wheelingIn ? 0.8 : 1.25;
-      let newLen = Math.round(curLen * zoomFactor);
-      newLen = Math.max(MIN_VISIBLE, Math.min(data.length, newLen));
-
-      let ns = Math.round(anchorIdx - (anchorIdx - curStart) * (newLen / curLen));
-      let ne = ns + newLen;
-      if (ns < 0) {
-        ne -= ns;
-        ns = 0;
-      }
-      if (ne > data.length) {
-        ns -= ne - data.length;
-        ne = data.length;
-      }
-      ns = Math.max(0, ns);
-      ne = Math.min(data.length, ne);
-      setZoom(ns === 0 && ne === data.length ? null : [ns, ne]);
-    };
-
-    el.addEventListener("wheel", handler, { passive: false });
-    return () => el.removeEventListener("wheel", handler);
-  }, [data, zoom]);
-
+  const visible = data ?? [];
   const isEmpty = data !== null && rowsAreEmpty(data, props);
-  const zoomed = zoom !== null;
 
   const summaryLabel = useMemo(() => {
     if (!visible.length || variant !== "bar") return title;
@@ -249,23 +170,11 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
           <EmptyState message={emptyMessage} Icon={Icon} />
         ) : (
           <figure
-            ref={wrapperRef}
             role="img"
             aria-label={summaryLabel}
-            
             className={`${CHART_HEIGHT} relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
             tabIndex={0}
           >
-            {zoomed ? (
-              <button
-                type="button"
-                onClick={() => setZoom(null)}
-                className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur hover:bg-muted hover:text-foreground"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reset zoom
-              </button>
-            ) : null}
             <ResponsiveContainer width="100%" height="100%">
               {variant === "bar" ? (
                 <BarChart
