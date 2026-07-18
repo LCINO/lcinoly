@@ -299,7 +299,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       const linkIds = Array.from(
         new Set(
           rawBlocks
-            .filter((b) => b.block_type === "link_button")
+            .filter((b) => b.type === "link_button")
             .map((b) => (b.config as LinkButtonConfig)?.link_id)
             .filter((v): v is string => typeof v === "string" && v.length > 0),
         ),
@@ -742,13 +742,13 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                         const paragraphs: string[] = [];
                         const socialPlatforms: string[] = [];
                         for (const b of blocks) {
-                          if (b.block_type === "heading") {
+                          if (b.type === "heading") {
                             const t = (b.config as TextBlockConfig)?.text;
                             if (typeof t === "string" && t.trim()) headings.push(t.trim());
-                          } else if (b.block_type === "paragraph") {
+                          } else if (b.type === "paragraph") {
                             const t = (b.config as TextBlockConfig)?.text;
                             if (typeof t === "string" && t.trim()) paragraphs.push(t.trim());
-                          } else if (b.block_type === "social_link") {
+                          } else if (b.type === "social_link") {
                             const p = (b.config as SocialLinkConfig)?.platform;
                             if (typeof p === "string") socialPlatforms.push(p);
                           }
