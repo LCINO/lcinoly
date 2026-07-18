@@ -170,23 +170,11 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
           <EmptyState message={emptyMessage} Icon={Icon} />
         ) : (
           <figure
-            ref={wrapperRef}
             role="img"
             aria-label={summaryLabel}
-            
             className={`${CHART_HEIGHT} relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
             tabIndex={0}
           >
-            {zoomed ? (
-              <button
-                type="button"
-                onClick={() => setZoom(null)}
-                className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur hover:bg-muted hover:text-foreground"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reset zoom
-              </button>
-            ) : null}
             <ResponsiveContainer width="100%" height="100%">
               {variant === "bar" ? (
                 <BarChart
