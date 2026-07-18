@@ -184,6 +184,12 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
 
+  // AI bio-description suggestion
+  const [bioAbout, setBioAbout] = useState("");
+  const [bioSuggesting, setBioSuggesting] = useState(false);
+  const [bioSuggestion, setBioSuggestion] = useState<string | null>(null);
+  const [bioSuggestError, setBioSuggestError] = useState<string | null>(null);
+
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
