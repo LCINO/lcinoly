@@ -199,6 +199,25 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   >(null);
   const [avatarGenError, setAvatarGenError] = useState<string | null>(null);
 
+  // AI theme generator
+  const [themePrompt, setThemePrompt] = useState("");
+  const [themeGenerating, setThemeGenerating] = useState(false);
+  const [themeGenError, setThemeGenError] = useState<string | null>(null);
+  const [themeSuggestion, setThemeSuggestion] = useState<
+    | {
+        background_color: string;
+        text_color: string;
+        gradient_overlay: boolean;
+        gradient_end_color: string;
+        font_family: string;
+        background_image_url: string | null;
+        via_image: "ai_image" | "none";
+      }
+    | null
+  >(null);
+
+  
+
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
