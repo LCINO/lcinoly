@@ -773,8 +773,13 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                         });
                         if (error || (data && typeof data === "object" && "error" in data)) {
                           setBioSuggestError("Couldn't generate — try again or enter manually.");
-                        } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
-                          setBioSuggestion((data as { suggestion: string }).suggestion);
+                        } else if (data && typeof data === "object") {
+                          const d = data as { suggestion?: unknown; display_name?: unknown };
+                          const s = typeof d.suggestion === "string" ? d.suggestion : "";
+                          const n = typeof d.display_name === "string" ? d.display_name : "";
+                          if (s) setBioSuggestion(s);
+                          if (n) setNameSuggestion(n);
+                          if (!s && !n) setBioSuggestError("Couldn't generate — try again or enter manually.");
                         } else {
                           setBioSuggestError("Couldn't generate — try again or enter manually.");
                         }
@@ -792,8 +797,38 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 {bioSuggestError && (
                   <p className="text-[11px] text-destructive">{bioSuggestError}</p>
                 )}
+                {nameSuggestion && (
+                  <div className="rounded-md border border-border/60 bg-background p-2 space-y-1.5">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Display name</p>
+                    <p className="text-xs font-medium">{nameSuggestion}</p>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                        onClick={() => {
+                          patch({ display_name: nameSuggestion.slice(0, 80) });
+                          setNameSuggestion(null);
+                        }}
+                      >
+                        Use this
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs text-muted-foreground"
+                        onClick={() => setNameSuggestion(null)}
+                      >
+                        Dismiss
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 {bioSuggestion && (
                   <div className="rounded-md border border-border/60 bg-background p-2 space-y-1.5">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Bio description</p>
                     <p className="text-xs">{bioSuggestion}</p>
                     <div className="flex items-center gap-2">
                       <Button
@@ -820,6 +855,92 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     </div>
                   </div>
                 )}
+
+                {/* Avatar generation */}
+                <div className="pt-2 border-t border-border/40 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Avatar</p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-8 gap-1.5"
+                      disabled={avatarGenerating || loading}
+                      onClick={async () => {
+                        setAvatarGenerating(true);
+                        setAvatarGenError(null);
+                        setAvatarSuggestion(null);
+                        try {
+                          const { data, error } = await supabase.functions.invoke("generate-bio-avatar", {
+                            body: {
+                              display_name: state.display_name,
+                              username: state.username,
+                              about: bioAbout.trim(),
+                            },
+                          });
+                          if (error || !data || (typeof data === "object" && "error" in data)) {
+                            setAvatarGenError("Couldn't generate — try again.");
+                          } else {
+                            const d = data as { avatar_url?: string; generated_via?: "ai_image" | "fallback_svg" };
+                            if (d.avatar_url && d.generated_via) {
+                              setAvatarSuggestion({ url: d.avatar_url, via: d.generated_via });
+                            } else {
+                              setAvatarGenError("Couldn't generate — try again.");
+                            }
+                          }
+                        } catch {
+                          setAvatarGenError("Couldn't generate — try again.");
+                        } finally {
+                          setAvatarGenerating(false);
+                        }
+                      }}
+                    >
+                      {avatarGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                      {avatarGenerating ? "Generating…" : "Generate avatar"}
+                    </Button>
+                  </div>
+                  {avatarGenError && (
+                    <p className="text-[11px] text-destructive">{avatarGenError}</p>
+                  )}
+                  {avatarSuggestion && (
+                    <div className="flex items-center gap-3 rounded-md border border-border/60 bg-background p-2">
+                      <img
+                        src={avatarSuggestion.url}
+                        alt="Generated avatar preview"
+                        className="h-14 w-14 rounded-full border border-border/60 object-cover"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] text-muted-foreground">
+                          {avatarSuggestion.via === "ai_image" ? "Generated with AI" : "Initials fallback (AI unavailable)"}
+                        </p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                            onClick={() => {
+                              patch({ avatar_url: avatarSuggestion.url });
+                              setAvatarSuggestion(null);
+                              toast.success("Avatar applied — remember to save");
+                            }}
+                          >
+                            Use this
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-xs text-muted-foreground"
+                            onClick={() => setAvatarSuggestion(null)}
+                          >
+                            Dismiss
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
