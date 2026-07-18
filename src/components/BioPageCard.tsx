@@ -299,7 +299,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       const linkIds = Array.from(
         new Set(
           rawBlocks
-            .filter((b) => b.type === "link_button")
+            .filter((b) => b.block_type === "link_button")
             .map((b) => (b.config as LinkButtonConfig)?.link_id)
             .filter((v): v is string => typeof v === "string" && v.length > 0),
         ),
