@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Sparkles, Upload, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Hash, Image as ImageIcon, Loader2, Plus, Share2, Sparkles, TrendingUp, Upload, X } from "lucide-react";
 import {
   SiFacebook,
   SiX,
@@ -217,7 +217,7 @@ export function OgSection({
 }) {
   const [tab, setTab] = useState<"default" | OgPlatform>("default");
   const [suggesting, setSuggesting] = useState(false);
-  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean } | null>(null);
+  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean; viral: string[]; niche: string[] } | null>(null);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
   const canSuggest = (() => {
@@ -241,8 +241,10 @@ export function OgSection({
       if (error || (data && typeof data === "object" && "error" in data)) {
         setSuggestError("Couldn't generate — try again or enter manually.");
       } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
-        const d = data as { suggestion: string; contentAvailable?: boolean };
-        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable) });
+        const d = data as { suggestion: string; contentAvailable?: boolean; hashtag_groups?: { viral?: unknown; niche?: unknown }; hashtags?: unknown };
+        const viral = Array.isArray(d.hashtag_groups?.viral) ? (d.hashtag_groups!.viral as unknown[]).filter((v): v is string => typeof v === "string") : [];
+        const niche = Array.isArray(d.hashtag_groups?.niche) ? (d.hashtag_groups!.niche as unknown[]).filter((v): v is string => typeof v === "string") : [];
+        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable), viral, niche });
       } else {
         setSuggestError("Couldn't generate — try again or enter manually.");
       }
@@ -429,6 +431,67 @@ export function OgSection({
                           </span>
                         )}
                       </div>
+                      {(suggestion.viral.length > 0 || suggestion.niche.length > 0) && (
+                        <div className="space-y-2 border-t border-primary/15 pt-2">
+                          {(() => {
+                            const appendHashtags = (tags: string[]) => {
+                              if (tags.length === 0) return;
+                              const toAdd = tags.map((t) => `#${t}`).join(" ");
+                              const current = ogDescription.trimEnd();
+                              const combined = current.length > 0 ? `${current} ${toAdd}` : toAdd;
+                              setOgDescription(combined.slice(0, 300));
+                            };
+                            const allTags = [...suggestion.viral, ...suggestion.niche];
+                            const Chip = ({ tag }: { tag: string }) => (
+                              <button
+                                type="button"
+                                onClick={() => appendHashtags([tag])}
+                                className="group inline-flex items-center gap-1 rounded-full border border-primary/20 bg-background px-2 py-0.5 text-[11px] text-foreground hover:bg-primary/10"
+                                title="Add to description"
+                              >
+                                <span className="text-muted-foreground">#</span>
+                                {tag}
+                                <Plus className="h-3 w-3 text-primary opacity-70 group-hover:opacity-100" />
+                              </button>
+                            );
+                            return (
+                              <>
+                                {suggestion.viral.length > 0 && (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary/80">
+                                      <TrendingUp className="h-3 w-3" /> Trending
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {suggestion.viral.map((t) => <Chip key={t} tag={t} />)}
+                                    </div>
+                                  </div>
+                                )}
+                                {suggestion.niche.length > 0 && (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                                      <Hash className="h-3 w-3" /> Specific
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {suggestion.niche.map((t) => <Chip key={t} tag={t} />)}
+                                    </div>
+                                  </div>
+                                )}
+                                {allTags.length > 0 && (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                                    onClick={() => appendHashtags(allTags)}
+                                  >
+                                    Add all
+                                  </Button>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
