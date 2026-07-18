@@ -431,6 +431,67 @@ export function OgSection({
                           </span>
                         )}
                       </div>
+                      {(suggestion.viral.length > 0 || suggestion.niche.length > 0) && (
+                        <div className="space-y-2 border-t border-primary/15 pt-2">
+                          {(() => {
+                            const appendHashtags = (tags: string[]) => {
+                              if (tags.length === 0) return;
+                              const toAdd = tags.map((t) => `#${t}`).join(" ");
+                              const current = ogDescription.trimEnd();
+                              const combined = current.length > 0 ? `${current} ${toAdd}` : toAdd;
+                              setOgDescription(combined.slice(0, 300));
+                            };
+                            const allTags = [...suggestion.viral, ...suggestion.niche];
+                            const Chip = ({ tag }: { tag: string }) => (
+                              <button
+                                type="button"
+                                onClick={() => appendHashtags([tag])}
+                                className="group inline-flex items-center gap-1 rounded-full border border-primary/20 bg-background px-2 py-0.5 text-[11px] text-foreground hover:bg-primary/10"
+                                title="Add to description"
+                              >
+                                <span className="text-muted-foreground">#</span>
+                                {tag}
+                                <Plus className="h-3 w-3 text-primary opacity-70 group-hover:opacity-100" />
+                              </button>
+                            );
+                            return (
+                              <>
+                                {suggestion.viral.length > 0 && (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary/80">
+                                      <TrendingUp className="h-3 w-3" /> Trending
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {suggestion.viral.map((t) => <Chip key={t} tag={t} />)}
+                                    </div>
+                                  </div>
+                                )}
+                                {suggestion.niche.length > 0 && (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                                      <Hash className="h-3 w-3" /> Specific
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {suggestion.niche.map((t) => <Chip key={t} tag={t} />)}
+                                    </div>
+                                  </div>
+                                )}
+                                {allTags.length > 0 && (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                                    onClick={() => appendHashtags(allTags)}
+                                  >
+                                    Add all
+                                  </Button>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
