@@ -216,6 +216,42 @@ export function OgSection({
   idPrefix?: string;
 }) {
   const [tab, setTab] = useState<"default" | OgPlatform>("default");
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean } | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+
+  const canSuggest = (() => {
+    try {
+      const u = new URL(destinationUrl);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch {
+      return false;
+    }
+  })();
+
+  const handleSuggestDescription = async () => {
+    if (!canSuggest || suggesting) return;
+    setSuggesting(true);
+    setSuggestion(null);
+    setSuggestError(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("suggest-og-description", {
+        body: { original_url: destinationUrl },
+      });
+      if (error || (data && typeof data === "object" && "error" in data)) {
+        setSuggestError("Couldn't generate — try again or enter manually.");
+      } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
+        const d = data as { suggestion: string; contentAvailable?: boolean };
+        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable) });
+      } else {
+        setSuggestError("Couldn't generate — try again or enter manually.");
+      }
+    } catch {
+      setSuggestError("Couldn't generate — try again or enter manually.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
 
   const destinationHost = (() => {
     try {
