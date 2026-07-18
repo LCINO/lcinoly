@@ -879,6 +879,21 @@ function CreateLinkPage() {
                       })}
                     </div>
                   </div>
+                  {suggestion.title && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Suggested title:</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.title}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={useSuggestedTitle}
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                      >
+                        Use this
+                      </Button>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted-foreground">Suggested alias:</span>
                     <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.alias}</code>
@@ -892,6 +907,26 @@ function CreateLinkPage() {
                       Use this
                     </Button>
                   </div>
+                  {suggestion.suggested_folder && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Suggested folder:</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.suggested_folder}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={useSuggestedFolder}
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                      >
+                        Use this
+                      </Button>
+                    </div>
+                  )}
+                  {!suggestion.contentAvailable && (
+                    <p className="text-[11px] text-muted-foreground italic">
+                      Based on URL only — destination content unavailable.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
