@@ -21,8 +21,8 @@
 //      x-axis + sr-only table label format between day / month / quarter /
 //      year. Bucketing itself happens at the call site (it owns the data
 //      query).
-import { AlertCircle, BarChart3, LineChart as LineChartIcon, RotateCcw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AlertCircle, BarChart3, LineChart as LineChartIcon } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
