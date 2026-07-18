@@ -25,6 +25,7 @@ import {
   Rss,
   Youtube,
   Download,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -184,6 +185,12 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
 
+  // AI bio-description suggestion
+  const [bioAbout, setBioAbout] = useState("");
+  const [bioSuggesting, setBioSuggesting] = useState(false);
+  const [bioSuggestion, setBioSuggestion] = useState<string | null>(null);
+  const [bioSuggestError, setBioSuggestError] = useState<string | null>(null);
+
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
@@ -292,7 +299,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
       const linkIds = Array.from(
         new Set(
           rawBlocks
-            .filter((b) => b.block_type === "link_button")
+            .filter((b) => b.type === "link_button")
             .map((b) => (b.config as LinkButtonConfig)?.link_id)
             .filter((v): v is string => typeof v === "string" && v.length > 0),
         ),
@@ -701,9 +708,111 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="bio_text">Bio description</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="bio_text">Bio description</Label>
+              </div>
               <Textarea id="bio_text" value={state.bio_text} onChange={(e) => patch({ bio_text: e.target.value.slice(0, BIO_MAX) })} placeholder="A short line about you (optional)" rows={2} maxLength={BIO_MAX} disabled={loading} />
               <p className="text-xs text-muted-foreground text-right">{state.bio_text.length}/{BIO_MAX}</p>
+
+              <div className="rounded-md border border-primary/20 bg-primary/[0.03] p-3 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs font-medium text-foreground">Suggest with AI</span>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    value={bioAbout}
+                    onChange={(e) => setBioAbout(e.target.value.slice(0, 300))}
+                    placeholder="e.g. I help small businesses grow their online presence"
+                    disabled={loading || bioSuggesting}
+                    className="h-9 text-sm"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-9 gap-1.5 shrink-0"
+                    disabled={bioSuggesting || (!bioAbout.trim() && !state.display_name.trim() && blocks.length === 0)}
+                    onClick={async () => {
+                      setBioSuggesting(true);
+                      setBioSuggestion(null);
+                      setBioSuggestError(null);
+                      try {
+                        const headings: string[] = [];
+                        const paragraphs: string[] = [];
+                        const socialPlatforms: string[] = [];
+                        for (const b of blocks) {
+                          if (b.type === "heading") {
+                            const t = (b.config as TextBlockConfig)?.text;
+                            if (typeof t === "string" && t.trim()) headings.push(t.trim());
+                          } else if (b.type === "paragraph") {
+                            const t = (b.config as TextBlockConfig)?.text;
+                            if (typeof t === "string" && t.trim()) paragraphs.push(t.trim());
+                          } else if (b.type === "social_link") {
+                            const p = (b.config as SocialLinkConfig)?.platform;
+                            if (typeof p === "string") socialPlatforms.push(p);
+                          }
+                        }
+                        const { data, error } = await supabase.functions.invoke("suggest-bio-description", {
+                          body: {
+                            about: bioAbout.trim(),
+                            display_name: state.display_name,
+                            username: state.username,
+                            headings,
+                            paragraphs,
+                            social_platforms: socialPlatforms,
+                          },
+                        });
+                        if (error || (data && typeof data === "object" && "error" in data)) {
+                          setBioSuggestError("Couldn't generate — try again or enter manually.");
+                        } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
+                          setBioSuggestion((data as { suggestion: string }).suggestion);
+                        } else {
+                          setBioSuggestError("Couldn't generate — try again or enter manually.");
+                        }
+                      } catch {
+                        setBioSuggestError("Couldn't generate — try again or enter manually.");
+                      } finally {
+                        setBioSuggesting(false);
+                      }
+                    }}
+                  >
+                    {bioSuggesting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                    {bioSuggesting ? "Suggesting…" : "Suggest"}
+                  </Button>
+                </div>
+                {bioSuggestError && (
+                  <p className="text-[11px] text-destructive">{bioSuggestError}</p>
+                )}
+                {bioSuggestion && (
+                  <div className="rounded-md border border-border/60 bg-background p-2 space-y-1.5">
+                    <p className="text-xs">{bioSuggestion}</p>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                        onClick={() => {
+                          patch({ bio_text: bioSuggestion.slice(0, BIO_MAX) });
+                          setBioSuggestion(null);
+                        }}
+                      >
+                        Use this
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs text-muted-foreground"
+                        onClick={() => setBioSuggestion(null)}
+                      >
+                        Dismiss
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="space-y-2">

@@ -10,6 +10,8 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
+import { fetchPageMeta, isValidHttpUrl } from "../_shared/page-content.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -17,124 +19,13 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const FETCH_TIMEOUT_MS = 3500;
 const AI_TIMEOUT_MS = 15000;
-
-const BROWSER_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 
 function fail(reason = "suggestion_failed", status = 200) {
   return new Response(JSON.stringify({ error: reason }), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function isValidHttpUrl(raw: string): URL | null {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
-    return u;
-  } catch {
-    return null;
-  }
-}
-
-function isYouTubeUrl(u: URL): boolean {
-  const h = u.hostname.toLowerCase().replace(/^www\./, "");
-  if (h === "youtu.be") return true;
-  if (h === "youtube.com" || h === "m.youtube.com" || h === "music.youtube.com") {
-    return u.pathname === "/watch" || u.pathname.startsWith("/shorts/");
-  }
-  return false;
-}
-
-async function fetchYouTubeOEmbed(url: string): Promise<{ title?: string; description?: string }> {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-    const resp = await fetch(endpoint, { signal: controller.signal });
-    if (!resp.ok) {
-      console.error("[suggest-link-metadata] YouTube oEmbed non-OK:", resp.status);
-      return {};
-    }
-    const json = await resp.json();
-    const title = typeof json?.title === "string" ? json.title.trim().slice(0, 300) : undefined;
-    const author = typeof json?.author_name === "string" ? json.author_name.trim() : undefined;
-    return {
-      title,
-      description: author ? `YouTube video by ${author}` : undefined,
-    };
-  } catch (err) {
-    console.error("[suggest-link-metadata] YouTube oEmbed failed:", err);
-    return {};
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function fetchPageMeta(url: string): Promise<{ title?: string; description?: string }> {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const resp = await fetch(url, {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: {
-        "User-Agent": BROWSER_UA,
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-      },
-    });
-    if (!resp.ok) {
-      console.error("[suggest-link-metadata] fetchPageMeta non-OK status:", resp.status, "for", url);
-      return {};
-    }
-    const ct = resp.headers.get("content-type") ?? "";
-    if (!ct.toLowerCase().includes("html")) {
-      console.error("[suggest-link-metadata] fetchPageMeta non-HTML content-type:", ct);
-      return {};
-    }
-    const reader = resp.body?.getReader();
-    if (!reader) return {};
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    while (total < 200_000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      total += value.byteLength;
-    }
-    try { await reader.cancel(); } catch { /* ignore */ }
-    const html = new TextDecoder("utf-8", { fatal: false }).decode(concat(chunks));
-    const title = /<title[^>]*>([\s\S]*?)<\/title>/i
-      .exec(html)?.[1]
-      ?.replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 300);
-    const description = /<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)["']/i
-      .exec(html)?.[1]
-      ?.replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 500);
-    return { title, description };
-  } catch (err) {
-    console.error("[suggest-link-metadata] fetchPageMeta error:", err);
-    return {};
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-function concat(chunks: Uint8Array[]): Uint8Array {
-  let len = 0;
-  for (const c of chunks) len += c.byteLength;
-  const out = new Uint8Array(len);
-  let o = 0;
-  for (const c of chunks) { out.set(c, o); o += c.byteLength; }
-  return out;
 }
 
 function sanitizeTag(t: unknown): string | null {
@@ -247,10 +138,7 @@ Deno.serve(async (req) => {
     const parsed = typeof original_url === "string" ? isValidHttpUrl(original_url) : null;
     if (!parsed) return fail("invalid_url");
 
-    const meta = isYouTubeUrl(parsed)
-      ? await fetchYouTubeOEmbed(parsed.toString())
-      : await fetchPageMeta(parsed.toString());
-
+    const meta = await fetchPageMeta(parsed);
     const contentAvailable = Boolean(meta.title || meta.description);
 
     const promptLines: string[] = [
@@ -275,12 +163,10 @@ Deno.serve(async (req) => {
     const result = await callAiGateway(promptLines.join("\n"));
     if (!result) return fail();
 
-    // Enforce folder match against user's list — never invent.
     let folder = result.suggested_folder;
     if (folder && !folderNames.some((n) => n.toLowerCase() === folder!.toLowerCase())) {
       folder = null;
     } else if (folder) {
-      // Normalize to the exact casing the user has.
       folder = folderNames.find((n) => n.toLowerCase() === folder!.toLowerCase()) ?? folder;
     }
 

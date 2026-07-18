@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Upload, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Image as ImageIcon, Loader2, Share2, Sparkles, Upload, X } from "lucide-react";
 import {
   SiFacebook,
   SiX,
@@ -216,6 +216,42 @@ export function OgSection({
   idPrefix?: string;
 }) {
   const [tab, setTab] = useState<"default" | OgPlatform>("default");
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ text: string; contentAvailable: boolean } | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+
+  const canSuggest = (() => {
+    try {
+      const u = new URL(destinationUrl);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch {
+      return false;
+    }
+  })();
+
+  const handleSuggestDescription = async () => {
+    if (!canSuggest || suggesting) return;
+    setSuggesting(true);
+    setSuggestion(null);
+    setSuggestError(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("suggest-og-description", {
+        body: { original_url: destinationUrl },
+      });
+      if (error || (data && typeof data === "object" && "error" in data)) {
+        setSuggestError("Couldn't generate — try again or enter manually.");
+      } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
+        const d = data as { suggestion: string; contentAvailable?: boolean };
+        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable) });
+      } else {
+        setSuggestError("Couldn't generate — try again or enter manually.");
+      }
+    } catch {
+      setSuggestError("Couldn't generate — try again or enter manually.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
 
   const destinationHost = (() => {
     try {
@@ -331,7 +367,25 @@ export function OgSection({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${idPrefix}-desc`}>Description</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor={`${idPrefix}-desc`}>Description</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 gap-1.5 px-2 text-xs text-primary hover:bg-primary/10"
+                      disabled={!canSuggest || suggesting}
+                      onClick={handleSuggestDescription}
+                      title={canSuggest ? "Suggest a description with AI" : "Enter a destination URL first"}
+                    >
+                      {suggesting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5" />
+                      )}
+                      {suggesting ? "Suggesting…" : "Suggest with AI"}
+                    </Button>
+                  </div>
                   <Textarea
                     id={`${idPrefix}-desc`}
                     value={ogDescription}
@@ -341,6 +395,42 @@ export function OgSection({
                     rows={3}
                     className="rounded-lg"
                   />
+                  {suggestError && (
+                    <p className="text-[11px] text-destructive">{suggestError}</p>
+                  )}
+                  {suggestion && (
+                    <div className="rounded-md border border-primary/20 bg-primary/5 p-2 space-y-1.5">
+                      <p className="text-xs text-foreground">{suggestion.text}</p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                          onClick={() => {
+                            setOgDescription(suggestion.text.slice(0, 300));
+                            setSuggestion(null);
+                          }}
+                        >
+                          Use this
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-muted-foreground"
+                          onClick={() => setSuggestion(null)}
+                        >
+                          Dismiss
+                        </Button>
+                        {!suggestion.contentAvailable && (
+                          <span className="ml-auto text-[11px] italic text-muted-foreground">
+                            Based on URL only — destination content unavailable.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={`${idPrefix}-image`}>Preview image</Label>
