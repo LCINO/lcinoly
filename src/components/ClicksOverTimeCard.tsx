@@ -14,9 +14,8 @@
 //   1. Accessibility: figure/role="img" wrapper with a summary aria-label
 //      plus an sr-only <table> mirror of the visible window, so screen
 //      reader users get the raw numbers without navigating the SVG.
-//   2. Mouse-wheel zoom: wheel over the chart narrows/widens the visible
-//      window (Shift+wheel pans instead), with a "Reset zoom" pill that
-//      appears when zoomed. Page scroll is preserved at the extremes.
+//   2. Static range: the full data range renders without zoom/pan
+//      interactions (mouse-wheel and shift+wheel scroll the page normally).
 //   3. Bucket-aware labelling: an optional `bucket` prop toggles the
 //      x-axis + sr-only table label format between day / month / quarter /
 //      year. Bucketing itself happens at the call site (it owns the data
