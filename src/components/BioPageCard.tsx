@@ -1018,8 +1018,160 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-5 pt-4">
+                {/* AI Theme Generator */}
+                <div className="space-y-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">AI theme generator</p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Input
+                      value={themePrompt}
+                      onChange={(e) => setThemePrompt(e.target.value.slice(0, 300))}
+                      placeholder="Describe the vibe — e.g. 'clean tech startup, blue and white'"
+                      disabled={themeGenerating || loading}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-9 gap-1.5 shrink-0"
+                      disabled={themeGenerating || loading || !themePrompt.trim()}
+                      onClick={async () => {
+                        setThemeGenerating(true);
+                        setThemeGenError(null);
+                        setThemeSuggestion(null);
+                        try {
+                          const { data, error } = await supabase.functions.invoke("generate-bio-theme", {
+                            body: {
+                              description: themePrompt.trim(),
+                              display_name: state.display_name,
+                              username: state.username,
+                              about: bioAbout.trim() || state.bio_text,
+                              font_options: BIO_FONT_OPTIONS,
+                            },
+                          });
+                          if (error || !data || (typeof data === "object" && "error" in data)) {
+                            setThemeGenError("Couldn't generate — try again.");
+                          } else {
+                            const d = data as {
+                              background_color?: string;
+                              text_color?: string;
+                              gradient_overlay?: boolean;
+                              gradient_end_color?: string;
+                              font_family?: string;
+                              background_image_url?: string | null;
+                              generated_via?: { image?: "ai_image" | "none" };
+                            };
+                            if (d.background_color && d.text_color && d.font_family) {
+                              setThemeSuggestion({
+                                background_color: d.background_color,
+                                text_color: d.text_color,
+                                gradient_overlay: !!d.gradient_overlay,
+                                gradient_end_color: d.gradient_end_color ?? d.background_color,
+                                font_family: d.font_family,
+                                background_image_url: d.background_image_url ?? null,
+                                via_image: d.generated_via?.image ?? "none",
+                              });
+                            } else {
+                              setThemeGenError("Couldn't generate — try again.");
+                            }
+                          }
+                        } catch {
+                          setThemeGenError("Couldn't generate — try again.");
+                        } finally {
+                          setThemeGenerating(false);
+                        }
+                      }}
+                    >
+                      {themeGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                      {themeGenerating ? "Generating…" : "Generate"}
+                    </Button>
+                  </div>
+                  {themeGenError && <p className="text-[11px] text-destructive">{themeGenError}</p>}
+                  {themeSuggestion && (
+                    <div className="space-y-2 rounded-md border border-border/60 bg-background p-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="h-14 w-24 rounded-md border border-border/60 flex items-center justify-center text-xs font-medium"
+                          style={{
+                            background: themeSuggestion.gradient_overlay
+                              ? `linear-gradient(135deg, ${themeSuggestion.background_color}, ${themeSuggestion.gradient_end_color})`
+                              : themeSuggestion.background_color,
+                            color: themeSuggestion.text_color,
+                            fontFamily: themeSuggestion.font_family,
+                          }}
+                        >
+                          Aa
+                        </div>
+                        <div className="flex-1 min-w-0 text-xs space-y-0.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="inline-block h-3 w-3 rounded border border-border/60" style={{ background: themeSuggestion.background_color }} />
+                            <span className="font-mono text-[10px]">{themeSuggestion.background_color}</span>
+                            {themeSuggestion.gradient_overlay && (
+                              <>
+                                <span className="text-muted-foreground">→</span>
+                                <span className="inline-block h-3 w-3 rounded border border-border/60" style={{ background: themeSuggestion.gradient_end_color }} />
+                                <span className="font-mono text-[10px]">{themeSuggestion.gradient_end_color}</span>
+                              </>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-block h-3 w-3 rounded border border-border/60" style={{ background: themeSuggestion.text_color }} />
+                            <span className="font-mono text-[10px]">{themeSuggestion.text_color}</span>
+                            <span className="text-muted-foreground">text</span>
+                          </div>
+                          <div className="text-muted-foreground truncate">Font: {themeSuggestion.font_family}</div>
+                        </div>
+                        {themeSuggestion.background_image_url && (
+                          <img
+                            src={themeSuggestion.background_image_url}
+                            alt="Generated background"
+                            className="h-14 w-20 rounded-md border border-border/60 object-cover"
+                          />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Background image: {themeSuggestion.via_image === "ai_image" ? "AI-generated" : "none (colors only)"}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => {
+                            patch({
+                              theme_preset: null,
+                              background_color: themeSuggestion.background_color,
+                              text_color: themeSuggestion.text_color,
+                              gradient_color: themeSuggestion.gradient_overlay ? themeSuggestion.gradient_end_color : null,
+                              font_family: themeSuggestion.font_family,
+                              ...(themeSuggestion.background_image_url
+                                ? { background_image_url: themeSuggestion.background_image_url }
+                                : {}),
+                            });
+                            setThemeSuggestion(null);
+                          }}
+                        >
+                          Apply this theme
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-muted-foreground"
+                          onClick={() => setThemeSuggestion(null)}
+                        >
+                          Discard
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="space-y-2">
                   <Label>Preset themes</Label>
+
                   <div className="flex flex-wrap gap-2">
                     {BIO_THEME_PRESETS.map((p) => (
                       <button
