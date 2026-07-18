@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock, Target } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Globe, Link2, Loader2, ShieldAlert, Clock, Info, Lock, Target, Sparkles, Plus } from "lucide-react";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -169,6 +169,9 @@ function CreateLinkPage() {
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ tags: string[]; alias: string } | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
 
   const [checkingSafety, setCheckingSafety] = useState(false);
   const [lastCreated, setLastCreated] = useState<LinkRow | null>(null);
@@ -185,6 +188,67 @@ function CreateLinkPage() {
     id ? domainNameById.get(id) ?? null : null;
 
   const faviconPreview = useMemo(() => faviconUrlFor(url), [url]);
+
+  const urlIsValid = useMemo(() => urlSchema.safeParse(url).success, [url]);
+
+  const runAliasAvailabilityCheck = async (candidate: string) => {
+    const parsedAlias = validateAlias(candidate);
+    if (!parsedAlias.ok) {
+      setAliasError(parsedAlias.error);
+      return;
+    }
+    setAliasError(null);
+    const { data: available, error } = await supabase.rpc(
+      "is_short_code_available",
+      { _code: parsedAlias.value, _domain_id: domainId ?? undefined },
+    );
+    if (error) return;
+    if (available === false) {
+      setAliasError("This alias is already in use, please choose another.");
+    }
+  };
+
+  const handleSuggest = async () => {
+    if (!urlIsValid || suggesting) return;
+    setSuggesting(true);
+    setSuggestError(null);
+    setSuggestion(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("suggest-link-metadata", {
+        body: { original_url: url.trim() },
+      });
+      if (error) {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      } else if (data && typeof data === "object" && "error" in data) {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      } else if (data && Array.isArray((data as any).tags) && typeof (data as any).alias === "string") {
+        setSuggestion({ tags: (data as any).tags, alias: (data as any).alias });
+      } else {
+        setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+      }
+    } catch {
+      setSuggestError("Couldn't generate suggestions — try again or enter manually.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const addSuggestedTag = (t: string) => {
+    setTags((prev) => (prev.includes(t) ? prev : [...prev, t]));
+  };
+  const addAllSuggestedTags = () => {
+    if (!suggestion) return;
+    setTags((prev) => {
+      const next = [...prev];
+      for (const t of suggestion.tags) if (!next.includes(t)) next.push(t);
+      return next;
+    });
+  };
+  const useSuggestedAlias = () => {
+    if (!suggestion) return;
+    setAlias(suggestion.alias);
+    void runAliasAvailabilityCheck(suggestion.alias);
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -716,6 +780,90 @@ function CreateLinkPage() {
               </p>
             </div>
 
+            <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/5 via-fuchsia-500/5 to-transparent p-3 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  AI suggestions
+                  <span className="text-xs font-normal text-muted-foreground">for tags &amp; alias</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleSuggest}
+                  disabled={!urlIsValid || suggesting}
+                  className="h-8 border-primary/40 bg-background/60 hover:bg-primary/10"
+                >
+                  {suggesting ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Suggesting…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Suggest with AI
+                    </>
+                  )}
+                </Button>
+              </div>
+              {!urlIsValid && (
+                <p className="text-xs text-muted-foreground">
+                  Enter a valid URL above to enable suggestions.
+                </p>
+              )}
+              {suggestError && (
+                <p className="text-xs text-destructive">{suggestError}</p>
+              )}
+              {suggestion && (
+                <div className="space-y-2.5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-muted-foreground">Suggested tags</span>
+                      <button
+                        type="button"
+                        onClick={addAllSuggestedTags}
+                        className="text-xs text-primary hover:underline"
+                      >
+                        Add all
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {suggestion.tags.map((t) => {
+                        const added = tags.includes(t);
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => addSuggestedTag(t)}
+                            disabled={added}
+                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-foreground transition hover:bg-primary/20 disabled:opacity-50"
+                          >
+                            {!added && <Plus className="h-3 w-3" />}
+                            {t}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Suggested alias:</span>
+                    <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.alias}</code>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={useSuggestedAlias}
+                      className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                    >
+                      Use this
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="alias">Custom alias (optional)</Label>
               <Input
@@ -724,6 +872,7 @@ function CreateLinkPage() {
                 placeholder="my-link"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
+                onBlur={() => alias.trim() && runAliasAvailabilityCheck(alias)}
                 aria-invalid={!!aliasError}
                 className="h-11 rounded-lg"
               />
