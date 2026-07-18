@@ -189,7 +189,15 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const [bioAbout, setBioAbout] = useState("");
   const [bioSuggesting, setBioSuggesting] = useState(false);
   const [bioSuggestion, setBioSuggestion] = useState<string | null>(null);
+  const [nameSuggestion, setNameSuggestion] = useState<string | null>(null);
   const [bioSuggestError, setBioSuggestError] = useState<string | null>(null);
+
+  // AI avatar generation
+  const [avatarGenerating, setAvatarGenerating] = useState(false);
+  const [avatarSuggestion, setAvatarSuggestion] = useState<
+    { url: string; via: "ai_image" | "fallback_svg" } | null
+  >(null);
+  const [avatarGenError, setAvatarGenError] = useState<string | null>(null);
 
   
   const [addingType, setAddingType] = useState<BlockType | null>(null);
