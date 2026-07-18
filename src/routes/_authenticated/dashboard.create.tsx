@@ -170,7 +170,13 @@ function CreateLinkPage() {
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
-  const [suggestion, setSuggestion] = useState<{ tags: string[]; alias: string } | null>(null);
+  const [suggestion, setSuggestion] = useState<{
+    tags: string[];
+    alias: string;
+    title: string;
+    suggested_folder: string | null;
+    contentAvailable: boolean;
+  } | null>(null);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
   const [checkingSafety, setCheckingSafety] = useState(false);
@@ -215,14 +221,29 @@ function CreateLinkPage() {
     setSuggestion(null);
     try {
       const { data, error } = await supabase.functions.invoke("suggest-link-metadata", {
-        body: { original_url: url.trim() },
+        body: {
+          original_url: url.trim(),
+          folder_names: folders.map((f) => f.name),
+        },
       });
       if (error) {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
       } else if (data && typeof data === "object" && "error" in data) {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
-      } else if (data && Array.isArray((data as any).tags) && typeof (data as any).alias === "string") {
-        setSuggestion({ tags: (data as any).tags, alias: (data as any).alias });
+      } else if (
+        data &&
+        Array.isArray((data as any).tags) &&
+        typeof (data as any).alias === "string"
+      ) {
+        const d = data as any;
+        setSuggestion({
+          tags: d.tags,
+          alias: d.alias,
+          title: typeof d.title === "string" ? d.title : "",
+          suggested_folder:
+            typeof d.suggested_folder === "string" ? d.suggested_folder : null,
+          contentAvailable: Boolean(d.contentAvailable),
+        });
       } else {
         setSuggestError("Couldn't generate suggestions — try again or enter manually.");
       }
@@ -248,6 +269,17 @@ function CreateLinkPage() {
     if (!suggestion) return;
     setAlias(suggestion.alias);
     void runAliasAvailabilityCheck(suggestion.alias);
+  };
+  const useSuggestedTitle = () => {
+    if (!suggestion || !suggestion.title) return;
+    setTitle(suggestion.title);
+  };
+  const useSuggestedFolder = () => {
+    if (!suggestion || !suggestion.suggested_folder) return;
+    const match = folders.find(
+      (f) => f.name.toLowerCase() === suggestion.suggested_folder!.toLowerCase(),
+    );
+    if (match) setFolderId(match.id);
   };
 
   useEffect(() => {
@@ -785,7 +817,7 @@ function CreateLinkPage() {
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Sparkles className="h-4 w-4 text-primary" />
                   AI suggestions
-                  <span className="text-xs font-normal text-muted-foreground">for tags &amp; alias</span>
+                  <span className="text-xs font-normal text-muted-foreground">for tags, alias, title &amp; folder</span>
                 </div>
                 <Button
                   type="button"
@@ -847,6 +879,21 @@ function CreateLinkPage() {
                       })}
                     </div>
                   </div>
+                  {suggestion.title && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Suggested title:</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.title}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={useSuggestedTitle}
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                      >
+                        Use this
+                      </Button>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted-foreground">Suggested alias:</span>
                     <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.alias}</code>
@@ -860,6 +907,26 @@ function CreateLinkPage() {
                       Use this
                     </Button>
                   </div>
+                  {suggestion.suggested_folder && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Suggested folder:</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.suggested_folder}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={useSuggestedFolder}
+                        className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                      >
+                        Use this
+                      </Button>
+                    </div>
+                  )}
+                  {!suggestion.contentAvailable && (
+                    <p className="text-[11px] text-muted-foreground italic">
+                      Based on URL only — destination content unavailable.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
