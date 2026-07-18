@@ -780,6 +780,90 @@ function CreateLinkPage() {
               </p>
             </div>
 
+            <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/5 via-fuchsia-500/5 to-transparent p-3 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  AI suggestions
+                  <span className="text-xs font-normal text-muted-foreground">for tags &amp; alias</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleSuggest}
+                  disabled={!urlIsValid || suggesting}
+                  className="h-8 border-primary/40 bg-background/60 hover:bg-primary/10"
+                >
+                  {suggesting ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Suggesting…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Suggest with AI
+                    </>
+                  )}
+                </Button>
+              </div>
+              {!urlIsValid && (
+                <p className="text-xs text-muted-foreground">
+                  Enter a valid URL above to enable suggestions.
+                </p>
+              )}
+              {suggestError && (
+                <p className="text-xs text-destructive">{suggestError}</p>
+              )}
+              {suggestion && (
+                <div className="space-y-2.5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-muted-foreground">Suggested tags</span>
+                      <button
+                        type="button"
+                        onClick={addAllSuggestedTags}
+                        className="text-xs text-primary hover:underline"
+                      >
+                        Add all
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {suggestion.tags.map((t) => {
+                        const added = tags.includes(t);
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => addSuggestedTag(t)}
+                            disabled={added}
+                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-foreground transition hover:bg-primary/20 disabled:opacity-50"
+                          >
+                            {!added && <Plus className="h-3 w-3" />}
+                            {t}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Suggested alias:</span>
+                    <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{suggestion.alias}</code>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={useSuggestedAlias}
+                      className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
+                    >
+                      Use this
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="alias">Custom alias (optional)</Label>
               <Input
@@ -788,6 +872,7 @@ function CreateLinkPage() {
                 placeholder="my-link"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
+                onBlur={() => alias.trim() && runAliasAvailabilityCheck(alias)}
                 aria-invalid={!!aliasError}
                 className="h-11 rounded-lg"
               />
