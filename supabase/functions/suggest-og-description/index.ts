@@ -59,6 +59,10 @@ Deno.serve(async (req) => {
     if (meta.title) promptLines.push(`Page title: ${meta.title}`);
     if (meta.description) promptLines.push(`Page description: ${meta.description}`);
     if (!contentAvailable) {
+      promptLines.push(
+        "NOTE: The destination page's real content could NOT be retrieved. Write a HONEST, generic social description based only on the URL structure. Do not fabricate specific claims about the page's content.",
+      );
+    }
     promptLines.push(
       `Return JSON exactly matching {"suggestion":"...", "hashtags":{"viral":["...","...","..."],"niche":["...","..."]}}. ` +
       `The suggestion is a compelling social-media-style description, 1-2 sentences, under ${OG_MAX} characters, suitable for an OG description meta tag; no hashtags in the suggestion text, no emojis. ` +
