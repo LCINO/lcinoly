@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/dialog";
 import {
   EmptyDashboardState,
+  WIDGET_CATEGORIES,
   WIDGET_DEFS,
   WIDGET_LIST,
   WidgetRenderer,
   type LinkLite,
   type WidgetType,
 } from "@/components/custom-dashboard/widgets";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
