@@ -67,6 +67,11 @@ function genId() {
 
 function CustomDashboardPage() {
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
+  const visibleWidgets = useMemo(
+    () => WIDGET_LIST.filter((w) => !w.adminOnly || isAdmin === true),
+    [isAdmin],
+  );
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [items, setItems] = useState<WidgetLayoutItem[]>([]);
