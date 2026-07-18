@@ -1,7 +1,6 @@
 // suggest-bio-description
-// Generates a concise 160-char-max bio description for a Bio Page based on a
-// free-text "about you" input plus optional context (display name, username,
-// existing block content). Fails open with { error: "suggestion_failed" }.
+// Generates a concise bio-page tagline plus a natural display-name suggestion
+// based on a free-text "about you" input, username, and existing page content.
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
@@ -15,6 +14,7 @@ const corsHeaders = {
 
 const AI_TIMEOUT_MS = 15000;
 const BIO_MAX = 160;
+const NAME_MAX = 60;
 
 function fail(reason = "suggestion_failed") {
   return new Response(JSON.stringify({ error: reason }), {
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       ? body.social_platforms.filter((v: unknown) => typeof v === "string").slice(0, 10)
       : [];
 
-    if (!about && !displayName && headings.length === 0 && paragraphs.length === 0) {
+    if (!about && !displayName && !username && headings.length === 0 && paragraphs.length === 0) {
       return fail("insufficient_context");
     }
 
@@ -49,14 +49,16 @@ Deno.serve(async (req) => {
     if (!key) return fail();
 
     const promptLines: string[] = [];
-    if (displayName) promptLines.push(`Display name: ${displayName}`);
-    if (username) promptLines.push(`Username: ${username}`);
+    if (displayName) promptLines.push(`Current display name: ${displayName}`);
+    if (username) promptLines.push(`Username (handle): ${username}`);
     if (about) promptLines.push(`About (free-text from user): ${about}`);
     if (headings.length > 0) promptLines.push(`Existing headings on page: ${JSON.stringify(headings)}`);
     if (paragraphs.length > 0) promptLines.push(`Existing paragraphs on page: ${JSON.stringify(paragraphs)}`);
     if (socialPlatforms.length > 0) promptLines.push(`Linked social platforms: ${JSON.stringify(socialPlatforms)}`);
     promptLines.push(
-      `Write a single natural-sounding bio line, STRICTLY under ${BIO_MAX} characters, no hashtags, no emojis, no quotation marks around the whole thing. Return JSON: {"suggestion":"..."}.`,
+      `Return JSON: {"suggestion":"<bio line>","display_name":"<name>"}. ` +
+        `"suggestion" is a single natural bio line, STRICTLY under ${BIO_MAX} chars, no hashtags, no emojis, no wrapping quotes. ` +
+        `"display_name" is a clean, human-readable display name (Title Case, spaces allowed) derived primarily from the username and about text — e.g. "vibecoding" + AI-tools niche → "VibeCoding AI Tools". Under ${NAME_MAX} chars, no emojis, no quotes, no handles with @.`,
     );
 
     const controller = new AbortController();
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
             {
               role: "system",
               content:
-                `You write concise bio-page taglines. Reply with ONLY valid minified JSON {"suggestion":"..."}. The suggestion MUST be under ${BIO_MAX} characters, one line, natural and warm, no marketing fluff, no hashtags, no emojis, no wrapping quotes. No markdown, no code fences.`,
+                `You write concise bio-page taglines and clean display names. Reply with ONLY valid minified JSON {"suggestion":"...","display_name":"..."}. No markdown, no code fences.`,
             },
             { role: "user", content: promptLines.join("\n") },
           ],
@@ -88,19 +90,22 @@ Deno.serve(async (req) => {
       if (!raw) return fail();
       const jsonText = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
       const parsed = JSON.parse(jsonText);
-      let suggestion = typeof parsed?.suggestion === "string" ? parsed.suggestion : "";
-      suggestion = suggestion.replace(/\s+/g, " ").trim();
-      // Strip wrapping quotes if the model added them despite instructions.
-      if (
-        (suggestion.startsWith('"') && suggestion.endsWith('"')) ||
-        (suggestion.startsWith("'") && suggestion.endsWith("'"))
-      ) {
-        suggestion = suggestion.slice(1, -1).trim();
-      }
-      if (suggestion.length > BIO_MAX) suggestion = suggestion.slice(0, BIO_MAX).trimEnd();
-      if (!suggestion) return fail();
+
+      const clean = (s: unknown, max: number) => {
+        let v = typeof s === "string" ? s : "";
+        v = v.replace(/\s+/g, " ").trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+          v = v.slice(1, -1).trim();
+        }
+        if (v.length > max) v = v.slice(0, max).trimEnd();
+        return v;
+      };
+
+      const suggestion = clean(parsed?.suggestion, BIO_MAX);
+      const display_name = clean(parsed?.display_name, NAME_MAX);
+      if (!suggestion && !display_name) return fail();
       return new Response(
-        JSON.stringify({ suggestion }),
+        JSON.stringify({ suggestion, display_name }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     } catch (err) {
