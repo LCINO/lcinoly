@@ -19,6 +19,16 @@ const corsHeaders = {
 const AI_TIMEOUT_MS = 15000;
 const OG_MAX = 280;
 
+function sanitizeHashtag(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const cleaned = v
+    .toLowerCase()
+    .replace(/^#+/, "")
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 30);
+  return cleaned.length >= 2 ? cleaned : null;
+}
+
 function fail(reason = "suggestion_failed") {
   return new Response(JSON.stringify({ error: reason }), {
     status: 200,
