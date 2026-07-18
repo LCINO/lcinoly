@@ -241,8 +241,10 @@ export function OgSection({
       if (error || (data && typeof data === "object" && "error" in data)) {
         setSuggestError("Couldn't generate — try again or enter manually.");
       } else if (data && typeof (data as { suggestion?: unknown }).suggestion === "string") {
-        const d = data as { suggestion: string; contentAvailable?: boolean };
-        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable) });
+        const d = data as { suggestion: string; contentAvailable?: boolean; hashtag_groups?: { viral?: unknown; niche?: unknown }; hashtags?: unknown };
+        const viral = Array.isArray(d.hashtag_groups?.viral) ? (d.hashtag_groups!.viral as unknown[]).filter((v): v is string => typeof v === "string") : [];
+        const niche = Array.isArray(d.hashtag_groups?.niche) ? (d.hashtag_groups!.niche as unknown[]).filter((v): v is string => typeof v === "string") : [];
+        setSuggestion({ text: d.suggestion, contentAvailable: Boolean(d.contentAvailable), viral, niche });
       } else {
         setSuggestError("Couldn't generate — try again or enter manually.");
       }
