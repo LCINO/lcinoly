@@ -62,6 +62,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buildBioUrl } from "@/lib/bio-url";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
+import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
