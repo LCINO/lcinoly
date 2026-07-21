@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
 import { useCustomDomains } from "@/hooks/use-custom-domains";
 import { buildShortUrl } from "@/config/app";
 import { checkUrlSafety, faviconUrlFor } from "@/lib/url-safety";
@@ -122,6 +123,7 @@ type DuplicateHit = {
 
 function CreateLinkPage() {
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -963,7 +965,7 @@ function CreateLinkPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                  <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                   {folders.map((f) => (
                     <SelectItem key={f.id} value={f.id}>
                       {f.name}

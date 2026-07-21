@@ -96,6 +96,8 @@ import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGaMeasurementId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
+import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
@@ -195,6 +197,7 @@ function formatDate(iso: string): string {
 function LinksPage() {
   const { user } = useAuth();
   const { domains } = useCustomDomains();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
     for (const d of domains) m.set(d.id, d.domain);
@@ -448,7 +451,7 @@ function LinksPage() {
     );
     const name = targetFolderId
       ? folders.find((f) => f.id === targetFolderId)?.name ?? "folder"
-      : "Uncategorized";
+      : uncategorizedLabel;
     toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} moved to ${name}`);
   };
 
@@ -476,6 +479,7 @@ function LinksPage() {
       <FolderRail
         folders={folders}
         active={filterFolder}
+        uncategorizedLabel={uncategorizedLabel}
         onChange={setFilterFolder}
         onFolderChanged={async () => {
           await reloadFolders();
@@ -625,7 +629,7 @@ function LinksPage() {
                   onClick={() => handleBulkMoveToFolder(null)}
                 >
                   <Inbox className="h-3.5 w-3.5 text-muted-foreground" />
-                  Uncategorized
+                  {uncategorizedLabel}
                 </button>
                 {folders.length === 0 ? (
                   <p className="px-2 py-1.5 text-xs text-muted-foreground">
@@ -1164,11 +1168,13 @@ function LinkCard({
 function FolderRail({
   folders,
   active,
+  uncategorizedLabel,
   onChange,
   onFolderChanged,
 }: {
   folders: LinkFolder[];
   active: string;
+  uncategorizedLabel: string;
   onChange: (v: string) => void;
   onFolderChanged: () => void | Promise<void>;
 }) {
@@ -1179,11 +1185,14 @@ function FolderRail({
         active={active === ALL_FOLDERS}
         onClick={() => onChange(ALL_FOLDERS)}
       />
-      <FolderPill
-        label="Uncategorized"
-        active={active === NO_FOLDER}
-        onClick={() => onChange(NO_FOLDER)}
-      />
+      <div className="flex items-center">
+        <FolderPill
+          label={uncategorizedLabel}
+          active={active === NO_FOLDER}
+          onClick={() => onChange(NO_FOLDER)}
+        />
+        <UncategorizedRenameMenu kind="links" />
+      </div>
       {folders.map((f) => (
         <div key={f.id} className="flex items-center">
           <FolderPill
@@ -1413,8 +1422,8 @@ function FolderMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Links in this folder will move to Uncategorized. They will not be
-              deleted.
+              Links in this folder will move to the default folder. They will
+              not be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1475,6 +1484,7 @@ function FiltersDialog({
   flagTags: boolean;
   setFlagTags: (v: boolean) => void;
 }) {
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const reset = () => {
     setFilterFolder(ALL_FOLDERS);
     setFilterDomain(ALL_DOMAINS);
@@ -1525,7 +1535,7 @@ function FiltersDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_FOLDERS}>All</SelectItem>
-                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                 {folders.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     {f.name}

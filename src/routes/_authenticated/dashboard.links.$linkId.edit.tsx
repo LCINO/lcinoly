@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,6 +108,7 @@ function toLocalDatetime(iso: string): string {
 function EditLinkPage() {
   const { linkId } = Route.useParams();
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [row, setRow] = useState<LinkRow | null>(null);
@@ -515,7 +517,7 @@ function EditLinkPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                    <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                     {folders.map((f) => (
                       <SelectItem key={f.id} value={f.id}>
                         {f.name}

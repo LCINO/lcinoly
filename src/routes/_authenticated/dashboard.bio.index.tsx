@@ -62,6 +62,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buildBioUrl } from "@/lib/bio-url";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
+import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
 export const Route = createFileRoute("/_authenticated/dashboard/bio/")({
   head: () => ({ meta: [{ title: "Bio Pages — Lcinoly" }] }),
@@ -90,6 +92,7 @@ type BioPage = {
 function BioListPage() {
   const { user } = useAuth();
   const isExempt = useIsExemptFromLimits();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("bio");
   const [loading, setLoading] = useState(true);
   const [pages, setPages] = useState<BioPage[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -250,7 +253,7 @@ function BioListPage() {
             .map(([folderId, items]) => {
               const name =
                 folderId === NO_FOLDER
-                  ? "Uncategorized"
+                  ? uncategorizedLabel
                   : folders.find((f) => f.id === folderId)?.name ?? "Folder";
               return (
                 <div key={folderId} className="space-y-3">
@@ -258,7 +261,9 @@ function BioListPage() {
                     <Folder className="h-4 w-4" />
                     <span>{name}</span>
                     <span className="text-xs">({items.length})</span>
-                    {folderId !== NO_FOLDER && (
+                    {folderId === NO_FOLDER ? (
+                      <UncategorizedRenameMenu kind="bio" />
+                    ) : (
                       <FolderMenu
                         folder={{ id: folderId, name }}
                         onChanged={() => void reload()}
@@ -447,6 +452,7 @@ function CreateBioPageDialog({
   onCreated: () => void;
 }) {
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("bio");
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [bioText, setBioText] = useState("");
@@ -564,7 +570,7 @@ function CreateBioPageDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                 {folders.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     {f.name}
@@ -713,7 +719,7 @@ function FolderMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Bio pages in this folder will move to Uncategorized, they will not be deleted.
+              Bio pages in this folder will move to the default folder, they will not be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
