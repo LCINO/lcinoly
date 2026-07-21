@@ -629,7 +629,7 @@ function LinksPage() {
                   onClick={() => handleBulkMoveToFolder(null)}
                 >
                   <Inbox className="h-3.5 w-3.5 text-muted-foreground" />
-                  Uncategorized
+                  {uncategorizedLabel}
                 </button>
                 {folders.length === 0 ? (
                   <p className="px-2 py-1.5 text-xs text-muted-foreground">
