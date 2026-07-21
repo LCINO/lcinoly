@@ -1535,7 +1535,7 @@ function FiltersDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_FOLDERS}>All</SelectItem>
-                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                 {folders.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     {f.name}
