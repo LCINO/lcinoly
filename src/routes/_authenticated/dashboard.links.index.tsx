@@ -1168,11 +1168,13 @@ function LinkCard({
 function FolderRail({
   folders,
   active,
+  uncategorizedLabel,
   onChange,
   onFolderChanged,
 }: {
   folders: LinkFolder[];
   active: string;
+  uncategorizedLabel: string;
   onChange: (v: string) => void;
   onFolderChanged: () => void | Promise<void>;
 }) {
@@ -1183,11 +1185,14 @@ function FolderRail({
         active={active === ALL_FOLDERS}
         onClick={() => onChange(ALL_FOLDERS)}
       />
-      <FolderPill
-        label="Uncategorized"
-        active={active === NO_FOLDER}
-        onClick={() => onChange(NO_FOLDER)}
-      />
+      <div className="flex items-center">
+        <FolderPill
+          label={uncategorizedLabel}
+          active={active === NO_FOLDER}
+          onClick={() => onChange(NO_FOLDER)}
+        />
+        <UncategorizedRenameMenu kind="links" />
+      </div>
       {folders.map((f) => (
         <div key={f.id} className="flex items-center">
           <FolderPill
