@@ -443,8 +443,8 @@ function LinksPage() {
   const toggleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (checked) filteredIds.forEach((id) => next.add(id));
-      else filteredIds.forEach((id) => next.delete(id));
+      if (checked) pageIds.forEach((id) => next.add(id));
+      else pageIds.forEach((id) => next.delete(id));
       return next;
     });
   };
