@@ -1693,3 +1693,80 @@ function ToggleRow({
     </div>
   );
 }
+
+/**
+ * Numbered pagination for the Links list. Shows Previous, up to 5 numbered
+ * pages with ellipses when needed, and Next. Purely presentational — the
+ * parent owns page state (via URL search params) and receives changes via
+ * onChange.
+ */
+function LinksPagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+}) {
+  const pages = pageNumbers(page, totalPages);
+  const go = (e: React.MouseEvent, p: number) => {
+    e.preventDefault();
+    if (p < 1 || p > totalPages || p === page) return;
+    onChange(p);
+  };
+  return (
+    <Pagination className="pt-2">
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            href="#"
+            onClick={(e) => go(e, page - 1)}
+            className={page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-accent/40"}
+            aria-disabled={page <= 1}
+          />
+        </PaginationItem>
+        {pages.map((p, i) =>
+          p === "…" ? (
+            <PaginationItem key={`e-${i}`}>
+              <PaginationEllipsis />
+            </PaginationItem>
+          ) : (
+            <PaginationItem key={p}>
+              <PaginationLink
+                href="#"
+                isActive={p === page}
+                onClick={(e) => go(e, p as number)}
+                className={p === page ? "" : "hover:bg-accent/40"}
+              >
+                {p}
+              </PaginationLink>
+            </PaginationItem>
+          ),
+        )}
+        <PaginationItem>
+          <PaginationNext
+            href="#"
+            onClick={(e) => go(e, page + 1)}
+            className={
+              page >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-accent/40"
+            }
+            aria-disabled={page >= totalPages}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+
+function pageNumbers(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out: (number | "…")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) out.push("…");
+  for (let i = start; i <= end; i++) out.push(i);
+  if (end < total - 1) out.push("…");
+  out.push(total);
+  return out;
+}
