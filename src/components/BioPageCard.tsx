@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyAvatarUpload } from "@/lib/avatar.functions";
@@ -165,6 +166,7 @@ function tempId(): string {
 
 export function BioPageCard({ bioPageId }: { bioPageId: string }) {
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("bio");
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [state, setState] = useState<BioState>(DEFAULTS);
