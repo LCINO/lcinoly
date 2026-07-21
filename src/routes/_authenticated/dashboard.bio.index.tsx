@@ -253,7 +253,7 @@ function BioListPage() {
             .map(([folderId, items]) => {
               const name =
                 folderId === NO_FOLDER
-                  ? "Uncategorized"
+                  ? uncategorizedLabel
                   : folders.find((f) => f.id === folderId)?.name ?? "Folder";
               return (
                 <div key={folderId} className="space-y-3">
@@ -261,7 +261,9 @@ function BioListPage() {
                     <Folder className="h-4 w-4" />
                     <span>{name}</span>
                     <span className="text-xs">({items.length})</span>
-                    {folderId !== NO_FOLDER && (
+                    {folderId === NO_FOLDER ? (
+                      <UncategorizedRenameMenu kind="bio" />
+                    ) : (
                       <FolderMenu
                         folder={{ id: folderId, name }}
                         onChanged={() => void reload()}
