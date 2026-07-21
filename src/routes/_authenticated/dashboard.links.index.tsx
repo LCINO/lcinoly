@@ -378,6 +378,26 @@ function LinksPage() {
     return sorted;
   }, [links, search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  );
+
+  // If filters/search shrink results so the current page is empty, snap to 1.
+  useEffect(() => {
+    if (currentPage > totalPages) resetPage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalPages]);
+
+  // Any filter/search/folder/sort change → back to page 1.
+  useEffect(() => {
+    resetPage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
+
+
   const handleCopy = async (code: string, domainId: string | null) => {
     try {
       const domain = domainId ? domainNameById.get(domainId) ?? null : null;
@@ -416,9 +436,9 @@ function LinksPage() {
     setDeleting(null);
   };
 
-  const filteredIds = useMemo(() => filtered.map((l) => l.id), [filtered]);
-  const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
-  const someSelected = !allSelected && filteredIds.some((id) => selectedIds.has(id));
+  const pageIds = useMemo(() => paged.map((l) => l.id), [paged]);
+  const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+  const someSelected = !allSelected && pageIds.some((id) => selectedIds.has(id));
 
   const toggleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
