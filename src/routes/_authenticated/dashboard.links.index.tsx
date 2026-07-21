@@ -1,5 +1,15 @@
-import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   BarChart3,
   ChevronDown,
@@ -99,12 +109,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
 import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
+const linksSearchSchema = z.object({
+  page: fallback(z.number().int(), 1).default(1),
+});
+
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
+  validateSearch: zodValidator(linksSearchSchema),
   head: () => ({
     meta: [{ title: "Manage Links — Lcinoly" }],
   }),
   component: LinksPage,
 });
+
+const PAGE_SIZE = 15;
 
 type LinkRow = {
   id: string;
