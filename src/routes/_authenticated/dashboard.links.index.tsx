@@ -1484,6 +1484,7 @@ function FiltersDialog({
   flagTags: boolean;
   setFlagTags: (v: boolean) => void;
 }) {
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const reset = () => {
     setFilterFolder(ALL_FOLDERS);
     setFilterDomain(ALL_DOMAINS);
