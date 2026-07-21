@@ -479,6 +479,7 @@ function LinksPage() {
       <FolderRail
         folders={folders}
         active={filterFolder}
+        uncategorizedLabel={uncategorizedLabel}
         onChange={setFilterFolder}
         onFolderChanged={async () => {
           await reloadFolders();
