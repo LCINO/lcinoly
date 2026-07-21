@@ -123,6 +123,7 @@ type DuplicateHit = {
 
 function CreateLinkPage() {
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
