@@ -92,6 +92,7 @@ type BioPage = {
 function BioListPage() {
   const { user } = useAuth();
   const isExempt = useIsExemptFromLimits();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("bio");
   const [loading, setLoading] = useState(true);
   const [pages, setPages] = useState<BioPage[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
