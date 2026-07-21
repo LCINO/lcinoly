@@ -769,8 +769,9 @@ function LinksPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((l) => {
+        <>
+        <div className="space-y-3" id="links-list-top">
+          {paged.map((l) => {
             const linkDomain = l.domain_id
               ? domainNameById.get(l.domain_id) ?? null
               : null;
@@ -802,7 +803,21 @@ function LinksPage() {
             );
           })}
         </div>
+        {filtered.length > PAGE_SIZE && (
+          <LinksPagination
+            page={safePage}
+            totalPages={totalPages}
+            onChange={(p) => {
+              setPage(p);
+              const el = document.getElementById("links-list-top");
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              else window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        )}
+        </>
       )}
+
 
 
       <ShareLinkDialog
