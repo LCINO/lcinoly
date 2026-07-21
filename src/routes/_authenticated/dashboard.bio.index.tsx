@@ -452,6 +452,7 @@ function CreateBioPageDialog({
   onCreated: () => void;
 }) {
   const { user } = useAuth();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("bio");
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [bioText, setBioText] = useState("");
