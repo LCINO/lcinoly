@@ -451,7 +451,7 @@ function LinksPage() {
     );
     const name = targetFolderId
       ? folders.find((f) => f.id === targetFolderId)?.name ?? "folder"
-      : "Uncategorized";
+      : uncategorizedLabel;
     toast.success(`${ids.length} link${ids.length === 1 ? "" : "s"} moved to ${name}`);
   };
 
