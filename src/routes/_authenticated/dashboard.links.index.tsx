@@ -96,6 +96,8 @@ import { normalizeAlias, validateAlias } from "@/lib/short-code";
 import { validateFbPixelId, validateGaMeasurementId } from "@/lib/retargeting";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
+import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
   head: () => ({
