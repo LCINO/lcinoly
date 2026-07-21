@@ -1,5 +1,15 @@
-import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   BarChart3,
   ChevronDown,
@@ -99,12 +109,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useUncategorizedLabel } from "@/hooks/use-uncategorized-label";
 import { UncategorizedRenameMenu } from "@/components/UncategorizedRenameMenu";
 
+const linksSearchSchema = z.object({
+  page: fallback(z.number().int(), 1).default(1),
+});
+
 export const Route = createFileRoute("/_authenticated/dashboard/links/")({
+  validateSearch: zodValidator(linksSearchSchema),
   head: () => ({
     meta: [{ title: "Manage Links — Lcinoly" }],
   }),
   component: LinksPage,
 });
+
+const PAGE_SIZE = 15;
 
 type LinkRow = {
   id: string;
@@ -198,6 +215,23 @@ function LinksPage() {
   const { user } = useAuth();
   const { domains } = useCustomDomains();
   const { label: uncategorizedLabel } = useUncategorizedLabel("links");
+  const search_ = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const currentPage = Math.max(1, Math.floor(search_.page || 1));
+  const setPage = (page: number) => {
+    navigate({
+      search: (prev: { page: number }) => ({ ...prev, page: Math.max(1, page) }),
+      replace: false,
+    });
+  };
+  const resetPage = () => {
+    if ((search_.page ?? 1) !== 1) {
+      navigate({
+        search: (prev: { page: number }) => ({ ...prev, page: 1 }),
+        replace: true,
+      });
+    }
+  };
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
     for (const d of domains) m.set(d.id, d.domain);
@@ -344,6 +378,26 @@ function LinksPage() {
     return sorted;
   }, [links, search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  );
+
+  // If filters/search shrink results so the current page is empty, snap to 1.
+  useEffect(() => {
+    if (currentPage > totalPages) resetPage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalPages]);
+
+  // Any filter/search/folder/sort change → back to page 1.
+  useEffect(() => {
+    resetPage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, statusFilter, tagFilter, filterFolder, filterDomain, sortOrder, flagPassword, flagBackups, flagTags]);
+
+
   const handleCopy = async (code: string, domainId: string | null) => {
     try {
       const domain = domainId ? domainNameById.get(domainId) ?? null : null;
@@ -382,15 +436,15 @@ function LinksPage() {
     setDeleting(null);
   };
 
-  const filteredIds = useMemo(() => filtered.map((l) => l.id), [filtered]);
-  const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
-  const someSelected = !allSelected && filteredIds.some((id) => selectedIds.has(id));
+  const pageIds = useMemo(() => paged.map((l) => l.id), [paged]);
+  const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+  const someSelected = !allSelected && pageIds.some((id) => selectedIds.has(id));
 
   const toggleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (checked) filteredIds.forEach((id) => next.add(id));
-      else filteredIds.forEach((id) => next.delete(id));
+      if (checked) pageIds.forEach((id) => next.add(id));
+      else pageIds.forEach((id) => next.delete(id));
       return next;
     });
   };
@@ -494,10 +548,12 @@ function LinksPage() {
               checked={allSelected ? true : someSelected ? "indeterminate" : false}
               onCheckedChange={(v) => toggleSelectAll(v === true)}
               aria-label="Select all links"
-              disabled={filteredIds.length === 0}
+              disabled={pageIds.length === 0}
             />
             <span className="font-medium">
-              {selectedIds.size > 0 ? `${selectedIds.size} selected` : `Select all (${filtered.length})`}
+              {selectedIds.size > 0
+                ? `${selectedIds.size} selected`
+                : `Select all (${paged.length} on this page)`}
             </span>
           </label>
         )}
@@ -713,8 +769,9 @@ function LinksPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((l) => {
+        <>
+        <div className="space-y-3" id="links-list-top">
+          {paged.map((l) => {
             const linkDomain = l.domain_id
               ? domainNameById.get(l.domain_id) ?? null
               : null;
@@ -746,7 +803,21 @@ function LinksPage() {
             );
           })}
         </div>
+        {filtered.length > PAGE_SIZE && (
+          <LinksPagination
+            page={safePage}
+            totalPages={totalPages}
+            onChange={(p) => {
+              setPage(p);
+              const el = document.getElementById("links-list-top");
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              else window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        )}
+        </>
       )}
+
 
 
       <ShareLinkDialog
@@ -1621,4 +1692,81 @@ function ToggleRow({
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>
   );
+}
+
+/**
+ * Numbered pagination for the Links list. Shows Previous, up to 5 numbered
+ * pages with ellipses when needed, and Next. Purely presentational — the
+ * parent owns page state (via URL search params) and receives changes via
+ * onChange.
+ */
+function LinksPagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+}) {
+  const pages = pageNumbers(page, totalPages);
+  const go = (e: React.MouseEvent, p: number) => {
+    e.preventDefault();
+    if (p < 1 || p > totalPages || p === page) return;
+    onChange(p);
+  };
+  return (
+    <Pagination className="pt-2">
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            href="#"
+            onClick={(e) => go(e, page - 1)}
+            className={page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-accent/40"}
+            aria-disabled={page <= 1}
+          />
+        </PaginationItem>
+        {pages.map((p, i) =>
+          p === "…" ? (
+            <PaginationItem key={`e-${i}`}>
+              <PaginationEllipsis />
+            </PaginationItem>
+          ) : (
+            <PaginationItem key={p}>
+              <PaginationLink
+                href="#"
+                isActive={p === page}
+                onClick={(e) => go(e, p as number)}
+                className={p === page ? "" : "hover:bg-accent/40"}
+              >
+                {p}
+              </PaginationLink>
+            </PaginationItem>
+          ),
+        )}
+        <PaginationItem>
+          <PaginationNext
+            href="#"
+            onClick={(e) => go(e, page + 1)}
+            className={
+              page >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-accent/40"
+            }
+            aria-disabled={page >= totalPages}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+
+function pageNumbers(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out: (number | "…")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) out.push("…");
+  for (let i = start; i <= end; i++) out.push(i);
+  if (end < total - 1) out.push("…");
+  out.push(total);
+  return out;
 }
