@@ -220,13 +220,16 @@ function LinksPage() {
   const currentPage = Math.max(1, Math.floor(search_.page || 1));
   const setPage = (page: number) => {
     navigate({
-      search: (prev) => ({ ...prev, page: Math.max(1, page) }),
+      search: (prev: { page: number }) => ({ ...prev, page: Math.max(1, page) }),
       replace: false,
     });
   };
   const resetPage = () => {
     if ((search_.page ?? 1) !== 1) {
-      navigate({ search: (prev) => ({ ...prev, page: 1 }), replace: true });
+      navigate({
+        search: (prev: { page: number }) => ({ ...prev, page: 1 }),
+        replace: true,
+      });
     }
   };
   const domainNameById = useMemo(() => {
