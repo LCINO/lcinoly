@@ -1422,8 +1422,8 @@ function FolderMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Links in this folder will move to Uncategorized. They will not be
-              deleted.
+              Links in this folder will move to the default folder. They will
+              not be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
