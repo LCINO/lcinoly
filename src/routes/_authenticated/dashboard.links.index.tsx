@@ -197,6 +197,7 @@ function formatDate(iso: string): string {
 function LinksPage() {
   const { user } = useAuth();
   const { domains } = useCustomDomains();
+  const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const domainNameById = useMemo(() => {
     const m = new Map<string, string>();
     for (const d of domains) m.set(d.id, d.domain);
