@@ -548,10 +548,12 @@ function LinksPage() {
               checked={allSelected ? true : someSelected ? "indeterminate" : false}
               onCheckedChange={(v) => toggleSelectAll(v === true)}
               aria-label="Select all links"
-              disabled={filteredIds.length === 0}
+              disabled={pageIds.length === 0}
             />
             <span className="font-medium">
-              {selectedIds.size > 0 ? `${selectedIds.size} selected` : `Select all (${filtered.length})`}
+              {selectedIds.size > 0
+                ? `${selectedIds.size} selected`
+                : `Select all (${paged.length} on this page)`}
             </span>
           </label>
         )}
