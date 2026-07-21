@@ -963,7 +963,7 @@ function CreateLinkPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                  <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                   {folders.map((f) => (
                     <SelectItem key={f.id} value={f.id}>
                       {f.name}

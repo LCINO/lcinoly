@@ -570,7 +570,7 @@ function CreateBioPageDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                 {folders.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     {f.name}
@@ -719,7 +719,7 @@ function FolderMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete folder "{folder.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Bio pages in this folder will move to Uncategorized, they will not be deleted.
+              Bio pages in this folder will move to the default folder, they will not be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -991,10 +991,10 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                     disabled={loading}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Uncategorized" />
+                      <SelectValue placeholder={uncategorizedLabel} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={NO_FOLDER}>Uncategorized</SelectItem>
+                      <SelectItem value={NO_FOLDER}>{uncategorizedLabel}</SelectItem>
                       {folders.map((f) => (
                         <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
                       ))}
