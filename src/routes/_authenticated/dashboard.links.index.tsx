@@ -1086,6 +1086,9 @@ function LinkCard({
           <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {statusChip}
+            {(l as unknown as { redirect_type?: string }).redirect_type === "301" && (
+              <Chip tone="border-primary/30 bg-primary/10 text-primary">301</Chip>
+            )}
             <Chip>{domainLabel}</Chip>
             <Chip
               tone="border-indigo-500/35 bg-indigo-500/20 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/25 dark:text-indigo-200"
