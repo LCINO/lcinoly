@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/_admin/dashboard/admin/rat
 });
 
 type Setting = {
-  key: "create_link" | "redirect";
+  key: "create_link" | "redirect" | "create_link_anon";
   max_actions: number;
   window_seconds: number;
   updated_at?: string;
@@ -51,6 +51,11 @@ const LABELS: Record<Setting["key"], { title: string; description: string }> = {
     title: "Link creation",
     description:
       "Applies per signed-in user. Blocks creating new short links when the cap is exceeded within the window.",
+  },
+  create_link_anon: {
+    title: "Anonymous link creation",
+    description:
+      "Applies to logged-out visitors using the homepage quick-shorten tool (hashed visitor key). Blocks further anonymous links when the cap is exceeded within the window.",
   },
   redirect: {
     title: "Redirect visits",
