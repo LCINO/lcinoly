@@ -249,7 +249,7 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("device_type, browser, os, country, language, ip_hash")
+        .select("device_type, browser, os, country, city, language, ip_hash")
         .in("link_id", linkIds)
         .gte("clicked_at", since.toISOString())
         .limit(50_000);
