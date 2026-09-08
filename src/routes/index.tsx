@@ -424,8 +424,9 @@ function MarketingFooter({ user }: { user: unknown }) {
         <div><Link to="/" className="flex items-center gap-2 font-semibold"><Link2 className="h-5 w-5 text-primary" />Lcinoly</Link><p className="mt-3 max-w-sm text-sm text-muted-foreground">One platform for shorter links, stronger bio pages, and clearer growth signals.</p></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><a href="#features" className="hover:text-foreground">Features</a><a href="#pricing" className="hover:text-foreground">Pricing</a><a href="#faq" className="hover:text-foreground">FAQ</a><Link to={user ? "/dashboard" : "/login"} className="hover:text-foreground">{user ? "Dashboard" : "Log in"}</Link></nav>
       </div>
-      <div className="mx-auto mt-8 max-w-6xl border-t border-border pt-6 text-xs text-muted-foreground"><p>© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
-        <p className="mt-2 text-muted-foreground/80">Lcinoly is built and maintained by LCINO.</p>
+      <div className="mx-auto mt-8 flex max-w-6xl flex-col justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
+        <p>© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
+        <p className="text-muted-foreground/80">Lcinoly is built and maintained by <a href="https://lcino.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">LCINO</a>.</p>
       </div>
     </footer>
   );
