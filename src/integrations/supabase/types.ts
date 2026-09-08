@@ -529,6 +529,7 @@ export type Database = {
       }
       links: {
         Row: {
+          anon_session_id: string | null
           backup_url_1: string | null
           backup_url_2: string | null
           click_count: number
@@ -566,7 +567,7 @@ export type Database = {
           title: string | null
           track_conversions: boolean
           updated_at: string
-          user_id: string
+          user_id: string | null
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
@@ -574,6 +575,7 @@ export type Database = {
           utm_term: string | null
         }
         Insert: {
+          anon_session_id?: string | null
           backup_url_1?: string | null
           backup_url_2?: string | null
           click_count?: number
@@ -611,7 +613,7 @@ export type Database = {
           title?: string | null
           track_conversions?: boolean
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -619,6 +621,7 @@ export type Database = {
           utm_term?: string | null
         }
         Update: {
+          anon_session_id?: string | null
           backup_url_1?: string | null
           backup_url_2?: string | null
           click_count?: number
@@ -656,7 +659,7 @@ export type Database = {
           title?: string | null
           track_conversions?: boolean
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -782,6 +785,24 @@ export type Database = {
           integration_name?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      pro_waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
         }
         Relationships: []
       }
@@ -998,7 +1019,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_anonymous_links: {
+        Args: { _anon_session_id: string }
+        Returns: number
+      }
       cleanup_old_clicks: { Args: never; Returns: number }
+      cleanup_unclaimed_anonymous_links: { Args: never; Returns: number }
+      create_anonymous_link: {
+        Args: {
+          _anon_session_id: string
+          _favicon_url?: string
+          _ip_hash?: string
+          _max_actions?: number
+          _url: string
+          _window_seconds?: number
+        }
+        Returns: Json
+      }
       get_bio_page:
         | {
             Args: { _domain_id?: string; _username: string }
