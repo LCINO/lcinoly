@@ -81,10 +81,10 @@ export async function createAnonymousLink(rawUrl: string): Promise<AnonLinkResul
   const { data, error } = await supabase.rpc("create_anonymous_link", {
     _url: url,
     _anon_session_id: sessionId,
-    _ip_hash: ipHash ?? null,
+    _ip_hash: ipHash,
     _max_actions: rl.max_actions,
     _window_seconds: rl.window_seconds,
-    _favicon_url: faviconUrlFor(url),
+    _favicon_url: faviconUrlFor(url) ?? undefined,
   });
 
   if (error) return { ok: false, error: "Could not create the link right now. Please try again." };
