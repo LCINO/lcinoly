@@ -25,6 +25,8 @@ export function Navbar() {
   if (pathname.startsWith("/dashboard")) return null;
   // The marketing homepage renders its own anchor-aware header.
   if (pathname === "/") return null;
+  // Authentication screens render their own split-screen brand header.
+  if (pathname === "/login") return null;
   // Public bio pages can opt out of the top chrome.
   if (bioHeaderHidden) return null;
 
