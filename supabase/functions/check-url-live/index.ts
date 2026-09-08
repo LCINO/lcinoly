@@ -30,7 +30,11 @@ async function tryRequest(url: string, method: "HEAD" | "GET"): Promise<Response
       redirect: "follow",
       signal: controller.signal,
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; LcinolyLinkChecker/1.0)",
+        // Use a real desktop browser UA: many origins reject obviously-custom
+        // bot identifiers with 403/406 even though they serve real visitors fine.
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
         Accept: "*/*",
       },
     });
