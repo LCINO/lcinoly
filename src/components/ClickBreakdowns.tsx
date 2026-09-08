@@ -87,9 +87,23 @@ type Row = {
   browser: string | null;
   os: string | null;
   country: string | null;
+  city: string | null;
   language: string | null;
   ip_hash: string | null;
 };
+
+/** "Dhaka, BD" — city plus its country code so names aren't ambiguous. */
+export function cityLabel(
+  city: string | null | undefined,
+  country: string | null | undefined,
+): string {
+  const c = city?.trim();
+  if (!c) return "Unknown";
+  const iso = countryNameToIso2(country);
+  if (iso) return `${c}, ${iso.toUpperCase()}`;
+  const co = country?.trim();
+  return co ? `${c}, ${co}` : c;
+}
 
 // ISO 639-1/2 primary language subtag → display name. Extend as needed.
 // Codes not in this map (or null) render as "Unknown".
