@@ -4,25 +4,19 @@ import {
   BarChart3,
   Bot,
   BriefcaseBusiness,
-  Building2,
   Check,
   CheckCircle2,
   CircleDot,
   ExternalLink,
-  Fingerprint,
   Globe2,
-  Layers3,
   Link2,
-  LockKeyhole,
   Minus,
   MousePointerClick,
   Palette,
-  QrCode,
   Route as RouteIcon,
   ShieldCheck,
   Sparkles,
   Store,
-  Tags,
   Users,
   WandSparkles,
   type LucideIcon,
@@ -36,6 +30,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -264,6 +259,7 @@ function MarketingHeader({ user }: { user: unknown }) {
           <a href="#faq" className="transition-colors hover:text-foreground">FAQ</a>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {user ? (
             <Button size="sm" asChild><Link to="/dashboard">Dashboard</Link></Button>
           ) : (
