@@ -426,7 +426,7 @@ function MarketingFooter({ user }: { user: unknown }) {
       </div>
       <div className="mx-auto mt-8 flex max-w-6xl flex-col justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
         <p>© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
-        <p className="text-muted-foreground/80">Lcinoly is built and maintained by <a href="https://lcino.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">LCINO</a>.</p>
+        <p className="text-muted-foreground/80">Lcinoly is built and maintained by <a href="https://lcino.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LCINO</a>.</p>
       </div>
     </footer>
   );
