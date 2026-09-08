@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { claimAnonymousLinks } from "@/lib/anon-links";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -48,6 +49,14 @@ function SignupPage() {
     if (error) return toast.error(error.message);
     if (data.session) {
       toast.success("Account created!");
+      const claimed = await claimAnonymousLinks();
+      if (claimed > 0) {
+        toast.success(
+          claimed === 1
+            ? "Your link has been added to your account"
+            : `${claimed} links have been added to your account`,
+        );
+      }
       navigate({ to: "/dashboard", replace: true });
     } else {
       toast.success("Check your email to confirm your account.");
