@@ -163,22 +163,35 @@ function Index() {
                 </Button>
               </div>
 
-              <div className="relative overflow-hidden rounded-xl border border-border bg-muted/40 p-7 sm:p-9">
+              <div className="premium-card relative overflow-hidden border-primary/25 p-7 sm:p-9">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-muted-foreground">Pro</p>
-                    <p className="mt-3 text-5xl font-bold text-muted-foreground">Soon</p>
-                    <p className="mt-2 text-sm text-muted-foreground">For teams ready to scale further</p>
+                    <p className="text-sm font-semibold text-primary">Pro</p>
+                    <p className="mt-3 text-5xl font-bold">$12<span className="text-base font-medium text-muted-foreground">/month</span></p>
+                    <p className="mt-2 text-sm text-muted-foreground">$9/month billed annually</p>
                   </div>
-                  <Badge variant="secondary">Coming soon</Badge>
+                  <Badge variant="secondary">Billing launching soon</Badge>
                 </div>
-                <div className="mt-8 flex gap-3 rounded-lg border border-border bg-background/70 p-4">
-                  <WandSparkles className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-                  <p className="text-sm leading-6 text-muted-foreground">
+                <div className="mt-8 flex gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
+                  <WandSparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                  <p className="text-sm leading-6">
                     Unlock unlimited links, advanced analytics &amp; priority support.
                   </p>
                 </div>
-                <Button className="mt-9 w-full" size="lg" disabled>Coming soon</Button>
+                <ul className="mt-6 grid gap-3 text-sm">
+                  {proFeatures.map((feature) => (
+                    <li key={feature} className="flex items-start gap-3">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ProWaitlistDialog
+                  trigger={<Button className="mt-9 w-full" size="lg" variant="outline">Upgrade to Pro</Button>}
+                />
+                <p className="mt-3 text-center text-xs text-muted-foreground">
+                  Pro billing launches soon — join the waitlist and we&apos;ll email you the moment it&apos;s live.
+                </p>
               </div>
             </div>
           </div>
@@ -411,18 +424,28 @@ function MarketingFooter({ user }: { user: unknown }) {
         <div><Link to="/" className="flex items-center gap-2 font-semibold"><Link2 className="h-5 w-5 text-primary" />Lcinoly</Link><p className="mt-3 max-w-sm text-sm text-muted-foreground">One platform for shorter links, stronger bio pages, and clearer growth signals.</p></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><a href="#features" className="hover:text-foreground">Features</a><a href="#pricing" className="hover:text-foreground">Pricing</a><a href="#faq" className="hover:text-foreground">FAQ</a><Link to={user ? "/dashboard" : "/login"} className="hover:text-foreground">{user ? "Dashboard" : "Log in"}</Link></nav>
       </div>
-      <div className="mx-auto mt-8 max-w-6xl border-t border-border pt-6 text-xs text-muted-foreground">© {new Date().getFullYear()} Lcinoly. Built to make every link count.</div>
+      <div className="mx-auto mt-8 max-w-6xl border-t border-border pt-6 text-xs text-muted-foreground"><p>© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
+        <p className="mt-2 text-muted-foreground/80">Lcinoly is built and maintained by LCINO.</p>
+      </div>
     </footer>
   );
 }
 
 const featureGroups: FeatureGroupProps[] = [
-  { title: "Smart Link Management", intro: "Fine-grained control for every destination, campaign, and audience.", icon: Link2, tone: "bg-primary/15 text-primary", span: "lg:col-span-7", features: ["Custom short URLs, aliases and QR codes", "Passwords, expiration and scheduling", "Bulk CSV import, tags and folders", "Backup URL fallback and UTM builder", "Country, OS and browser redirect rules", "Cloaking and retargeting pixels", "Permanent 301 or temporary 302 redirects"] },
-  { title: "Full Link-in-Bio Builder", intro: "Publish a page that feels like your brand, not a generic list of buttons.", icon: Palette, tone: "bg-chart-3/15 text-chart-3", span: "lg:col-span-5", features: ["Multiple bio pages", "12 layouts and 14 themes", "AI theme generator", "Drag-and-drop content blocks", "Galleries, maps, embeds and email capture", "Donations, YouTube and RSS feeds", "Brand-color hover effects"] },
-  { title: "Analytics That Actually Help", intro: "Move beyond a click total and understand what is working.", icon: BarChart3, tone: "bg-chart-2/15 text-chart-2", span: "lg:col-span-5", features: ["Country and city-level geography", "Device, browser and OS breakdowns", "Unique visitors and language data", "Acquisition channels", "Conversion tracking and CSV export", "Custom drag-and-drop dashboards"] },
-  { title: "Your Own Branded Domains", intro: "Keep trust and recognition attached to every link you share.", icon: Globe2, tone: "bg-chart-5/15 text-chart-5", span: "lg:col-span-3", features: ["Unlimited custom domains", "Branded bio-page subdomains", "Per-domain settings"] },
-  { title: "AI Built In, Not Bolted On", intro: "Useful suggestions appear inside the workflow, exactly when you need them.", icon: Bot, tone: "bg-chart-4/15 text-chart-4", span: "lg:col-span-4", features: ["Suggested tags, aliases, titles and folders", "Bio descriptions and display names", "Generated avatars and themes", "Social captions and hashtags"] },
-  { title: "Enterprise-Grade Trust & Safety", intro: "Guardrails for public links and the people who manage them.", icon: ShieldCheck, tone: "bg-chart-3/15 text-chart-3", span: "lg:col-span-12", features: ["Automatic malicious-link scanning with Google Safe Browsing", "Rate limiting", "Role-based admin controls"] },
+  { title: "Smart Link Management", intro: "Fine-grained control for every destination, campaign, and audience.", icon: Link2, tone: "from-primary/30 to-primary/5", accent: "text-primary", line: "from-transparent via-primary/70 to-transparent", span: "lg:col-span-7", features: ["Custom short URLs, aliases and QR codes", "Passwords, expiration and scheduling", "Bulk CSV import, tags and folders", "Backup URL fallback and UTM builder", "Country, OS and browser redirect rules", "Cloaking and retargeting pixels", "Permanent 301 or temporary 302 redirects"] },
+  { title: "Full Link-in-Bio Builder", intro: "Publish a page that feels like your brand, not a generic list of buttons.", icon: Palette, tone: "from-chart-3/30 to-chart-3/5", accent: "text-chart-3", line: "from-transparent via-chart-3/70 to-transparent", span: "lg:col-span-5", features: ["Multiple bio pages", "12 layouts and 14 themes", "AI theme generator", "Drag-and-drop content blocks", "Galleries, maps, embeds and email capture", "Donations, YouTube and RSS feeds", "Brand-color hover effects"] },
+  { title: "Analytics That Actually Help", intro: "Move beyond a click total and understand what is working.", icon: BarChart3, tone: "from-chart-2/30 to-chart-2/5", accent: "text-chart-2", line: "from-transparent via-chart-2/70 to-transparent", span: "lg:col-span-5", features: ["Country and city-level geography", "Device, browser and OS breakdowns", "Unique visitors and language data", "Acquisition channels", "Conversion tracking and CSV export", "Custom drag-and-drop dashboards"] },
+  { title: "Your Own Branded Domains", intro: "Keep trust and recognition attached to every link you share.", icon: Globe2, tone: "from-chart-5/30 to-chart-5/5", accent: "text-chart-5", line: "from-transparent via-chart-5/70 to-transparent", span: "lg:col-span-3", features: ["Unlimited custom domains", "Branded bio-page subdomains", "Per-domain settings"] },
+  { title: "AI Built In, Not Bolted On", intro: "Useful suggestions appear inside the workflow, exactly when you need them.", icon: Bot, tone: "from-chart-4/30 to-chart-4/5", accent: "text-chart-4", line: "from-transparent via-chart-4/70 to-transparent", span: "lg:col-span-4", features: ["Suggested tags, aliases, titles and folders", "Bio descriptions and display names", "Generated avatars and themes", "Social captions and hashtags"] },
+  { title: "Enterprise-Grade Trust & Safety", intro: "Guardrails for public links and the people who manage them.", icon: ShieldCheck, tone: "from-chart-3/30 to-chart-3/5", accent: "text-chart-3", line: "from-transparent via-chart-3/70 to-transparent", span: "lg:col-span-12", features: ["Automatic malicious-link scanning with Google Safe Browsing", "Rate limiting", "Role-based admin controls"] },
+];
+
+const proFeatures = [
+  "Unlimited links and bio pages",
+  "Advanced analytics with longer data retention",
+  "Priority support with faster response times",
+  "Team seats and client workspaces",
+  "Higher AI generation limits",
 ];
 
 const freeFeatures = ["Smart links, redirects and QR codes", "Bio pages, layouts and themes", "Complete current analytics and exports", "Custom domains and domain settings", "Built-in AI creation tools", "Security and safety controls"];
