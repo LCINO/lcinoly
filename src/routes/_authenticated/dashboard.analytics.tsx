@@ -18,6 +18,7 @@ import {
   DeviceBreakdownCard,
   OSBreakdownCard,
   TopCountriesCard,
+  TopCitiesCard,
   TopLanguagesCard,
   useUniqueClicks,
 } from "@/components/ClickBreakdowns";
@@ -428,6 +429,7 @@ function AnalyticsPage() {
 
 
       <TopCountriesCard scope={scope} />
+      <TopCitiesCard scope={scope} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <DeviceBreakdownCard scope={scope} />
         <BrowserBreakdownCard scope={scope} />

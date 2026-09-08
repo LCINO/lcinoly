@@ -44,7 +44,7 @@ function WorldMapFallback() {
   );
 }
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { Globe2, MonitorSmartphone, AppWindow, Cpu, Languages } from "lucide-react";
+import { Globe2, MonitorSmartphone, AppWindow, Cpu, Languages, Building2 } from "lucide-react";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { supabase } from "@/integrations/supabase/client";
@@ -87,9 +87,23 @@ type Row = {
   browser: string | null;
   os: string | null;
   country: string | null;
+  city: string | null;
   language: string | null;
   ip_hash: string | null;
 };
+
+/** "Dhaka, BD" — city plus its country code so names aren't ambiguous. */
+export function cityLabel(
+  city: string | null | undefined,
+  country: string | null | undefined,
+): string {
+  const c = city?.trim();
+  if (!c) return "Unknown";
+  const iso = countryNameToIso2(country);
+  if (iso) return `${c}, ${iso.toUpperCase()}`;
+  const co = country?.trim();
+  return co ? `${c}, ${co}` : c;
+}
 
 // ISO 639-1/2 primary language subtag → display name. Extend as needed.
 // Codes not in this map (or null) render as "Unknown".
@@ -235,7 +249,7 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
     (async () => {
       const { data, error } = await supabase
         .from("clicks")
-        .select("device_type, browser, os, country, language, ip_hash")
+        .select("device_type, browser, os, country, city, language, ip_hash")
         .in("link_id", linkIds)
         .gte("clicked_at", since.toISOString())
         .limit(50_000);
@@ -272,6 +286,11 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
       browsers: tally(rows, "browser", "Unknown"),
       os: tally(rows, "os", "Unknown"),
       countries: tally(rows, "country", "Unknown"),
+      cities: tally(
+        rows.map((r) => ({ ...r, city: cityLabel(r.city, r.country) })),
+        "city",
+        "Unknown",
+      ),
       languages: tally(langRows, "language", "Unknown"),
     };
   }, [rows]);
@@ -558,6 +577,61 @@ export function OSBreakdownCard({ scope }: { scope: BreakdownScope }) {
           </div>
         ) : (
           <RankedBarList data={b.os} total={b.total} topN={5} />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function TopCitiesCard({
+  scope,
+  compact,
+}: {
+  scope: BreakdownScope;
+  compact?: boolean;
+}) {
+  const b = useClickBreakdowns(scope);
+  return (
+    <Card className="premium-card bg-card border-0">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <IconBox>
+            <Building2 className="h-4 w-4" />
+          </IconBox>
+          Top Cities
+        </CardTitle>
+        {!compact && (
+          <CardDescription>
+            Cities your clicks come from, with their country.
+          </CardDescription>
+        )}
+      </CardHeader>
+      <CardContent>
+        {b.loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        ) : (
+          <RankedBarList
+            data={b.cities}
+            total={b.total}
+            topN={5}
+            expandable={!compact}
+            renderLeading={(name) => {
+              const iso = name.includes(", ")
+                ? name.slice(name.lastIndexOf(", ") + 2).toLowerCase()
+                : null;
+              if (!iso || iso.length !== 2) return null;
+              return (
+                <span
+                  className={`fi fi-${iso} inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-border/60 shadow-sm !bg-contain !bg-center !bg-no-repeat`}
+                  aria-hidden="true"
+                />
+              );
+            }}
+          />
         )}
       </CardContent>
     </Card>
