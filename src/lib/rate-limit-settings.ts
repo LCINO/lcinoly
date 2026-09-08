@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type RateLimitKey = "create_link" | "redirect";
+export type RateLimitKey = "create_link" | "redirect" | "create_link_anon";
 
 export type RateLimitSetting = {
   key: RateLimitKey;
@@ -11,6 +11,7 @@ export type RateLimitSetting = {
 const DEFAULTS: Record<RateLimitKey, RateLimitSetting> = {
   create_link: { key: "create_link", max_actions: 20, window_seconds: 3600 },
   redirect: { key: "redirect", max_actions: 60, window_seconds: 60 },
+  create_link_anon: { key: "create_link_anon", max_actions: 5, window_seconds: 3600 },
 };
 
 /**
