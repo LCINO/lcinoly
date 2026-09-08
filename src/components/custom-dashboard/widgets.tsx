@@ -54,6 +54,7 @@ export type WidgetType =
   | "clicks_chart"
   | "top_links"
   | "top_countries"
+  | "top_cities"
   | "device_breakdown"
   | "browser_breakdown"
   | "bio_pages_summary"
@@ -109,6 +110,13 @@ export const WIDGET_DEFS: Record<WidgetType, WidgetDef> = {
     title: "Top countries",
     description: "Where your clicks come from geographically.",
     icon: Globe2, category: "Analytics",
+    minW: 3, minH: 5, defaultW: 4, defaultH: 6,
+  },
+  top_cities: {
+    type: "top_cities",
+    title: "Top cities",
+    description: "Which cities your clicks come from.",
+    icon: Building2, category: "Analytics",
     minW: 3, minH: 5, defaultW: 4, defaultH: 6,
   },
   device_breakdown: {
@@ -488,7 +496,7 @@ function TopLinksWidget({ data }: { data: DashboardData }) {
 function useBreakdown(
   links: LinkLite[] | null,
   days: number,
-  column: "country" | "device_type" | "browser",
+  column: "country" | "device_type" | "browser" | "city",
 ) {
   const [rows, setRows] = useState<Array<{ name: string; value: number }> | null>(null);
   useEffect(() => {
@@ -552,6 +560,43 @@ function TopCountriesWidget({ data }: { data: DashboardData }) {
                 ) : null}
                 <span className="truncate">{row.name}</span>
               </span>
+              <span className="tabular-nums text-muted-foreground text-xs">
+                {row.value.toLocaleString()} ({pct.toFixed(1)}%)
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${width}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function TopCitiesWidget({ data }: { data: DashboardData }) {
+  const rows = useCityBreakdown(data.links, data.days);
+  if (rows === null) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-6 w-full" />
+        ))}
+      </div>
+    );
+  }
+  const total = rows.reduce((s, r) => s + r.value, 0);
+  if (total === 0) return <EmptyMessage />;
+  const max = rows[0]?.value ?? 1;
+  return (
+    <ul className="space-y-2.5">
+      {rows.slice(0, 5).map((row) => {
+        const pct = (row.value / total) * 100;
+        const width = (row.value / max) * 100;
+        return (
+          <li key={row.name} className="space-y-1">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="truncate">{row.name}</span>
               <span className="tabular-nums text-muted-foreground text-xs">
                 {row.value.toLocaleString()} ({pct.toFixed(1)}%)
               </span>
@@ -1168,6 +1213,7 @@ export function WidgetRenderer({
     case "clicks_chart": body = <ClicksChartWidget data={data} />; break;
     case "top_links": body = <TopLinksWidget data={data} />; break;
     case "top_countries": body = <TopCountriesWidget data={data} />; break;
+    case "top_cities": body = <TopCitiesWidget data={data} />; break;
     case "device_breakdown": body = <DeviceBreakdownWidget data={data} />; break;
     case "browser_breakdown": body = <BrowserBreakdownWidget data={data} />; break;
     case "languages_card": body = <LanguagesWidget data={data} />; break;

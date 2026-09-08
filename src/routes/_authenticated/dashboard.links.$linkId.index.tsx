@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DeviceBreakdownCard, TopCountriesCard, TopLanguagesCard, useUniqueClicks } from "@/components/ClickBreakdowns";
+import { DeviceBreakdownCard, TopCountriesCard, TopCitiesCard, TopLanguagesCard, useUniqueClicks } from "@/components/ClickBreakdowns";
 import { ExportClicksButton } from "@/components/ExportClicksButton";
 import {
   Tooltip as UITooltip,
@@ -662,6 +662,7 @@ function LinkDetailPage() {
       {link && (
         <>
           <TopCountriesCard scope={breakdownScope} compact />
+          <TopCitiesCard scope={breakdownScope} compact />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <DeviceBreakdownCard scope={breakdownScope} compact />
             <TopLanguagesCard scope={breakdownScope} compact />
