@@ -76,15 +76,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 401/403 mean the origin actively responded and is reachable — the destination
-    // exists and is under the link creator's control (e.g., intentionally
-    // password-protected content). That's different from a genuinely dead URL
-    // (DNS failure, connection refused, timeout, 5xx, or a real 404/410 confirming
-    // the page is gone). Keep 404/410/5xx and network-level failures as "dead".
+    // 401/403/406/429 mean the origin actively responded and is reachable:
+    // access-gated content, a bot-UA rejection, or rate limiting. That's
+    // different from a genuinely dead URL (DNS failure, connection refused,
+    // timeout, 5xx, or a real 404/410 confirming the page is gone).
+    const REACHABLE_NON_2XX = new Set([401, 403, 406, 429]);
     const live =
-      (resp.status >= 200 && resp.status < 400) ||
-      resp.status === 401 ||
-      resp.status === 403;
+      (resp.status >= 200 && resp.status < 400) || REACHABLE_NON_2XX.has(resp.status);
     return new Response(
       JSON.stringify({ live, status: resp.status }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
