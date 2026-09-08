@@ -1163,6 +1163,17 @@ function CreateLinkPage() {
               setOverrides={setOgOverrides}
             />
 
+            <RedirectTypeSelect
+              value={redirectType}
+              onChange={setRedirectType}
+              inactiveFeatures={activeInterstitialFeatures({
+                password: passwordEnabled,
+                cloaking: cloakCfg.cloaking_enabled,
+                pixels: !!(fbPixelId.trim() || gaMeasurementId.trim()),
+                rules: rules.length > 0,
+              })}
+            />
+
             <RedirectRulesEditor
               open={rulesOpen}
               setOpen={setRulesOpen}
