@@ -30,6 +30,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";
+import { HeroQuickShorten } from "@/components/HeroQuickShorten";
+import { ProWaitlistDialog } from "@/components/ProWaitlistDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/")({
@@ -79,7 +81,8 @@ function Index() {
               <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
                 Shorten and brand every URL, build a standout bio page, and turn every click into a useful signal—with AI helping at each step.
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <HeroQuickShorten />
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <Button size="lg" className="h-12 gap-2 shadow-glow" asChild>
                   <Link to={user ? "/dashboard" : "/signup"}>
                     {user ? "Open dashboard" : "Get started free"}
@@ -190,7 +193,7 @@ function Index() {
             />
             <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {audiences.map((audience) => (
-                <article key={audience.title} className="premium-card p-6">
+                <article key={audience.title} className="premium-card flex flex-col items-center p-6 text-center">
                   <IconBox icon={audience.icon} tone={audience.tone} />
                   <h3 className="mt-5 text-lg font-semibold">{audience.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{audience.description}</p>
@@ -324,20 +327,32 @@ type FeatureGroupProps = {
   title: string;
   intro: string;
   icon: LucideIcon;
+  /** gradient background classes for the icon box */
   tone: string;
+  /** accent text colour used by the icon and checkmarks */
+  accent: string;
+  /** gradient classes for the card's top accent line */
+  line: string;
   span: string;
   features: string[];
 };
 
-function FeatureGroup({ title, intro, icon, tone, span, features }: FeatureGroupProps) {
+function FeatureGroup({ title, intro, icon: Icon, tone, accent, line, span, features }: FeatureGroupProps) {
   return (
-    <article className={`premium-card p-6 sm:p-8 ${span}`}>
-      <IconBox icon={icon} tone={tone} />
+    <article
+      className={`premium-card relative overflow-hidden border-border/80 bg-card p-7 shadow-elegant sm:p-9 ${span}`}
+    >
+      <span aria-hidden className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${line}`} />
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br shadow-sm ${tone} ${accent}`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
       <h3 className="mt-5 text-xl font-semibold sm:text-2xl">{title}</h3>
       <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{intro}</p>
-      <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <ul className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {features.map((feature) => (
-          <li key={feature} className="flex items-start gap-2 text-sm leading-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{feature}</span></li>
+          <li key={feature} className="flex items-start gap-2 text-sm leading-6"><Check className={`mt-1 h-3.5 w-3.5 shrink-0 ${accent}`} /><span>{feature}</span></li>
         ))}
       </ul>
     </article>
