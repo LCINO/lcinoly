@@ -6,6 +6,7 @@ import {
   Eye,
   Gauge,
   Globe2,
+  Building2,
   HardDrive,
   Languages,
   LayoutGrid,
@@ -41,6 +42,7 @@ import {
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
 import { cn } from "@/lib/utils";
+import { cityLabel } from "@/components/ClickBreakdowns";
 
 countries.registerLocale(enLocale as any);
 
@@ -572,6 +574,36 @@ function TopCountriesWidget({ data }: { data: DashboardData }) {
       })}
     </ul>
   );
+}
+
+function useCityBreakdown(links: LinkLite[] | null, days: number) {
+  const [rows, setRows] = useState<Array<{ name: string; value: number }> | null>(null);
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) { setRows([]); return; }
+    let cancelled = false;
+    setRows(null);
+    const ids = links.map((l) => l.id);
+    const since = startOfDay(new Date());
+    since.setDate(since.getDate() - (days - 1));
+    (async () => {
+      const { data } = await supabase
+        .from("clicks")
+        .select("city, country")
+        .in("link_id", ids)
+        .gte("clicked_at", since.toISOString())
+        .limit(50000);
+      if (cancelled) return;
+      const m = new Map<string, number>();
+      for (const r of data ?? []) {
+        const label = cityLabel(r.city, r.country);
+        m.set(label, (m.get(label) ?? 0) + 1);
+      }
+      setRows(Array.from(m, ([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value));
+    })();
+    return () => { cancelled = true; };
+  }, [links, days]);
+  return rows;
 }
 
 function TopCitiesWidget({ data }: { data: DashboardData }) {
