@@ -419,14 +419,87 @@ function ComparisonTable() {
 
 function MarketingFooter({ user }: { user: unknown }) {
   return (
-    <footer className="border-t border-border px-4 py-10 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-        <div><Link to="/" className="flex items-center gap-2 font-semibold"><Link2 className="h-5 w-5 text-primary" />Lcinoly</Link><p className="mt-3 max-w-sm text-sm text-muted-foreground">One platform for shorter links, stronger bio pages, and clearer growth signals.</p></div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><a href="#features" className="hover:text-foreground">Features</a><a href="#pricing" className="hover:text-foreground">Pricing</a><a href="#faq" className="hover:text-foreground">FAQ</a><Link to={user ? "/dashboard" : "/login"} className="hover:text-foreground">{user ? "Dashboard" : "Log in"}</Link></nav>
-      </div>
-      <div className="mx-auto mt-8 flex max-w-6xl flex-col justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-        <p>© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
-        <p className="text-muted-foreground/80">Lcinoly is built and maintained by <a href="https://lcino.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LCINO</a>.</p>
+    <footer className="px-4 pb-10 pt-4 sm:px-6">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-8 shadow-elegant backdrop-blur-xl sm:p-12">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-primary/10 blur-[100px]"
+        />
+
+        <div className="relative z-10">
+          <div className="mb-10 flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-3">
+              <Link to="/" className="flex items-center gap-2.5 font-semibold">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+                  <Link2 className="h-4 w-4" />
+                </span>
+                <span
+                  className="text-2xl font-bold tracking-tight"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                >
+                  Lcinoly
+                </span>
+              </Link>
+              <p
+                className="max-w-[260px] text-sm leading-relaxed text-muted-foreground"
+                style={{ fontFamily: "'DM Sans', sans-serif" }}
+              >
+                One platform for shorter links, stronger bio pages, and clearer growth signals.
+              </p>
+            </div>
+
+            <nav
+              aria-label="Footer"
+              className="flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium"
+              style={{ fontFamily: "'DM Sans', sans-serif" }}
+            >
+              <a href="#features" className="text-muted-foreground transition-colors duration-200 hover:text-primary">
+                Features
+              </a>
+              <a href="#pricing" className="text-muted-foreground transition-colors duration-200 hover:text-primary">
+                Pricing
+              </a>
+              <a href="#faq" className="text-muted-foreground transition-colors duration-200 hover:text-primary">
+                FAQ
+              </a>
+              <Link
+                to={user ? "/dashboard" : "/login"}
+                className="text-muted-foreground transition-colors duration-200 hover:text-primary"
+              >
+                {user ? "Dashboard" : "Log in"}
+              </Link>
+            </nav>
+          </div>
+
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
+
+          <div
+            className="mt-8 flex flex-col items-center gap-4 text-xs text-muted-foreground/80 md:flex-row md:justify-between"
+            style={{ fontFamily: "'DM Sans', sans-serif" }}
+          >
+            <p className="tracking-wide">© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
+
+            <div className="flex items-center gap-2.5">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60">
+                Built and maintained by
+              </span>
+              <a
+                href="https://lcino.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/30 px-3 py-1 transition-colors hover:border-primary/30"
+              >
+                <span
+                  className="text-xs font-bold tracking-tighter text-foreground/90 transition-colors group-hover:text-foreground"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                >
+                  LCINO
+                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );
