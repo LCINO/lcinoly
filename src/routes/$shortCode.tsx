@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AlertCircle, Clock, Link2, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,7 +44,7 @@ async function tryPermanentRedirect(
   shortCode: string,
   domainId: string | null,
   getHeader: ((n: string) => string | undefined) | null,
-): Promise<Response | null> {
+): Promise<unknown | null> {
   try {
     const args: Record<string, unknown> = { p_short_code: shortCode };
     if (domainId) args.p_domain_id = domainId;
@@ -100,10 +100,7 @@ async function tryPermanentRedirect(
     }
 
     const finalUrl = buildFinalUrl(target, row as UtmParams, null);
-    return new Response(null, {
-      status: 301,
-      headers: { Location: finalUrl },
-    });
+    return redirect({ href: finalUrl, statusCode: 301, throw: false }) as unknown as Response;
   } catch {
     return null;
   }
