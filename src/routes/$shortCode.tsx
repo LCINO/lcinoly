@@ -396,7 +396,15 @@ async function resolveAndRedirect(
   cloak?: CloakSetup | null,
   onCloak?: (target: string, banner: CloakBanner | null) => void,
 ) {
-  const target = await resolveLiveUrl(candidates);
+  // Only run the liveness chain when there is somewhere to fall back TO.
+  // With no backup URLs a "dead" verdict has no alternative destination, and a
+  // checker false positive would silently bounce the visitor to our homepage —
+  // so skip the check and go straight to the primary URL.
+  const cleaned = candidates
+    .map((c) => (typeof c === "string" ? c.trim() : ""))
+    .filter((c) => c.length > 0);
+  const target =
+    cleaned.length > 1 ? await resolveLiveUrl(cleaned) : (cleaned[0] ?? null);
   // Mint a per-click UUID for conversion correlation ONLY when the link
   // opted in to conversion tracking. Otherwise behavior is unchanged.
   let clientClickId: string | null = null;

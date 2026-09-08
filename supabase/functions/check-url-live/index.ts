@@ -30,7 +30,11 @@ async function tryRequest(url: string, method: "HEAD" | "GET"): Promise<Response
       redirect: "follow",
       signal: controller.signal,
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; LcinolyLinkChecker/1.0)",
+        // Use a real desktop browser UA: many origins reject obviously-custom
+        // bot identifiers with 403/406 even though they serve real visitors fine.
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
         Accept: "*/*",
       },
     });
@@ -72,15 +76,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 401/403 mean the origin actively responded and is reachable — the destination
-    // exists and is under the link creator's control (e.g., intentionally
-    // password-protected content). That's different from a genuinely dead URL
-    // (DNS failure, connection refused, timeout, 5xx, or a real 404/410 confirming
-    // the page is gone). Keep 404/410/5xx and network-level failures as "dead".
+    // 401/403/406/429 mean the origin actively responded and is reachable:
+    // access-gated content, a bot-UA rejection, or rate limiting. That's
+    // different from a genuinely dead URL (DNS failure, connection refused,
+    // timeout, 5xx, or a real 404/410 confirming the page is gone).
+    const REACHABLE_NON_2XX = new Set([401, 403, 406, 429]);
     const live =
-      (resp.status >= 200 && resp.status < 400) ||
-      resp.status === 401 ||
-      resp.status === 403;
+      (resp.status >= 200 && resp.status < 400) || REACHABLE_NON_2XX.has(resp.status);
     return new Response(
       JSON.stringify({ live, status: resp.status }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
