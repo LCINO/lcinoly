@@ -286,6 +286,11 @@ export function useClickBreakdowns({ linkIds, days }: BreakdownScope) {
       browsers: tally(rows, "browser", "Unknown"),
       os: tally(rows, "os", "Unknown"),
       countries: tally(rows, "country", "Unknown"),
+      cities: tally(
+        rows.map((r) => ({ ...r, city: cityLabel(r.city, r.country) })),
+        "city",
+        "Unknown",
+      ),
       languages: tally(langRows, "language", "Unknown"),
     };
   }, [rows]);
