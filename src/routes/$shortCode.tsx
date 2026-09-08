@@ -30,6 +30,87 @@ type BotOgData = {
   shortCode: string;
 };
 
+// SSR-only: returns a real HTTP 301 Response when the link is an ordinary
+// fast-path link explicitly marked as a permanent redirect.
+//
+// Deliberately conservative — anything that needs an interstitial or extra
+// client work (password gate, cloaking, pixel tracking, custom redirect
+// rules, scheduling, backup URLs, conversion tracking) returns null so the
+// existing client-side flow handles it exactly as before. Links left on the
+// default "302" also return null: their behavior is unchanged.
+async function tryPermanentRedirect(
+  supabaseUrl: string,
+  headers: Record<string, string>,
+  shortCode: string,
+  domainId: string | null,
+  getHeader: ((n: string) => string | undefined) | null,
+): Promise<Response | null> {
+  try {
+    const args: Record<string, unknown> = { p_short_code: shortCode };
+    if (domainId) args.p_domain_id = domainId;
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/get_link_for_redirect`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const row = (Array.isArray(rows) ? rows[0] : null) as Record<string, unknown> | null;
+    if (!row) return null;
+    if (row.redirect_type !== "301") return null;
+    if (
+      row.has_password ||
+      row.not_yet_active ||
+      row.cloaking_enabled ||
+      row.has_redirect_rules ||
+      row.track_conversions ||
+      row.fb_pixel_id ||
+      row.google_ads_id ||
+      row.ga_measurement_id ||
+      row.backup_url_1 ||
+      row.backup_url_2
+    ) {
+      return null;
+    }
+    const target = typeof row.original_url === "string" ? row.original_url : null;
+    if (!target) return null;
+
+    // Log the click server-side (fire-and-forget) so 301 links keep their
+    // analytics. Visitor IP / UA / language are forwarded so geo + device
+    // breakdowns stay accurate.
+    try {
+      const logHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      const fwd = getHeader?.("x-forwarded-for") ?? getHeader?.("cf-connecting-ip");
+      if (fwd) logHeaders["x-forwarded-for"] = fwd;
+      const vua = getHeader?.("user-agent");
+      if (vua) logHeaders["user-agent"] = vua;
+      const lang = getHeader?.("accept-language");
+      if (lang) logHeaders["accept-language"] = lang;
+      void fetch(`${supabaseUrl}/functions/v1/log-click-advanced`, {
+        method: "POST",
+        headers: logHeaders,
+        body: JSON.stringify({
+          short_code: shortCode,
+          referrer: getHeader?.("referer") ?? undefined,
+          domain_id: domainId,
+        }),
+      }).catch(() => {});
+    } catch {
+      // never block the redirect on logging
+    }
+
+    const finalUrl = buildFinalUrl(target, row as UtmParams, null);
+    return new Response(null, {
+      status: 301,
+      headers: { Location: finalUrl },
+    });
+  } catch {
+    return null;
+  }
+}
+
+
+
 // Reserved static routes are matched before this dynamic route, so /login,
 // /signup, /dashboard, /forgot-password, /reset-password still work.
 //
@@ -47,6 +128,7 @@ export const Route = createFileRoute("/$shortCode")({
     if (typeof document !== "undefined") return null;
     let ua = "";
     let host = "";
+    let getHeader: ((n: string) => string | undefined) | null = null;
     try {
       // Dynamic + string-concat specifier so client import-protection
       // static analysis doesn't flag this SSR-only module.
@@ -55,12 +137,13 @@ export const Route = createFileRoute("/$shortCode")({
         getRequestHeader: (n: string) => string | undefined;
         getRequestHost: () => string;
       };
+      getHeader = srv.getRequestHeader;
       ua = srv.getRequestHeader("user-agent") ?? "";
       host = srv.getRequestHost();
     } catch {
       return null;
     }
-    if (!isSocialCrawler(ua)) return null;
+    const crawler = isSocialCrawler(ua);
 
     const supabaseUrl =
       (typeof process !== "undefined" ? process.env.SUPABASE_URL : undefined) ??
@@ -92,6 +175,24 @@ export const Route = createFileRoute("/$shortCode")({
         // swallow — fall back to default-domain scope
       }
     }
+
+    // Real visitor (non-crawler): check whether this link is a plain
+    // fast-path link marked as a PERMANENT redirect. Only then do we answer
+    // with a true HTTP 301 from the server. Every other link (302, password,
+    // cloaking, pixels, custom rules, scheduling, backups, conversion
+    // tracking) keeps the existing client-side flow untouched.
+    if (!crawler) {
+      const permanent = await tryPermanentRedirect(
+        supabaseUrl,
+        headers,
+        params.shortCode,
+        domainId,
+        getHeader,
+      );
+      if (permanent) throw permanent;
+      return null;
+    }
+
 
     try {
       const args: Record<string, unknown> = { _short_code: params.shortCode };

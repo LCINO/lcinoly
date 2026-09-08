@@ -559,6 +559,7 @@ export type Database = {
           og_title: string | null
           original_url: string
           password_hash: string | null
+          redirect_type: string
           short_code: string
           starts_at: string | null
           tags: string[]
@@ -603,6 +604,7 @@ export type Database = {
           og_title?: string | null
           original_url: string
           password_hash?: string | null
+          redirect_type?: string
           short_code: string
           starts_at?: string | null
           tags?: string[]
@@ -647,6 +649,7 @@ export type Database = {
           og_title?: string | null
           original_url?: string
           password_hash?: string | null
+          redirect_type?: string
           short_code?: string
           starts_at?: string | null
           tags?: string[]
@@ -1135,6 +1138,7 @@ export type Database = {
           link_id: string
           not_yet_active: boolean
           original_url: string
+          redirect_type: string
           track_conversions: boolean
           utm_campaign: string
           utm_content: string

@@ -175,7 +175,7 @@ type SortOrder =
   | "alpha";
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, has_redirect_rules, cloaking_enabled";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, has_redirect_rules, cloaking_enabled, redirect_type";
 
 
 
@@ -1086,6 +1086,9 @@ function LinkCard({
           <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {statusChip}
+            {(l as unknown as { redirect_type?: string }).redirect_type === "301" && (
+              <Chip tone="border-primary/30 bg-primary/10 text-primary">301</Chip>
+            )}
             <Chip>{domainLabel}</Chip>
             <Chip
               tone="border-indigo-500/35 bg-indigo-500/20 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/25 dark:text-indigo-200"

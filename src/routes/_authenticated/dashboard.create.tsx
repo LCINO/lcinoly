@@ -29,6 +29,11 @@ import { DomainSelect } from "@/components/DomainSelect";
 import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import {
+  RedirectTypeSelect,
+  activeInterstitialFeatures,
+  type RedirectType,
+} from "@/components/RedirectTypeSelect";
 import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { serializeOverrides, type OgOverrides } from "@/lib/og";
@@ -136,6 +141,7 @@ function CreateLinkPage() {
   const [startsAt, setStartsAt] = useState(""); // datetime-local value
   const [startsError, setStartsError] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
+  const [redirectType, setRedirectType] = useState<RedirectType>("302");
   const [passwordEnabled, setPasswordEnabled] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -592,6 +598,7 @@ function CreateLinkPage() {
         favicon_url: faviconUrlFor(parsedUrl.data),
         tags,
         password_hash: passwordHash,
+        redirect_type: redirectType,
         backup_url_1: backup1,
         backup_url_2: backup2,
         fb_pixel_id: fbPixelValue,
@@ -1154,6 +1161,17 @@ function CreateLinkPage() {
               setOgImageUrl={setOgImageUrl}
               overrides={ogOverrides}
               setOverrides={setOgOverrides}
+            />
+
+            <RedirectTypeSelect
+              value={redirectType}
+              onChange={setRedirectType}
+              inactiveFeatures={activeInterstitialFeatures({
+                password: passwordEnabled,
+                cloaking: cloakCfg.cloaking_enabled,
+                pixels: !!(fbPixelId.trim() || gaMeasurementId.trim()),
+                rules: rules.length > 0,
+              })}
             />
 
             <RedirectRulesEditor

@@ -31,6 +31,11 @@ import { UtmSection } from "@/components/UtmSection";
 import { OgSection } from "@/components/OgSection";
 import { ConversionSnippetDialog } from "@/components/ConversionSnippetDialog";
 import { RedirectRulesEditor } from "@/components/RedirectRulesSection";
+import {
+  RedirectTypeSelect,
+  activeInterstitialFeatures,
+  type RedirectType,
+} from "@/components/RedirectTypeSelect";
 import { CloakingSection, defaultCloakingConfig, type CloakingConfig } from "@/components/CloakingSection";
 import type { LinkRedirectRuleDraft } from "@/lib/redirect-rules";
 import { hasAnyUtm } from "@/lib/utm";
@@ -43,7 +48,7 @@ const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
 
 const LINK_SELECT_COLS =
-  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, cloaking_enabled, cta_banner_enabled, cta_banner_logo_url, cta_banner_text, cta_banner_redirect_url, cta_banner_bg_color, cta_banner_text_color, cta_banner_position";
+  "id, short_code, original_url, title, is_active, click_count, created_at, favicon_url, expires_at, starts_at, tags, password_hash, backup_url_1, backup_url_2, fb_pixel_id, google_ads_id, ga_measurement_id, domain_id, track_conversions, folder_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, og_title, og_description, og_image_url, og_platform_overrides, cloaking_enabled, cta_banner_enabled, cta_banner_logo_url, cta_banner_text, cta_banner_redirect_url, cta_banner_bg_color, cta_banner_text_color, cta_banner_position, redirect_type";
 
 const urlSchema = z
   .string()
@@ -146,6 +151,7 @@ function EditLinkPage() {
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
   const [rulesOpen, setRulesOpen] = useState(true);
   const [cloakOpen, setCloakOpen] = useState(true);
+  const [redirectType, setRedirectType] = useState<RedirectType>("302");
   const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [saving, setSaving] = useState(false);
 
@@ -221,6 +227,9 @@ function EditLinkPage() {
       setDomainId(r.domain_id ?? null);
       setFolderId(r.folder_id ?? NO_FOLDER);
       setTrackConversions(r.track_conversions ?? false);
+      setRedirectType(
+        (r as unknown as { redirect_type?: string }).redirect_type === "301" ? "301" : "302",
+      );
       setRules(
         ((ruleRows ?? []) as Array<LinkRedirectRuleDraft & { id: string }>).map((rr) => ({
           id: rr.id,
@@ -363,6 +372,7 @@ function EditLinkPage() {
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
+        redirect_type: redirectType,
         utm_source: utmSource.trim() || null,
         utm_medium: utmMedium.trim() || null,
         utm_campaign: utmCampaign.trim() || null,
@@ -652,6 +662,18 @@ function EditLinkPage() {
                 overrides={ogOverrides}
                 setOverrides={setOgOverrides}
                 idPrefix="edit-og"
+              />
+
+              <RedirectTypeSelect
+                value={redirectType}
+                onChange={setRedirectType}
+                idPrefix="edit-redirect-type"
+                inactiveFeatures={activeInterstitialFeatures({
+                  password: pwMode === "keep" || pwMode === "set",
+                  cloaking: cloakCfg.cloaking_enabled,
+                  pixels: !!(fbPixelId.trim() || gaMeasurementId.trim()),
+                  rules: rules.length > 0,
+                })}
               />
 
               <RedirectRulesEditor
