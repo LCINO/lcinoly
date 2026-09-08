@@ -372,6 +372,7 @@ function EditLinkPage() {
         domain_id: domainId,
         folder_id: folderId === NO_FOLDER ? null : folderId,
         track_conversions: trackConversions,
+        redirect_type: redirectType,
         utm_source: utmSource.trim() || null,
         utm_medium: utmMedium.trim() || null,
         utm_campaign: utmCampaign.trim() || null,
@@ -661,6 +662,18 @@ function EditLinkPage() {
                 overrides={ogOverrides}
                 setOverrides={setOgOverrides}
                 idPrefix="edit-og"
+              />
+
+              <RedirectTypeSelect
+                value={redirectType}
+                onChange={setRedirectType}
+                idPrefix="edit-redirect-type"
+                inactiveFeatures={activeInterstitialFeatures({
+                  password: pwMode === "keep" || pwMode === "set",
+                  cloaking: cloakCfg.cloaking_enabled,
+                  pixels: !!(fbPixelId.trim() || gaMeasurementId.trim()),
+                  rules: rules.length > 0,
+                })}
               />
 
               <RedirectRulesEditor
