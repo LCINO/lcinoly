@@ -583,6 +583,61 @@ export function OSBreakdownCard({ scope }: { scope: BreakdownScope }) {
   );
 }
 
+export function TopCitiesCard({
+  scope,
+  compact,
+}: {
+  scope: BreakdownScope;
+  compact?: boolean;
+}) {
+  const b = useClickBreakdowns(scope);
+  return (
+    <Card className="premium-card bg-card border-0">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <IconBox>
+            <Building2 className="h-4 w-4" />
+          </IconBox>
+          Top Cities
+        </CardTitle>
+        {!compact && (
+          <CardDescription>
+            Cities your clicks come from, with their country.
+          </CardDescription>
+        )}
+      </CardHeader>
+      <CardContent>
+        {b.loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        ) : (
+          <RankedBarList
+            data={b.cities}
+            total={b.total}
+            topN={5}
+            expandable={!compact}
+            renderLeading={(name) => {
+              const iso = name.includes(", ")
+                ? name.slice(name.lastIndexOf(", ") + 2).toLowerCase()
+                : null;
+              if (!iso || iso.length !== 2) return null;
+              return (
+                <span
+                  className={`fi fi-${iso} inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-border/60 shadow-sm !bg-contain !bg-center !bg-no-repeat`}
+                  aria-hidden="true"
+                />
+              );
+            }}
+          />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function TopLanguagesCard({
   scope,
   compact,
