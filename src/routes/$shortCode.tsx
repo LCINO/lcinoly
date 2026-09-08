@@ -47,6 +47,7 @@ export const Route = createFileRoute("/$shortCode")({
     if (typeof document !== "undefined") return null;
     let ua = "";
     let host = "";
+    let getHeader: ((n: string) => string | undefined) | null = null;
     try {
       // Dynamic + string-concat specifier so client import-protection
       // static analysis doesn't flag this SSR-only module.
@@ -55,12 +56,13 @@ export const Route = createFileRoute("/$shortCode")({
         getRequestHeader: (n: string) => string | undefined;
         getRequestHost: () => string;
       };
+      getHeader = srv.getRequestHeader;
       ua = srv.getRequestHeader("user-agent") ?? "";
       host = srv.getRequestHost();
     } catch {
       return null;
     }
-    if (!isSocialCrawler(ua)) return null;
+    const crawler = isSocialCrawler(ua);
 
     const supabaseUrl =
       (typeof process !== "undefined" ? process.env.SUPABASE_URL : undefined) ??
@@ -92,6 +94,24 @@ export const Route = createFileRoute("/$shortCode")({
         // swallow — fall back to default-domain scope
       }
     }
+
+    // Real visitor (non-crawler): check whether this link is a plain
+    // fast-path link marked as a PERMANENT redirect. Only then do we answer
+    // with a true HTTP 301 from the server. Every other link (302, password,
+    // cloaking, pixels, custom rules, scheduling, backups, conversion
+    // tracking) keeps the existing client-side flow untouched.
+    if (!crawler) {
+      const permanent = await tryPermanentRedirect(
+        supabaseUrl,
+        headers,
+        params.shortCode,
+        domainId,
+        getHeader,
+      );
+      if (permanent) throw permanent;
+      return null;
+    }
+
 
     try {
       const args: Record<string, unknown> = { _short_code: params.shortCode };
