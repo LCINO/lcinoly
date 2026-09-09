@@ -237,23 +237,11 @@ function Index() {
 
         <section className="px-4 pb-24 sm:px-6 sm:pb-32">
           <div className="relative mx-auto max-w-6xl">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-x-6 -inset-y-8 rounded-[2.5rem] bg-primary/20 opacity-40 blur-3xl"
-            />
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-primary/25 bg-card/60 px-6 py-16 text-center shadow-glow backdrop-blur-xl sm:px-12 sm:py-24">
-              <div aria-hidden className="mesh-bg pointer-events-none absolute inset-0 opacity-50" />
+            <div className="premium-card relative overflow-hidden !rounded-[1.75rem] px-6 py-16 text-center sm:px-12 sm:py-24">
+              <div aria-hidden className="mesh-bg pointer-events-none absolute inset-0 opacity-25" />
               <div
                 aria-hidden
-                className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-primary/25 blur-3xl"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-accent/20 blur-3xl"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
               />
 
               <div className="relative mx-auto max-w-3xl">
