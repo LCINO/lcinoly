@@ -236,23 +236,56 @@ function Index() {
         </section>
 
         <section className="px-4 pb-24 sm:px-6 sm:pb-32">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-xl border border-primary/30 bg-primary/10 px-6 py-16 text-center shadow-glow sm:px-12 sm:py-20">
-            <div aria-hidden className="mesh-bg pointer-events-none absolute inset-0 opacity-60" />
-            <div className="relative mx-auto max-w-3xl">
-              <Sparkles className="mx-auto h-7 w-7 text-primary" />
-              <h2 className="mt-5 text-3xl font-bold sm:text-5xl">Make every link work harder.</h2>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Create, brand, share, and understand your entire link presence from one place.
-              </p>
-              <Button size="lg" className="mt-8 h-12 gap-2" asChild>
-                <Link to={user ? "/dashboard" : "/signup"}>
-                  {user ? "Open dashboard" : "Sign up free"}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+          <div className="relative mx-auto max-w-6xl">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-x-6 -inset-y-8 rounded-[2.5rem] bg-primary/20 opacity-40 blur-3xl"
+            />
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-primary/25 bg-card/60 px-6 py-16 text-center shadow-glow backdrop-blur-xl sm:px-12 sm:py-24">
+              <div aria-hidden className="mesh-bg pointer-events-none absolute inset-0 opacity-50" />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-primary/25 blur-3xl"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-accent/20 blur-3xl"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent"
+              />
+
+              <div className="relative mx-auto max-w-3xl">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-primary">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Free to start, no credit card
+                </span>
+                <h2 className="mt-6 bg-gradient-to-b from-foreground to-foreground/65 bg-clip-text text-4xl font-bold leading-[1.1] tracking-tight text-transparent sm:text-6xl">
+                  Make every link work harder.
+                </h2>
+                <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+                  Create, brand, share, and understand your entire link presence from one place.
+                </p>
+                <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <Button size="lg" className="h-12 w-full gap-2 px-7 sm:w-auto" asChild>
+                    <Link to={user ? "/dashboard" : "/signup"}>
+                      {user ? "Open dashboard" : "Sign up free"}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button size="lg" variant="outline" className="h-12 w-full px-7 sm:w-auto" asChild>
+                    <a href="#pricing">See pricing</a>
+                  </Button>
+                </div>
+                <p className="mt-6 text-xs text-muted-foreground/80">
+                  Unlimited short links, analytics, and bio pages on the free plan.
+                </p>
+              </div>
             </div>
           </div>
         </section>
+
       </main>
 
       <MarketingFooter user={user} />
