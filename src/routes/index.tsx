@@ -479,25 +479,18 @@ function MarketingFooter({ user }: { user: unknown }) {
           >
             <p className="tracking-wide">© {new Date().getFullYear()} Lcinoly. Built to make every link count.</p>
 
-            <div className="flex items-center gap-2.5">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60">
-                Built and maintained by
-              </span>
+            <p className="tracking-wide">
+              Lcinoly is built and maintained by{" "}
               <a
                 href="https://lcino.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/30 px-3 py-1 transition-colors hover:border-primary/30"
+                className="font-semibold text-foreground/90 transition-colors hover:text-primary"
               >
-                <span
-                  className="text-xs font-bold tracking-tighter text-foreground/90 transition-colors group-hover:text-foreground"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  LCINO
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                LCINO
               </a>
-            </div>
+            </p>
+
           </div>
         </div>
       </div>
