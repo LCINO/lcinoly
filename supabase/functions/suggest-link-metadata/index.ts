@@ -67,48 +67,29 @@ type AiResult = {
 };
 
 async function callAiGateway(prompt: string): Promise<AiResult | null> {
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) return null;
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
   try {
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You suggest concise, useful metadata for a shortened link. Reply with ONLY valid minified JSON matching {\"tags\":[\"...\"],\"alias\":\"...\",\"title\":\"...\",\"suggested_folder\":\"...\"|null}. " +
-              "Tags: 2-4 items, lowercase, single word or short hyphenated phrase, no punctuation. " +
-              "Alias: 3-30 chars, lowercase, hyphenated, URL-safe, meaningful (e.g. 'topcashback-review' not random). " +
-              "Title: concise human-readable, under 60 chars, no marketing suffixes (drop trailing '| Brand', ' - Site name', etc). " +
-              "suggested_folder: EXACT name of the best-matching folder from the user's provided list, or null if none clearly fit. Never invent a folder name not in the list. " +
-              "If the user notes that the destination page content was NOT retrieved, base your suggestions strictly on URL structure (host, path) and prefer generic literal terms over specific fabricated claims. " +
-              "No markdown, no code fences.",
-          },
-          { role: "user", content: prompt },
-        ],
-        temperature: 0.4,
-      }),
-    });
-    if (!resp.ok) {
-      console.error("[suggest-link-metadata] AI gateway non-OK:", resp.status);
-      return null;
-    }
-    const json = await resp.json();
-    const raw: string | undefined = json?.choices?.[0]?.message?.content;
-    if (!raw) return null;
-    const jsonText = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
-    const parsed = JSON.parse(jsonText);
+    const raw = await callAI(
+      FEATURE_KEY,
+      [
+        {
+          role: "system",
+          content:
+            "You suggest concise, useful metadata for a shortened link. Reply with ONLY valid minified JSON matching {\"tags\":[\"...\"],\"alias\":\"...\",\"title\":\"...\",\"suggested_folder\":\"...\"|null}. " +
+            "Tags: 2-4 items, lowercase, single word or short hyphenated phrase, no punctuation. " +
+            "Alias: 3-30 chars, lowercase, hyphenated, URL-safe, meaningful (e.g. 'topcashback-review' not random). " +
+            "Title: concise human-readable, under 60 chars, no marketing suffixes (drop trailing '| Brand', ' - Site name', etc). " +
+            "suggested_folder: EXACT name of the best-matching folder from the user's provided list, or null if none clearly fit. Never invent a folder name not in the list. " +
+            "If the user notes that the destination page content was NOT retrieved, base your suggestions strictly on URL structure (host, path) and prefer generic literal terms over specific fabricated claims. " +
+            "No markdown, no code fences.",
+        },
+        { role: "user", content: prompt },
+      ],
+      { temperature: 0.4, timeoutMs: AI_TIMEOUT_MS },
+    );
+    const parsed = parseJsonLoose<Record<string, unknown>>(raw);
+    if (!parsed) return null;
     const tags = Array.isArray(parsed?.tags)
-      ? Array.from(new Set(parsed.tags.map(sanitizeTag).filter(Boolean))).slice(0, 4)
+      ? Array.from(new Set((parsed.tags as unknown[]).map(sanitizeTag).filter(Boolean))).slice(0, 4)
       : [];
     const alias = sanitizeAlias(parsed?.alias) ?? "";
     const title = sanitizeTitle(parsed?.title);
@@ -121,8 +102,6 @@ async function callAiGateway(prompt: string): Promise<AiResult | null> {
   } catch (err) {
     console.error("[suggest-link-metadata] AI call failed:", err);
     return null;
-  } finally {
-    clearTimeout(t);
   }
 }
 
