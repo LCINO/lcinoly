@@ -65,35 +65,22 @@ Deno.serve(async (req) => {
         `"display_name" is a clean, human-readable display name (Title Case, spaces allowed) derived primarily from the username and about text — e.g. "vibecoding" + AI-tools niche → "VibeCoding AI Tools". Under ${NAME_MAX} chars, no emojis, no quotes, no handles with @.`,
     );
 
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
     try {
-      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            {
-              role: "system",
-              content:
-                `You write concise bio-page taglines and clean display names. Reply with ONLY valid minified JSON {"suggestion":"...","display_name":"..."}. No markdown, no code fences.`,
-            },
-            { role: "user", content: promptLines.join("\n") },
-          ],
-          temperature: 0.6,
-        }),
-      });
-      if (!resp.ok) {
-        console.error("[suggest-bio-description] AI non-OK:", resp.status);
-        return fail();
-      }
-      const json = await resp.json();
-      const raw: string | undefined = json?.choices?.[0]?.message?.content;
-      if (!raw) return fail();
-      const jsonText = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
-      const parsed = JSON.parse(jsonText);
+      const raw = await callAI(
+        FEATURE_KEY,
+        [
+          {
+            role: "system",
+            content:
+              `You write concise bio-page taglines and clean display names. Reply with ONLY valid minified JSON {"suggestion":"...","display_name":"..."}. No markdown, no code fences.`,
+          },
+          { role: "user", content: promptLines.join("\n") },
+        ],
+        { temperature: 0.6, timeoutMs: AI_TIMEOUT_MS },
+      );
+      const parsed = parseJsonLoose<Record<string, unknown>>(raw);
+      if (!parsed) return fail();
+
 
       const clean = (s: unknown, max: number) => {
         let v = typeof s === "string" ? s : "";
