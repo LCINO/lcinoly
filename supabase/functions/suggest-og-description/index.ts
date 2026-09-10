@@ -128,8 +128,6 @@ Deno.serve(async (req) => {
     } catch (err) {
       console.error("[suggest-og-description] AI call failed:", err);
       return fail();
-    } finally {
-      clearTimeout(t);
     }
   } catch (err) {
     console.error("[suggest-og-description] Unexpected error:", err);
