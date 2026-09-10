@@ -8,6 +8,9 @@
 // @ts-nocheck
 
 import { fetchPageMeta, isValidHttpUrl } from "../_shared/page-content.ts";
+import { callAI, parseJsonLoose } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "social_preview_suggestion";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,8 +51,6 @@ Deno.serve(async (req) => {
     const meta = await fetchPageMeta(parsed);
     const contentAvailable = Boolean(meta.title || meta.description);
 
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) return fail();
 
     const promptLines: string[] = [
       `URL: ${parsed.toString()}`,
@@ -71,35 +72,21 @@ Deno.serve(async (req) => {
       `All hashtags: lowercase, no spaces, no punctuation, no leading '#'.`,
     );
 
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
     try {
-      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            {
-              role: "system",
-              content:
-                `You write concise social-preview descriptions and hashtags for shared links. Reply with ONLY valid minified JSON — no markdown, no code fences, no wrapping quotes. Description must be under ${OG_MAX} characters, 1-2 sentences, engaging but honest, no emojis, no hashtags inside it. Hashtags: 3 viral + 2 niche, lowercase, no '#', no spaces, no punctuation.`,
-            },
-            { role: "user", content: promptLines.join("\n") },
-          ],
-          temperature: 0.5,
-        }),
-      });
-      if (!resp.ok) {
-        console.error("[suggest-og-description] AI non-OK:", resp.status);
-        return fail();
-      }
-      const json = await resp.json();
-      const raw: string | undefined = json?.choices?.[0]?.message?.content;
-      if (!raw) return fail();
-      const jsonText = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
-      const parsed2 = JSON.parse(jsonText);
+      const raw = await callAI(
+        FEATURE_KEY,
+        [
+          {
+            role: "system",
+            content:
+              `You write concise social-preview descriptions and hashtags for shared links. Reply with ONLY valid minified JSON — no markdown, no code fences, no wrapping quotes. Description must be under ${OG_MAX} characters, 1-2 sentences, engaging but honest, no emojis, no hashtags inside it. Hashtags: 3 viral + 2 niche, lowercase, no '#', no spaces, no punctuation.`,
+          },
+          { role: "user", content: promptLines.join("\n") },
+        ],
+        { temperature: 0.5, timeoutMs: AI_TIMEOUT_MS },
+      );
+      const parsed2 = parseJsonLoose<Record<string, unknown>>(raw);
+      if (!parsed2) return fail();
       let suggestion = typeof parsed2?.suggestion === "string" ? parsed2.suggestion : "";
       suggestion = suggestion.replace(/\s+/g, " ").trim();
       if (
@@ -139,8 +126,6 @@ Deno.serve(async (req) => {
     } catch (err) {
       console.error("[suggest-og-description] AI call failed:", err);
       return fail();
-    } finally {
-      clearTimeout(t);
     }
   } catch (err) {
     console.error("[suggest-og-description] Unexpected error:", err);
