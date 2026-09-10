@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_provider_configs: {
+        Row: {
+          api_key: string | null
+          base_url: string | null
+          created_at: string
+          feature_key: string
+          id: string
+          model: string | null
+          provider: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          api_key?: string | null
+          base_url?: string | null
+          created_at?: string
+          feature_key: string
+          id?: string
+          model?: string | null
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          api_key?: string | null
+          base_url?: string | null
+          created_at?: string
+          feature_key?: string
+          id?: string
+          model?: string | null
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           key: string
@@ -1036,6 +1072,17 @@ export type Database = {
         }
         Returns: Json
       }
+      get_ai_provider_configs: {
+        Args: never
+        Returns: {
+          base_url: string
+          feature_key: string
+          has_api_key: boolean
+          model: string
+          provider: string
+          updated_at: string
+        }[]
+      }
       get_bio_page:
         | {
             Args: { _domain_id?: string; _username: string }
@@ -1331,6 +1378,16 @@ export type Database = {
         Returns: string
       }
       revoke_admin_by_user: { Args: { _user_id: string }; Returns: undefined }
+      save_ai_provider_config: {
+        Args: {
+          _api_key?: string
+          _base_url?: string
+          _feature_key: string
+          _model?: string
+          _provider: string
+        }
+        Returns: boolean
+      }
       save_vercel_integration: {
         Args: { _project_id: string; _team_id: string; _token: string }
         Returns: boolean
