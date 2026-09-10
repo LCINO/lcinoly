@@ -5,6 +5,10 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
+import { callAI, parseJsonLoose } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "bio_description_suggestion";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
