@@ -51,8 +51,6 @@ Deno.serve(async (req) => {
     const meta = await fetchPageMeta(parsed);
     const contentAvailable = Boolean(meta.title || meta.description);
 
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) return fail();
 
     const promptLines: string[] = [
       `URL: ${parsed.toString()}`,
