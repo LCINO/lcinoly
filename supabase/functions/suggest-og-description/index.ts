@@ -8,6 +8,9 @@
 // @ts-nocheck
 
 import { fetchPageMeta, isValidHttpUrl } from "../_shared/page-content.ts";
+import { callAI, parseJsonLoose } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "social_preview_suggestion";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
