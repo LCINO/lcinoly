@@ -10,6 +10,9 @@
 // @ts-nocheck
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callAIImage } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "bio_avatar_generation";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -45,54 +48,10 @@ function svgAvatarDataUrl(displayName: string, username: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-function b64ToBytes(b64: string): Uint8Array {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
+// Image generation always uses the Lovable AI Gateway — see ../_shared/ai-provider.ts.
+// Custom OpenAI-compatible chat providers are not guaranteed to support image output.
 async function tryAiImage(prompt: string): Promise<Uint8Array | null> {
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) return null;
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [{ role: "user", content: prompt }],
-        modalities: ["image", "text"],
-      }),
-    });
-    if (!resp.ok) {
-      console.error("[generate-bio-avatar] AI non-OK:", resp.status, await resp.text().catch(() => ""));
-      return null;
-    }
-    const json = await resp.json();
-    // Gateway may normalize to OpenAI images shape or return chat-completions with image_url.
-    const msg = json?.choices?.[0]?.message;
-    const images: unknown[] = Array.isArray(msg?.images) ? msg.images : [];
-    for (const img of images) {
-      const url = (img as { image_url?: { url?: string } })?.image_url?.url;
-      if (typeof url === "string" && url.startsWith("data:image")) {
-        const b64 = url.split(",", 2)[1] || "";
-        if (b64) return b64ToBytes(b64);
-      }
-    }
-    const b64 = json?.data?.[0]?.b64_json;
-    if (typeof b64 === "string" && b64.length > 0) return b64ToBytes(b64);
-    console.error("[generate-bio-avatar] AI response had no image payload");
-    return null;
-  } catch (err) {
-    console.error("[generate-bio-avatar] AI call failed:", err);
-    return null;
-  } finally {
-    clearTimeout(t);
-  }
+  return await callAIImage(FEATURE_KEY, prompt, AI_TIMEOUT_MS);
 }
 
 Deno.serve(async (req) => {

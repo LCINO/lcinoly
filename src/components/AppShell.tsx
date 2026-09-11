@@ -51,6 +51,7 @@ const ADMIN_NAV: Array<{
     | "/dashboard/admin/roles"
     | "/dashboard/admin/pwa"
     | "/dashboard/admin/integrations"
+    | "/dashboard/admin/ai-providers"
     | "/dashboard/admin/media";
   icon: typeof ShieldCheck;
   match: "exact" | "prefix";
@@ -77,6 +78,12 @@ const ADMIN_NAV: Array<{
     label: "Integrations",
     to: "/dashboard/admin/integrations",
     icon: Zap,
+    match: "prefix",
+  },
+  {
+    label: "AI providers",
+    to: "/dashboard/admin/ai-providers",
+    icon: Sparkles,
     match: "prefix",
   },
   {
