@@ -9,6 +9,9 @@
 // @ts-nocheck
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callAI, callAIImage, parseJsonLoose } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "bio_theme_generation";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
