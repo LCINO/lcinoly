@@ -81,6 +81,12 @@ const ADMIN_NAV: Array<{
     match: "prefix",
   },
   {
+    label: "AI providers",
+    to: "/dashboard/admin/ai-providers",
+    icon: Sparkles,
+    match: "prefix",
+  },
+  {
     label: "Media limits",
     to: "/dashboard/admin/media",
     icon: FolderOpen,
