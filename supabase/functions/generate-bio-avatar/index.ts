@@ -10,6 +10,9 @@
 // @ts-nocheck
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callAIImage } from "../_shared/ai-provider.ts";
+
+const FEATURE_KEY = "bio_avatar_generation";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
