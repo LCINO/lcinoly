@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
     let imageVia: "ai_image" | "none" = "none";
 
     if (theme.image_prompt) {
-      const imgBytes = await tryAiBackgroundImage(key, theme.image_prompt);
+      const imgBytes = await tryAiBackgroundImage(theme.image_prompt);
       if (imgBytes && imgBytes.length > 200) {
         try {
           const admin = createClient(SUPABASE_URL, SERVICE, { auth: { persistSession: false } });
