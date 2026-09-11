@@ -44,7 +44,6 @@ function b64ToBytes(b64: string): Uint8Array {
 }
 
 async function tryAiTheme(
-  key: string,
   description: string,
   ctx: { display_name: string; username: string; about: string },
   fontOptions: string[],
@@ -59,111 +58,57 @@ async function tryAiTheme(
   }
   | null
 > {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), AI_TEXT_TIMEOUT_MS);
-  try {
-    const lines = [
-      `User description of desired vibe: ${description}`,
-    ];
-    if (ctx.display_name) lines.push(`Display name: ${ctx.display_name}`);
-    if (ctx.username) lines.push(`Username: ${ctx.username}`);
-    if (ctx.about) lines.push(`About: ${ctx.about}`);
-    lines.push(
-      `Allowed font families (pick EXACTLY ONE, verbatim from this list): ${JSON.stringify(fontOptions)}.`,
-    );
-    lines.push(
-      `Return ONLY minified JSON: {"background_color":"#rrggbb","text_color":"#rrggbb","gradient_overlay":true|false,"gradient_end_color":"#rrggbb","font_family":"<one of allowed>","image_prompt":"<short prompt describing an abstract background texture matching the vibe, suitable behind text>"}. ` +
-        `Ensure text_color has strong contrast against background_color (WCAG AA-level readable). ` +
-        `If gradient_overlay is true, gradient_end_color must harmonize with background_color; if false, still provide a plausible hex. ` +
-        `image_prompt should describe a subtle, non-busy abstract background — no text, no logos, no faces.`,
-    );
+  const lines = [
+    `User description of desired vibe: ${description}`,
+  ];
+  if (ctx.display_name) lines.push(`Display name: ${ctx.display_name}`);
+  if (ctx.username) lines.push(`Username: ${ctx.username}`);
+  if (ctx.about) lines.push(`About: ${ctx.about}`);
+  lines.push(
+    `Allowed font families (pick EXACTLY ONE, verbatim from this list): ${JSON.stringify(fontOptions)}.`,
+  );
+  lines.push(
+    `Return ONLY minified JSON: {"background_color":"#rrggbb","text_color":"#rrggbb","gradient_overlay":true|false,"gradient_end_color":"#rrggbb","font_family":"<one of allowed>","image_prompt":"<short prompt describing an abstract background texture matching the vibe, suitable behind text>"}. ` +
+      `Ensure text_color has strong contrast against background_color (WCAG AA-level readable). ` +
+      `If gradient_overlay is true, gradient_end_color must harmonize with background_color; if false, still provide a plausible hex. ` +
+      `image_prompt should describe a subtle, non-busy abstract background — no text, no logos, no faces.`,
+  );
 
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You design cohesive website color themes. Reply with ONLY valid minified JSON — no markdown, no code fences, no commentary.",
-          },
-          { role: "user", content: lines.join("\n") },
-        ],
-        temperature: 0.7,
-      }),
-    });
-    if (!resp.ok) {
-      console.error("[generate-bio-theme] AI text non-OK:", resp.status);
-      return null;
-    }
-    const json = await resp.json();
-    const raw: string | undefined = json?.choices?.[0]?.message?.content;
-    if (!raw) return null;
-    const jsonText = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
-    const parsed = JSON.parse(jsonText);
+  const raw = await callAI(
+    FEATURE_KEY,
+    [
+      {
+        role: "system",
+        content:
+          "You design cohesive website color themes. Reply with ONLY valid minified JSON — no markdown, no code fences, no commentary.",
+      },
+      { role: "user", content: lines.join("\n") },
+    ],
+    { temperature: 0.7, timeoutMs: AI_TEXT_TIMEOUT_MS },
+  );
+  const parsed = parseJsonLoose<Record<string, unknown>>(raw);
+  if (!parsed) return null;
 
-    const background_color = normHex(parsed?.background_color, "#0F1123");
-    const text_color = normHex(parsed?.text_color, "#F8FAFC");
-    const gradient_overlay = parsed?.gradient_overlay === true;
-    const gradient_end_color = normHex(parsed?.gradient_end_color, background_color);
-    const rawFont = typeof parsed?.font_family === "string" ? parsed.font_family.trim() : "";
-    const font_family = fontOptions.includes(rawFont) ? rawFont : fontOptions[0];
-    const image_prompt = typeof parsed?.image_prompt === "string"
-      ? parsed.image_prompt.trim().slice(0, 400)
-      : "";
-    return { background_color, text_color, gradient_overlay, gradient_end_color, font_family, image_prompt };
-  } catch (err) {
-    console.error("[generate-bio-theme] AI text call failed:", err);
-    return null;
-  } finally {
-    clearTimeout(t);
-  }
+  const background_color = normHex(parsed?.background_color, "#0F1123");
+  const text_color = normHex(parsed?.text_color, "#F8FAFC");
+  const gradient_overlay = parsed?.gradient_overlay === true;
+  const gradient_end_color = normHex(parsed?.gradient_end_color, background_color);
+  const rawFont = typeof parsed?.font_family === "string" ? parsed.font_family.trim() : "";
+  const font_family = fontOptions.includes(rawFont) ? rawFont : fontOptions[0];
+  const image_prompt = typeof parsed?.image_prompt === "string"
+    ? parsed.image_prompt.trim().slice(0, 400)
+    : "";
+  return { background_color, text_color, gradient_overlay, gradient_end_color, font_family, image_prompt };
 }
 
-async function tryAiBackgroundImage(key: string, prompt: string): Promise<Uint8Array | null> {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), AI_IMAGE_TIMEOUT_MS);
-  try {
-    const fullPrompt =
-      `Abstract background texture: ${prompt}. Subtle, low-contrast, minimal, ` +
-      `not too busy, suitable as a website background behind readable text. ` +
-      `Wide 16:9 composition, no text, no letters, no words, no watermark, no logos, no faces.`;
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [{ role: "user", content: fullPrompt }],
-        modalities: ["image", "text"],
-      }),
-    });
-    if (!resp.ok) {
-      console.error("[generate-bio-theme] AI image non-OK:", resp.status);
-      return null;
-    }
-    const json = await resp.json();
-    const msg = json?.choices?.[0]?.message;
-    const images: unknown[] = Array.isArray(msg?.images) ? msg.images : [];
-    for (const img of images) {
-      const url = (img as { image_url?: { url?: string } })?.image_url?.url;
-      if (typeof url === "string" && url.startsWith("data:image")) {
-        const b64 = url.split(",", 2)[1] || "";
-        if (b64) return b64ToBytes(b64);
-      }
-    }
-    const b64 = json?.data?.[0]?.b64_json;
-    if (typeof b64 === "string" && b64.length > 0) return b64ToBytes(b64);
-    return null;
-  } catch (err) {
-    console.error("[generate-bio-theme] AI image call failed:", err);
-    return null;
-  } finally {
-    clearTimeout(t);
-  }
+// Image generation intentionally always uses the Lovable AI Gateway — custom
+// OpenAI-compatible chat endpoints are not guaranteed to support image output.
+async function tryAiBackgroundImage(prompt: string): Promise<Uint8Array | null> {
+  const fullPrompt =
+    `Abstract background texture: ${prompt}. Subtle, low-contrast, minimal, ` +
+    `not too busy, suitable as a website background behind readable text. ` +
+    `Wide 16:9 composition, no text, no letters, no words, no watermark, no logos, no faces.`;
+  return await callAIImage(FEATURE_KEY, fullPrompt, AI_IMAGE_TIMEOUT_MS);
 }
 
 Deno.serve(async (req) => {
