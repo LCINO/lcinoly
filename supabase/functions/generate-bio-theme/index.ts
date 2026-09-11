@@ -167,15 +167,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) {
-      return new Response(JSON.stringify({ error: "generation_failed" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const theme = await tryAiTheme(key, description, { display_name, username, about }, font_options);
+    const theme = await tryAiTheme(description, { display_name, username, about }, font_options);
     if (!theme) {
       return new Response(JSON.stringify({ error: "generation_failed" }), {
         status: 200,
