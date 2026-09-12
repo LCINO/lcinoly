@@ -1230,6 +1230,130 @@ function PwaInstallFunnelWidget({ data }: { data: DashboardData }) {
   );
 }
 
+// ---------- AI analytics summary ----------
+
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const daysAgo = Math.round(hours / 24);
+  return `${daysAgo} day${daysAgo === 1 ? "" : "s"} ago`;
+}
+
+function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
+  const { days } = data;
+  const { user } = useAuth();
+  const generate = useServerFn(generateAnalyticsSummary);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
+  const [loadingCache, setLoadingCache] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Read the cached summary only — never auto-generate on load.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setLoadingCache(true);
+    setSummary(null);
+    setGeneratedAt(null);
+    setError(null);
+    (async () => {
+      const { data: row } = await supabase
+        .from("ai_analytics_summaries")
+        .select("summary, generated_at")
+        .eq("user_id", user.id)
+        .eq("date_range_days", days)
+        .maybeSingle();
+      if (cancelled) return;
+      if (row) {
+        setSummary(row.summary);
+        setGeneratedAt(row.generated_at);
+      }
+      setLoadingCache(false);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, days]);
+
+  const run = async () => {
+    setGenerating(true);
+    setError(null);
+    try {
+      const res = await generate({ data: { days } });
+      if (res.ok) {
+        setSummary(res.summary);
+        setGeneratedAt(res.generated_at);
+      } else {
+        setError(
+          res.error === "no_data"
+            ? "No clicks in this period yet."
+            : "Couldn't generate summary — try again.",
+        );
+      }
+    } catch (err) {
+      console.error("[ai-analytics-summary] generate failed", err);
+      setError("Couldn't generate summary — try again.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  if (loadingCache) return <Skeleton className="h-full min-h-[120px] w-full" />;
+
+  if (generating) {
+    return (
+      <div className="flex h-full flex-col gap-2">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Sparkles className="h-4 w-4 animate-pulse text-primary" />
+          Writing your summary…
+        </div>
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-11/12" />
+        <Skeleton className="h-4 w-9/12" />
+      </div>
+    );
+  }
+
+  if (!summary) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+        <p className="max-w-xs text-xs text-muted-foreground">
+          Get a short, plain-English recap of your last {days} days of clicks.
+        </p>
+        {error && <p className="text-xs text-destructive">{error}</p>}
+        <Button size="sm" onClick={() => void run()}>
+          <Sparkles className="mr-2 h-4 w-4" />
+          Generate summary
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col gap-3">
+      <p className="text-[0.95rem] leading-relaxed text-foreground">{summary}</p>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+        <span className="text-xs text-muted-foreground">
+          {generatedAt ? `Generated ${relativeTime(generatedAt)} · last ${days} days` : null}
+        </span>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-muted-foreground"
+          onClick={() => void run()}
+        >
+          <RefreshCw className="mr-2 h-3.5 w-3.5" />
+          Regenerate
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 // ---------- exported entry ----------
 
 export function WidgetRenderer({
