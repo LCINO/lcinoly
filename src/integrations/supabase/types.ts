@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_analytics_summaries: {
+        Row: {
+          created_at: string
+          date_range_days: number
+          generated_at: string
+          id: string
+          summary: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date_range_days: number
+          generated_at?: string
+          id?: string
+          summary: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date_range_days?: number
+          generated_at?: string
+          id?: string
+          summary?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_provider_configs: {
         Row: {
           api_key: string | null
