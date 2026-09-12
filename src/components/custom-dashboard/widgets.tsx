@@ -16,8 +16,10 @@ import {
   MousePointerClick,
   GripVertical,
   Power,
+  RefreshCw,
   ShieldAlert,
   Smartphone,
+  Sparkles,
   Target,
   TrendingUp,
   X,
@@ -68,7 +70,8 @@ export type WidgetType =
   | "media_storage"
   | "pwa_install_funnel"
   | "languages_card"
-  | "acquisition_channels";
+  | "acquisition_channels"
+  | "ai_analytics_summary";
 
 export type WidgetCategory = "Analytics" | "Bio Page" | "Trust & Safety" | "System";
 
