@@ -1386,6 +1386,7 @@ export function WidgetRenderer({
     case "browser_breakdown": body = <BrowserBreakdownWidget data={data} />; break;
     case "languages_card": body = <LanguagesWidget data={data} />; break;
     case "acquisition_channels": body = <AcquisitionChannelsWidget data={data} />; break;
+    case "ai_analytics_summary": body = <AiAnalyticsSummaryWidget data={data} />; break;
     case "conversions_summary": body = <ConversionsSummaryWidget data={data} />; break;
     case "bio_pages_summary": body = <BioPagesSummaryWidget />; break;
     case "subscribers_count": body = <SubscribersCountWidget data={data} />; break;
