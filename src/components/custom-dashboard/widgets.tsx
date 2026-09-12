@@ -154,6 +154,13 @@ export const WIDGET_DEFS: Record<WidgetType, WidgetDef> = {
     icon: Compass, category: "Analytics",
     minW: 6, minH: 7, defaultW: 8, defaultH: 9,
   },
+  ai_analytics_summary: {
+    type: "ai_analytics_summary",
+    title: "AI analytics summary",
+    description: "A short, AI-written recap of your clicks for the selected range.",
+    icon: Sparkles, category: "Analytics",
+    minW: 4, minH: 5, defaultW: 6, defaultH: 6,
+  },
   conversions_summary: {
     type: "conversions_summary",
     title: "Conversions",
