@@ -1245,7 +1245,7 @@ function relativeTime(iso: string): string {
 function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
   const { days } = data;
   const { user } = useAuth();
-  const generate = useServerFn(generateAnalyticsSummary);
+  
   const [summary, setSummary] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loadingCache, setLoadingCache] = useState(true);
