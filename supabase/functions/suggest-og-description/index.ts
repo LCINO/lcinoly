@@ -45,6 +45,16 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
+
+    // Consolidated action: AI analytics summary (hosted here for AI credential
+    // access; the project is at its edge-function limit).
+    if (body?.action === "analytics_summary") {
+      const result = await handleAnalyticsSummary(req, body?.days);
+      return new Response(JSON.stringify(result), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const original_url = body?.original_url;
     const parsed = typeof original_url === "string" ? isValidHttpUrl(original_url) : null;
     if (!parsed) return fail("invalid_url");
