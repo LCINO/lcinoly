@@ -8,6 +8,7 @@
 // @ts-nocheck
 
 import { fetchPageMeta, isValidHttpUrl } from "../_shared/page-content.ts";
+import { handleAnalyticsSummary } from "../_shared/analytics-summary.ts";
 import { callAI, parseJsonLoose } from "../_shared/ai-provider.ts";
 
 const FEATURE_KEY = "social_preview_suggestion";
