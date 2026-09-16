@@ -45,8 +45,7 @@ import {
 } from "@/components/chart-tooltip-style";
 import { cn } from "@/lib/utils";
 import { cityLabel } from "@/components/ClickBreakdowns";
-import { useServerFn } from "@tanstack/react-start";
-import { generateAnalyticsSummary } from "@/lib/analytics-summary.functions";
+import type { AnalyticsSummaryResult } from "@/lib/analytics-summary.functions";
 
 countries.registerLocale(enLocale as any);
 
@@ -1246,7 +1245,7 @@ function relativeTime(iso: string): string {
 function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
   const { days } = data;
   const { user } = useAuth();
-  const generate = useServerFn(generateAnalyticsSummary);
+  
   const [summary, setSummary] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loadingCache, setLoadingCache] = useState(true);
@@ -1282,7 +1281,12 @@ function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
     setGenerating(true);
     setError(null);
     try {
-      const res = await generate({ data: { days } });
+      const { data: res, error: invokeErr } = await supabase.functions.invoke<
+        AnalyticsSummaryResult
+      >("suggest-og-description", {
+        body: { action: "analytics_summary", days },
+      });
+      if (invokeErr || !res) throw invokeErr ?? new Error("no response");
       if (res.ok) {
         setSummary(res.summary);
         setGeneratedAt(res.generated_at);
