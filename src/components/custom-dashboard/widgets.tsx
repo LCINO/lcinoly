@@ -45,8 +45,7 @@ import {
 } from "@/components/chart-tooltip-style";
 import { cn } from "@/lib/utils";
 import { cityLabel } from "@/components/ClickBreakdowns";
-import { useServerFn } from "@tanstack/react-start";
-import { generateAnalyticsSummary } from "@/lib/analytics-summary.functions";
+import type { AnalyticsSummaryResult } from "@/lib/analytics-summary.functions";
 
 countries.registerLocale(enLocale as any);
 
