@@ -1281,7 +1281,12 @@ function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
     setGenerating(true);
     setError(null);
     try {
-      const res = await generate({ data: { days } });
+      const { data: res, error: invokeErr } = await supabase.functions.invoke<
+        AnalyticsSummaryResult
+      >("suggest-og-description", {
+        body: { action: "analytics_summary", days },
+      });
+      if (invokeErr || !res) throw invokeErr ?? new Error("no response");
       if (res.ok) {
         setSummary(res.summary);
         setGeneratedAt(res.generated_at);
