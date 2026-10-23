@@ -56,6 +56,7 @@ import {
   cloudflareCheckDomain,
   cloudflareRemoveDomain,
   type CloudflareDomainStatus,
+  type CloudflareRemoveResult,
 } from "@/lib/cloudflare.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/domains")({
@@ -665,7 +666,10 @@ function DomainsPage() {
                               and deletes it from your account. Any links or
                               bio pages assigned to it will fall back to the
                               default domain. Your DNS records at the registrar
-                              are not touched.
+                              are not touched. If Cloudflare cleanup isn't
+                              possible (integration not configured or an API
+                              error), the domain is still removed from your
+                              account.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
