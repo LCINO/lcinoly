@@ -437,6 +437,8 @@ function AdminIntegrationsPage() {
           </form>
         </CardContent>
       </Card>
+
+      <ApexRoutingCard />
     </div>
   );
 }
