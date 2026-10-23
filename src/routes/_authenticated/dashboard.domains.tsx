@@ -159,17 +159,19 @@ function DnsInstructions({
   status,
 }: {
   domain: string;
-  status: VercelDomainStatus;
+  status: CloudflareDomainStatus;
 }) {
-  const hasOwnership = status.verification.length > 0;
+  const hasValidation = status.verificationRecords.length > 0;
+  const isApex = domain.split(".").length <= 2;
   return (
     <div className="space-y-4">
-      {status.verified && !status.misconfigured ? (
+      {status.verified ? (
         <Alert className="border-emerald-500/40 bg-emerald-500/10">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <AlertTitle>Verified</AlertTitle>
           <AlertDescription>
-            {domain} is live on this project — no further DNS changes required.
+            {domain} is active on Cloudflare — SSL is issued and no further DNS
+            changes are required.
           </AlertDescription>
         </Alert>
       ) : (
@@ -177,32 +179,33 @@ function DnsInstructions({
           <Info className="h-4 w-4" />
           <AlertTitle>Add these DNS records at your registrar</AlertTitle>
           <AlertDescription>
-            Records are pulled live from Vercel for <strong>{domain}</strong>.
-            After adding them, click <strong>Check status</strong> — SSL is
-            issued automatically once DNS resolves.
+            The hostname is registered on Cloudflare for{" "}
+            <strong>{domain}</strong>. After adding the records, click{" "}
+            <strong>Check status</strong> — the SSL certificate is issued
+            automatically once validation completes.
           </AlertDescription>
         </Alert>
       )}
 
-      {hasOwnership && (
+      {hasValidation && !status.verified && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">
-            Ownership verification (TXT)
+            Step 1 — Certificate validation (TXT / DCV)
           </p>
           <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
-            {status.verification.map((v, i) => (
+            {status.verificationRecords.map((v, i) => (
               <div
-                key={`${v.type}-${v.domain}-${i}`}
+                key={`${v.type}-${v.name}-${i}`}
                 className="grid grid-cols-1 gap-2 sm:grid-cols-[80px_1fr_1fr] sm:items-center"
               >
                 <Badge variant="outline" className="justify-self-start">
-                  {v.type.toUpperCase()}
+                  {v.type}
                 </Badge>
                 <div>
                   <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
                     Name / Host
                   </p>
-                  <CopyableCell value={v.domain} />
+                  <CopyableCell value={v.name} />
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -216,41 +219,42 @@ function DnsInstructions({
         </div>
       )}
 
-      {!status.verified || status.misconfigured ? (
+      {!status.verified ? (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">
-            {hasOwnership
-              ? "Then point traffic to Vercel"
-              : "Point traffic to Vercel"}
+            {hasValidation ? "Step 2 — Point traffic to us" : "Point traffic to us"}
           </p>
           <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-3">
-            {status.suggestedRecords.map((r, i) => (
-              <div
-                key={`${r.type}-${r.name}-${i}`}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-[80px_1fr_1fr] sm:items-center"
-              >
-                <Badge variant="outline" className="justify-self-start">
-                  {r.type}
-                </Badge>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                    Name / Host
-                  </p>
-                  <CopyableCell value={r.name} />
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                    Value / Target
-                  </p>
-                  <CopyableCell value={r.value} />
-                </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[80px_1fr_1fr] sm:items-center">
+              <Badge variant="outline" className="justify-self-start">
+                CNAME
+              </Badge>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  Name / Host
+                </p>
+                <CopyableCell value={domain} />
               </div>
-            ))}
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  Value / Target
+                </p>
+                <CopyableCell value={status.cnameTarget} />
+              </div>
+            </div>
           </div>
-          {status.misconfigured && (
+          {isApex && (
             <p className="text-xs text-amber-400">
-              Vercel currently reports DNS as misconfigured — records may not
-              have propagated yet, or an old record is still pointing elsewhere.
+              For a root domain, your DNS provider must support CNAME
+              flattening (Cloudflare and most major providers do). If yours
+              doesn't, contact support for an alternative setup.
+            </p>
+          )}
+          {!hasValidation && (
+            <p className="text-xs text-muted-foreground">
+              Cloudflare hasn't published the certificate validation record
+              yet — add the CNAME above, then click <strong>Check status</strong>{" "}
+              in a few minutes to get the TXT record.
             </p>
           )}
         </div>
@@ -270,7 +274,7 @@ function DomainsPage() {
   const [adding, setAdding] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<{
     domain: string;
-    status: VercelDomainStatus;
+    status: CloudflareDomainStatus;
   } | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -279,9 +283,9 @@ function DomainsPage() {
   const [editFaviconDataUrl, setEditFaviconDataUrl] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const addDomainFn = useServerFn(vercelAddDomain);
-  const checkDomainFn = useServerFn(vercelCheckDomain);
-  const removeDomainFn = useServerFn(vercelRemoveDomain);
+  const addDomainFn = useServerFn(cloudflareAddDomain);
+  const checkDomainFn = useServerFn(cloudflareCheckDomain);
+  const removeDomainFn = useServerFn(cloudflareRemoveDomain);
 
   async function load() {
     if (!user) return;
@@ -303,9 +307,10 @@ function DomainsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  async function applyStatusToDb(id: string, status: VercelDomainStatus) {
-    const next: Domain["verification_status"] =
-      status.verified && !status.misconfigured ? "verified" : "pending";
+  async function applyStatusToDb(id: string, status: CloudflareDomainStatus) {
+    const next: Domain["verification_status"] = status.verified
+      ? "verified"
+      : "pending";
     await supabase
       .from("custom_domains")
       .update({ verification_status: next })
@@ -351,8 +356,8 @@ function DomainsPage() {
       return;
     }
 
-    // 2) Call Vercel to actually attach the domain
-    let status: VercelDomainStatus | null = null;
+    // 2) Register the hostname on Cloudflare (Custom Hostnames)
+    let status: CloudflareDomainStatus | null = null;
     try {
       status = await addDomainFn({ data: { domain: value } });
     } catch (err) {
@@ -376,7 +381,7 @@ function DomainsPage() {
     setNewFaviconDataUrl(null);
     setAddOpen(false);
 
-    if (status.verified && !status.misconfigured) {
+    if (status.verified) {
       toast.success(`${value} is already verified and live`);
     } else {
       setInstructionsFor({ domain: value, status });
@@ -453,7 +458,7 @@ function DomainsPage() {
     try {
       const status = await checkDomainFn({ data: { domain: d.domain } });
       await applyStatusToDb(d.id, status);
-      if (status.verified && !status.misconfigured) {
+      if (status.verified) {
         toast.success(`${d.domain} is verified`);
       } else {
         setInstructionsFor({ domain: d.domain, status });
@@ -483,7 +488,8 @@ function DomainsPage() {
   async function remove(d: Domain) {
     setRemovingId(d.id);
     try {
-      // Remove from Vercel first — 404 is treated as success by the server fn.
+      // Remove the Cloudflare Custom Hostname first — an already-gone hostname
+      // is treated as success by the server fn.
       await removeDomainFn({ data: { domain: d.domain } });
     } catch (err) {
       setRemovingId(null);
@@ -496,7 +502,7 @@ function DomainsPage() {
       .eq("id", d.id);
     setRemovingId(null);
     if (error) {
-      toast.error(error.message || "Removed from Vercel, but local delete failed");
+      toast.error(error.message || "Removed from Cloudflare, but local delete failed");
       return;
     }
     toast.success("Domain removed");
@@ -522,9 +528,10 @@ function DomainsPage() {
         <Info className="h-4 w-4" />
         <AlertTitle>How this works</AlertTitle>
         <AlertDescription>
-          Adding a domain here attaches it to this app on Vercel automatically.
-          You then only need to add the DNS records shown at your registrar —
-          SSL is provisioned for you once DNS resolves.
+          Adding a domain here registers it as a Cloudflare Custom Hostname
+          automatically. You then only need to add the DNS records shown at
+          your registrar — the SSL certificate is issued once validation
+          completes.
         </AlertDescription>
       </Alert>
 
@@ -549,8 +556,8 @@ function DomainsPage() {
               <h3 className="text-base font-medium">No domains yet</h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Connect a custom domain to serve short links and bio pages from
-                your own hostname. We'll attach it to Vercel for you and show
-                you the DNS records to add at your registrar.
+                your own hostname. We'll register it on Cloudflare for you and
+                show you the DNS records to add at your registrar.
               </p>
               <Button className="mt-4" onClick={() => setAddOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" /> Add your first domain
@@ -641,8 +648,8 @@ function DomainsPage() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Remove {d.domain}?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This detaches the domain from this app on Vercel
-                              and removes it from your account. Any links or
+                              This removes the Custom Hostname from Cloudflare
+                              and deletes it from your account. Any links or
                               bio pages assigned to it will fall back to the
                               default domain. Your DNS records at the registrar
                               are not touched.
@@ -677,8 +684,8 @@ function DomainsPage() {
           <DialogHeader>
             <DialogTitle>Add a domain</DialogTitle>
             <DialogDescription>
-              We'll connect this domain to the app on Vercel and then show you
-              exactly which DNS records to add at your registrar.
+              We'll register this domain as a Cloudflare Custom Hostname and
+              then show you exactly which DNS records to add at your registrar.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-4">
