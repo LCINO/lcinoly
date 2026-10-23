@@ -537,7 +537,7 @@ function DomainsPage() {
     if (cleanup === "removed" || cleanup === "already_gone") {
       if (renamedCount > 0) {
         toast.success(
-          `Domain removed — ${renamedCount} short link address${renamedCount > 1 ? "es were" : " was"} renamed (a suffix was added) to free up ${renamedCount > 1 ? "their" : "its"} name on the default domain`,
+          `Domain removed — ${renamedCount} link/bio address${renamedCount > 1 ? "es" : ""} got a random suffix to resolve name conflicts on the default domain`,
         );
       } else {
         toast.success("Domain removed");
