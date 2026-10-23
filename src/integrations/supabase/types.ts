@@ -1395,6 +1395,7 @@ export type Database = {
             Returns: undefined
           }
       pwa_last_dismissed_at: { Args: never; Returns: string }
+      remove_custom_domain: { Args: { p_domain_id: string }; Returns: Json }
       resolve_link_redirect_rule: {
         Args: {
           _browser: string
