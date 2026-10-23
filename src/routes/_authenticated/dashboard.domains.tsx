@@ -52,11 +52,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { DefaultDomainCard } from "@/components/DefaultDomainCard";
 import {
-  vercelAddDomain,
-  vercelCheckDomain,
-  vercelRemoveDomain,
-  type VercelDomainStatus,
-} from "@/lib/vercel.functions";
+  cloudflareAddDomain,
+  cloudflareCheckDomain,
+  cloudflareRemoveDomain,
+  type CloudflareDomainStatus,
+} from "@/lib/cloudflare.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/domains")({
   head: () => ({ meta: [{ title: "Domains — Lcinoly" }] }),
