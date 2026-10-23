@@ -56,6 +56,7 @@ import {
   cloudflareCheckDomain,
   cloudflareRemoveDomain,
   type CloudflareDomainStatus,
+  type CloudflareRemoveResult,
 } from "@/lib/cloudflare.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/domains")({
@@ -487,14 +488,15 @@ function DomainsPage() {
 
   async function remove(d: Domain) {
     setRemovingId(d.id);
+    // Cloudflare cleanup is best-effort: when it isn't configured or the API
+    // call fails, the domain is still removed from the account (fallback),
+    // with a clear warning about the possibly leftover custom hostname.
+    let cf: CloudflareRemoveResult | null = null;
+    let cfError: string | null = null;
     try {
-      // Remove the Cloudflare Custom Hostname first — an already-gone hostname
-      // is treated as success by the server fn.
-      await removeDomainFn({ data: { domain: d.domain } });
+      cf = await removeDomainFn({ data: { domain: d.domain } });
     } catch (err) {
-      setRemovingId(null);
-      toast.error(errorMessage(err));
-      return;
+      cfError = errorMessage(err);
     }
     const { error } = await supabase
       .from("custom_domains")
@@ -502,10 +504,22 @@ function DomainsPage() {
       .eq("id", d.id);
     setRemovingId(null);
     if (error) {
-      toast.error(error.message || "Removed from Cloudflare, but local delete failed");
+      toast.error(error.message || "Failed to remove domain");
       return;
     }
-    toast.success("Domain removed");
+    const cleanup = cf?.cloudflare;
+    if (cleanup === "removed" || cleanup === "already_gone") {
+      toast.success("Domain removed");
+    } else if (cleanup === "skipped") {
+      toast.warning(
+        "Removed from your account, but Cloudflare isn't configured — the custom hostname (if any) wasn't cleaned up. Remove it manually in your Cloudflare dashboard if needed.",
+      );
+    } else {
+      const detail = cf?.message ?? cfError ?? "unknown error";
+      toast.warning(
+        `Removed from your account, but Cloudflare cleanup failed (${detail}). The hostname may still be active — remove it manually in your Cloudflare dashboard if needed.`,
+      );
+    }
     void load();
   }
 
@@ -652,7 +666,10 @@ function DomainsPage() {
                               and deletes it from your account. Any links or
                               bio pages assigned to it will fall back to the
                               default domain. Your DNS records at the registrar
-                              are not touched.
+                              are not touched. If Cloudflare cleanup isn't
+                              possible (integration not configured or an API
+                              error), the domain is still removed from your
+                              account.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
