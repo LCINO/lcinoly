@@ -498,18 +498,50 @@ function DomainsPage() {
     } catch (err) {
       cfError = errorMessage(err);
     }
-    const { error } = await supabase
-      .from("custom_domains")
-      .delete()
-      .eq("id", d.id);
+    // Local removal goes through an RPC that resolves short-code / username
+    // collisions before the delete, so falling back to the default domain
+    // never trips the unique indexes.
+    const { data: rmData, error: rmError } = await supabase.rpc(
+      "remove_custom_domain",
+      { p_domain_id: d.id },
+    );
     setRemovingId(null);
-    if (error) {
-      toast.error(error.message || "Failed to remove domain");
+    const rm = rmData as
+      | {
+          ok?: boolean;
+          error_code?: string;
+          renamed_short_codes?: string[];
+          renamed_usernames?: string[];
+        }
+      | null;
+    if (rmError) {
+      toast.error(rmError.message || "Failed to remove domain");
       return;
     }
+    if (!rm?.ok) {
+      const code = rm?.error_code ?? "unknown";
+      toast.error(
+        code === "not_found"
+          ? "This domain is no longer on your account"
+          : code === "unauthenticated"
+            ? "Please sign in again and try again"
+            : "Failed to remove domain",
+      );
+      void load();
+      return;
+    }
+    const renamedCount =
+      (rm.renamed_short_codes?.length ?? 0) +
+      (rm.renamed_usernames?.length ?? 0);
     const cleanup = cf?.cloudflare;
     if (cleanup === "removed" || cleanup === "already_gone") {
-      toast.success("Domain removed");
+      if (renamedCount > 0) {
+        toast.success(
+          `Domain removed — ${renamedCount} link/bio address${renamedCount > 1 ? "es" : ""} got a random suffix to resolve name conflicts on the default domain`,
+        );
+      } else {
+        toast.success("Domain removed");
+      }
     } else if (cleanup === "skipped") {
       toast.warning(
         "Removed from your account, but Cloudflare isn't configured — the custom hostname (if any) wasn't cleaned up. Remove it manually in your Cloudflare dashboard if needed.",
