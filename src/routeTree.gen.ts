@@ -9,53 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShortCodeRouteImport } from './routes/$shortCode'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
-import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
-import { Route as AuthenticatedDashboardMediaRouteImport } from './routes/_authenticated/dashboard.media'
-import { Route as AuthenticatedDashboardDomainsRouteImport } from './routes/_authenticated/dashboard.domains'
-import { Route as AuthenticatedDashboardCustomRouteImport } from './routes/_authenticated/dashboard.custom'
-import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_authenticated/dashboard.create'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
-import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_authenticated/dashboard.links.index'
+import { Route as AuthenticatedDashboardCreateRouteImport } from './routes/_authenticated/dashboard.create'
+import { Route as AuthenticatedDashboardCustomRouteImport } from './routes/_authenticated/dashboard.custom'
+import { Route as AuthenticatedDashboardDomainsRouteImport } from './routes/_authenticated/dashboard.domains'
+import { Route as AuthenticatedDashboardMediaRouteImport } from './routes/_authenticated/dashboard.media'
+import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardBioIndexRouteImport } from './routes/_authenticated/dashboard.bio.index'
-import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
 import { Route as AuthenticatedDashboardBioBioPageIdRouteImport } from './routes/_authenticated/dashboard.bio.$bioPageId'
+import { Route as AuthenticatedDashboardLinksIndexRouteImport } from './routes/_authenticated/dashboard.links.index'
+import { Route as AuthenticatedDashboardLinksLinkIdRouteImport } from './routes/_authenticated/dashboard.links.$linkId'
+import { Route as AuthenticatedAdminDashboardAdminAiProvidersRouteImport } from './routes/_authenticated/_admin/dashboard.admin.ai-providers'
+import { Route as AuthenticatedAdminDashboardAdminIntegrationsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.integrations'
+import { Route as AuthenticatedAdminDashboardAdminMediaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.media'
+import { Route as AuthenticatedAdminDashboardAdminPwaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.pwa'
+import { Route as AuthenticatedAdminDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.rate-limits'
+import { Route as AuthenticatedAdminDashboardAdminRolesRouteImport } from './routes/_authenticated/_admin/dashboard.admin.roles'
 import { Route as AuthenticatedDashboardLinksLinkIdIndexRouteImport } from './routes/_authenticated/dashboard.links.$linkId.index'
 import { Route as AuthenticatedDashboardLinksLinkIdEditRouteImport } from './routes/_authenticated/dashboard.links.$linkId.edit'
-import { Route as AuthenticatedAdminDashboardAdminRolesRouteImport } from './routes/_authenticated/_admin/dashboard.admin.roles'
-import { Route as AuthenticatedAdminDashboardAdminRateLimitsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.rate-limits'
-import { Route as AuthenticatedAdminDashboardAdminPwaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.pwa'
-import { Route as AuthenticatedAdminDashboardAdminMediaRouteImport } from './routes/_authenticated/_admin/dashboard.admin.media'
-import { Route as AuthenticatedAdminDashboardAdminIntegrationsRouteImport } from './routes/_authenticated/_admin/dashboard.admin.integrations'
-import { Route as AuthenticatedAdminDashboardAdminAiProvidersRouteImport } from './routes/_authenticated/_admin/dashboard.admin.ai-providers'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShortCodeRoute = ShortCodeRouteImport.update({
@@ -67,18 +52,33 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
-  id: '/_admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -87,28 +87,10 @@ const AuthenticatedDashboardIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardSettingsRoute =
-  AuthenticatedDashboardSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
-const AuthenticatedDashboardMediaRoute =
-  AuthenticatedDashboardMediaRouteImport.update({
-    id: '/media',
-    path: '/media',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
-const AuthenticatedDashboardDomainsRoute =
-  AuthenticatedDashboardDomainsRouteImport.update({
-    id: '/domains',
-    path: '/domains',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
-const AuthenticatedDashboardCustomRoute =
-  AuthenticatedDashboardCustomRouteImport.update({
-    id: '/custom',
-    path: '/custom',
+const AuthenticatedDashboardAnalyticsRoute =
+  AuthenticatedDashboardAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardCreateRoute =
@@ -117,16 +99,28 @@ const AuthenticatedDashboardCreateRoute =
     path: '/create',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardAnalyticsRoute =
-  AuthenticatedDashboardAnalyticsRouteImport.update({
-    id: '/analytics',
-    path: '/analytics',
+const AuthenticatedDashboardCustomRoute =
+  AuthenticatedDashboardCustomRouteImport.update({
+    id: '/custom',
+    path: '/custom',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardLinksIndexRoute =
-  AuthenticatedDashboardLinksIndexRouteImport.update({
-    id: '/links/',
-    path: '/links/',
+const AuthenticatedDashboardDomainsRoute =
+  AuthenticatedDashboardDomainsRouteImport.update({
+    id: '/domains',
+    path: '/domains',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardMediaRoute =
+  AuthenticatedDashboardMediaRouteImport.update({
+    id: '/media',
+    path: '/media',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardSettingsRoute =
+  AuthenticatedDashboardSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 const AuthenticatedDashboardBioIndexRoute =
@@ -135,17 +129,59 @@ const AuthenticatedDashboardBioIndexRoute =
     path: '/bio/',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardBioBioPageIdRoute =
+  AuthenticatedDashboardBioBioPageIdRouteImport.update({
+    id: '/bio/$bioPageId',
+    path: '/bio/$bioPageId',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardLinksIndexRoute =
+  AuthenticatedDashboardLinksIndexRouteImport.update({
+    id: '/links/',
+    path: '/links/',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardLinksLinkIdRoute =
   AuthenticatedDashboardLinksLinkIdRouteImport.update({
     id: '/links/$linkId',
     path: '/links/$linkId',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardBioBioPageIdRoute =
-  AuthenticatedDashboardBioBioPageIdRouteImport.update({
-    id: '/bio/$bioPageId',
-    path: '/bio/$bioPageId',
-    getParentRoute: () => AuthenticatedDashboardRoute,
+const AuthenticatedAdminDashboardAdminAiProvidersRoute =
+  AuthenticatedAdminDashboardAdminAiProvidersRouteImport.update({
+    id: '/dashboard/admin/ai-providers',
+    path: '/dashboard/admin/ai-providers',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDashboardAdminIntegrationsRoute =
+  AuthenticatedAdminDashboardAdminIntegrationsRouteImport.update({
+    id: '/dashboard/admin/integrations',
+    path: '/dashboard/admin/integrations',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDashboardAdminMediaRoute =
+  AuthenticatedAdminDashboardAdminMediaRouteImport.update({
+    id: '/dashboard/admin/media',
+    path: '/dashboard/admin/media',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDashboardAdminPwaRoute =
+  AuthenticatedAdminDashboardAdminPwaRouteImport.update({
+    id: '/dashboard/admin/pwa',
+    path: '/dashboard/admin/pwa',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDashboardAdminRateLimitsRoute =
+  AuthenticatedAdminDashboardAdminRateLimitsRouteImport.update({
+    id: '/dashboard/admin/rate-limits',
+    path: '/dashboard/admin/rate-limits',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDashboardAdminRolesRoute =
+  AuthenticatedAdminDashboardAdminRolesRouteImport.update({
+    id: '/dashboard/admin/roles',
+    path: '/dashboard/admin/roles',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedDashboardLinksLinkIdIndexRoute =
   AuthenticatedDashboardLinksLinkIdIndexRouteImport.update({
@@ -158,42 +194,6 @@ const AuthenticatedDashboardLinksLinkIdEditRoute =
     id: '/edit',
     path: '/edit',
     getParentRoute: () => AuthenticatedDashboardLinksLinkIdRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminRolesRoute =
-  AuthenticatedAdminDashboardAdminRolesRouteImport.update({
-    id: '/dashboard/admin/roles',
-    path: '/dashboard/admin/roles',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminRateLimitsRoute =
-  AuthenticatedAdminDashboardAdminRateLimitsRouteImport.update({
-    id: '/dashboard/admin/rate-limits',
-    path: '/dashboard/admin/rate-limits',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminPwaRoute =
-  AuthenticatedAdminDashboardAdminPwaRouteImport.update({
-    id: '/dashboard/admin/pwa',
-    path: '/dashboard/admin/pwa',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminMediaRoute =
-  AuthenticatedAdminDashboardAdminMediaRouteImport.update({
-    id: '/dashboard/admin/media',
-    path: '/dashboard/admin/media',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminIntegrationsRoute =
-  AuthenticatedAdminDashboardAdminIntegrationsRouteImport.update({
-    id: '/dashboard/admin/integrations',
-    path: '/dashboard/admin/integrations',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminDashboardAdminAiProvidersRoute =
-  AuthenticatedAdminDashboardAdminAiProvidersRouteImport.update({
-    id: '/dashboard/admin/ai-providers',
-    path: '/dashboard/admin/ai-providers',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -380,32 +380,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$shortCode': {
@@ -422,25 +401,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin': {
       id: '/_authenticated/_admin'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/': {
@@ -450,32 +450,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/settings': {
-      id: '/_authenticated/dashboard/settings'
-      path: '/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
-    }
-    '/_authenticated/dashboard/media': {
-      id: '/_authenticated/dashboard/media'
-      path: '/media'
-      fullPath: '/dashboard/media'
-      preLoaderRoute: typeof AuthenticatedDashboardMediaRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
-    }
-    '/_authenticated/dashboard/domains': {
-      id: '/_authenticated/dashboard/domains'
-      path: '/domains'
-      fullPath: '/dashboard/domains'
-      preLoaderRoute: typeof AuthenticatedDashboardDomainsRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
-    }
-    '/_authenticated/dashboard/custom': {
-      id: '/_authenticated/dashboard/custom'
-      path: '/custom'
-      fullPath: '/dashboard/custom'
-      preLoaderRoute: typeof AuthenticatedDashboardCustomRouteImport
+    '/_authenticated/dashboard/analytics': {
+      id: '/_authenticated/dashboard/analytics'
+      path: '/analytics'
+      fullPath: '/dashboard/analytics'
+      preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/create': {
@@ -485,18 +464,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardCreateRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/analytics': {
-      id: '/_authenticated/dashboard/analytics'
-      path: '/analytics'
-      fullPath: '/dashboard/analytics'
-      preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
+    '/_authenticated/dashboard/custom': {
+      id: '/_authenticated/dashboard/custom'
+      path: '/custom'
+      fullPath: '/dashboard/custom'
+      preLoaderRoute: typeof AuthenticatedDashboardCustomRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/links/': {
-      id: '/_authenticated/dashboard/links/'
-      path: '/links'
-      fullPath: '/dashboard/links/'
-      preLoaderRoute: typeof AuthenticatedDashboardLinksIndexRouteImport
+    '/_authenticated/dashboard/domains': {
+      id: '/_authenticated/dashboard/domains'
+      path: '/domains'
+      fullPath: '/dashboard/domains'
+      preLoaderRoute: typeof AuthenticatedDashboardDomainsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/media': {
+      id: '/_authenticated/dashboard/media'
+      path: '/media'
+      fullPath: '/dashboard/media'
+      preLoaderRoute: typeof AuthenticatedDashboardMediaRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/settings': {
+      id: '/_authenticated/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
     '/_authenticated/dashboard/bio/': {
@@ -506,6 +499,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardBioIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/bio/$bioPageId': {
+      id: '/_authenticated/dashboard/bio/$bioPageId'
+      path: '/bio/$bioPageId'
+      fullPath: '/dashboard/bio/$bioPageId'
+      preLoaderRoute: typeof AuthenticatedDashboardBioBioPageIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/links/': {
+      id: '/_authenticated/dashboard/links/'
+      path: '/links'
+      fullPath: '/dashboard/links/'
+      preLoaderRoute: typeof AuthenticatedDashboardLinksIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/links/$linkId': {
       id: '/_authenticated/dashboard/links/$linkId'
       path: '/links/$linkId'
@@ -513,12 +520,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/bio/$bioPageId': {
-      id: '/_authenticated/dashboard/bio/$bioPageId'
-      path: '/bio/$bioPageId'
-      fullPath: '/dashboard/bio/$bioPageId'
-      preLoaderRoute: typeof AuthenticatedDashboardBioBioPageIdRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
+    '/_authenticated/_admin/dashboard/admin/ai-providers': {
+      id: '/_authenticated/_admin/dashboard/admin/ai-providers'
+      path: '/dashboard/admin/ai-providers'
+      fullPath: '/dashboard/admin/ai-providers'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminAiProvidersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/dashboard/admin/integrations': {
+      id: '/_authenticated/_admin/dashboard/admin/integrations'
+      path: '/dashboard/admin/integrations'
+      fullPath: '/dashboard/admin/integrations'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/dashboard/admin/media': {
+      id: '/_authenticated/_admin/dashboard/admin/media'
+      path: '/dashboard/admin/media'
+      fullPath: '/dashboard/admin/media'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminMediaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/dashboard/admin/pwa': {
+      id: '/_authenticated/_admin/dashboard/admin/pwa'
+      path: '/dashboard/admin/pwa'
+      fullPath: '/dashboard/admin/pwa'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminPwaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/dashboard/admin/rate-limits': {
+      id: '/_authenticated/_admin/dashboard/admin/rate-limits'
+      path: '/dashboard/admin/rate-limits'
+      fullPath: '/dashboard/admin/rate-limits'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminRateLimitsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/dashboard/admin/roles': {
+      id: '/_authenticated/_admin/dashboard/admin/roles'
+      path: '/dashboard/admin/roles'
+      fullPath: '/dashboard/admin/roles'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminRolesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/dashboard/links/$linkId/': {
       id: '/_authenticated/dashboard/links/$linkId/'
@@ -533,48 +575,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/links/$linkId/edit'
       preLoaderRoute: typeof AuthenticatedDashboardLinksLinkIdEditRouteImport
       parentRoute: typeof AuthenticatedDashboardLinksLinkIdRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/roles': {
-      id: '/_authenticated/_admin/dashboard/admin/roles'
-      path: '/dashboard/admin/roles'
-      fullPath: '/dashboard/admin/roles'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminRolesRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/rate-limits': {
-      id: '/_authenticated/_admin/dashboard/admin/rate-limits'
-      path: '/dashboard/admin/rate-limits'
-      fullPath: '/dashboard/admin/rate-limits'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminRateLimitsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/pwa': {
-      id: '/_authenticated/_admin/dashboard/admin/pwa'
-      path: '/dashboard/admin/pwa'
-      fullPath: '/dashboard/admin/pwa'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminPwaRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/media': {
-      id: '/_authenticated/_admin/dashboard/admin/media'
-      path: '/dashboard/admin/media'
-      fullPath: '/dashboard/admin/media'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminMediaRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/integrations': {
-      id: '/_authenticated/_admin/dashboard/admin/integrations'
-      path: '/dashboard/admin/integrations'
-      fullPath: '/dashboard/admin/integrations'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminIntegrationsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/_admin/dashboard/admin/ai-providers': {
-      id: '/_authenticated/_admin/dashboard/admin/ai-providers'
-      path: '/dashboard/admin/ai-providers'
-      fullPath: '/dashboard/admin/ai-providers'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardAdminAiProvidersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
   }
 }
