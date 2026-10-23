@@ -1212,6 +1212,23 @@ export type Database = {
           total: number
         }[]
       }
+      get_cloudflare_credentials: {
+        Args: never
+        Returns: {
+          cloudflare_account_id: string
+          cloudflare_api_token: string
+          cloudflare_zone_id: string
+        }[]
+      }
+      get_cloudflare_integration_status: {
+        Args: never
+        Returns: {
+          has_account_id: boolean
+          has_token: boolean
+          has_zone_id: boolean
+          updated_at: string
+        }[]
+      }
       get_create_rate_retry_seconds: {
         Args: { _action_type: string; _window_seconds: number }
         Returns: number
@@ -1280,23 +1297,6 @@ export type Database = {
       get_redirect_rate_retry_seconds: {
         Args: { _ip_hash: string; _window_seconds: number }
         Returns: number
-      }
-      get_vercel_credentials: {
-        Args: never
-        Returns: {
-          vercel_project_id: string
-          vercel_team_id: string
-          vercel_token: string
-        }[]
-      }
-      get_vercel_integration_status: {
-        Args: never
-        Returns: {
-          has_project_id: boolean
-          has_team_id: boolean
-          has_token: boolean
-          updated_at: string
-        }[]
       }
       grant_admin_by_email: { Args: { _email: string }; Returns: string }
       has_role: {
@@ -1415,8 +1415,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      save_vercel_integration: {
-        Args: { _project_id: string; _team_id: string; _token: string }
+      save_cloudflare_integration: {
+        Args: { _account_id: string; _token: string; _zone_id: string }
         Returns: boolean
       }
       subscribe_bio_page: {
