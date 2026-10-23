@@ -279,29 +279,77 @@ export const cloudflareCheckDomain = createServerFn({ method: "POST" })
     return mapToStatus(hostname, cnameTarget);
   });
 
+export type CloudflareRemoveResult = {
+  ok: true;
+  // Outcome of the Cloudflare-side cleanup:
+  // removed      — custom hostname deleted
+  // already_gone — no matching custom hostname existed
+  // skipped      — Cloudflare integration not configured; local removal only
+  // failed       — Cloudflare API call failed; local removal only
+  cloudflare: "removed" | "already_gone" | "skipped" | "failed";
+  message?: string;
+};
+
 export const cloudflareRemoveDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => domainSchema.parse(data))
-  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+  .handler(async ({ data, context }): Promise<CloudflareRemoveResult> => {
     const sb = context.supabase as unknown as ServerSupabase;
     await assertAdminCaller(sb, context.userId);
-    const creds = await loadCloudflareCreds(sb);
 
-    const hostname = await findCustomHostname(data.domain, creds);
-    if (!hostname?.id) {
-      // Already gone on Cloudflare's side — local cleanup can proceed.
-      return { ok: true };
+    // Fallback: never block local removal on Cloudflare problems — report the
+    // cleanup outcome instead so the caller can delete the DB row either way.
+    let creds: CloudflareCreds;
+    try {
+      creds = await loadCloudflareCreds(sb);
+    } catch (err) {
+      return {
+        ok: true,
+        cloudflare: "skipped",
+        message:
+          err instanceof Error ? err.message : "Cloudflare is not configured",
+      };
     }
 
-    const res = await cfFetch(
-      `/zones/${encodeURIComponent(creds.zoneId)}/custom_hostnames/${encodeURIComponent(hostname.id)}`,
-      creds,
-      { method: "DELETE" },
-    );
+    let hostname: CfCustomHostname | null;
+    try {
+      hostname = await findCustomHostname(data.domain, creds);
+    } catch (err) {
+      return {
+        ok: true,
+        cloudflare: "failed",
+        message:
+          err instanceof Error ? err.message : "Cloudflare lookup failed",
+      };
+    }
+    if (!hostname?.id) {
+      // Already gone on Cloudflare's side — local cleanup can proceed.
+      return { ok: true, cloudflare: "already_gone" };
+    }
+
+    let res: { status: number; body: unknown };
+    try {
+      res = await cfFetch(
+        `/zones/${encodeURIComponent(creds.zoneId)}/custom_hostnames/${encodeURIComponent(hostname.id)}`,
+        creds,
+        { method: "DELETE" },
+      );
+    } catch (err) {
+      return {
+        ok: true,
+        cloudflare: "failed",
+        message:
+          err instanceof Error ? err.message : "Cloudflare request failed",
+      };
+    }
 
     // 404 = already gone; treat as success so local cleanup can still proceed.
     if (res.status === 404 || (res.status >= 200 && res.status < 300)) {
-      return { ok: true };
+      return { ok: true, cloudflare: "removed" };
     }
-    throw new Error(cfErrorMessage(res.body, `Cloudflare returned ${res.status}`));
+    return {
+      ok: true,
+      cloudflare: "failed",
+      message: cfErrorMessage(res.body, `Cloudflare returned ${res.status}`),
+    };
   });
