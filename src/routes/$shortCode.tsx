@@ -75,9 +75,15 @@ async function tryPermanentRedirect(
     const target = typeof row.original_url === "string" ? row.original_url : null;
     if (!target) return null;
 
-    // Log the click server-side (fire-and-forget) so 301 links keep their
-    // analytics. Visitor IP / UA / language are forwarded so geo + device
-    // breakdowns stay accurate.
+    // Log the click server-side so 301 links keep their analytics. Visitor
+    // IP / UA / language are forwarded so geo + device breakdowns stay
+    // accurate, and ip_hash is derived from the visitor IP so unique-visitor
+    // counting works on this path too.
+    //
+    // Await (bounded) rather than fire-and-forget: on serverless runtimes an
+    // unawaited fetch started before the redirect Response is returned can
+    // be cancelled, silently dropping the click. The 1.5s cap keeps 301
+    // redirects fast even if the logger is slow or unreachable.
     try {
       const logHeaders: Record<string, string> = { "Content-Type": "application/json" };
       const fwd = getHeader?.("x-forwarded-for") ?? getHeader?.("cf-connecting-ip");
@@ -86,15 +92,36 @@ async function tryPermanentRedirect(
       if (vua) logHeaders["user-agent"] = vua;
       const lang = getHeader?.("accept-language");
       if (lang) logHeaders["accept-language"] = lang;
-      void fetch(`${supabaseUrl}/functions/v1/log-click-advanced`, {
-        method: "POST",
-        headers: logHeaders,
-        body: JSON.stringify({
-          short_code: shortCode,
-          referrer: getHeader?.("referer") ?? undefined,
-          domain_id: domainId,
+
+      let ipHash: string | undefined;
+      const ipForHash = fwd?.split(",")[0]?.trim();
+      if (ipForHash) {
+        try {
+          const digest = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(`lcinoly-ip:${ipForHash}`),
+          );
+          ipHash = Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        } catch {
+          // hashing is best-effort — the click still gets logged
+        }
+      }
+
+      await Promise.race([
+        fetch(`${supabaseUrl}/functions/v1/log-click-advanced`, {
+          method: "POST",
+          headers: logHeaders,
+          body: JSON.stringify({
+            short_code: shortCode,
+            referrer: getHeader?.("referer") ?? undefined,
+            ip_hash: ipHash,
+            domain_id: domainId,
+          }),
         }),
-      }).catch(() => {});
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]).catch(() => {});
     } catch {
       // never block the redirect on logging
     }

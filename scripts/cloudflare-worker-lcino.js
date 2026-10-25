@@ -16,7 +16,9 @@
  * Short links that need the full Lcinoly flow (password gate, cloaking,
  * per-visitor redirect rules, pixel/conversion tracking, scheduled or
  * backup URLs, CTA banners) are bounced to the Lcinoly app origin so the
- * interstitial experience works exactly as it does there.
+ * interstitial experience works exactly as it does there. The app's client
+ * flow logs those clicks itself — the worker must NOT log them too, or the
+ * visit would be double-counted in the analytics.
  *
  * Setup
  * -----
@@ -31,8 +33,10 @@
  *   security-definer function the Lcinoly app itself uses for redirects.
  *   It only returns active, non-expired links and hides password-protected
  *   destinations — nothing sensitive is exposed.
- * - Clicks are logged fire-and-forget to `log-click-advanced` so edge
- *   redirects keep full analytics (geo, device, referrer).
+ * - Clicks are logged to `log-click-advanced` for every edge redirect, with
+ *   the visitor IP (hashed to a stable ip_hash), User-Agent, language and
+ *   referrer forwarded so geo, device and unique-visitor analytics stay
+ *   complete — identical to what the app's own redirect flow records.
  * - Resolver failures never break brand traffic: any error falls back to
  *   the origin.
  */
@@ -65,7 +69,53 @@ const RESERVED_PREFIXES = ["/_"];
 // A short code is a single path segment: /wise — not /wise/sub.
 const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
-async function resolveShortCode(slug) {
+// Hostname → custom_domains.id, cached for 5 minutes. Normally NULL for
+// lcino.com (default-domain scope), but if lcino.com is ever registered as
+// a verified custom domain the worker keeps resolving the right links.
+let domainIdCache = { value: null, at: 0 };
+async function getDomainId() {
+  if (Date.now() - domainIdCache.at < 5 * 60 * 1000) return domainIdCache.value;
+  let value = null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_domain_id_by_hostname`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ _host: "lcino.com" }),
+    });
+    if (res.ok) {
+      const val = await res.json();
+      if (typeof val === "string") value = val;
+    }
+  } catch {
+    // fall back to default-domain scope
+  }
+  domainIdCache = { value, at: Date.now() };
+  return value;
+}
+
+// Stable per-visitor hash of the client IP (SHA-256, salted). Fills the
+// ip_hash column so unique-visitor charts count edge redirects too —
+// matching the format the app's own redirect flow stores.
+async function hashIp(ip) {
+  if (!ip) return null;
+  try {
+    const bytes = new TextEncoder().encode(`lcinoly-ip:${ip}`);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  } catch {
+    return null;
+  }
+}
+
+async function resolveShortCode(slug, domainId) {
+  const args = { p_short_code: slug };
+  if (domainId) args.p_domain_id = domainId;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_link_for_redirect`, {
     method: "POST",
     headers: {
@@ -73,7 +123,7 @@ async function resolveShortCode(slug) {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
-    body: JSON.stringify({ p_short_code: slug }),
+    body: JSON.stringify(args),
   });
   if (!res.ok) return null;
   const rows = await res.json();
@@ -103,24 +153,34 @@ function needsAppInterstitial(row) {
   );
 }
 
-function logClick(ctx, slug, request) {
+function logClick(ctx, slug, request, domainId) {
   try {
     const headers = {
       "Content-Type": "application/json",
       "user-agent": request.headers.get("user-agent") || "",
     };
-    const ip = request.headers.get("cf-connecting-ip");
+    const ip =
+      request.headers.get("cf-connecting-ip") ||
+      (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
+      null;
     if (ip) headers["x-forwarded-for"] = ip;
+    const lang = request.headers.get("accept-language");
+    if (lang) headers["accept-language"] = lang;
     const body = {
       short_code: slug,
       referrer: request.headers.get("referer") || undefined,
+      domain_id: domainId || undefined,
     };
     ctx.waitUntil(
-      fetch(`${SUPABASE_URL}/functions/v1/log-click-advanced`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-      }).catch(() => {}),
+      (async () => {
+        const ipHash = await hashIp(ip);
+        if (ipHash) body.ip_hash = ipHash;
+        await fetch(`${SUPABASE_URL}/functions/v1/log-click-advanced`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+        }).catch(() => {});
+      })(),
     );
   } catch {
     // never block the redirect on logging
@@ -157,14 +217,18 @@ export default {
     }
 
     try {
-      const row = await resolveShortCode(slug);
+      const domainId = await getDomainId();
+      const row = await resolveShortCode(slug, domainId);
       if (row) {
-        logClick(ctx, slug, request);
         if (needsAppInterstitial(row)) {
           // Full Lcinoly flow (password gate, interstitials, tracking).
+          // Do NOT log here — the app's client flow logs this visit; a
+          // worker log would double-count the click.
           return Response.redirect(`${APP_ORIGIN}/${slug}`, 302);
         }
-        // Clean fast-path link → instant edge redirect.
+        // Clean fast-path link → instant edge redirect. Log the click here
+        // with full visitor context (ip_hash, UA, language, referrer).
+        logClick(ctx, slug, request, domainId);
         const status = row.redirect_type === "301" ? 301 : 302;
         return Response.redirect(row.original_url, status);
       }
