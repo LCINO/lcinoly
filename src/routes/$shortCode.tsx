@@ -171,10 +171,10 @@ export const Route = createFileRoute("/$shortCode")({
 
     const supabaseUrl =
       (typeof process !== "undefined" ? process.env.SUPABASE_URL : undefined) ??
-      (typeof process !== "undefined" ? process.env.VITE_SUPABASE_URL : undefined);
+      import.meta.env.VITE_SUPABASE_URL;
     const anonKey =
       (typeof process !== "undefined" ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined) ??
-      (typeof process !== "undefined" ? process.env.SUPABASE_ANON_KEY : undefined);
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     if (!supabaseUrl || !anonKey) return null;
 
     const headers = {
