@@ -1,5 +1,6 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
+import { handleAgentRequest } from "./lib/agent/handler";
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
@@ -18,7 +19,12 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// MCP, REST API and OAuth for agents and the CLI; everything else is the web app.
+const agentMiddleware = createMiddleware().server(async ({ next, request }) => {
+  return (await handleAgentRequest(request)) ?? next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [errorMiddleware, agentMiddleware],
 }));

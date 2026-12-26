@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "typecheck": "tsc --noEmit --pretty",
     "check:routes": "node scripts/check-routes.mjs",
-    "prebuild": "bun run check:routes && bun run typecheck",
+    "prebuild": "bun run check:routes && bun run typecheck && node cli/pack.mjs",
     "build": "vite build --logLevel info",
     "build:dev": "bun run check:routes && bun run typecheck && vite build --mode development --logLevel info",
     "preview": "vite preview",

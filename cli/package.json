@@ -1,0 +1,9 @@
+{
+  "name": "lcinoly-cli",
+  "version": "1.0.0",
+  "description": "Short links from your terminal, and a local MCP bridge for Lcinoly",
+  "type": "module",
+  "bin": { "lcinoly": "lcinoly.mjs" },
+  "files": ["lcinoly.mjs"],
+  "engines": { "node": ">=18" }
+}
