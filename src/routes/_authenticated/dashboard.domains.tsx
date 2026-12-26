@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+import { WebsiteDomainSetup, type WebsiteSetup } from "@/components/WebsiteDomainSetup";
+import { verifyWebsiteDomain } from "@/lib/website-domain.functions";
 import {
   Card,
   CardContent,
@@ -271,6 +274,10 @@ function DomainsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newDomain, setNewDomain] = useState("");
   const [newCustom404, setNewCustom404] = useState("");
+  const isAdmin = useIsAdmin();
+  const [hasWebsite, setHasWebsite] = useState(false);
+  const [websiteSetup, setWebsiteSetup] = useState<WebsiteSetup | null>(null);
+  const verifyWebsiteFn = useServerFn(verifyWebsiteDomain);
   const [newFaviconDataUrl, setNewFaviconDataUrl] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<{
@@ -354,6 +361,21 @@ function DomainsPage() {
       } else {
         toast.error(insertErr.message || "Failed to add domain");
       }
+      return;
+    }
+
+    // A domain that keeps its website has no custom hostname to register: it is
+    // verified by a TXT record plus the router Worker or WordPress plugin.
+    // Custom hostnames can only be registered by admins.
+    if (hasWebsite || !isAdmin) {
+      setAdding(false);
+      setNewDomain("");
+      setNewCustom404("");
+      setNewFaviconDataUrl(null);
+      setHasWebsite(false);
+      setAddOpen(false);
+      if (inserted?.id) setWebsiteSetup({ id: inserted.id, domain: value, check: null });
+      void load();
       return;
     }
 
@@ -457,6 +479,18 @@ function DomainsPage() {
   async function checkStatus(d: Domain) {
     setCheckingId(d.id);
     try {
+      const website = await verifyWebsiteFn({ data: { id: d.id } });
+      if (website.dns && website.connected) {
+        setWebsiteSetup(null);
+        toast.success(`${d.domain} is verified`);
+        void load();
+        return;
+      }
+      // Either sign of a website setup (or a non-admin) means: stay on it.
+      if (website.dns || website.connected || !isAdmin || websiteSetup) {
+        setWebsiteSetup({ id: d.id, domain: d.domain, check: website });
+        return;
+      }
       const status = await checkDomainFn({ data: { domain: d.domain } });
       await applyStatusToDb(d.id, status);
       if (status.verified) {
@@ -467,7 +501,9 @@ function DomainsPage() {
       }
       void load();
     } catch (err) {
-      toast.error(errorMessage(err));
+      // No custom hostname for it: show how to connect it as a website domain.
+      toast.message(errorMessage(err));
+      setWebsiteSetup({ id: d.id, domain: d.domain, check: null });
     } finally {
       setCheckingId(null);
     }
@@ -574,10 +610,8 @@ function DomainsPage() {
         <Info className="h-4 w-4" />
         <AlertTitle>How this works</AlertTitle>
         <AlertDescription>
-          Adding a domain here registers it as a Cloudflare Custom Hostname
-          automatically. You then only need to add the DNS records shown at
-          your registrar — the SSL certificate is issued once validation
-          completes.
+          Add your domain, prove it is yours with one DNS TXT record, then connect it. A
+          domain that already has a website keeps it: only your short links are redirected.
         </AlertDescription>
       </Alert>
 
@@ -733,8 +767,8 @@ function DomainsPage() {
           <DialogHeader>
             <DialogTitle>Add a domain</DialogTitle>
             <DialogDescription>
-              We'll register this domain as a Cloudflare Custom Hostname and
-              then show you exactly which DNS records to add at your registrar.
+              Use your own domain for short links. If it already has a website, the website
+              keeps working.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-4">
@@ -754,6 +788,24 @@ function DomainsPage() {
                 Enter the bare domain, without <code>https://</code> or a path.
               </p>
             </div>
+            {isAdmin && (
+              <label className="flex items-start gap-3 rounded-lg border border-border/60 p-3">
+                <input
+                  type="checkbox"
+                  checked={hasWebsite}
+                  onChange={(e) => setHasWebsite(e.target.checked)}
+                  disabled={adding}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+                <span className="space-y-1">
+                  <span className="block text-sm font-medium">This domain already has a website</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Keep the website as it is; connect it with our WordPress plugin or a
+                    Cloudflare Worker.
+                  </span>
+                </span>
+              </label>
+            )}
             <div className="space-y-2">
               <Label htmlFor="new-custom-404">Custom 404 URL (optional)</Label>
               <Input
@@ -829,6 +881,16 @@ function DomainsPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <WebsiteDomainSetup
+        setup={websiteSetup}
+        checking={!!checkingId}
+        onCheck={() => {
+          const target = domains.find((x) => x.id === websiteSetup?.id);
+          if (target) void checkStatus(target);
+        }}
+        onClose={() => setWebsiteSetup(null)}
+      />
 
       {/* DNS instructions dialog */}
       <Dialog

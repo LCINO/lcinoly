@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Clock, Link2, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitSetting } from "@/lib/rate-limit-settings";
+import { viaHost } from "@/lib/via-host";
 import { firePixels } from "@/lib/retargeting";
 import { formatRetryAfter } from "@/lib/format-duration";
 import { buildFinalUrl, type UtmParams } from "@/lib/utm";
@@ -148,7 +149,7 @@ async function tryPermanentRedirect(
 // Real users pay one regex match against the User-Agent and nothing else —
 // no Supabase call, no extra render work.
 export const Route = createFileRoute("/$shortCode")({
-  loader: async ({ params }): Promise<BotOgData | null> => {
+  loader: async ({ params, location }): Promise<BotOgData | null> => {
     if (typeof document !== "undefined") return null;
     let ua = "";
     let host = "";
@@ -163,7 +164,7 @@ export const Route = createFileRoute("/$shortCode")({
       };
       getHeader = srv.getRequestHeader;
       ua = srv.getRequestHeader("user-agent") ?? "";
-      host = srv.getRequestHost();
+      host = viaHost(srv.getRequestHost(), location?.searchStr);
     } catch {
       return null;
     }
@@ -532,7 +533,10 @@ function RootSlug() {
       let resolvedDomainId: string | null = null;
       let bioSubdomainMode = false;
       try {
-        const host = typeof window !== "undefined" ? window.location.hostname : "";
+        const host =
+          typeof window !== "undefined"
+            ? viaHost(window.location.hostname, window.location.search)
+            : "";
         if (host) {
           // Try "bio." prefix first
           if (host.toLowerCase().startsWith("bio.")) {
