@@ -24,3 +24,11 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## MCP, CLI and REST API
+
+- MCP server: `https://<your-domain>/mcp` (OAuth sign-in; add it as a custom connector).
+- CLI: `npm install -g https://<your-domain>/cli/lcinoly-cli.tgz`, then `lcinoly login`.
+- REST API: `https://<your-domain>/api/v1/{me,links,domains,bio-pages}` with the same sign-in.
+- Server setup: add a secret named `LCINOLY_OAUTH_SECRET` (32+ random characters) to the
+  Worker. Changing it signs every connected app out. No database changes are needed.

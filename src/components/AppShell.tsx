@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
 import {
+  Bot,
   BarChart3,
   Contact,
   FolderOpen,
@@ -41,6 +42,7 @@ const NAV = [
   { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
   { label: "Custom Dashboard", to: "/dashboard/custom" as const, icon: LayoutDashboard, match: "prefix" as const },
   { label: "Domains", to: "/dashboard/domains" as const, icon: Globe, match: "prefix" as const },
+  { label: "AI & CLI", to: "/dashboard/connect" as const, icon: Bot, match: "exact" as const },
   { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
 ];
 
@@ -101,6 +103,7 @@ function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
   if (pathname.startsWith("/dashboard/media")) return "Media";
   if (pathname.startsWith("/dashboard/domains")) return "Domains";
+  if (pathname.startsWith("/dashboard/connect")) return "AI & CLI";
   if (pathname.startsWith("/dashboard/settings")) return "Settings";
   if (pathname.startsWith("/dashboard/admin/media")) return "Media limits";
   return "Dashboard";

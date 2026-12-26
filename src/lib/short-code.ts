@@ -1,3 +1,5 @@
+import { isReservedCode } from "@/lib/agent/reserved";
+
 // Shared validation + normalization for short codes / custom aliases.
 //
 // We allow Unicode letters, numbers, emoji and pictographs, plus `-` and `_`.
@@ -47,6 +49,9 @@ export function validateAlias(raw: string): AliasValidation {
   }
   if (byteLength(value) > ALIAS_MAX_BYTES) {
     return { ok: false, error: "Alias is too long" };
+  }
+  if (isReservedCode(value)) {
+    return { ok: false, error: `"${value}" is reserved, please choose another alias` };
   }
   if (FORBIDDEN_ALIAS_CHARS.test(value)) {
     return {
