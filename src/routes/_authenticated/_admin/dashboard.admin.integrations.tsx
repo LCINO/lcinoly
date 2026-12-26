@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import workerSource from "../../../../scripts/cloudflare-worker-lcino.js?raw";
+import workerSource from "../../../../scripts/domain-router-worker.js?raw";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -123,42 +123,25 @@ function ApexRoutingCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Zap className="h-5 w-5 text-primary" />
-          Apex Domain Routing (Cloudflare Worker)
+          Domain router (Cloudflare Worker)
         </CardTitle>
         <CardDescription>
-          Serve Lcinoly short links directly from your apex domain. When
-          visitors open <span className="font-mono text-xs">lcino.com/&lt;slug&gt;</span>{" "}
-          (e.g. <span className="font-mono text-xs">/wise</span>), the worker
-          checks whether it is a known brand route/asset (served normally by
-          lcino.com) or a Lcinoly short code. Short codes redirect instantly at
-          the Cloudflare edge — no trip to the app — and everything else falls
-          through to lcino.com's own clean 404 page.
+          Use short links on domains that already have a website. When visitors open{" "}
+          <span className="font-mono text-xs">yourdomain.com/&lt;slug&gt;</span>, the router
+          redirects if a link or bio page with that name exists on that domain; everything else
+          shows your website as before. One Worker serves all your domains.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="rounded-md border border-border/60 bg-muted/30 p-3 text-sm">
           <h3 className="mb-1.5 font-medium">How it works</h3>
           <ul className="list-disc space-y-1 pl-4 text-muted-foreground">
+            <li>Do not give a link the same name as a page of the website.</li>
             <li>
-              Root, file/asset paths and brand routes are passed straight
-              through to the lcino.com origin.
+              Simple links redirect instantly. Password, cloaking, rules, pixels, scheduling and
+              bio pages open through the Lcinoly app.
             </li>
-            <li>
-              A single-segment slug is resolved against Lcinoly's public
-              redirect lookup — the same security-definer function the app
-              itself uses. Nothing sensitive is exposed.
-            </li>
-            <li>
-              Clean links redirect instantly (301/302 per the link's
-              redirect type); links needing the full flow (password gate,
-              cloaking, per-visitor rules, pixels, scheduling, backups) are
-              bounced to the Lcinoly app so the interstitial experience is
-              preserved.
-            </li>
-            <li>
-              Clicks are logged fire-and-forget, so edge redirects keep full
-              analytics. Resolver errors never break brand traffic.
-            </li>
+            <li>If the lookup fails or is slow, the website is shown.</li>
           </ul>
         </div>
 
@@ -166,17 +149,19 @@ function ApexRoutingCard() {
           <h3 className="mb-2 text-sm font-medium">Setup steps</h3>
           <ol className="list-decimal space-y-1.5 pl-4 text-sm text-muted-foreground">
             <li>
-              Cloudflare Dashboard → <span className="font-medium text-foreground">Workers &amp; Pages</span> →
-              select or create a Worker for <span className="font-mono text-xs">lcino.com</span>.
+              Cloudflare → Workers &amp; Pages → create a Worker named{" "}
+              <span className="font-mono text-xs">lcinoly-router</span>, paste the script and
+              Deploy.
             </li>
             <li>
-              Paste the script below (Supabase URL and anon key are already
-              pre-filled) and click <span className="font-medium text-foreground">Deploy</span>.
+              Worker → Settings → Domains &amp; Routes → Add → Route, for each domain:{" "}
+              <span className="font-mono text-xs">domain.com/*</span> (and{" "}
+              <span className="font-mono text-xs">www.domain.com/*</span>). Choose “fail open”.
             </li>
+            <li>The domain's DNS record must be proxied (orange cloud).</li>
             <li>
-              Worker → Settings → Domains &amp; Routes → Add Route:{" "}
-              <span className="font-mono text-xs">lcino.com/*</span> attached
-              to this Worker.
+              In Domains, add each one with “This domain already has a website” ticked. Do not
+              change its DNS to a CNAME.
             </li>
           </ol>
         </div>
@@ -197,10 +182,8 @@ function ApexRoutingCard() {
             <code className="font-mono">{workerSource}</code>
           </pre>
           <p className="text-xs text-muted-foreground">
-            The ready-to-deploy file also lives in the repository at{" "}
-            <span className="font-mono text-xs">scripts/cloudflare-worker-lcino.js</span>.
-            The <span className="font-mono text-xs">APP_ORIGIN</span> constant
-            at the top points to the Lcinoly app for interstitial links.
+            The same file is in the repository at{" "}
+            <span className="font-mono text-xs">scripts/domain-router-worker.js</span>.
           </p>
         </div>
 
@@ -244,8 +227,7 @@ function ApexRoutingCard() {
               )}
               {testResult.kind === "miss" && (
                 <div className="rounded-md border border-border/60 bg-muted/30 p-3 text-muted-foreground">
-                  No short link matched — lcino.com would serve its own 404
-                  page.
+                  No short link matched — the website would be shown.
                 </div>
               )}
               {testResult.kind === "error" && (

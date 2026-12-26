@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   Card,
   CardContent,
@@ -271,6 +272,8 @@ function DomainsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newDomain, setNewDomain] = useState("");
   const [newCustom404, setNewCustom404] = useState("");
+  const isAdmin = useIsAdmin();
+  const [hasWebsite, setHasWebsite] = useState(false);
   const [newFaviconDataUrl, setNewFaviconDataUrl] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<{
@@ -339,7 +342,9 @@ function DomainsPage() {
       .insert({
         user_id: user.id,
         domain: value,
-        verification_status: "pending",
+        // A domain that keeps its website is served by the router Worker, so
+        // there is no custom hostname to register or DNS record to verify.
+        verification_status: hasWebsite ? "verified" : "pending",
         is_primary: false,
         custom_404_url: trimmed404 || null,
         favicon_url: newFaviconDataUrl,
@@ -354,6 +359,18 @@ function DomainsPage() {
       } else {
         toast.error(insertErr.message || "Failed to add domain");
       }
+      return;
+    }
+
+    if (hasWebsite) {
+      setAdding(false);
+      setNewDomain("");
+      setNewCustom404("");
+      setNewFaviconDataUrl(null);
+      setHasWebsite(false);
+      setAddOpen(false);
+      toast.success(`${value} added. Now add its route to the router Worker.`);
+      void load();
       return;
     }
 
@@ -754,6 +771,24 @@ function DomainsPage() {
                 Enter the bare domain, without <code>https://</code> or a path.
               </p>
             </div>
+            {isAdmin && (
+              <label className="flex items-start gap-3 rounded-lg border border-border/60 p-3">
+                <input
+                  type="checkbox"
+                  checked={hasWebsite}
+                  onChange={(e) => setHasWebsite(e.target.checked)}
+                  disabled={adding}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+                <span className="space-y-1">
+                  <span className="block text-sm font-medium">This domain already has a website</span>
+                  <span className="block text-xs text-muted-foreground">
+                    No DNS change here. Links work through the router Worker (Admin →
+                    Integrations).
+                  </span>
+                </span>
+              </label>
+            )}
             <div className="space-y-2">
               <Label htmlFor="new-custom-404">Custom 404 URL (optional)</Label>
               <Input
