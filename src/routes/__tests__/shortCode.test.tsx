@@ -32,6 +32,7 @@ const params = { shortCode: "abc123" };
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (opts: { component: React.FC }) => ({
     useParams: () => params,
+    useLoaderData: () => null,
     options: opts,
     component: opts.component,
   }),
