@@ -160,8 +160,8 @@ function ApexRoutingCard() {
             </li>
             <li>The domain's DNS record must be proxied (orange cloud).</li>
             <li>
-              In Domains, add each one with “This domain already has a website” ticked. Do not
-              change its DNS to a CNAME.
+              In Domains, add each one with “This domain already has a website” ticked and
+              follow the steps to verify it. Do not change its DNS to a CNAME.
             </li>
           </ol>
         </div>

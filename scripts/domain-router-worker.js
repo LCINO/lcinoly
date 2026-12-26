@@ -27,7 +27,7 @@
  *    Set the route to "fail open" so the website stays up if the Worker's
  *    daily limit is ever reached.
  * 3. The domain's DNS record must be proxied (orange cloud).
- * 4. In Lcinoly → Domains, add the domain with "already has a website" ticked.
+ * 4. In Lcinoly → Domains, add the domain and follow the steps to verify it.
  */
 
 const SUPABASE_URL = "https://gdxmvhehwjpogcopdiwn.supabase.co";
@@ -162,6 +162,8 @@ async function logClick(request, slug, domainId) {
 async function resolve(request, ctx) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
+  // Lets Lcinoly confirm that this domain is connected.
+  if (url.pathname === "/_lcinoly-check") return Response.json({ lcinoly: "router" });
   const slug = slugOf(url.pathname);
   if (!slug) return null;
   const host = url.hostname.toLowerCase().replace(/^www\./, "");

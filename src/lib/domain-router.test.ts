@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // @ts-expect-error plain JavaScript Worker without types
 import router from "../../scripts/domain-router-worker.js";
 import { viaHost } from "./via-host";
+import { checkWebsiteDomain } from "./website-domain";
 
 const link = { original_url: "https://dest.test/x", redirect_type: "302" };
 let links: Record<string, object> = {};
@@ -82,5 +83,28 @@ describe("viaHost", () => {
     expect(viaHost("lcinoly.lcino.com", "?via=vidmah.com")).toBe("vidmah.com");
     expect(viaHost("vidmah.com", "?via=evil.com")).toBe("vidmah.com");
     expect(viaHost("lcinoly.lcino.com", "")).toBe("lcinoly.lcino.com");
+  });
+});
+
+describe("website domain check", () => {
+  const fetcher = (txt: string, health: Response) =>
+    (async (input: RequestInfo | URL) =>
+      String(input).includes("dns-query")
+        ? Response.json({ Answer: [{ data: `"${txt}"` }] })
+        : health) as typeof fetch;
+
+  it("needs both the TXT record and a connected site", async () => {
+    const good = () => Response.json({ lcinoly: "wordpress" });
+    expect(
+      await checkWebsiteDomain("a.test", "id1", fetcher("lcinoly-verify=id1", good())),
+    ).toEqual({ dns: true, connected: true });
+    expect(
+      await checkWebsiteDomain("a.test", "id1", fetcher("lcinoly-verify=other", good())),
+    ).toEqual({ dns: false, connected: true });
+    const page = new Response("<html>a normal website</html>");
+    expect(await checkWebsiteDomain("a.test", "id1", fetcher("lcinoly-verify=id1", page))).toEqual({
+      dns: true,
+      connected: false,
+    });
   });
 });
