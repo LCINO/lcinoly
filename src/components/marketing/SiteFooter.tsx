@@ -67,7 +67,7 @@ export function SiteFooter() {
         </p>
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 text-sm lg:grid-cols-[1.5fr_1fr_1.35fr_0.9fr]">
           <div className="max-lg:col-span-2">
-            <Logo animated />
+            <Logo />
             <p className="mt-4 max-w-[17rem] text-[15px] leading-relaxed text-muted-foreground">
               Short links, bio pages and click analytics on your own domain.
             </p>

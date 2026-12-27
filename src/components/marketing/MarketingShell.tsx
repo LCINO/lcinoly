@@ -22,7 +22,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between">
           <Link to="/" aria-label="Lcinoly home">
-            <Logo byline animated />
+            <Logo byline />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-6 text-sm lg:flex">
             {SECTIONS.map((s) => (

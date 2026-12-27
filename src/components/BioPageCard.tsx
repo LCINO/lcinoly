@@ -36,6 +36,7 @@ import { validateAvatarFile, AVATAR_ALLOWED_MIME } from "@/lib/avatar-validation
 import { normalizeBioPageIds, type BioPageIdErrors } from "@/lib/bio-page-ids";
 import { validateBioPageIds } from "@/lib/bio-page-ids.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { LogoMark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1575,7 +1576,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               {state.show_header && (
                 <div className="flex h-8 shrink-0 items-center justify-between border-b border-border/60 bg-background px-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-                    <Link2 className="h-3.5 w-3.5 text-primary" />
+                    <LogoMark className="h-4 w-4" />
                     <span>Lcinoly</span>
                   </div>
                   <div className="flex items-center gap-1">

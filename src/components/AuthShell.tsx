@@ -21,7 +21,7 @@ export function AuthShell({
       <section className="flex min-h-dvh flex-col px-5 py-5 sm:px-10">
         <div className="flex items-center justify-between">
           <Link to="/" aria-label="Lcinoly home">
-            <Logo byline animated />
+            <Logo byline />
           </Link>
           <ThemeToggle />
         </div>
