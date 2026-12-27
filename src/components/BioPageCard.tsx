@@ -723,7 +723,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
                   <div className="flex items-center gap-2">
                     <img src={state.avatar_url} alt="Avatar preview" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
                     <Button type="button" variant="ghost" size="sm" onClick={() => { patch({ avatar_url: "" }); setAvatarError(null); }}>
-                      <X className="mr-1.5 h-4 w-4" /> Remove
+                      <X className="h-4 w-4" /> Remove
                     </Button>
                   </div>
                 )}
@@ -1431,7 +1431,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
             </Collapsible>
 
             <Button type="submit" disabled={loading || savingProfile}>
-              {savingProfile && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
               Save details
             </Button>
           </form>
@@ -1551,7 +1551,7 @@ export function BioPageCard({ bioPageId }: { bioPageId: string }) {
               disabled={savingBlocks || !dirty}
               type="button"
             >
-              {savingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+              {savingBlocks ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               Save page content
             </Button>
           </div>
@@ -2268,7 +2268,7 @@ function LinkButtonDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {editing ? "Save" : "Add"}
             </Button>
           </DialogFooter>
@@ -2465,7 +2465,7 @@ function BackgroundImageField({
           </label>
           {value && (
             <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
-              <X className="mr-1.5 h-4 w-4" /> Remove
+              <X className="h-4 w-4" /> Remove
             </Button>
           )}
         </div>
@@ -2481,12 +2481,12 @@ function BackgroundImageField({
               className="min-w-0 flex-1"
             />
             <Button type="button" variant="outline" size="sm" onClick={() => void applyUrl()} disabled={checking}>
-              {checking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {checking && <Loader2 className="h-4 w-4 animate-spin" />}
               Apply
             </Button>
             {value && (
               <Button type="button" variant="ghost" size="sm" onClick={() => { onChange(null); setUrlDraft(""); }}>
-                <X className="mr-1.5 h-4 w-4" /> Remove
+                <X className="h-4 w-4" /> Remove
               </Button>
             )}
           </div>

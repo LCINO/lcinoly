@@ -20,7 +20,7 @@ export type LinkQRCodeProps = {
   defaultBg?: string;
 };
 
-const DEFAULT_FG = "#0F172A"; // matches Midnight Indigo foreground
+const DEFAULT_FG = "#171311"; // Lcinoly ink
 const DEFAULT_BG = "#FFFFFF";
 
 // WCAG relative luminance for contrast check.
@@ -287,7 +287,7 @@ export function LinkQRCode({
           </div>
 
           {lowContrast ? (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-[12px] text-warning">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
                 Contrast is low (ratio {contrast.toFixed(2)}). Scanners may struggle — pick
@@ -298,13 +298,13 @@ export function LinkQRCode({
 
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="default" size="sm" onClick={downloadPng}>
-              <Download className="mr-2 h-4 w-4" /> PNG
+              <Download className="h-4 w-4" /> PNG
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={downloadSvg}>
-              <Download className="mr-2 h-4 w-4" /> SVG
+              <Download className="h-4 w-4" /> SVG
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={resetCustomization}>
-              <RefreshCw className="mr-2 h-3.5 w-3.5" /> Reset
+              <RefreshCw className="h-3.5 w-3.5" /> Reset
             </Button>
             {!logoDataUrl ? (
               <Button
@@ -314,7 +314,7 @@ export function LinkQRCode({
                 onClick={() => fileInputRef.current?.click()}
                 className="ml-auto"
               >
-                <Upload className="mr-2 h-3.5 w-3.5" /> Upload logo
+                <Upload className="h-3.5 w-3.5" /> Upload logo
               </Button>
             ) : null}
           </div>

@@ -1,3 +1,4 @@
+import { StatCard, type StatTone } from "@/components/StatCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -51,15 +52,13 @@ const EVENT_LABEL: Record<PwaEvent, string> = {
   ios_instructions_shown: "iOS instructions",
 };
 
-// Chart series colors — reuse the app's Midnight Indigo palette and the
-// same semantic accents used elsewhere (emerald = success/active,
-// destructive-red = dismissed/error, amber = attention, fuchsia = installs).
+// Chart series colors, from the shared theme tokens.
 const EVENT_COLOR: Record<PwaEvent, string> = {
-  prompt_shown: "var(--primary)",
-  prompt_accepted: "rgb(16 185 129)", // emerald-500, matches analytics "active"/success
+  prompt_shown: "var(--chart-1)",
+  prompt_accepted: "var(--chart-2)",
   prompt_dismissed: "var(--destructive)",
-  installed: "rgb(217 70 239)", // fuchsia-500, matches Active Links tone
-  ios_instructions_shown: "rgb(245 158 11)", // amber-500, matches Clicks Today tone
+  installed: "var(--chart-3)",
+  ios_instructions_shown: "var(--chart-4)",
 };
 
 const EVENT_ICON: Record<PwaEvent, React.ComponentType<{ className?: string }>> = {
@@ -70,11 +69,11 @@ const EVENT_ICON: Record<PwaEvent, React.ComponentType<{ className?: string }>> 
   ios_instructions_shown: Smartphone,
 };
 
-const EVENT_TONE: Record<PwaEvent, keyof typeof TONES> = {
-  prompt_shown: "indigo",
-  prompt_accepted: "emerald",
-  prompt_dismissed: "rose",
-  installed: "fuchsia",
+const EVENT_TONE: Record<PwaEvent, StatTone> = {
+  prompt_shown: "coral",
+  prompt_accepted: "pine",
+  prompt_dismissed: "danger",
+  installed: "plum",
   ios_instructions_shown: "amber",
 };
 
@@ -147,13 +146,13 @@ function PwaAnalyticsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
             <Sparkles className="h-6 w-6 text-primary" />
-            <span className="gradient-text">PWA analytics</span>
-          </h2>
+            PWA analytics
+          </h1>
           <p className="text-sm text-muted-foreground">
             Install prompt funnel, engagement, and return rates.
           </p>
@@ -168,9 +167,9 @@ function PwaAnalyticsPage() {
           </Tabs>
           <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting}>
             {exporting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Download className="mr-2 h-4 w-4" />
+              <Download className="h-4 w-4" />
             )}
             Export CSV
           </Button>
@@ -178,7 +177,7 @@ function PwaAnalyticsPage() {
       </div>
 
       {isError ? (
-        <Card className="premium-card bg-card border-0">
+        <Card className="premium-card">
           <CardContent className="p-6 text-sm text-destructive">
             Failed to load analytics.
           </CardContent>
@@ -199,7 +198,7 @@ function PwaAnalyticsPage() {
       </div>
 
       {/* Funnel */}
-      <Card className="premium-card bg-card border-0">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle>Funnel</CardTitle>
           <CardDescription>
@@ -207,32 +206,32 @@ function PwaAnalyticsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <FunnelStat
+          <StatCard
             label="Accepted / shown"
             value={pct(accepted, shown)}
             sub={`${accepted} / ${shown}`}
             icon={CheckCircle2}
-            tone="emerald"
+            tone="pine"
           />
-          <FunnelStat
+          <StatCard
             label="Dismissed / shown"
             value={pct(dismissed, shown)}
             sub={`${dismissed} / ${shown}`}
             icon={XCircle}
-            tone="rose"
+            tone="danger"
           />
-          <FunnelStat
+          <StatCard
             label="Installed / shown"
             value={pct(installed, shown)}
             sub={`${installed} / ${shown}`}
             icon={Download}
-            tone="fuchsia"
+            tone="plum"
           />
         </CardContent>
       </Card>
 
       {/* Return rates */}
-      <Card className="premium-card bg-card border-0">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle>Return rate after install</CardTitle>
           <CardDescription>
@@ -249,20 +248,20 @@ function PwaAnalyticsPage() {
                 </div>
               ))
             : (data?.returnRates ?? []).map((r) => (
-                <FunnelStat
+                <StatCard
                   key={r.window_days}
                   label={`${r.window_days}-day return`}
                   value={`${Number(r.rate).toFixed(1)}%`}
                   sub={`${r.returned_users} / ${r.installed_users} installed`}
                   icon={TrendingUp}
-                  tone="indigo"
+                  tone="coral"
                 />
               ))}
         </CardContent>
       </Card>
 
       {/* Time series */}
-      <Card className="premium-card bg-card border-0">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle>Events over time</CardTitle>
           <CardDescription>Daily counts per event type.</CardDescription>
@@ -310,142 +309,6 @@ function PwaAnalyticsPage() {
           )}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-// Shared tone palette — mirrors src/routes/_authenticated/dashboard.analytics.tsx
-const TONES: Record<
-  string,
-  { bg: string; text: string; ring: string; glow: string }
-> = {
-  indigo: {
-    bg: "bg-gradient-to-br from-primary/25 to-primary-glow/10",
-    text: "text-primary",
-    ring: "ring-primary/30",
-    glow: "shadow-[0_20px_40px_-20px_var(--primary-glow)]",
-  },
-  emerald: {
-    bg: "bg-gradient-to-br from-emerald-500/25 to-emerald-400/10",
-    text: "text-emerald-300",
-    ring: "ring-emerald-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(16_185_129/0.6)]",
-  },
-  fuchsia: {
-    bg: "bg-gradient-to-br from-fuchsia-500/25 to-pink-400/10",
-    text: "text-fuchsia-300",
-    ring: "ring-fuchsia-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(217_70_239/0.6)]",
-  },
-  amber: {
-    bg: "bg-gradient-to-br from-amber-500/25 to-orange-400/10",
-    text: "text-amber-300",
-    ring: "ring-amber-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(245_158_11/0.6)]",
-  },
-  rose: {
-    bg: "bg-gradient-to-br from-rose-500/25 to-red-400/10",
-    text: "text-rose-300",
-    ring: "ring-rose-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(244_63_94/0.6)]",
-  },
-};
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  tone = "indigo",
-}: {
-  label: string;
-  value: number | undefined;
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: keyof typeof TONES;
-}) {
-  const t = TONES[tone];
-  return (
-    <div
-      className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border",
-        t.glow,
-      )}
-    >
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60",
-          t.bg,
-        )}
-      />
-      <div
-        className={cn(
-          "relative flex h-11 w-11 items-center justify-center rounded-xl ring-1",
-          t.bg,
-          t.ring,
-        )}
-      >
-        <Icon className={cn("h-5 w-5", t.text)} />
-      </div>
-      <div className="relative mt-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {value === undefined ? (
-          <Skeleton className="mt-2 h-8 w-16" />
-        ) : (
-          <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
-            {value.toLocaleString()}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FunnelStat({
-  label,
-  value,
-  sub,
-  icon: Icon,
-  tone = "indigo",
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: keyof typeof TONES;
-}) {
-  const t = TONES[tone];
-  return (
-    <div
-      className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1",
-        t.glow,
-      )}
-    >
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60",
-          t.bg,
-        )}
-      />
-      <div
-        className={cn(
-          "relative flex h-11 w-11 items-center justify-center rounded-xl ring-1",
-          t.bg,
-          t.ring,
-        )}
-      >
-        <Icon className={cn("h-5 w-5", t.text)} />
-      </div>
-      <div className="relative mt-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
-          {value}
-        </div>
-        <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground/80">
-          {sub}
-        </p>
-      </div>
     </div>
   );
 }

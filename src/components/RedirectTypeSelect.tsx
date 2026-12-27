@@ -85,7 +85,7 @@ export function RedirectTypeSelect({
       <p className="text-xs text-muted-foreground">{selected.hint}</p>
 
       {inactiveFeatures.length > 0 && (
-        <p className="flex items-start gap-1.5 text-xs text-amber-500">
+        <p className="flex items-start gap-1.5 text-xs text-warning">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             Redirect type doesn't apply when {listPhrase(inactiveFeatures)}{" "}

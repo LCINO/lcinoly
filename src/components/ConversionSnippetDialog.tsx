@@ -70,9 +70,9 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
         </DialogHeader>
 
         <div className="space-y-5 min-w-0">
-          <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-foreground/90">
+          <div className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-xs text-foreground/90">
             <div className="flex items-start gap-2">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <div>
                 <p>
                   <span className="font-medium">
@@ -103,11 +103,11 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
               >
                 {copied === "js" ? (
                   <>
-                    <Check className="mr-2 h-3.5 w-3.5" /> Copied
+                    <Check className="h-3.5 w-3.5" /> Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="mr-2 h-3.5 w-3.5" /> Copy
+                    <Copy className="h-3.5 w-3.5" /> Copy
                   </>
                 )}
               </Button>
@@ -134,11 +134,11 @@ export function ConversionSnippetDialog({ open, onOpenChange }: Props) {
               >
                 {copied === "pixel" ? (
                   <>
-                    <Check className="mr-2 h-3.5 w-3.5" /> Copied
+                    <Check className="h-3.5 w-3.5" /> Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="mr-2 h-3.5 w-3.5" /> Copy
+                    <Copy className="h-3.5 w-3.5" /> Copy
                   </>
                 )}
               </Button>

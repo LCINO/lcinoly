@@ -44,7 +44,7 @@ function StatusRow({ label, ok }: { label: string; ok: boolean }) {
   return (
     <li className="flex items-center gap-2 text-sm">
       {ok ? (
-        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+        <CheckCircle2 className="h-4 w-4 text-success" />
       ) : (
         <Circle className="h-4 w-4 text-muted-foreground" />
       )}
@@ -171,9 +171,9 @@ function ApexRoutingCard() {
             <h3 className="text-sm font-medium">Worker script</h3>
             <Button type="button" size="sm" variant="outline" onClick={handleCopy}>
               {copied ? (
-                <Check className="mr-2 h-4 w-4" />
+                <Check className="h-4 w-4" />
               ) : (
-                <Copy className="mr-2 h-4 w-4" />
+                <Copy className="h-4 w-4" />
               )}
               {copied ? "Copied!" : "Copy Worker Script"}
             </Button>
@@ -199,9 +199,9 @@ function ApexRoutingCard() {
             />
             <Button type="submit" variant="outline" disabled={testing}>
               {testing ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Play className="mr-2 h-4 w-4" />
+                <Play className="h-4 w-4" />
               )}
               Test resolution
             </Button>
@@ -209,8 +209,8 @@ function ApexRoutingCard() {
           {testResult && (
             <div className="text-sm">
               {testResult.kind === "found" && (
-                <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3">
-                  <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-md border border-success/40 bg-success/10 p-3">
+                  <p className="font-medium text-success">
                     Matched — the worker would redirect ({testResult.redirectType})
                   </p>
                   <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
@@ -309,9 +309,9 @@ function AdminIntegrationsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           <Cloud className="h-6 w-6 text-primary" /> Integrations
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -409,9 +409,9 @@ function AdminIntegrationsPage() {
               </p>
               <Button type="submit" disabled={saving}>
                 {saving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="h-4 w-4" />
                 )}
                 Save
               </Button>

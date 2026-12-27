@@ -182,9 +182,9 @@ function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Settings</h2>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Settings</h1>
         <p className="text-sm text-muted-foreground">Manage your profile and account.</p>
       </div>
 
@@ -248,9 +248,9 @@ function SettingsPage() {
                       onClick={() => avatarFileRef.current?.click()}
                     >
                       {uploadingAvatar ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Upload className="mr-2 h-4 w-4" />
+                        <Upload className="h-4 w-4" />
                       )}
                       {uploadingAvatar ? "Uploading…" : "Upload image"}
                     </Button>
@@ -276,7 +276,7 @@ function SettingsPage() {
               </div>
             </div>
             <Button type="submit" disabled={profileLoading || savingProfile}>
-              {savingProfile && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
               Save profile
             </Button>
           </form>
@@ -319,7 +319,7 @@ function SettingsPage() {
               />
             </div>
             <Button type="submit" disabled={savingPassword || !newPassword}>
-              {savingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
               Update password
             </Button>
           </form>
@@ -389,7 +389,7 @@ function SettingsPage() {
                   }}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Permanently delete
                 </AlertDialogAction>
               </AlertDialogFooter>

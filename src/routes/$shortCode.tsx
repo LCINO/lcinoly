@@ -941,7 +941,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
                 className="absolute inset-0 rounded-2xl ring-1 ring-primary/30 motion-safe:animate-ping"
                 style={{ animationDuration: "2.4s" }}
               />
-              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
+              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-elegant">
                 <ShieldCheck
                   className="h-6 w-6 text-primary-foreground motion-safe:animate-pulse"
                   aria-hidden="true"
@@ -978,7 +978,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
         <div className="max-w-md text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary shadow-elegant">
             <Link2 className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
           </div>
           <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
@@ -1005,8 +1005,8 @@ gtag('config', ${JSON.stringify(gaId)});`;
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
         <div className="max-w-md text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10">
-            <AlertCircle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-warning/10">
+            <AlertCircle className="h-6 w-6 text-warning" />
           </div>
           <h1 className="text-2xl font-semibold text-foreground">Too many redirects</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -1056,7 +1056,7 @@ gtag('config', ${JSON.stringify(gaId)});`;
             <Button type="submit" className="w-full h-11" disabled={verifying}>
               {verifying ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Verifying…
                 </>
               ) : (

@@ -71,7 +71,7 @@ export function BioSubscribersPanel({ bioPageId }: { bioPageId: string }) {
             onClick={exportCsv}
             disabled={loading || rows.length === 0}
           >
-            <Download className="mr-2 h-4 w-4" /> Export CSV
+            <Download className="h-4 w-4" /> Export CSV
           </Button>
         </div>
       </CardHeader>

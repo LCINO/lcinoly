@@ -11,11 +11,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import {
+  LifeBuoy,
+  Plus,
   BarChart3,
   ChevronDown,
   ChevronRight,
   Copy,
-  Eye,
   Folder as FolderIcon,
   FolderPlus,
   Frame,
@@ -511,25 +512,27 @@ function LinksPage() {
 
   return (
     <>
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
-      <div className="flex items-center justify-between gap-2">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Your Links</h2>
-          <p className="text-sm text-muted-foreground">Manage all your short links.</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Links</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">{links.length.toLocaleString()} in total</p>
         </div>
         <div className="flex items-center gap-2">
           <NewFolderDialog onCreated={() => void reloadFolders()} />
           <Button variant="outline" onClick={() => setBulkOpen(true)}>
-            <Upload className="mr-2 h-4 w-4" />
+            <Upload className="h-4 w-4" />
             Import CSV
           </Button>
-          <Button asChild>
-            <RouterLink to="/dashboard/create">Create new</RouterLink>
+          <Button asChild className="hidden sm:inline-flex">
+            <RouterLink to="/dashboard/create">
+              <Plus /> New link
+            </RouterLink>
           </Button>
         </div>
       </div>
 
-      {/* Folder rail — pill row, indigo-accented active state */}
+      {/* Folder rail */}
       <FolderRail
         folders={folders}
         active={filterFolder}
@@ -541,9 +544,9 @@ function LinksPage() {
         }}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
         {filtered.length > 0 && (
-          <label className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-600/70 bg-slate-700/60 px-3 text-xs text-slate-100 shadow-sm">
+          <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-1 text-sm text-muted-foreground sm:pl-4">
             <Checkbox
               checked={allSelected ? true : someSelected ? "indeterminate" : false}
               onCheckedChange={(v) => toggleSelectAll(v === true)}
@@ -553,21 +556,21 @@ function LinksPage() {
             <span className="font-medium">
               {selectedIds.size > 0
                 ? `${selectedIds.size} selected`
-                : `Select all (${paged.length} on this page)`}
+                : "Select page"}
             </span>
           </label>
         )}
-        <div className="relative flex-1">
+        <div className="relative w-full max-sm:order-first sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search by short code, URL, or title"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-11 pl-9 rounded-lg border-border/60 bg-card"
+            className="pl-9"
           />
         </div>
         <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-          <SelectTrigger className="h-11 rounded-lg border-border/60 bg-card sm:w-40">
+          <SelectTrigger className="w-auto min-w-24 sm:w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -580,10 +583,10 @@ function LinksPage() {
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className="h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+              className="sm:w-auto"
               disabled={availableTags.length === 0}
             >
-              <TagIcon className="mr-2 h-4 w-4" />
+              <TagIcon className="h-4 w-4" />
               Tags
               {tagFilter.length > 0 && (
                 <Badge variant="secondary" className="ml-2 px-1.5">
@@ -634,10 +637,10 @@ function LinksPage() {
         </Popover>
         <Button
           variant="outline"
-          className="relative h-11 rounded-lg border-border/60 bg-card sm:w-auto"
+          className="relative sm:w-auto"
           onClick={() => setFiltersOpen(true)}
         >
-          <SlidersHorizontal className="mr-2 h-4 w-4" />
+          <SlidersHorizontal className="h-4 w-4" />
           Filters
           {activeFilterCount > 0 && (
             <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
@@ -674,7 +677,7 @@ function LinksPage() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <FolderIcon className="mr-1.5 h-3.5 w-3.5" />
+                  <FolderIcon className="h-3.5 w-3.5" />
                   Move to folder
                 </Button>
               </PopoverTrigger>
@@ -718,7 +721,7 @@ function LinksPage() {
               className="text-destructive hover:text-destructive"
               onClick={() => setBulkDeleteOpen(true)}
             >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" />
               Delete
             </Button>
             <Button size="sm" variant="ghost" onClick={clearSelection}>
@@ -729,11 +732,11 @@ function LinksPage() {
       )}
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="premium-card overflow-hidden">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-xl border border-border/60 bg-card p-4 shadow-lg shadow-black/20"
+              className="border-b border-border p-4 last:border-b-0"
             >
               <div className="flex items-start gap-3">
                 <Skeleton className="h-8 w-8 shrink-0 rounded" />
@@ -751,7 +754,7 @@ function LinksPage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-border/60 bg-card py-16 shadow-lg shadow-black/20">
+        <div className="rounded-xl border border-border/60 bg-card py-16">
           <div className="flex flex-col items-center justify-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
               <Inbox className="h-6 w-6 text-muted-foreground" />
@@ -770,7 +773,7 @@ function LinksPage() {
         </div>
       ) : (
         <>
-        <div className="space-y-3" id="links-list-top">
+        <div className="premium-card scroll-mt-20 overflow-hidden" id="links-list-top">
           {paged.map((l) => {
             const linkDomain = l.domain_id
               ? domainNameById.get(l.domain_id) ?? null
@@ -963,277 +966,216 @@ function LinkCard({
     </span>
   );
 
-  // Icon-only variant — same height, square footprint.
-  const IconChip = ({
-    label,
-    icon: Icon,
-    tone,
-  }: {
-    label: string;
-    icon: typeof Link2;
-    tone: string;
-  }) => (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${tone}`}
-          aria-label={label}
-        >
-          <Icon className="h-3 w-3" />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
-    </Tooltip>
-  );
+  const status = expired
+    ? { label: "Expired", dot: "bg-destructive" }
+    : scheduled
+      ? { label: "Scheduled", dot: "bg-chart-5" }
+      : l.is_active
+        ? { label: "Active", dot: "bg-success" }
+        : { label: "Paused", dot: "bg-muted-foreground/50" };
 
-  const statusChip = expired ? (
-    <Chip tone="border-destructive/40 bg-destructive/10 text-destructive">Expired</Chip>
-  ) : scheduled ? (
-    <Chip tone="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300">Scheduled</Chip>
-  ) : l.is_active ? (
-    <Chip tone="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">Active</Chip>
-  ) : (
-    <Chip tone="border-border/60 bg-muted text-muted-foreground">Disabled</Chip>
-  );
+  // Extra settings that are switched on, shown as quiet icons with a tooltip.
+  const signals: Array<{ label: string; icon: typeof Link2 }> = [];
+  if (l.password_hash) signals.push({ label: "Password protected", icon: Lock });
+  if (l.has_redirect_rules) signals.push({ label: "Redirect rules", icon: RouteIcon });
+  if (l.cloaking_enabled) signals.push({ label: "Cloaked", icon: Frame });
+  if (hasUtm) signals.push({ label: "UTM parameters", icon: Link2 });
+  if (hasPixel) signals.push({ label: "Retargeting pixel", icon: Target });
+  if (hasOg) signals.push({ label: "Custom social preview", icon: ImageIcon });
+  if (backupCount > 0)
+    signals.push({
+      label: `${backupCount} backup address${backupCount === 1 ? "" : "es"}`,
+      icon: LifeBuoy,
+    });
 
   return (
     <TooltipProvider delayDuration={150}>
-    <div
-      className={`group premium-card p-4 ${
-        selected ? "!border-primary/60 ring-1 ring-primary/40" : ""
-      }`}
-      data-state={selected ? "selected" : undefined}
-    >
-      <div className="flex items-center gap-3 sm:gap-4">
-        <div className="flex shrink-0 items-center self-stretch pl-1 pr-1">
-          <Checkbox
-            checked={selected}
-            onCheckedChange={(v) => onSelect(v === true)}
-            aria-label="Select link"
-            className="border-primary/60 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-          />
-        </div>
+      <div
+        className={`group flex items-center gap-3 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 sm:gap-4 ${
+          selected ? "bg-primary/8" : "hover:bg-muted/45"
+        }`}
+        data-state={selected ? "selected" : undefined}
+      >
+        <Checkbox
+          checked={selected}
+          onCheckedChange={(v) => onSelect(v === true)}
+          aria-label="Select link"
+          className="border-foreground/35 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+        />
 
-        <div className="flex min-w-0 flex-1 items-start gap-3">
         {l.favicon_url ? (
           <img
             src={l.favicon_url}
             alt=""
             width={32}
             height={32}
-            className="h-8 w-8 shrink-0 rounded-md bg-muted p-1"
+            className="hidden h-9 w-9 shrink-0 rounded-lg border border-border bg-white p-1.5 sm:block"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
             }}
           />
         ) : (
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-muted">
+          <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-muted sm:grid">
             <Link2 className="h-4 w-4 text-muted-foreground" />
           </span>
         )}
 
         <div className="min-w-0 flex-1">
-          {/* Title / short link / created date */}
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${status.dot}`}
+                  role="img"
+                  aria-label={status.label}
+                />
+              </TooltipTrigger>
+              <TooltipContent side="top">{status.label}</TooltipContent>
+            </Tooltip>
             <a
               href={shortUrl}
               target="_blank"
               rel="noreferrer"
-              className="truncate font-medium text-primary hover:underline"
+              title={domainLabel}
+              className="flex min-w-0 font-mono text-sm underline-offset-4 hover:text-primary hover:underline"
             >
-              {shortUrl}
-            </a>
-            {l.password_hash && (
-              <Lock
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                aria-label="Password protected"
-              />
-            )}
-            {l.has_redirect_rules && (
-              <RouteIcon
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                aria-label="Has custom redirect rules"
-              />
-            )}
-            {l.cloaking_enabled && (
-              <Frame
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                aria-label="Cloaked redirect"
-              />
-            )}
-
-
-            {l.title?.trim() && (
-              <span className="truncate text-sm text-muted-foreground">
-                · {l.title}
+              {/* On a narrow screen the domain gives way first, never the slug. */}
+              <span className="min-w-0 truncate text-muted-foreground">
+                {shortUrl.replace(/^https?:\/\//, "").replace(/\/[^/]*$/, "")}
               </span>
+              <span className="max-w-[70%] shrink-0 truncate font-medium">/{l.short_code}</span>
+            </a>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7 shrink-0 text-muted-foreground"
+              onClick={onCopy}
+              aria-label="Copy short link"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+            {status.label !== "Active" && (
+              <span className="shrink-0 text-xs text-muted-foreground">{status.label}</span>
             )}
-            <span className="text-xs text-muted-foreground">
-              · {formatDate(l.created_at)}
-            </span>
           </div>
 
-          {/* Original URL */}
-          <p
-            className="mt-0.5 truncate text-xs text-muted-foreground"
-            title={l.original_url}
-          >
-            {l.original_url}
+          <p className="truncate text-[13px] text-muted-foreground" title={l.original_url}>
+            {l.title?.trim() && <span className="text-foreground">{l.title.trim()} · </span>}
+            {l.original_url.replace(/^https?:\/\//, "")}
           </p>
 
-
-          {/* At-a-glance chip row + actions — chips left, action icons right, same row when possible */}
-          <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            {statusChip}
-            {(l as unknown as { redirect_type?: string }).redirect_type === "301" && (
-              <Chip tone="border-primary/30 bg-primary/10 text-primary">301</Chip>
-            )}
-            <Chip>{domainLabel}</Chip>
-            <Chip
-              tone="border-indigo-500/35 bg-indigo-500/20 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/25 dark:text-indigo-200"
-              title={`${l.click_count} ${l.click_count === 1 ? "click" : "clicks"}`}
-            >
-              <BarChart3 className="h-3 w-3" />
-              {l.click_count} {l.click_count === 1 ? "click" : "clicks"}
-            </Chip>
-
-            {visibleTags.map((t) => (
-              <Chip key={t} tone={tagColorClass(t)}>
-                {t}
-              </Chip>
-            ))}
-            {overflowTags.length > 0 && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Chip>+{overflowTags.length}</Chip>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <div className="flex flex-wrap gap-1">
-                    {overflowTags.map((t) => (
-                      <Chip key={t} tone={tagColorClass(t)}>
-                        {t}
-                      </Chip>
-                    ))}
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            )}
-
-            {folder && (
-              <IconChip
-                label={`Folder: ${folder.name}`}
-                icon={FolderIcon}
-                tone="border-primary/30 bg-primary/10 text-primary"
-              />
-            )}
-            {hasUtm && (
-              <IconChip
-                label="UTM parameters set"
-                icon={Link2}
-                tone="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 dark:text-emerald-300"
-              />
-            )}
-            {hasPixel && (
-              <IconChip
-                label="Retargeting pixel configured"
-                icon={Target}
-                tone="border-indigo-500/30 bg-indigo-500/15 text-indigo-500 dark:text-indigo-300"
-              />
-            )}
-            {hasOg && (
-              <IconChip
-                label="Social preview customized"
-                icon={ImageIcon}
-                tone="border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-500 dark:text-fuchsia-300"
-              />
-            )}
-            {backupCount > 0 && (
-              <IconChip
-                label={`${backupCount} backup URL${backupCount === 1 ? "" : "s"}`}
-                icon={Link2}
-                tone="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300"
-              />
-            )}
+          {(tags.length > 0 || folder || signals.length > 0) && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {folder && (
+                <Chip>
+                  <FolderIcon className="h-3 w-3" />
+                  {folder.name}
+                </Chip>
+              )}
+              {visibleTags.map((t) => (
+                <Chip key={t} tone={tagColorClass(t)}>
+                  {t}
+                </Chip>
+              ))}
+              {overflowTags.length > 0 && <Chip title={overflowTags.join(", ")}>+{overflowTags.length}</Chip>}
+              {signals.map((sig) => (
+                <Tooltip key={sig.label}>
+                  <TooltipTrigger asChild>
+                    <span
+                      role="img"
+                      aria-label={sig.label}
+                      className="grid h-6 w-6 place-items-center text-muted-foreground"
+                    >
+                      <sig.icon className="h-3.5 w-3.5" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{sig.label}</TooltipContent>
+                </Tooltip>
+              ))}
             </div>
-
-            {/* Actions — same row as chips on wide cards, wraps below on narrow */}
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              <Button
-                asChild
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                aria-label="View link details"
-              >
-                <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
-                  <Eye className="h-4 w-4" />
-                </RouterLink>
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                onClick={onCopy}
-                aria-label="Copy short link"
-              >
-                <Copy className="h-4 w-4" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                onClick={onShare}
-                aria-label="Share link"
-              >
-                <Share2 className="h-4 w-4" />
-              </Button>
-              <Button
-                asChild
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                aria-label="Edit link"
-              >
-                <RouterLink to="/dashboard/links/$linkId/edit" params={{ linkId: l.id }}>
-                  <Pencil className="h-4 w-4" />
-                </RouterLink>
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8"
-                onClick={onToggle}
-                aria-label={l.is_active ? "Disable link" : "Enable link"}
-              >
-                {l.is_active ? (
-                  <ToggleRight className="h-4 w-4 text-green-600" />
-                ) : (
-                  <ToggleLeft className="h-4 w-4 text-muted-foreground" />
-                )}
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8 text-destructive hover:text-destructive"
-                onClick={onDelete}
-                aria-label="Delete link"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+          )}
         </div>
+
+        <span className="hidden w-24 shrink-0 text-right text-xs text-muted-foreground lg:block">
+          {formatDate(l.created_at)}
+        </span>
+        <RouterLink
+          to="/dashboard/links/$linkId"
+          params={{ linkId: l.id }}
+          aria-label={`${l.click_count} clicks, open analytics`}
+          className="w-12 shrink-0 text-right outline-none hover:text-primary focus-visible:text-primary sm:w-20"
+        >
+          <span className="block text-base font-semibold tabular-nums leading-tight">
+            {l.click_count.toLocaleString()}
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            {l.click_count === 1 ? "click" : "clicks"}
+          </span>
+        </RouterLink>
+
+        <div className="flex shrink-0 items-center">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="hidden h-8 w-8 text-muted-foreground sm:inline-flex"
+            onClick={onShare}
+            aria-label="Share link"
+          >
+            <Share2 />
+          </Button>
+          <Button
+            asChild
+            size="icon"
+            variant="ghost"
+            className="hidden h-8 w-8 text-muted-foreground sm:inline-flex"
+            aria-label="Edit link"
+          >
+            <RouterLink to="/dashboard/links/$linkId/edit" params={{ linkId: l.id }}>
+              <Pencil />
+            </RouterLink>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-muted-foreground"
+                aria-label="More actions"
+              >
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem asChild>
+                <RouterLink to="/dashboard/links/$linkId" params={{ linkId: l.id }}>
+                  <BarChart3 /> Analytics
+                </RouterLink>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <RouterLink to="/dashboard/links/$linkId/edit" params={{ linkId: l.id }}>
+                  <Pencil /> Edit
+                </RouterLink>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onShare}>
+                <Share2 /> Share and QR code
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onToggle}>
+                {l.is_active ? <ToggleLeft /> : <ToggleRight />}
+                {l.is_active ? "Pause link" : "Turn on link"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={onDelete}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-    </div>
     </TooltipProvider>
   );
-
 }
-
-
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Folder rail
@@ -1297,10 +1239,10 @@ function FolderPill({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+      className={`inline-flex items-center gap-1.5 cursor-pointer rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors ${
         active
-          ? "border-primary/40 bg-primary/15 text-primary"
-          : "border-border/60 bg-card text-muted-foreground hover:border-border hover:text-foreground"
+          ? "border-foreground bg-foreground text-background"
+          : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
       }`}
     >
       {withIcon && <FolderIcon className="h-3.5 w-3.5" />}
@@ -1336,7 +1278,7 @@ function NewFolderDialog({ onCreated }: { onCreated: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <FolderPlus className="mr-1.5 h-4 w-4" /> New folder
+        <FolderPlus className="h-4 w-4" /> New folder
       </Button>
       <DialogContent>
         <DialogHeader>
@@ -1357,7 +1299,7 @@ function NewFolderDialog({ onCreated }: { onCreated: () => void }) {
           </div>
           <DialogFooter>
             <Button type="submit" disabled={saving || !name.trim()}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Create
             </Button>
           </DialogFooter>
@@ -1449,7 +1391,7 @@ function FolderMenu({
               setRenameOpen(true);
             }}
           >
-            <Pencil className="mr-2 h-4 w-4" /> Rename folder
+            <Pencil className="h-4 w-4" /> Rename folder
           </DropdownMenuItem>
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
@@ -1458,7 +1400,7 @@ function FolderMenu({
               setDeleteOpen(true);
             }}
           >
-            <Trash2 className="mr-2 h-4 w-4" /> Delete folder
+            <Trash2 className="h-4 w-4" /> Delete folder
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -1483,7 +1425,7 @@ function FolderMenu({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={saving || !name.trim()}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save
               </Button>
             </DialogFooter>
@@ -1509,7 +1451,7 @@ function FolderMenu({
               }}
               disabled={deleting}
             >
-              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -1582,8 +1524,8 @@ function FiltersDialog({
         </DialogHeader>
 
         <div className="space-y-5">
-          {/* Sort / Order — indigo accent left border */}
-          <section className="space-y-2 border-l-2 border-primary/60 pl-3">
+          {/* Sort / Order */}
+          <section className="space-y-2">
             <Label>Sort by</Label>
             <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
               <SelectTrigger>
@@ -1601,7 +1543,7 @@ function FiltersDialog({
           </section>
 
           {/* Folder */}
-          <section className="space-y-2 border-l-2 border-emerald-500/50 pl-3">
+          <section className="space-y-2">
             <Label>Folder</Label>
             <Select value={filterFolder} onValueChange={setFilterFolder}>
               <SelectTrigger>
@@ -1620,7 +1562,7 @@ function FiltersDialog({
           </section>
 
           {/* Domain */}
-          <section className="space-y-2 border-l-2 border-amber-500/50 pl-3">
+          <section className="space-y-2">
             <Label>Domain</Label>
             <Select value={filterDomain} onValueChange={setFilterDomain}>
               <SelectTrigger>
@@ -1639,7 +1581,7 @@ function FiltersDialog({
           </section>
 
           {/* Attribute toggles */}
-          <section className="space-y-3 border-l-2 border-sky-500/50 pl-3">
+          <section className="space-y-3">
             <Label>Attributes</Label>
             <ToggleRow
               icon={<Lock className="h-4 w-4 text-muted-foreground" />}

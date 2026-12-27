@@ -1,4 +1,5 @@
 import { AcquisitionChannelsChart } from "@/components/AcquisitionChannelsChart";
+import { StatCard } from "@/components/StatCard";
 import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
 import { RecentClicksStats } from "@/components/RecentClicksStats";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
@@ -253,31 +254,47 @@ function AnalyticsPage() {
 
   return (
     <TooltipProvider delayDuration={100}>
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight">
-            <span className="gradient-text">Analytics</span>
-          </h2>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+            Analytics
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Deep insight into your link performance.
+            Where your clicks come from, and when.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <SummaryCard label="Total Links" value={summary?.total} icon={Link2} tone="indigo" />
-        <SummaryCard label="Total Clicks" value={summary?.totalClicks} icon={MousePointerClick} tone="emerald" />
-        <SummaryCard
-          label="Unique Clicks"
-          sublabel={`Last ${range} days`}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5 max-lg:[&>*:last-child]:col-span-2">
+        <StatCard label="Total links" value={summary?.total} icon={Link2} tone="blue" />
+        <StatCard label="Total clicks" value={summary?.totalClicks} icon={MousePointerClick} />
+        <StatCard
+          label="Unique clicks"
+          sub={`Last ${range} days`}
           value={uniqueClicks ?? undefined}
           icon={Users}
-          tone="indigo"
-          info="Based on browser identifier — may undercount across devices or after cache clearing."
+          tone="pine"
+          hint={
+            <UITooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="About Unique clicks"
+                  className="text-muted-foreground/70 transition-colors hover:text-foreground"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[220px] text-xs">
+                Based on a browser identifier, so it may undercount across devices or after the cache
+                is cleared.
+              </TooltipContent>
+            </UITooltip>
+          }
         />
-        <SummaryCard label="Active Links" value={summary?.active} icon={Power} tone="fuchsia" />
-        <SummaryCard label="Clicks Today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
+        <StatCard label="Active links" value={summary?.active} icon={Power} tone="plum" />
+        <StatCard label="Clicks today" value={clicksToday ?? undefined} icon={TrendingUp} tone="amber" />
       </div>
 
       <ClicksOverTimeCard
@@ -345,7 +362,7 @@ function AnalyticsPage() {
         }
       />
 
-      <Card className="premium-card bg-card border-0">
+      <Card className="premium-card">
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -439,7 +456,7 @@ function AnalyticsPage() {
         <TopLanguagesCard scope={scope} />
       </div>
 
-      <Card className="premium-card bg-card border-0">
+      <Card className="premium-card">
         <CardHeader>
           <CardTitle>Top Performing Links</CardTitle>
           <CardDescription>Your 5 most-clicked links.</CardDescription>
@@ -461,7 +478,7 @@ function AnalyticsPage() {
                   className="group flex items-center justify-between py-3 px-2 -mx-2 rounded-lg transition-colors hover:bg-muted/60"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-primary-glow/15 text-xs font-bold text-primary">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/12 text-xs font-bold text-primary">
                       {i + 1}
                     </span>
                     <RouterLink
@@ -473,7 +490,7 @@ function AnalyticsPage() {
                     </RouterLink>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs tabular-nums text-muted-foreground">
-                    <TrendingUp className="h-3 w-3 text-emerald-400" />
+                    <TrendingUp className="h-3 w-3 text-success" />
                     {l.click_count.toLocaleString()}
                   </span>
                 </li>
@@ -486,93 +503,3 @@ function AnalyticsPage() {
     </TooltipProvider>
   );
 }
-
-const TONES: Record<string, { bg: string; text: string; ring: string; glow: string }> = {
-  indigo: {
-    bg: "bg-gradient-to-br from-primary/25 to-primary-glow/10",
-    text: "text-primary",
-    ring: "ring-primary/30",
-    glow: "shadow-[0_20px_40px_-20px_var(--primary-glow)]",
-  },
-  emerald: {
-    bg: "bg-gradient-to-br from-emerald-500/25 to-emerald-400/10",
-    text: "text-emerald-300",
-    ring: "ring-emerald-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(16_185_129/0.6)]",
-  },
-  fuchsia: {
-    bg: "bg-gradient-to-br from-fuchsia-500/25 to-pink-400/10",
-    text: "text-fuchsia-300",
-    ring: "ring-fuchsia-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(217_70_239/0.6)]",
-  },
-  amber: {
-    bg: "bg-gradient-to-br from-amber-500/25 to-orange-400/10",
-    text: "text-amber-300",
-    ring: "ring-amber-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(245_158_11/0.6)]",
-  },
-};
-
-function SummaryCard({
-  label,
-  sublabel,
-  info,
-  value,
-  icon: Icon,
-  tone = "indigo",
-}: {
-  label: string;
-  sublabel?: string;
-  info?: string;
-  value: number | undefined;
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: keyof typeof TONES;
-}) {
-  const t = TONES[tone];
-  return (
-    <div className={cn("group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border", t.glow)}>
-      <div
-        aria-hidden
-        className={cn("pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60", t.bg)}
-      />
-      <div className={cn("relative flex h-11 w-11 items-center justify-center rounded-xl ring-1", t.bg, t.ring)}>
-        <Icon className={cn("h-5 w-5", t.text)} />
-      </div>
-      <div className="relative mt-5">
-        <div className="flex items-center gap-1.5">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          {info && (
-            <UITooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`About ${label}`}
-                  className="text-muted-foreground/70 hover:text-foreground transition-colors"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[220px] text-xs">
-                {info}
-              </TooltipContent>
-            </UITooltip>
-          )}
-        </div>
-        {value === undefined ? (
-          <Skeleton className="mt-2 h-8 w-16" />
-        ) : (
-          <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-foreground">
-            {value.toLocaleString()}
-          </div>
-        )}
-        {sublabel && (
-          <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground/80">
-            {sublabel}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-

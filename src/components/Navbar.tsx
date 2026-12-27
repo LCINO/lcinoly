@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LogOut, User as UserIcon, LayoutDashboard, Link2 } from "lucide-react";
+import { LogOut, User as UserIcon, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Logo } from "@/components/Logo";
 import { useAuth } from "@/hooks/use-auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -26,7 +27,7 @@ export function Navbar() {
   // The marketing homepage renders its own anchor-aware header.
   if (pathname === "/") return null;
   // Authentication screens render their own split-screen brand header.
-  if (pathname === "/login") return null;
+  if (pathname === "/login" || pathname === "/signup") return null;
   // Public bio pages can opt out of the top chrome.
   if (bioHeaderHidden) return null;
 
@@ -39,10 +40,9 @@ export function Navbar() {
 
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-semibold">
-          <Link2 className="h-5 w-5 text-primary" />
-          <span>Lcinoly</span>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <Link to="/" aria-label="Lcinoly home">
+          <Logo byline />
         </Link>
 
         <nav className="flex items-center gap-2">
@@ -62,11 +62,11 @@ export function Navbar() {
                 <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  <LayoutDashboard className="h-4 w-4" />
                   Dashboard
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="mr-2 h-4 w-4" />
+                  <LogOut className="h-4 w-4" />
                   Log out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -76,11 +76,11 @@ export function Navbar() {
               <Button variant="ghost" asChild>
                 <Link to="/login">
                   <UserIcon className="mr-2 h-4 w-4" />
-                  Login
+                  Log in
                 </Link>
               </Button>
               <Button asChild>
-                <Link to="/signup">Sign Up</Link>
+                <Link to="/signup">Start free</Link>
               </Button>
             </>
           )}

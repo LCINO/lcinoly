@@ -160,7 +160,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                   ? `color-mix(in oklab, var(--color-primary) ${18 + Math.round(t * 32)}%, var(--color-card))`
                   : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
                 const hoverFill = value
-                  ? `color-mix(in oklab, var(--color-primary-glow) ${45 + Math.round(t * 30)}%, var(--color-card))`
+                  ? `color-mix(in oklab, var(--color-chart-1) ${45 + Math.round(t * 30)}%, var(--color-card))`
                   : "color-mix(in oklab, var(--color-primary) 10%, var(--color-card))";
 
                 const ariaLabel = hasData
@@ -255,7 +255,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       default: {
                         fill: isActive ? hoverFill : dataFill,
                         stroke: isPinned
-                          ? "var(--color-primary-glow)"
+                          ? "var(--color-chart-1)"
                           : "color-mix(in oklab, var(--color-border) 80%, transparent)",
                         strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
@@ -265,7 +265,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       hover: {
                         fill: hasData ? hoverFill : dataFill,
                         stroke: isPinned
-                          ? "var(--color-primary-glow)"
+                          ? "var(--color-chart-1)"
                           : "color-mix(in oklab, var(--color-border) 80%, transparent)",
                         strokeWidth: isPinned ? 1.2 : 0.4,
                         outline: "none",
@@ -273,7 +273,7 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                       },
                       pressed: { outline: "none" },
                     }}
-                    className={hasData ? "focus:outline-none focus-visible:[stroke:var(--color-primary-glow)] focus-visible:[stroke-width:1.5]" : undefined}
+                    className={hasData ? "focus:outline-none focus-visible:[stroke:var(--color-chart-1)] focus-visible:[stroke-width:1.5]" : undefined}
                   />
                 );
               })}
@@ -296,12 +296,12 @@ export default function WorldClickMap({ data }: { data: CountryDatum[] }) {
                   >
                     <circle
                       r={r + 4}
-                      fill="var(--color-primary-glow)"
+                      fill="var(--color-chart-1)"
                       opacity={0.18}
                     />
                     <circle
                       r={r}
-                      fill="var(--color-primary-glow)"
+                      fill="var(--color-chart-1)"
                       fillOpacity={opacity}
                       stroke="var(--color-primary)"
                       strokeWidth={0.8}

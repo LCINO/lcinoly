@@ -252,12 +252,11 @@ function startOfDay(d: Date): Date {
 }
 
 const PIE_COLORS = [
-  "var(--color-primary)",
-  "var(--color-primary-glow)",
-  "oklch(0.72 0.15 195)",
-  "oklch(0.68 0.19 340)",
-  "oklch(0.78 0.17 85)",
-  "oklch(0.62 0.18 25)",
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
 ];
 
 function EmptyMessage({ label = "No data for this period" }: { label?: string }) {
@@ -487,7 +486,7 @@ function TopLinksWidget({ data }: { data: DashboardData }) {
       {ranked.map((r, i) => (
         <li key={r.link.id} className="flex items-center justify-between py-2.5">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-primary-glow/15 text-xs font-bold text-primary shrink-0">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/12 text-xs font-bold text-primary shrink-0">
               {i + 1}
             </span>
             <span className="truncate text-sm font-medium">
@@ -495,7 +494,7 @@ function TopLinksWidget({ data }: { data: DashboardData }) {
             </span>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs tabular-nums text-muted-foreground shrink-0">
-            <TrendingUp className="h-3 w-3 text-emerald-400" />
+            <TrendingUp className="h-3 w-3 text-success" />
             {r.count.toLocaleString()}
           </span>
         </li>
@@ -578,7 +577,7 @@ function TopCountriesWidget({ data }: { data: DashboardData }) {
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
-              <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${width}%` }} />
+              <div className="h-full rounded-full bg-chart-1" style={{ width: `${width}%` }} />
             </div>
           </li>
         );
@@ -645,7 +644,7 @@ function TopCitiesWidget({ data }: { data: DashboardData }) {
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
-              <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${width}%` }} />
+              <div className="h-full rounded-full bg-chart-1" style={{ width: `${width}%` }} />
             </div>
           </li>
         );
@@ -781,7 +780,7 @@ function LanguagesWidget({ data }: { data: DashboardData }) {
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
-              <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${width}%` }} />
+              <div className="h-full rounded-full bg-chart-1" style={{ width: `${width}%` }} />
             </div>
           </li>
         );
@@ -949,7 +948,7 @@ function SubscribersCountWidget({ data }: { data: DashboardData }) {
         <div className="text-3xl font-semibold tabular-nums">{state.total.toLocaleString()}</div>
       </div>
       <div className="flex items-center gap-2 text-sm">
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-400">
+        <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
           <TrendingUp className="h-3 w-3" />+{state.recent.toLocaleString()}
         </span>
         <span className="text-xs text-muted-foreground">new in the last {days} days</span>
@@ -990,13 +989,13 @@ function DomainStatusWidget() {
   return (
     <div className="flex h-full flex-col justify-center gap-2">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-          <div className="text-xs text-emerald-400">Verified</div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-400">{state.verified}</div>
+        <div className="rounded-lg border border-success/30 bg-success/10 p-3">
+          <div className="text-xs text-success">Verified</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-success">{state.verified}</div>
         </div>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-          <div className="text-xs text-amber-400">Pending</div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums text-amber-400">{state.pending}</div>
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3">
+          <div className="text-xs text-warning">Pending</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-warning">{state.pending}</div>
         </div>
       </div>
       {state.failed > 0 && (
@@ -1152,7 +1151,7 @@ function RateLimitUsageWidget() {
               </span>
             </div>
             <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/60">
-              <div className="bg-emerald-500/70" style={{ width: `${100 - pctBlocked}%` }} />
+              <div className="bg-success/70" style={{ width: `${100 - pctBlocked}%` }} />
               <div className="bg-destructive/80" style={{ width: `${pctBlocked}%` }} />
             </div>
           </div>
@@ -1204,7 +1203,7 @@ function PwaInstallFunnelWidget({ data }: { data: DashboardData }) {
   const steps: Array<{ label: string; value: number; color: string }> = [
     { label: "Prompt shown", value: shown, color: "from-primary to-primary-glow" },
     { label: "Accepted", value: accepted, color: "from-primary to-primary-glow" },
-    { label: "Installed", value: installed, color: "from-emerald-500 to-emerald-400" },
+    { label: "Installed", value: installed, color: "from-chart-2 to-chart-2" },
   ];
   return (
     <div className="flex h-full flex-col gap-3">
@@ -1329,7 +1328,7 @@ function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
         </p>
         {error && <p className="text-xs text-destructive">{error}</p>}
         <Button size="sm" onClick={() => void run()}>
-          <Sparkles className="mr-2 h-4 w-4" />
+          <Sparkles className="h-4 w-4" />
           Generate summary
         </Button>
       </div>
@@ -1350,7 +1349,7 @@ function AiAnalyticsSummaryWidget({ data }: { data: DashboardData }) {
           className="text-muted-foreground"
           onClick={() => void run()}
         >
-          <RefreshCw className="mr-2 h-3.5 w-3.5" />
+          <RefreshCw className="h-3.5 w-3.5" />
           Regenerate
         </Button>
       </div>

@@ -85,7 +85,7 @@ export function UncategorizedRenameMenu({
               setRenameOpen(true);
             }}
           >
-            <Pencil className="mr-2 h-4 w-4" /> Rename
+            <Pencil className="h-4 w-4" /> Rename
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -111,7 +111,7 @@ export function UncategorizedRenameMenu({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={saving || !name.trim()}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save
               </Button>
             </DialogFooter>

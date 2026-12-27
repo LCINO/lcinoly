@@ -40,7 +40,7 @@ export function TagInput({ value, onChange, placeholder, id, max = 20 }: TagInpu
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-input bg-background px-2 py-1.5 min-h-11 focus-within:ring-2 focus-within:ring-ring">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-2 py-1.5 min-h-11 focus-within:ring-2 focus-within:ring-ring">
       {value.map((tag) => (
         <Badge key={tag} variant="secondary" className="gap-1 pr-1">
           {tag}

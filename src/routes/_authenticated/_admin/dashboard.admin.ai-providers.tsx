@@ -179,9 +179,9 @@ function AdminAiProvidersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           <Bot className="h-6 w-6 text-primary" /> AI Providers
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -275,9 +275,9 @@ function AdminAiProvidersPage() {
                     onClick={() => void handleSave(f.key)}
                   >
                     {row.saving ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Save className="mr-2 h-4 w-4" />
+                      <Save className="h-4 w-4" />
                     )}
                     Save
                   </Button>

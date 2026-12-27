@@ -188,14 +188,14 @@ function BioListPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Contact className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Bio Pages</h2>
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Bio Pages</h1>
             <p className="text-sm text-muted-foreground">
               Publish multiple public link-in-bio pages, grouped into folders.
             </p>
@@ -340,7 +340,7 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
             to="/dashboard/bio/$bioPageId"
             params={{ bioPageId: page.id }}
           >
-            <Pencil className="mr-2 h-4 w-4" /> Edit
+            <Pencil className="h-4 w-4" /> Edit
           </RouterLink>
         </Button>
         <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
@@ -350,7 +350,7 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
             className="h-10 px-4 text-destructive hover:text-destructive"
             onClick={() => setConfirmOpen(true)}
           >
-            <Trash2 className="mr-2 h-4 w-4" /> Delete
+            <Trash2 className="h-4 w-4" /> Delete
           </Button>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -369,7 +369,7 @@ function BioPageRow({ page, onDeleted }: { page: BioPage; onDeleted: () => void 
                 }}
                 disabled={deleting}
               >
-                {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -408,7 +408,7 @@ function FolderDialog({ onCreated }: { onCreated: () => void }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          <FolderPlus className="mr-1.5 h-4 w-4" /> New folder
+          <FolderPlus className="h-4 w-4" /> New folder
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -432,7 +432,7 @@ function FolderDialog({ onCreated }: { onCreated: () => void }) {
           </div>
           <DialogFooter>
             <Button type="submit" disabled={saving || !name.trim()}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Create
             </Button>
           </DialogFooter>
@@ -516,7 +516,7 @@ function CreateBioPageDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" disabled={disabled}>
-          <Plus className="mr-1.5 h-4 w-4" /> Create new bio page
+          <Plus className="h-4 w-4" /> Create new bio page
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -582,7 +582,7 @@ function CreateBioPageDialog({
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Create
             </Button>
           </DialogFooter>
@@ -674,7 +674,7 @@ function FolderMenu({
               setRenameOpen(true);
             }}
           >
-            <Pencil className="mr-2 h-4 w-4" /> Rename folder
+            <Pencil className="h-4 w-4" /> Rename folder
           </DropdownMenuItem>
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
@@ -683,7 +683,7 @@ function FolderMenu({
               setDeleteOpen(true);
             }}
           >
-            <Trash2 className="mr-2 h-4 w-4" /> Delete folder
+            <Trash2 className="h-4 w-4" /> Delete folder
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -706,7 +706,7 @@ function FolderMenu({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={saving || !name.trim()}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save
               </Button>
             </DialogFooter>
@@ -731,7 +731,7 @@ function FolderMenu({
               }}
               disabled={deleting}
             >
-              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

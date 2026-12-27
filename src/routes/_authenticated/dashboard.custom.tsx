@@ -235,7 +235,7 @@ function CustomDashboardPage() {
     <div className="p-4 md:p-6 space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Custom Dashboard</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Custom Dashboard</h1>
           <p className="text-sm text-muted-foreground">
             Build your own layout — drag, resize, and pick the widgets you need.
           </p>

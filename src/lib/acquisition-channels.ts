@@ -17,15 +17,15 @@ export const ACQUISITION_CHANNELS: readonly AcquisitionChannel[] = [
   "Social",
 ] as const;
 
-// Midnight Indigo accent palette — deliberately NOT blue-monochrome.
+// Theme chart tokens, checked for colour-blind separation in stack order.
 // Order/key mirrors ACQUISITION_CHANNELS so charts can iterate in stack order
 // (Direct at the bottom, Social at the top, matching the visual hierarchy of
 // most-owned → least-owned traffic).
 export const ACQUISITION_CHANNEL_COLORS: Record<AcquisitionChannel, string> = {
-  Direct: "var(--color-primary)",
-  Referral: "oklch(0.72 0.15 195)", // teal
-  "Organic Search": "var(--color-primary-glow)",
-  Social: "oklch(0.78 0.17 85)", // amber
+  Direct: "var(--color-chart-1)",
+  Referral: "var(--color-chart-2)",
+  "Organic Search": "var(--color-chart-3)",
+  Social: "var(--color-chart-4)",
 };
 
 // Suffix-match: we normalize to a lowercase hostname and check `endsWith`

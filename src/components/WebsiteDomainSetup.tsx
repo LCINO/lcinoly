@@ -41,7 +41,7 @@ function Step({ done, title }: { done?: boolean; title: string }) {
   const Icon = done ? CheckCircle2 : Circle;
   return (
     <h3 className="flex items-center gap-2 text-sm font-semibold">
-      <Icon className={`h-4 w-4 ${done ? "text-emerald-500" : "text-muted-foreground"}`} />
+      <Icon className={`h-4 w-4 ${done ? "text-success" : "text-muted-foreground"}`} />
       {title}
     </h3>
   );

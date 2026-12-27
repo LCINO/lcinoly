@@ -29,7 +29,7 @@ function WorldMapFallback() {
       aria-label="World map unavailable"
       className="relative flex h-[190px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-md border border-dashed border-border/60 bg-gradient-to-br from-muted/30 to-muted/5 text-center sm:h-[240px] lg:h-[320px]"
     >
-      <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_25%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_75%_60%,var(--color-primary-glow)_0%,transparent_40%)]" />
+      <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_25%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_75%_60%,var(--color-chart-1)_0%,transparent_40%)]" />
       <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
         <Globe className="h-5 w-5" aria-hidden="true" />
       </div>
@@ -187,14 +187,13 @@ function languageCodeToName(code: string | null | undefined): string {
   return LANGUAGE_NAMES[c] ?? c.toUpperCase();
 }
 
-// Midnight Indigo accent palette (uses theme tokens).
+// Fixed series order from the theme.
 const PIE_COLORS = [
-  "var(--color-primary)",
-  "var(--color-primary-glow)",
-  "oklch(0.72 0.15 195)", // teal
-  "oklch(0.68 0.19 340)", // magenta
-  "oklch(0.78 0.17 85)",  // amber
-  "oklch(0.62 0.18 25)",  // coral
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
 ];
 
 const DEVICE_BUCKETS = ["Desktop", "Mobile", "Tablet", "Other"] as const;
@@ -387,7 +386,7 @@ function RankedBarList({
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-primary-glow"
+                  className="h-full rounded-full bg-chart-1"
                   style={{ width: `${width}%` }}
                 />
               </div>
@@ -411,7 +410,7 @@ function RankedBarList({
 
 function IconBox({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
       {children}
     </span>
   );
@@ -426,7 +425,7 @@ export function DeviceBreakdownCard({
 }) {
   const b = useClickBreakdowns(scope);
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>
@@ -461,7 +460,7 @@ export function TopCountriesCard({
   const b = useClickBreakdowns(scope);
   const topN = compact ? 5 : 5;
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>
@@ -492,7 +491,7 @@ export function TopCountriesCard({
                         aria-label="Loading world map"
                         className="relative h-[190px] w-full overflow-hidden rounded-md bg-gradient-to-br from-muted/40 to-muted/10 sm:h-[240px] lg:h-[320px]"
                       >
-                        <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_30%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_70%_60%,var(--color-primary-glow)_0%,transparent_40%)] opacity-20" />
+                        <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_30%_40%,var(--color-primary)_0%,transparent_35%),radial-gradient(circle_at_70%_60%,var(--color-chart-1)_0%,transparent_40%)] opacity-20" />
                         <span className="sr-only">Loading world map…</span>
                       </div>
                     }
@@ -532,7 +531,7 @@ export function TopCountriesCard({
 export function BrowserBreakdownCard({ scope }: { scope: BreakdownScope }) {
   const b = useClickBreakdowns(scope);
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>
@@ -559,7 +558,7 @@ export function BrowserBreakdownCard({ scope }: { scope: BreakdownScope }) {
 export function OSBreakdownCard({ scope }: { scope: BreakdownScope }) {
   const b = useClickBreakdowns(scope);
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>
@@ -592,7 +591,7 @@ export function TopCitiesCard({
 }) {
   const b = useClickBreakdowns(scope);
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>
@@ -647,7 +646,7 @@ export function TopLanguagesCard({
 }) {
   const b = useClickBreakdowns(scope);
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <IconBox>

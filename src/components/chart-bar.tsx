@@ -7,51 +7,32 @@
 // Usage:
 //   const gid = useBarGradientId("monthly-clicks");
 //   <BarChart ...>
-//     <BarGradient id={gid} tone="indigo" />
+//     <BarGradient id={gid} tone="coral" />
 //     <Bar dataKey="clicks" {...barVisualProps(gid)} />
 //   </BarChart>
 //
 // The gradient id MUST be unique per chart instance on the page — SVG <defs>
 // live in a shared document namespace, so a colliding id causes later charts
-// to fall back to a default fill (which reads as black on our dark surfaces).
+// to fall back to a default fill.
 import { useId } from "react";
 
-export type BarTone = "indigo" | "violet" | "teal" | "amber";
+export type BarTone = "coral" | "pine" | "amber" | "plum";
 
 type Stops = { top: string; topOpacity: number; bottom: string; bottomOpacity: number };
 
+const tone = (token: string): Stops => ({
+  top: `var(--color-${token})`,
+  topOpacity: 1,
+  bottom: `var(--color-${token})`,
+  bottomOpacity: 0.78,
+});
+
+// Theme tokens, so every series is tuned for the light and the dark surface.
 const TONES: Record<BarTone, Stops> = {
-  // Default — Midnight Indigo palette. Bright indigo top fading into deep
-  // midnight indigo at the base for a premium, dashboard-native feel.
-  // Top: indigo-400 (#818CF8), Bottom: indigo-950 (#1E1B4B).
-  indigo: {
-    top: "#C084FC",
-    topOpacity: 1,
-    bottom: "#7C3AED",
-    bottomOpacity: 1,
-  },
-  // Slightly cooler variant — good for secondary overview charts.
-  violet: {
-    top: "var(--color-primary-glow)",
-    topOpacity: 0.85,
-    bottom: "var(--color-primary)",
-    bottomOpacity: 0.5,
-  },
-  // Teal accent — used for Unique clicks alongside indigo Total bars.
-  // Top: teal-300 (#5EEAD4), Bottom: teal-600 (#0D9488) at full opacity so
-  // the fill reads solid on both light and dark surfaces.
-  teal: {
-    top: "#5EEAD4",
-    topOpacity: 1,
-    bottom: "#0D9488",
-    bottomOpacity: 1,
-  },
-  amber: {
-    top: "rgb(253 224 71)", // amber-300
-    topOpacity: 0.9,
-    bottom: "rgb(245 158 11)", // amber-500
-    bottomOpacity: 0.6,
-  },
+  coral: tone("chart-1"), // default: total clicks
+  pine: tone("chart-2"), // second series: unique clicks
+  plum: tone("chart-3"),
+  amber: tone("chart-4"),
 };
 
 /**
@@ -81,7 +62,7 @@ export function useBarGradientId(suffix?: string): string {
  */
 export function BarGradient({
   id,
-  tone = "indigo",
+  tone = "coral",
 }: {
   id: string;
   tone?: BarTone;
@@ -106,21 +87,16 @@ export function BarGradient({
 
 /**
  * Props to spread onto a Recharts <Bar />. Applies the gradient fill, a
- * subtle rounded top, a sensible max width, and a purple hover state
+ * subtle rounded top, a sensible max width, and a solid hover state
  * via `activeBar` referencing the sibling `${id}-active` gradient.
  */
 export function barVisualProps(gradientId: string) {
   return {
     fill: `url(#${gradientId})`,
-    radius: [10, 10, 0, 0] as [number, number, number, number],
-    maxBarSize: 44,
+    radius: [4, 4, 0, 0] as [number, number, number, number],
+    maxBarSize: 28,
     activeBar: {
       fill: `url(#${gradientId}-active)`,
-
-      style: {
-        filter: "drop-shadow(0 8px 20px rgb(168 85 247 / 0.55))",
-        transition: "filter 150ms ease-out",
-      },
     },
   } as const;
 }

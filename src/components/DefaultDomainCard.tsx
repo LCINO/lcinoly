@@ -95,7 +95,7 @@ export function DefaultDomainCard() {
                 id="default-domain"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                placeholder="lcinoly.lovable.app"
+                placeholder="lcinoly.lcino.com"
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -106,9 +106,9 @@ export function DefaultDomainCard() {
             <div className="flex gap-2">
               <Button onClick={() => void save()} disabled={saving || !value.trim()}>
                 {saving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="h-4 w-4" />
                 )}
                 Save
               </Button>
@@ -120,7 +120,7 @@ export function DefaultDomainCard() {
                 }}
                 disabled={saving}
               >
-                <X className="mr-2 h-4 w-4" /> Cancel
+                <X className="h-4 w-4" /> Cancel
               </Button>
             </div>
           </div>
@@ -137,7 +137,7 @@ export function DefaultDomainCard() {
             </div>
             {isAdmin && (
               <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-                <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
+                <Pencil className="h-3.5 w-3.5" /> Edit
               </Button>
             )}
           </div>
