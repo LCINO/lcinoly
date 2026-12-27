@@ -98,7 +98,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="px-5 pb-5 pt-5">
         <Link to="/dashboard" onClick={onNavigate} aria-label="Lcinoly home">
-          <Logo byline animated />
+          <Logo byline />
         </Link>
       </div>
 
