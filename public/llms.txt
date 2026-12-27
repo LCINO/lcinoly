@@ -1,0 +1,24 @@
+# Lcinoly
+
+> Lcinoly is a free URL shortener with bio pages, QR codes and click analytics, made by Lcino. Its short links can run on the same domain as an existing website, through a WordPress plugin or a Cloudflare route.
+
+- Price: free, with every current feature included and no monthly link cap (there is an hourly limit). A Pro plan is planned and not yet available.
+- Links: custom names, QR codes, UTM builder, rules by country, system and browser, backup addresses, start and end dates, passwords, cloaking, retargeting pixels, CSV import.
+- Analytics: clicks over time, live clicks, countries and cities, devices, languages, channels, conversions, CSV export, one year of history.
+- Bio pages: 12 layouts, 14 themes, galleries, maps, embeds, email sign-ups, Ko-fi and PayPal, YouTube and RSS feeds.
+- For assistants and developers: MCP server at https://lcinoly.lcino.com/mcp, a command line tool and an API.
+- Not offered: team seats, single sign-on, uptime contracts, A/B tests, partner payouts.
+
+## Pages
+
+- [Home](https://lcinoly.lcino.com/): every feature, comparison table, pricing and questions
+- [Guides](https://lcinoly.lcino.com/guides): all comparisons
+
+## Guides
+
+- [The 7 best URL shorteners in 2027](https://lcinoly.lcino.com/guides/best-url-shorteners): Seven URL shorteners compared on free limits, price, own domains, click data and bio pages: Lcinoly, Short.io, Bitly, Dub, Rebrandly, Linktree and TinyURL.
+- [The 5 best Bitly alternatives in 2027](https://lcinoly.lcino.com/guides/best-bitly-alternatives): Bitly's free plan allows 5 links a month and shows ads before your page. Five Bitly alternatives compared on limits, price, domains and click data.
+- [The 5 best Rebrandly alternatives in 2027](https://lcinoly.lcino.com/guides/best-rebrandly-alternatives): Five Rebrandly alternatives for branded links: what each free plan includes, when routing and passwords start to cost money, and how domains work.
+- [The 5 best Short.io alternatives in 2027](https://lcinoly.lcino.com/guides/best-short-io-alternatives): Short.io has a generous free plan, so when does switching make sense? Five Short.io alternatives compared on domains, bio pages, routing and price.
+- [The 5 best Dub alternatives in 2027](https://lcinoly.lcino.com/guides/best-dub-alternatives): Dub is built for software companies and starts at $30 a month. Five Dub.co alternatives for creators, marketers and small teams, compared fairly.
+- [The 5 best Linktree alternatives in 2027](https://lcinoly.lcino.com/guides/best-linktree-alternatives): Linktree cannot use your own domain on any plan. Five Linktree alternatives compared on domains, seller fees, design, short links and price.
