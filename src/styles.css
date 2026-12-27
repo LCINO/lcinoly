@@ -394,3 +394,112 @@
   outline-offset: -1px;
   border-radius: 0.75rem;
 }
+
+/* ---- Small motion drawings on the home page and in guides ----
+   Every drawing is complete at rest. With a mouse it plays while its card is
+   hovered, so a page full of them stays calm; on touch screens, and inside
+   [data-play], it always plays. */
+@keyframes mv-pop {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-4px) scale(1.05); }
+}
+@keyframes mv-slide {
+  0%, 100% { transform: none; }
+  50% { transform: translateX(8px); }
+}
+@keyframes mv-scan {
+  0%, 100% { transform: translateY(-26px); }
+  50% { transform: translateY(26px); }
+}
+@keyframes mv-grow {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+@keyframes mv-dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes mv-turn {
+  0%, 100% { transform: perspective(420px) rotateY(0) rotateX(0); }
+  50% { transform: perspective(420px) rotateY(-22deg) rotateX(8deg); }
+}
+@keyframes mv-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes mv-ping {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@utility mv-pop { animation: mv-pop 2.4s ease-in-out infinite; }
+@utility mv-slide { animation: mv-slide 2.4s ease-in-out infinite; }
+@utility mv-scan { animation: mv-scan 2.6s ease-in-out infinite; }
+@utility mv-grow {
+  transform-origin: bottom;
+  animation: mv-grow 2.2s ease-in-out infinite;
+}
+@utility mv-dash {
+  stroke-dasharray: 5 7;
+  animation: mv-dash 1.1s linear infinite;
+}
+@utility mv-turn { animation: mv-turn 3.2s ease-in-out infinite; }
+@utility mv-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mv-spin 9s linear infinite;
+}
+@utility mv-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mv-ping 1.9s ease-out infinite;
+}
+@utility motion-stage {
+  @media (hover: hover) {
+    & * { animation-play-state: paused; }
+    .group:hover & *, [data-play] & * { animation-play-state: running; }
+  }
+}
+@utility marquee-row {
+  @media (hover: hover) {
+    &:hover * { animation-play-state: paused; }
+  }
+}
+
+/* Long-form text in guides. */
+.guide-prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.guide-prose > * + * { margin-top: 1.25rem; }
+.guide-prose > section + section { margin-top: 3.5rem; }
+.guide-prose > h2 {
+  margin-top: 4rem;
+  scroll-margin-top: 6rem;
+  font-size: clamp(1.625rem, 3.4vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.guide-prose > h3 {
+  margin-top: 2.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.guide-prose p a,
+.guide-prose li a,
+.guide-prose td a {
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.guide-prose p a:hover,
+.guide-prose li a:hover { text-decoration-color: currentColor; }
+.guide-prose > ul,
+.guide-prose > ol { padding-left: 1.35rem; }
+.guide-prose > ul { list-style: disc; }
+.guide-prose > ol { list-style: decimal; }
+.guide-prose > ul > li,
+.guide-prose > ol > li { margin-top: 0.5rem; padding-left: 0.25rem; }
+.guide-prose > ul > li::marker,
+.guide-prose > ol > li::marker { color: var(--primary-text); }

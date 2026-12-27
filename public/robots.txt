@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /oauth/
+Disallow: /api/
+
+Sitemap: https://lcinoly.lcino.com/sitemap.xml
