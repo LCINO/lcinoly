@@ -1,22 +1,17 @@
-import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { createFileRoute, Link as RouterLink, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   Copy,
-  LineChart as LineChartIcon,
   Link2,
   MousePointerClick,
   Plus,
   Power,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Area,
-  AreaChart,
-  ResponsiveContainer,
-} from "recharts";
 import { ClicksOverTimeCard, type ClicksSeriesRow } from "@/components/ClicksOverTimeCard";
 import { bucketClicks, bucketSince, type ClicksBucket } from "@/lib/clicks-bucketing";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,22 +23,11 @@ import { buildShortUrl } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
-    meta: [{ title: "Dashboard — Lcinoly" }],
+    meta: [{ title: "Home — Lcinoly" }],
   }),
   component: DashboardPage,
 });
@@ -61,7 +45,7 @@ type LinkRow = {
 function DashboardPage() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
-  const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "friend";
+  const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "there";
   const [links, setLinks] = useState<LinkRow[] | null>(null);
   const [range, setRange] = useState<"7" | "14" | "30">("14");
   const [chartBucket, setChartBucket] = useState<ClicksBucket>("day");
@@ -72,8 +56,7 @@ function DashboardPage() {
     for (const d of domains) m.set(d.id, d.domain);
     return m;
   }, [domains]);
-  const resolveDomain = (id: string | null) =>
-    id ? domainNameById.get(id) ?? null : null;
+  const resolveDomain = (id: string | null) => (id ? (domainNameById.get(id) ?? null) : null);
 
   useEffect(() => {
     if (!user) return;
@@ -106,7 +89,6 @@ function DashboardPage() {
     };
   }, [links]);
 
-
   const [seriesError, setSeriesError] = useState(false);
   const [seriesReloadKey, setSeriesReloadKey] = useState(0);
   useEffect(() => {
@@ -127,7 +109,10 @@ function DashboardPage() {
       const { data, error } = await supabase
         .from("clicks")
         .select("clicked_at, ip_hash")
-        .in("link_id", links.map((l) => l.id))
+        .in(
+          "link_id",
+          links.map((l) => l.id),
+        )
         .gte("clicked_at", since.toISOString())
         .limit(limit);
       if (cancelled) return;
@@ -153,13 +138,53 @@ function DashboardPage() {
     };
   }, [links, range, chartBucket, seriesReloadKey]);
 
+  // Real week-over-week change, counted on the server.
+  const [week, setWeek] = useState<{ current: number; previous: number } | null>(null);
+  useEffect(() => {
+    if (!links) return;
+    if (links.length === 0) {
+      setWeek({ current: 0, previous: 0 });
+      return;
+    }
+    let cancelled = false;
+    const ids = links.map((l) => l.id);
+    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const count = (from: number, to: number) =>
+      supabase
+        .from("clicks")
+        .select("id", { count: "exact", head: true })
+        .in("link_id", ids)
+        .gte("clicked_at", new Date(from).toISOString())
+        .lt("clicked_at", new Date(to).toISOString());
+    void Promise.all([count(now - 7 * day, now), count(now - 14 * day, now - 7 * day)]).then(
+      ([current, previous]) => {
+        if (cancelled || current.error || previous.error) return;
+        setWeek({ current: current.count ?? 0, previous: previous.count ?? 0 });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [links]);
+
+  const top = useMemo(
+    () =>
+      links
+        ? [...links]
+            .filter((l) => l.click_count > 0)
+            .sort((a, b) => b.click_count - a.click_count)
+            .slice(0, 6)
+        : null,
+    [links],
+  );
+  const linkIds = useMemo(() => (links ? links.map((l) => l.id) : null), [links]);
+
   const recent = useMemo(() => (links ? links.slice(0, 6) : null), [links]);
 
   const handleCopy = async (code: string, domainId: string | null) => {
     try {
-      await navigator.clipboard.writeText(
-        buildShortUrl(code, resolveDomain(domainId)),
-      );
+      await navigator.clipboard.writeText(buildShortUrl(code, resolveDomain(domainId)));
       toast.success("Copied to clipboard");
     } catch {
       toast.error("Failed to copy");
@@ -167,81 +192,41 @@ function DashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 space-y-8">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/25 via-primary/10 to-transparent p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--primary-glow)]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{ backgroundImage: "var(--gradient-mesh)" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full opacity-40 blur-3xl"
-          style={{ background: "var(--gradient-primary)" }}
-        />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-[11px] font-medium text-foreground/80 backdrop-blur">
-              <Sparkles className="h-3 w-3" /> Premium Dashboard
-            </span>
-            <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
-              Welcome back,{" "}
-              <span className="gradient-text">
-                {displayName}
-              </span>
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              An elevated overview of your short links, engagement and growth trajectory.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              asChild
-              size="lg"
-              className="h-11 gap-2 bg-gradient-to-r from-primary to-primary-glow text-white shadow-[0_10px_30px_-10px_var(--primary-glow)] hover:shadow-[0_16px_40px_-10px_var(--primary-glow)] hover:-translate-y-0.5 transition-all"
-            >
-              <RouterLink to="/dashboard/create">
-                <Plus className="h-4 w-4" />
-                New Link
-              </RouterLink>
-            </Button>
-          </div>
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-end">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+            Hello, {displayName}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Paste an address to shorten it, or see how your links are doing.
+          </p>
         </div>
+        <QuickCreate />
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <SummaryCard
-          label="Total Links"
-          value={summary?.total}
-          icon={Link2}
-          tone="indigo"
-          trend="+12%"
-        />
-        <SummaryCard
-          label="Total Clicks"
-          value={summary?.totalClicks}
-          icon={MousePointerClick}
-          tone="emerald"
-          trend="+24%"
-        />
-        <SummaryCard
-          label="Active Links"
-          value={summary?.active}
-          icon={Power}
-          tone="fuchsia"
-          trend="+4%"
-        />
-      </div>
+      {/* Key numbers: one strip, so they read as one sentence. */}
+      <dl className="premium-card grid grid-cols-2 overflow-hidden lg:grid-cols-4">
+        <Stat label="Clicks, last 7 days" value={week?.current} icon={TrendingUp} accent>
+          {week && <WeekChange {...week} />}
+        </Stat>
+        <Stat label="All clicks" value={summary?.totalClicks} icon={MousePointerClick} />
+        <Stat label="Links" value={summary?.total} icon={Link2} />
+        <Stat label="Active links" value={summary?.active} icon={Power}>
+          {summary && summary.total > summary.active && (
+            <span className="text-xs text-muted-foreground">
+              {(summary.total - summary.active).toLocaleString()} paused
+            </span>
+          )}
+        </Stat>
+      </dl>
 
-      {/* Chart + Pro card */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           <ClicksOverTimeCard
             variant="bar"
             title="Clicks over time"
-            description="Daily click totals across all your links."
+            description="All your links together."
             headerActions={
               <Tabs
                 value={chartBucket === "day" ? range : chartBucket}
@@ -268,258 +253,226 @@ function DashboardPage() {
             onRetry={() => setSeriesReloadKey((k) => k + 1)}
             data={series}
             bucket={chartBucket}
-            emptyMessage="No click data yet. Share a link to see daily activity here."
+            emptyMessage="No clicks yet. Share a link and its activity shows up here."
             barKey="Total"
             barName="Total clicks"
             uniqueBarKey="uniqueClicks"
             uniqueBarName="Unique clicks"
           />
         </div>
-
-        {/* Pro upgrade highlight */}
-        <ProUpsell />
+        <TopLinks links={top} />
       </div>
 
-      {/* Monthly clicks */}
-      <MonthlyClicksChart linkIds={links ? links.map((l) => l.id) : null} />
+      <MonthlyClicksChart linkIds={linkIds} />
 
-      {/* Recent links */}
-      <Card className="premium-card bg-card border-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-          <div>
-            <CardTitle className="text-lg">Recent links</CardTitle>
-            <CardDescription>Your most recently created short links.</CardDescription>
-          </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-border bg-muted/60 hover:bg-muted"
-          >
+      <section className="premium-card overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+          <h2 className="font-semibold tracking-tight">Recent links</h2>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
             <RouterLink to="/dashboard/links">
-              Manage all
-              <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+              All links <ArrowRight />
             </RouterLink>
           </Button>
-        </CardHeader>
-        <CardContent>
-          {recent === null ? (
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-14 w-full rounded-lg" />
-              ))}
-            </div>
-          ) : recent.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-primary-glow/20">
-                <Link2 className="h-6 w-6 text-primary" />
-              </div>
-              <p className="font-medium">No links yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Create your first short link to get started.
-              </p>
-              <Button
-                asChild
-                size="sm"
-                className="mt-4 bg-gradient-to-r from-primary to-primary-glow text-white"
-              >
-                <RouterLink to="/dashboard/create">
-                  <Plus className="mr-2 h-4 w-4" />
-                  New Link
-                </RouterLink>
-              </Button>
-            </div>
-          ) : (
-            <ul className="divide-y divide-border/60">
-              {recent.map((l) => (
+        </div>
+        {recent === null ? (
+          <div className="space-y-3 px-5 pb-5 sm:px-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        ) : recent.length === 0 ? (
+          <div className="border-t border-border px-6 py-12 text-center">
+            <p className="font-medium">No links yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your first short link takes about ten seconds.
+            </p>
+            <Button asChild className="mt-4">
+              <RouterLink to="/dashboard/create">
+                <Plus /> New link
+              </RouterLink>
+            </Button>
+          </div>
+        ) : (
+          <ul className="border-t border-border">
+            {recent.map((l) => {
+              const shortUrl = buildShortUrl(l.short_code, resolveDomain(l.domain_id));
+              return (
                 <li
                   key={l.id}
-                  className="group flex items-center justify-between gap-3 py-3.5 px-2 rounded-lg -mx-2 transition-colors hover:bg-muted/60"
+                  className="group flex items-center gap-3 border-b border-border px-5 py-3 transition-colors last:border-b-0 hover:bg-muted/50 sm:px-6"
                 >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "h-2 w-2 shrink-0 rounded-full",
+                      l.is_active ? "bg-success" : "bg-muted-foreground/40",
+                    )}
+                  />
                   <div className="min-w-0 flex-1">
-                    <a
-                      href={buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-1.5 font-medium text-primary hover:underline"
+                    <RouterLink
+                      to="/dashboard/links/$linkId"
+                      params={{ linkId: l.id }}
+                      className="block truncate font-mono text-sm font-medium hover:text-primary"
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/15 group-hover:bg-primary/25 transition-colors">
-                        <Link2 className="h-3 w-3" />
-                      </span>
-                      {buildShortUrl(l.short_code, resolveDomain(l.domain_id))}
-                    </a>
-                    <p className="mt-1 truncate text-xs text-muted-foreground pl-8">
-                      {l.original_url}
+                      {shortUrl.replace(/^https?:\/\//, "")}
+                    </RouterLink>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {l.original_url.replace(/^https?:\/\//, "")}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[11px] tabular-nums text-muted-foreground sm:inline-flex">
-                      <TrendingUp className="h-3 w-3 text-emerald-400" />
-                      {l.click_count.toLocaleString()}
+                  <span className="shrink-0 text-right text-sm tabular-nums">
+                    {l.click_count.toLocaleString()}
+                    <span className="hidden text-muted-foreground sm:inline">
+                      {l.click_count === 1 ? " click" : " clicks"}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleCopy(l.short_code, l.domain_id)}
-                      aria-label="Copy short link"
-                      className="opacity-70 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  </span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => handleCopy(l.short_code, l.domain_id)}
+                    aria-label={`Copy ${shortUrl}`}
+                    className="h-8 w-8 shrink-0 text-muted-foreground"
+                  >
+                    <Copy />
+                  </Button>
                 </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
 
-function ProUpsell() {
-  const bullets = [
-    "Unlimited short links",
-    "Advanced analytics & UTM",
-    "Custom domains",
-    "Priority support",
-  ];
-  const spark = [
-    { d: 6 }, { d: 10 }, { d: 8 }, { d: 14 }, { d: 12 }, { d: 20 }, { d: 18 }, { d: 26 },
-  ];
+/** Paste-and-go: hands the address to the create page, where it can be customised. */
+function QuickCreate() {
+  const navigate = useNavigate();
+  const [url, setUrl] = useState("");
   return (
-    <Card className="relative overflow-hidden border-border bg-gradient-to-br from-primary/30 via-primary/10 to-transparent shadow-[0_30px_60px_-30px_var(--primary-glow)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full opacity-50 blur-3xl"
-        style={{ background: "var(--gradient-primary)" }}
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const value = url.trim();
+        void navigate({ to: "/dashboard/create", search: value ? { url: value } : {} });
+      }}
+      className="flex items-center gap-2 rounded-xl border border-input bg-card p-1.5 shadow-elegant transition-shadow focus-within:border-primary focus-within:glow-ring"
+    >
+      <Link2 aria-hidden className="ml-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+      <input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="Paste a long address"
+        aria-label="Address to shorten"
+        inputMode="url"
+        className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
       />
-      <CardHeader className="relative">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-white shadow-inner">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <CardTitle className="text-lg text-foreground">Go Pro</CardTitle>
-        </div>
-        <CardDescription className="text-muted-foreground">
-          Unlock the full power of Lcinoly.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="relative space-y-4">
-        <div className="h-16 -mx-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={spark} margin={{ top: 2, right: 4, left: 4, bottom: 0 }}>
-              <defs>
-                <linearGradient id="proSpark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-primary-glow)" stopOpacity={0.6} />
-                  <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <Area
-                type="monotone"
-                dataKey="d"
-                stroke="var(--color-primary-glow)"
-                strokeWidth={2}
-                fill="url(#proSpark)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-        <ul className="space-y-2 text-sm text-foreground/80">
-          {bullets.map((b) => (
-            <li key={b} className="flex items-center gap-2">
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-[9px] text-white">
-                ✓
-              </span>
-              {b}
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-bold text-foreground">$12</span>
-          <span className="text-sm text-muted-foreground">/ month</span>
-        </div>
-        <Button
-          asChild
-          className="w-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-semibold hover:-translate-y-0.5 transition-all shadow-lg"
-        >
-          <RouterLink to="/dashboard/settings">
-            <Sparkles className="mr-1.5 h-4 w-4" />
-            Upgrade to Pro
-          </RouterLink>
-        </Button>
-      </CardContent>
-    </Card>
+      <Button type="submit">Shorten</Button>
+    </form>
   );
 }
 
-const SERIES_COLORS = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"];
+function WeekChange({ current, previous }: { current: number; previous: number }) {
+  if (previous === 0) {
+    return <span className="text-xs text-muted-foreground">No clicks the week before</span>;
+  }
+  const change = Math.round(((current - previous) / previous) * 100);
+  const up = change >= 0;
+  const Icon = up ? ArrowUpRight : ArrowDownRight;
+  return (
+    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium",
+          up ? "text-success" : "text-destructive",
+        )}
+      >
+        <Icon className="h-3.5 w-3.5" />
+        {Math.abs(change)}%
+      </span>
+      vs the week before
+    </span>
+  );
+}
 
-const TONES: Record<string, { bg: string; text: string; ring: string; glow: string }> = {
-  indigo: {
-    bg: "bg-gradient-to-br from-primary/25 to-primary-glow/10",
-    text: "text-primary",
-    ring: "ring-primary/30",
-    glow: "shadow-[0_20px_40px_-20px_var(--primary-glow)]",
-  },
-  emerald: {
-    bg: "bg-gradient-to-br from-emerald-500/25 to-emerald-400/10",
-    text: "text-emerald-300",
-    ring: "ring-emerald-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(16_185_129/0.6)]",
-  },
-  fuchsia: {
-    bg: "bg-gradient-to-br from-fuchsia-500/25 to-pink-400/10",
-    text: "text-fuchsia-300",
-    ring: "ring-fuchsia-400/30",
-    glow: "shadow-[0_20px_40px_-20px_rgb(217_70_239/0.6)]",
-  },
-};
-
-function SummaryCard({
+function Stat({
   label,
   value,
   icon: Icon,
-  tone = "indigo",
-  trend,
+  accent = false,
+  children,
 }: {
   label: string;
   value: number | undefined;
   icon: React.ComponentType<{ className?: string }>;
-  tone?: keyof typeof TONES;
-  trend?: string;
+  accent?: boolean;
+  children?: React.ReactNode;
 }) {
-  const t = TONES[tone];
   return (
-    <div className={cn("group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border", t.glow)}>
-      <div
-        aria-hidden
-        className={cn("pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-30 blur-3xl transition-opacity duration-500 group-hover:opacity-60", t.bg)}
-      />
-      <div className="relative flex items-start justify-between">
-        <div className={cn("flex h-11 w-11 items-center justify-center rounded-xl ring-1", t.bg, t.ring)}>
-          <Icon className={cn("h-5 w-5", t.text)} />
-        </div>
-        {trend && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-            <TrendingUp className="h-3 w-3" />
-            {trend}
+    <div className="group -mb-px -mr-px border-b border-r border-border p-5 sm:p-6">
+      <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Icon className={cn("icon-nudge h-4 w-4", accent && "text-primary")} />
+        {label}
+      </dt>
+      <dd className="mt-3">
+        {value === undefined ? (
+          <Skeleton className="h-9 w-20" />
+        ) : (
+          <span className="block text-3xl font-semibold tabular-nums tracking-[-0.03em] sm:text-4xl">
+            {value.toLocaleString()}
           </span>
         )}
-      </div>
-      <div className="relative mt-6">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {value === undefined ? (
-          <Skeleton className="mt-2 h-9 w-24" />
-        ) : (
-          <div className="mt-1 text-4xl font-bold tabular-nums tracking-tight text-foreground">
-            {value.toLocaleString()}
-          </div>
-        )}
-      </div>
+        <span className="mt-1.5 block min-h-4">{children}</span>
+      </dd>
     </div>
   );
 }
 
-
-
+function TopLinks({ links }: { links: LinkRow[] | null }) {
+  const max = links?.[0]?.click_count ?? 0;
+  return (
+    <section className="premium-card flex flex-col p-5 sm:p-6">
+      <h2 className="font-semibold tracking-tight">Top links</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Most clicked so far.</p>
+      {links === null ? (
+        <div className="mt-6 space-y-5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-8 w-full" />
+          ))}
+        </div>
+      ) : links.length === 0 ? (
+        <p className="mt-8 text-sm text-muted-foreground">
+          Your most clicked links will be ranked here.
+        </p>
+      ) : (
+        <ol className="mt-6 flex flex-1 flex-col justify-between gap-4">
+          {links.map((l, i) => (
+            <li key={l.id}>
+              <RouterLink
+                to="/dashboard/links/$linkId"
+                params={{ linkId: l.id }}
+                className="group block outline-none"
+              >
+                <span className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="truncate font-mono group-hover:text-primary group-focus-visible:text-primary">
+                    /{l.short_code}
+                  </span>
+                  <span className="font-medium tabular-nums">{l.click_count.toLocaleString()}</span>
+                </span>
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="animate-fill-x block h-full rounded-full bg-chart-1"
+                    style={{
+                      width: `${Math.max(3, (l.click_count / max) * 100)}%`,
+                      animationDelay: `${i * 70}ms`,
+                    }}
+                  />
+                </span>
+              </RouterLink>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

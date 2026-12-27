@@ -88,9 +88,9 @@ function AdminRateLimitsPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           <ShieldCheck className="h-6 w-6 text-primary" /> Rate limits
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -217,7 +217,7 @@ function ClickRetentionCard() {
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={handleSave} disabled={saving || loading || !dirty}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             Save changes
           </Button>
           <Button
@@ -308,7 +308,7 @@ function BioPageLimitCard() {
         {error && <p className="text-sm text-destructive">{error}</p>}
         <div className="flex items-center gap-2">
           <Button onClick={handleSave} disabled={saving || loading || !dirty}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             Save changes
           </Button>
           <Button
@@ -618,7 +618,7 @@ function SettingCard({
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <div className="flex items-center gap-2">
           <Button onClick={handleSave} disabled={!dirty || saving}>
-            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Save changes
           </Button>
           <Button variant="ghost" onClick={handleReset} disabled={!dirty || saving}>

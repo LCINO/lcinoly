@@ -1,5 +1,5 @@
 // Shared Recharts <Tooltip /> styling — theme-aware via CSS variables so
-// tooltips remain readable in both dark (Midnight Indigo) and light modes.
+// tooltips remain readable in both dark and light modes.
 import type { CSSProperties } from "react";
 
 export const chartTooltipContentStyle: CSSProperties = {

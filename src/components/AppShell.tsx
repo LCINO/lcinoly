@@ -1,30 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { maybeLogInstalledVisit } from "@/lib/pwa-tracking";
-import {
-  Bot,
-  BarChart3,
-  Contact,
-  FolderOpen,
-  Globe,
-  LayoutDashboard,
-  Link2,
-  LogOut,
-  Menu,
-  Settings,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Zap,
-} from "lucide-react";
+import { BarChart3, Home, Link2, LogOut, Menu, Plus, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useProfile } from "@/hooks/use-profile";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CommandMenu } from "@/components/CommandMenu";
+import { Logo } from "@/components/Logo";
+import { ADMIN_GROUP, NAV_GROUPS, isActive, pageTitle, type NavEntry } from "@/lib/nav";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,387 +22,263 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const NAV = [
-  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard, match: "exact" as const },
-  { label: "Links", to: "/dashboard/links" as const, icon: Link2, match: "prefix" as const },
-  { label: "Bio Page", to: "/dashboard/bio" as const, icon: Contact, match: "prefix" as const },
-  { label: "Media", to: "/dashboard/media" as const, icon: FolderOpen, match: "prefix" as const },
-  { label: "Analytics", to: "/dashboard/analytics" as const, icon: BarChart3, match: "exact" as const },
-  { label: "Custom Dashboard", to: "/dashboard/custom" as const, icon: LayoutDashboard, match: "prefix" as const },
-  { label: "Domains", to: "/dashboard/domains" as const, icon: Globe, match: "prefix" as const },
-  { label: "AI & CLI", to: "/dashboard/connect" as const, icon: Bot, match: "exact" as const },
-  { label: "Settings", to: "/dashboard/settings" as const, icon: Settings, match: "exact" as const },
-];
+function useAccount() {
+  const { user, signOut } = useAuth();
+  const { data: profile } = useProfile();
+  const navigate = useNavigate();
+  const name = profile?.display_name?.trim() || user?.email || "User";
+  return {
+    user,
+    name,
+    email: user?.email,
+    avatarUrl: profile?.avatar_url || undefined,
+    initial: (name[0] || "U").toUpperCase(),
+    handleSignOut: async () => {
+      await signOut();
+      navigate({ to: "/login", replace: true });
+    },
+  };
+}
 
-const ADMIN_NAV: Array<{
-  label: string;
-  to:
-    | "/dashboard/admin/rate-limits"
-    | "/dashboard/admin/roles"
-    | "/dashboard/admin/pwa"
-    | "/dashboard/admin/integrations"
-    | "/dashboard/admin/ai-providers"
-    | "/dashboard/admin/media";
-  icon: typeof ShieldCheck;
-  match: "exact" | "prefix";
-}> = [
-  {
-    label: "Rate limits",
-    to: "/dashboard/admin/rate-limits",
-    icon: ShieldCheck,
-    match: "prefix",
-  },
-  {
-    label: "Roles",
-    to: "/dashboard/admin/roles",
-    icon: Users,
-    match: "prefix",
-  },
-  {
-    label: "PWA analytics",
-    to: "/dashboard/admin/pwa",
-    icon: Sparkles,
-    match: "prefix",
-  },
-  {
-    label: "Integrations",
-    to: "/dashboard/admin/integrations",
-    icon: Zap,
-    match: "prefix",
-  },
-  {
-    label: "AI providers",
-    to: "/dashboard/admin/ai-providers",
-    icon: Sparkles,
-    match: "prefix",
-  },
-  {
-    label: "Media limits",
-    to: "/dashboard/admin/media",
-    icon: FolderOpen,
-    match: "prefix",
-  },
-];
-
-function pageTitle(pathname: string): string {
-  if (pathname.startsWith("/dashboard/analytics")) return "Analytics";
-  if (pathname.startsWith("/dashboard/custom")) return "Custom Dashboard";
-  if (pathname.startsWith("/dashboard/links")) return "Links";
-  if (pathname.startsWith("/dashboard/bio")) return "Bio Page";
-  if (pathname.startsWith("/dashboard/media")) return "Media";
-  if (pathname.startsWith("/dashboard/domains")) return "Domains";
-  if (pathname.startsWith("/dashboard/connect")) return "AI & CLI";
-  if (pathname.startsWith("/dashboard/settings")) return "Settings";
-  if (pathname.startsWith("/dashboard/admin/media")) return "Media limits";
-  return "Dashboard";
+function AccountAvatar({
+  account,
+  className,
+}: {
+  account: ReturnType<typeof useAccount>;
+  className?: string;
+}) {
+  return (
+    <Avatar className={cn("h-9 w-9", className)}>
+      <AvatarImage src={account.avatarUrl} alt={account.name} />
+      <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">
+        {account.initial}
+      </AvatarFallback>
+    </Avatar>
+  );
 }
 
 function NavItem({
-  to,
-  onNavigate,
+  entry,
   active,
-  Icon,
-  label,
+  onNavigate,
 }: {
-  to: string;
-  onNavigate?: () => void;
+  entry: NavEntry;
   active: boolean;
-  Icon: React.ComponentType<{ className?: string }>;
-  label: string;
+  onNavigate?: () => void;
 }) {
+  const Icon = entry.icon;
   return (
     <Link
-      to={to as "/dashboard"}
+      to={entry.to as "/dashboard"}
       onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-300",
+        "group flex h-9 items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         active
-          ? "text-sidebar-foreground"
-          : "text-sidebar-foreground/70 hover:text-sidebar-foreground",
+          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+          : "text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
       )}
     >
-      {active && (
-        <>
-          <span
-            aria-hidden
-            className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary/90 to-primary-glow/80 shadow-[0_8px_30px_-8px_var(--primary-glow)] transition-all"
-          />
-          <span
-            aria-hidden
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-white"
-          />
-        </>
-      )}
-      {!active && (
-        <span
-          aria-hidden
-          className="absolute inset-0 rounded-xl bg-transparent group-hover:bg-sidebar-foreground/[0.05] transition-colors"
-        />
-      )}
-      <span
-        className={cn(
-          "relative flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-300",
-          active
-            ? "bg-sidebar-foreground/15 shadow-inner"
-            : "bg-sidebar-foreground/[0.04] group-hover:bg-sidebar-foreground/10 group-hover:scale-110 group-hover:-rotate-3",
-        )}
-      >
-        <Icon className={cn("h-[16px] w-[16px]", active ? "text-sidebar-foreground" : "text-sidebar-foreground/80 group-hover:text-sidebar-foreground")} />
-      </span>
-      <span className="relative">{label}</span>
+      <Icon
+        className={cn("icon-nudge h-4 w-4 shrink-0", active && "text-[color:var(--coral-2)]")}
+      />
+      <span className="flex-1 truncate">{entry.label}</span>
+      {active && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />}
     </Link>
   );
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
   const isAdmin = useIsAdmin();
-  const { data: profile } = useProfile();
-  const displayName = profile?.display_name?.trim() || user?.email || "User";
-  const avatarUrl = profile?.avatar_url || undefined;
-  const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate({ to: "/login", replace: true });
-  };
+  const account = useAccount();
+  const groups = isAdmin ? [...NAV_GROUPS, ADMIN_GROUP] : NAV_GROUPS;
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[color:var(--sidebar)] text-sidebar-foreground">
-      {/* Ambient glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-80"
-        style={{ backgroundImage: "var(--gradient-mesh)" }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
-      />
-
-      <div className="relative flex h-16 items-center gap-3 px-6 border-b border-sidebar-border">
-        <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow shadow-[0_8px_24px_-6px_var(--primary-glow)]">
-          <Link2 className="h-4 w-4 text-white" />
-          <span aria-hidden className="absolute inset-0 rounded-xl ring-1 ring-sidebar-foreground/20" />
-        </div>
-        <div className="flex flex-col leading-tight">
-          <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">Lcinoly</span>
-          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-sidebar-foreground/60">
-            Premium Suite
-          </span>
-        </div>
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <div className="px-5 pb-5 pt-5">
+        <Link to="/dashboard" onClick={onNavigate} aria-label="Lcinoly home">
+          <Logo byline animated />
+        </Link>
       </div>
 
-      <nav className="relative flex-1 overflow-y-auto px-4 py-6">
-        <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">
-          Menu
-        </p>
-        <ul className="space-y-1">
-          {NAV.map((item, i) => {
-            const active =
-              item.match === "exact"
-                ? pathname === item.to
-                : pathname === item.to || pathname.startsWith(item.to + "/");
-            return (
-              <li key={`${item.label}-${i}`}>
-                <NavItem
-                  to={item.to}
-                  onNavigate={onNavigate}
-                  active={active}
-                  Icon={item.icon}
-                  label={item.label}
-                />
-              </li>
-            );
-          })}
-        </ul>
+      <div className="px-4 pb-4">
+        <Button asChild className="h-10 w-full justify-start gap-2.5 px-3 font-semibold">
+          <Link to="/dashboard/create" onClick={onNavigate}>
+            <Plus /> New link
+          </Link>
+        </Button>
+      </div>
 
-        {isAdmin ? (
-          <>
-            <p className="mb-3 mt-6 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">
-              Admin
-            </p>
-            <ul className="space-y-1">
-              {ADMIN_NAV.map((item, i) => {
-                const active =
-                  item.match === "exact"
-                    ? pathname === item.to
-                    : pathname === item.to || pathname.startsWith(item.to + "/");
-                return (
-                  <li key={`${item.label}-${i}`}>
-                    <NavItem
-                      to={item.to}
-                      onNavigate={onNavigate}
-                      active={active}
-                      Icon={item.icon}
-                      label={item.label}
-                    />
-                  </li>
-                );
-              })}
+      <nav aria-label="Main" className="flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-1">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <p className="mb-1.5 px-3 text-xs text-sidebar-foreground/45">{group.label}</p>
+            <ul className="space-y-0.5">
+              {group.items.map((entry) => (
+                <li key={entry.to}>
+                  <NavItem
+                    entry={entry}
+                    active={isActive(entry, pathname)}
+                    onNavigate={onNavigate}
+                  />
+                </li>
+              ))}
             </ul>
-          </>
-        ) : null}
-
-        {/* Upgrade to Pro */}
-        <div className="mt-6 px-1">
-          <div className="group relative overflow-hidden rounded-2xl border border-sidebar-border bg-gradient-to-br from-primary/30 via-primary/10 to-transparent p-4 shadow-[0_20px_40px_-20px_var(--primary-glow)] transition-all hover:border-sidebar-border hover:-translate-y-0.5">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-1 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100"
-              style={{ background: "var(--gradient-primary)" }}
-            />
-            <div className="relative">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow shadow-inner">
-                  <Sparkles className="h-3.5 w-3.5 text-white" />
-                </span>
-                <span className="text-sm font-semibold text-sidebar-foreground">Upgrade to Pro</span>
-              </div>
-              <p className="mt-2 text-[12px] leading-snug text-sidebar-foreground/70">
-                Unlock unlimited links, advanced analytics & priority support.
-              </p>
-              <Link
-                to="/dashboard/settings"
-                onClick={onNavigate}
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white text-primary-foreground px-3 py-1.5 text-xs font-semibold shadow-lg transition-transform hover:scale-[1.02]"
-                style={{ color: "oklch(0.2 0.04 266)" }}
-              >
-                <Zap className="h-3.5 w-3.5" />
-                Upgrade now
-              </Link>
-            </div>
           </div>
-        </div>
+        ))}
       </nav>
 
-      <div className="relative border-t border-sidebar-border p-3">
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-sidebar-foreground/10">
-          <Avatar className="h-9 w-9 ring-2 ring-sidebar-border">
-            <AvatarImage src={avatarUrl} alt={displayName} />
-            <AvatarFallback className="bg-gradient-to-br from-primary to-primary-glow text-white text-sm font-semibold">
-              {initial}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-sidebar-foreground">{displayName}</p>
-            <p className="truncate text-[11px] text-sidebar-foreground/50">{profile?.display_name ? user?.email : "Free plan"}</p>
-          </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8 shrink-0 text-sidebar-foreground/70 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
-            aria-label="Log out"
-            onClick={handleSignOut}
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
+      <div className="flex items-center gap-3 border-t border-sidebar-border px-4 py-3.5">
+        <AccountAvatar account={account} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{account.name}</p>
+          <p className="truncate text-xs text-sidebar-foreground/55">
+            {account.name === account.email ? "Free plan" : account.email}
+          </p>
         </div>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 shrink-0 text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          aria-label="Log out"
+          onClick={account.handleSignOut}
+        >
+          <LogOut />
+        </Button>
       </div>
     </div>
   );
 }
 
+function DockItem({
+  to,
+  label,
+  active,
+  children,
+}: {
+  to: string;
+  label: string;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      to={to as "/dashboard"}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex flex-col items-center gap-1 py-2 text-[11px] [&_svg]:h-5 [&_svg]:w-5",
+        active ? "font-medium text-foreground [&_svg]:text-primary" : "text-muted-foreground",
+      )}
+    >
+      {children}
+      {label}
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const { data: profile } = useProfile();
-  const avatarUrl = profile?.avatar_url || undefined;
-  const initial = (profile?.display_name?.trim()?.[0] || user?.email?.[0] || "U").toUpperCase();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const account = useAccount();
+  const { user } = account;
+  const title = pageTitle(pathname);
 
   useEffect(() => {
     if (user) void maybeLogInstalledVisit();
   }, [user]);
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate({ to: "/login", replace: true });
-  };
-
   return (
     <div className="min-h-screen bg-background text-foreground">
-
-      {/* Ambient background wash */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 opacity-60"
-        style={{ backgroundImage: "var(--gradient-mesh)" }}
-      />
-
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] md:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-sidebar-border md:block">
         <SidebarContent />
       </aside>
 
-      <div className="relative md:pl-[268px]">
-        {/* Top utility bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-sidebar-border bg-background/60 px-4 backdrop-blur-xl sm:px-6">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
-                aria-label="Open menu"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[268px] border-sidebar-border p-0">
-              <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <SidebarContent onNavigate={() => setOpen(false)} />
-            </SheetContent>
-          </Sheet>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent
+          side="left"
+          className="w-[272px] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
+        >
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SidebarContent onNavigate={() => setMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
 
-          <div className="flex flex-col leading-tight">
-            <h1 className="text-lg font-semibold tracking-tight">{pageTitle(pathname)}</h1>
-            <span className="hidden text-[11px] font-medium text-sidebar-foreground/50 sm:block">
-              Welcome back — here's what's happening today.
-            </span>
-          </div>
-
+      <div className="md:pl-60">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+          <p className="truncate text-sm font-medium">{title}</p>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-sidebar-border bg-sidebar-foreground/[0.04] px-3 py-1 text-[11px] font-medium text-sidebar-foreground/80">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
-                <span className="relative rounded-full bg-emerald-400 h-1.5 w-1.5" />
-              </span>
-              All systems normal
-            </span>
+            <CommandMenu />
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="h-9 w-9 rounded-full p-0 ring-2 ring-sidebar-border hover:ring-primary/50 transition-all"
+                <button
+                  type="button"
                   aria-label="Account"
+                  className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Avatar className="h-9 w-9">
-                    <AvatarImage src={avatarUrl} alt={profile?.display_name ?? user?.email ?? "Account"} />
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary-glow text-white text-sm font-semibold">
-                      {initial}
-                    </AvatarFallback>
-                  </Avatar>
-                </Button>
+                  <AccountAvatar account={account} className="h-8 w-8" />
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
+                <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
+                  {account.email}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard/settings">
+                    <Settings /> Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={account.handleSignOut}>
+                  <LogOut /> Log out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>
 
-        <main className="relative">{children}</main>
+        <main className="pb-24 md:pb-10">{children}</main>
       </div>
+
+      {/* Mobile dock: the four places people go most, with creating in the middle. */}
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <DockItem to="/dashboard" label="Home" active={pathname === "/dashboard"}>
+          <Home />
+        </DockItem>
+        <DockItem
+          to="/dashboard/links"
+          label="Links"
+          active={pathname.startsWith("/dashboard/links")}
+        >
+          <Link2 />
+        </DockItem>
+        <Link
+          to="/dashboard/create"
+          aria-label="New link"
+          className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow"
+        >
+          <Plus className="h-5 w-5" />
+        </Link>
+        <DockItem
+          to="/dashboard/analytics"
+          label="Analytics"
+          active={pathname === "/dashboard/analytics"}
+        >
+          <BarChart3 />
+        </DockItem>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="flex cursor-pointer flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground"
+        >
+          <Menu className="h-5 w-5" />
+          Menu
+        </button>
+      </nav>
     </div>
   );
 }

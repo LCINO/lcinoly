@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Copy, Link2, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Copy, Link2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createAnonymousLink } from "@/lib/anon-links";
 
 /**
@@ -20,7 +19,7 @@ export function HeroQuickShorten() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !url.trim()) return;
     setMessage(null);
     setShortUrl(null);
     setBusy(true);
@@ -50,20 +49,22 @@ export function HeroQuickShorten() {
 
   return (
     <div className="mt-9 w-full max-w-xl">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Paste a long URL to shorten"
-            aria-label="URL to shorten"
-            className="h-12 pl-9"
-          />
-        </div>
-        <Button type="submit" size="lg" className="h-12 gap-2 shadow-glow" disabled={busy || !url.trim()}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          Shorten Now
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 rounded-2xl border border-input bg-card p-2 shadow-pop transition-shadow focus-within:border-primary focus-within:glow-ring"
+      >
+        <Link2 aria-hidden className="ml-2 h-5 w-5 shrink-0 text-muted-foreground" />
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="Paste a long link"
+          aria-label="Link to shorten"
+          inputMode="url"
+          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        />
+        <Button type="submit" size="lg" className="px-5 font-semibold" disabled={busy}>
+          {busy && <Loader2 className="animate-spin" />}
+          Shorten
         </Button>
       </form>
 
@@ -85,26 +86,28 @@ export function HeroQuickShorten() {
       )}
 
       {shortUrl && (
-        <div className="premium-card mt-4 p-4">
+        <div className="premium-card mt-4 p-4 animate-rise-in">
           <p className="text-xs font-medium text-muted-foreground">Your short link is ready</p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
             <a
               href={shortUrl}
               target="_blank"
               rel="noreferrer"
-              className="min-w-0 flex-1 truncate text-base font-semibold text-primary hover:underline"
+              className="min-w-0 flex-1 truncate font-mono text-base font-medium text-primary hover:underline"
             >
               {shortUrl}
             </a>
             <Button variant="outline" size="sm" className="gap-2" onClick={handleCopy}>
-              {copied ? <Check className="h-4 w-4 text-chart-3" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
           <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
-            <Sparkles className="h-4 w-4 shrink-0 text-primary" />
             <span>
-              <Link to="/signup" className="font-medium text-primary hover:underline">
+              <Link
+                to="/signup"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
                 Sign up free
               </Link>{" "}
               to track clicks &amp; manage this link

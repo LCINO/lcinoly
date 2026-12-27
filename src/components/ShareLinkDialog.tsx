@@ -140,7 +140,7 @@ export function ShareLinkDialog({
       <DialogContent className="max-w-lg overflow-hidden p-0">
         <DialogHeader className="border-b border-border/60 bg-gradient-to-br from-primary/10 via-transparent to-transparent px-6 py-5">
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-glow text-white shadow-inner">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Share2 className="h-4 w-4" />
             </span>
             Share this link
@@ -152,22 +152,22 @@ export function ShareLinkDialog({
 
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5 space-y-6">
           {/* 1) COPY LINK */}
-          <section className="rounded-xl border-l-4 border-l-primary/60 bg-muted/30 p-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-primary/80">
+          <section className="rounded-xl border border-border bg-muted/30 p-4">
+            <p className="mb-2 text-sm font-medium/80">
               Copy link
             </p>
             <div className="flex items-center gap-2">
               <Input readOnly value={shortUrl} className="h-9 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
               <Button size="sm" onClick={handleCopy} className="shrink-0">
-                {copied ? <Check className="mr-1.5 h-4 w-4" /> : <Copy className="mr-1.5 h-4 w-4" />}
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
           </section>
 
           {/* 2) SHARE TO */}
-          <section className="rounded-xl border-l-4 border-l-emerald-500/60 bg-muted/30 p-4">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <section className="rounded-xl border border-border bg-muted/30 p-4">
+            <p className="mb-3 text-sm font-medium">
               Share to
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -195,8 +195,8 @@ export function ShareLinkDialog({
           </section>
 
           {/* 3) QR CODE */}
-          <section className="rounded-xl border-l-4 border-l-fuchsia-500/60 bg-muted/30 p-4">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-fuchsia-600 dark:text-fuchsia-400">
+          <section className="rounded-xl border border-border bg-muted/30 p-4">
+            <p className="mb-3 text-sm font-medium">
               QR code
             </p>
             <LinkQRCode

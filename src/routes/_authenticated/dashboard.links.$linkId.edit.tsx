@@ -127,17 +127,17 @@ function EditLinkPage() {
   const [password, setPassword] = useState("");
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
-  const [backupsOpen, setBackupsOpen] = useState(true);
+  const [backupsOpen, setBackupsOpen] = useState(false);
   const [fbPixelId, setFbPixelId] = useState("");
   const [gaMeasurementId, setGaMeasurementId] = useState("");
-  const [pixelsOpen, setPixelsOpen] = useState(true);
+  const [pixelsOpen, setPixelsOpen] = useState(false);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
   const [utmCampaign, setUtmCampaign] = useState("");
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
-  const [utmOpen, setUtmOpen] = useState(true);
-  const [ogOpen, setOgOpen] = useState(true);
+  const [utmOpen, setUtmOpen] = useState(false);
+  const [ogOpen, setOgOpen] = useState(false);
   const [ogTitle, setOgTitle] = useState("");
   const [ogDescription, setOgDescription] = useState("");
   const [ogImageUrl, setOgImageUrl] = useState("");
@@ -149,8 +149,8 @@ function EditLinkPage() {
   const [trackConversions, setTrackConversions] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
-  const [rulesOpen, setRulesOpen] = useState(true);
-  const [cloakOpen, setCloakOpen] = useState(true);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [cloakOpen, setCloakOpen] = useState(false);
   const [redirectType, setRedirectType] = useState<RedirectType>("302");
   const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [saving, setSaving] = useState(false);
@@ -216,12 +216,12 @@ function EditLinkPage() {
       setUtmCampaign(r.utm_campaign ?? "");
       setUtmTerm(r.utm_term ?? "");
       setUtmContent(r.utm_content ?? "");
-      setUtmOpen(hasAnyUtm(r) || true);
+      setUtmOpen(hasAnyUtm(r));
       setOgTitle(r.og_title ?? "");
       setOgDescription(r.og_description ?? "");
       setOgImageUrl(r.og_image_url ?? "");
       setOgOverrides(parseOverrides(r.og_platform_overrides));
-      setOgOpen(hasAnyOg(r) || true);
+      setOgOpen(hasAnyOg(r));
       setExpiresAt(r.expires_at ? toLocalDatetime(r.expires_at) : "");
       setStartsAt(r.starts_at ? toLocalDatetime(r.starts_at) : "");
       setDomainId(r.domain_id ?? null);
@@ -240,6 +240,11 @@ function EditLinkPage() {
         })),
       );
       const rr = r as unknown as Record<string, unknown>;
+      // Open the sections this link already uses; the rest stay folded.
+      setBackupsOpen(!!(r.backup_url_1 || r.backup_url_2));
+      setPixelsOpen(!!(r.fb_pixel_id || r.ga_measurement_id));
+      setRulesOpen(!!rr.has_redirect_rules);
+      setCloakOpen(!!rr.cloaking_enabled);
       setCloakCfg({
         cloaking_enabled: !!rr.cloaking_enabled,
         cta_banner_enabled: !!rr.cta_banner_enabled,
@@ -443,17 +448,17 @@ function EditLinkPage() {
 
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14 space-y-8">
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8 space-y-8">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Edit link</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Edit link</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Update your short link details.
           </p>
         </div>
         <Button variant="ghost" size="sm" asChild>
           <RouterLink to="/dashboard/links">
-            <ArrowLeft className="mr-2 h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
             Back
           </RouterLink>
         </Button>
@@ -786,7 +791,7 @@ function EditLinkPage() {
                 <Button type="submit" disabled={saving} className="h-11">
                   {saving ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       Saving…
                     </>
                   ) : (

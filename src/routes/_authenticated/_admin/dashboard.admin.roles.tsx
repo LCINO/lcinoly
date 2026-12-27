@@ -100,9 +100,9 @@ function AdminRolesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
           <Users className="h-6 w-6 text-primary" /> Admin roles
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -134,9 +134,9 @@ function AdminRolesPage() {
             </div>
             <Button type="submit" disabled={granting || !email.trim()}>
               {granting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <UserPlus className="mr-2 h-4 w-4" />
+                <UserPlus className="h-4 w-4" />
               )}
               Grant admin
             </Button>
@@ -192,7 +192,7 @@ function AdminRolesPage() {
                             : undefined
                       }
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
+                      <Trash2 className="h-4 w-4" />
                       Revoke
                     </Button>
                   </li>
@@ -221,7 +221,7 @@ function AdminRolesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={revoking}>Cancel</AlertDialogCancel>
             <AlertDialogAction disabled={revoking} onClick={confirmRevoke}>
-              {revoking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {revoking ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Revoke
             </AlertDialogAction>
           </AlertDialogFooter>

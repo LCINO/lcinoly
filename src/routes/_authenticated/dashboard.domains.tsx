@@ -109,7 +109,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 function statusBadge(status: Domain["verification_status"]) {
   if (status === "verified") {
     return (
-      <Badge className="bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/15 border border-emerald-500/30">
+      <Badge className="bg-success/15 text-success hover:bg-success/15 border border-success/30">
         <CheckCircle2 className="mr-1 h-3 w-3" /> Verified
       </Badge>
     );
@@ -170,8 +170,8 @@ function DnsInstructions({
   return (
     <div className="space-y-4">
       {status.verified ? (
-        <Alert className="border-emerald-500/40 bg-emerald-500/10">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <Alert className="border-success/40 bg-success/10">
+          <CheckCircle2 className="h-4 w-4 text-success" />
           <AlertTitle>Verified</AlertTitle>
           <AlertDescription>
             {domain} is active on Cloudflare — SSL is issued and no further DNS
@@ -248,7 +248,7 @@ function DnsInstructions({
             </div>
           </div>
           {isApex && (
-            <p className="text-xs text-amber-400">
+            <p className="text-xs text-warning">
               For a root domain, your DNS provider must support CNAME
               flattening (Cloudflare and most major providers do). If yours
               doesn't, contact support for an alternative setup.
@@ -592,17 +592,17 @@ function DomainsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Domains</h2>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Domains</h1>
           <p className="text-sm text-muted-foreground">
             Connect a domain to serve your short links and bio pages from your
             own hostname.
           </p>
         </div>
         <Button onClick={() => setAddOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Add domain
+          <Plus className="h-4 w-4" /> Add domain
         </Button>
       </div>
 
@@ -640,7 +640,7 @@ function DomainsPage() {
                 show you the DNS records to add at your registrar.
               </p>
               <Button className="mt-4" onClick={() => setAddOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" /> Add your first domain
+                <Plus className="h-4 w-4" /> Add your first domain
               </Button>
             </div>
           ) : (
@@ -672,7 +672,7 @@ function DomainsPage() {
                           size="sm"
                           onClick={() => void setPrimary(d.id)}
                         >
-                          <Star className="mr-2 h-3.5 w-3.5" /> Set as primary
+                          <Star className="h-3.5 w-3.5" /> Set as primary
                         </Button>
                       )}
                       {d.verification_status !== "verified" && (
@@ -683,9 +683,9 @@ function DomainsPage() {
                           onClick={() => void checkStatus(d)}
                         >
                           {checkingId === d.id ? (
-                            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <RefreshCcw className="mr-2 h-3.5 w-3.5" />
+                            <RefreshCcw className="h-3.5 w-3.5" />
                           )}
                           Check status
                         </Button>
@@ -706,7 +706,7 @@ function DomainsPage() {
                         size="sm"
                         onClick={() => openEdit(d)}
                       >
-                        <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
+                        <Pencil className="h-3.5 w-3.5" /> Edit
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -717,9 +717,9 @@ function DomainsPage() {
                             className="text-destructive hover:text-destructive"
                           >
                             {removingId === d.id ? (
-                              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : (
-                              <Trash2 className="mr-2 h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5" />
                             )}
                             Remove
                           </Button>
@@ -874,7 +874,7 @@ function DomainsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={adding || !newDomain.trim()}>
-                {adding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {adding && <Loader2 className="h-4 w-4 animate-spin" />}
                 Add domain
               </Button>
             </DialogFooter>
@@ -929,7 +929,7 @@ function DomainsPage() {
                   )
                 }
               >
-                <RefreshCcw className="mr-2 h-4 w-4" /> Check status
+                <RefreshCcw className="h-4 w-4" /> Check status
               </Button>
             )}
             <Button onClick={() => setInstructionsFor(null)}>Done</Button>
@@ -1015,7 +1015,7 @@ function DomainsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={savingEdit}>
-                {savingEdit && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {savingEdit && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save changes
               </Button>
             </DialogFooter>

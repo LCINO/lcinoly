@@ -2,8 +2,8 @@ import { render } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { BarGradient, barVisualProps } from "../chart-bar";
 
-describe("chart-bar resting gradient (indigo tone)", () => {
-  it("renders the resting linearGradient with #C084FC → #7C3AED at full opacity", () => {
+describe("chart-bar resting gradient (coral tone)", () => {
+  it("renders the resting linearGradient with the coral chart token", () => {
     const { container } = render(
       <svg>
         <BarGradient id="test-grad" />
@@ -17,15 +17,15 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     expect(stops).toHaveLength(2);
 
     expect(stops[0].getAttribute("offset")).toBe("0%");
-    expect(stops[0].getAttribute("stop-color")).toBe("#C084FC");
+    expect(stops[0].getAttribute("stop-color")).toBe("var(--color-chart-1)");
     expect(stops[0].getAttribute("stop-opacity")).toBe("1");
 
     expect(stops[1].getAttribute("offset")).toBe("100%");
-    expect(stops[1].getAttribute("stop-color")).toBe("#7C3AED");
-    expect(stops[1].getAttribute("stop-opacity")).toBe("1");
+    expect(stops[1].getAttribute("stop-color")).toBe("var(--color-chart-1)");
+    expect(stops[1].getAttribute("stop-opacity")).toBe("0.78");
   });
 
-  it("defaults to the indigo tone when no tone prop is passed", () => {
+  it("defaults to the coral tone when no tone prop is passed", () => {
     const { container: defaulted } = render(
       <svg>
         <BarGradient id="a" />
@@ -33,7 +33,7 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     );
     const { container: explicit } = render(
       <svg>
-        <BarGradient id="b" tone="indigo" />
+        <BarGradient id="b" tone="coral" />
       </svg>,
     );
 
@@ -47,7 +47,7 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     expect(defaultStops).toEqual(explicitStops);
   });
 
-  it("also emits an -active gradient with the same purple hex range", () => {
+  it("also emits an -active gradient with the same token", () => {
     const { container } = render(
       <svg>
         <BarGradient id="g" />
@@ -56,8 +56,8 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     const active = container.querySelector("#g-active");
     expect(active).not.toBeNull();
     const stops = active!.querySelectorAll("stop");
-    expect(stops[0].getAttribute("stop-color")).toBe("#C084FC");
-    expect(stops[1].getAttribute("stop-color")).toBe("#7C3AED");
+    expect(stops[0].getAttribute("stop-color")).toBe("var(--color-chart-1)");
+    expect(stops[1].getAttribute("stop-color")).toBe("var(--color-chart-1)");
   });
 
   it("barVisualProps references the gradient id for fill and active fill", () => {
@@ -66,17 +66,17 @@ describe("chart-bar resting gradient (indigo tone)", () => {
     expect(props.activeBar.fill).toBe("url(#xyz-active)");
   });
 
-  it("teal tone emits #5EEAD4 → #0D9488 for resting and -active gradients", () => {
+  it("pine tone emits the chart-2 token for resting and -active gradients", () => {
     const { container } = render(
       <svg>
-        <BarGradient id="t" tone="teal" />
+        <BarGradient id="t" tone="pine" />
       </svg>,
     );
     const resting = container.querySelectorAll("#t stop");
-    expect(resting[0].getAttribute("stop-color")).toBe("#5EEAD4");
-    expect(resting[1].getAttribute("stop-color")).toBe("#0D9488");
+    expect(resting[0].getAttribute("stop-color")).toBe("var(--color-chart-2)");
+    expect(resting[1].getAttribute("stop-color")).toBe("var(--color-chart-2)");
     const active = container.querySelectorAll("#t-active stop");
-    expect(active[0].getAttribute("stop-color")).toBe("#5EEAD4");
-    expect(active[1].getAttribute("stop-color")).toBe("#0D9488");
+    expect(active[0].getAttribute("stop-color")).toBe("var(--color-chart-2)");
+    expect(active[1].getAttribute("stop-color")).toBe("var(--color-chart-2)");
   });
 });

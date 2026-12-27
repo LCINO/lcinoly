@@ -147,11 +147,11 @@ function AdminMediaPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12">
           <FolderOpen className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Media limits</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Media limits</h1>
           <p className="text-sm text-muted-foreground">
             Control per-user quota, file size, allowed types and adult-content policy.
           </p>
@@ -162,7 +162,7 @@ function AdminMediaPage() {
         <Card className="premium-card">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12">
                 <HardDrive className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -212,8 +212,8 @@ function AdminMediaPage() {
         <Card className="premium-card">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-400/10">
-                <ShieldAlert className="h-5 w-5 text-amber-500" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning/12">
+                <ShieldAlert className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <CardTitle>Adult content</CardTitle>
@@ -269,7 +269,7 @@ function AdminMediaPage() {
       <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12">
               <FileType2 className="h-5 w-5 text-primary" />
             </div>
             <div>
@@ -326,7 +326,7 @@ function AdminMediaPage() {
 
       <div className="flex justify-end">
         <Button onClick={save} disabled={saving} size="lg">
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save changes
         </Button>
       </div>
@@ -334,7 +334,7 @@ function AdminMediaPage() {
       <Card className="premium-card">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12">
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>

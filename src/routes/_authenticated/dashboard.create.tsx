@@ -50,6 +50,9 @@ const NO_FOLDER = "__none__";
 type LinkFolder = { id: string; name: string };
 
 export const Route = createFileRoute("/_authenticated/dashboard/create")({
+  // `?url=` pre-fills the destination (used by the Home quick-create bar).
+  validateSearch: (search: Record<string, unknown>): { url?: string } =>
+    typeof search.url === "string" && search.url ? { url: search.url } : {},
   head: () => ({ meta: [{ title: "Create Link — Lcinoly" }] }),
   component: CreateLinkPage,
 });
@@ -130,7 +133,8 @@ function CreateLinkPage() {
   const { user } = useAuth();
   const { label: uncategorizedLabel } = useUncategorizedLabel("links");
   const navigate = useNavigate();
-  const [url, setUrl] = useState("");
+  const { url: initialUrl } = Route.useSearch();
+  const [url, setUrl] = useState(initialUrl ?? "");
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState<string | null>(null);
   const [alias, setAlias] = useState("");
@@ -149,30 +153,30 @@ function CreateLinkPage() {
   const [aliasError, setAliasError] = useState<string | null>(null);
   const [expiryError, setExpiryError] = useState<string | null>(null);
   const [safetyError, setSafetyError] = useState<string | null>(null);
-  const [backupsOpen, setBackupsOpen] = useState(true);
+  const [backupsOpen, setBackupsOpen] = useState(false);
   const [backupUrl1, setBackupUrl1] = useState("");
   const [backupUrl2, setBackupUrl2] = useState("");
   const [backup1Error, setBackup1Error] = useState<string | null>(null);
   const [backup2Error, setBackup2Error] = useState<string | null>(null);
-  const [pixelsOpen, setPixelsOpen] = useState(true);
+  const [pixelsOpen, setPixelsOpen] = useState(false);
   const [fbPixelId, setFbPixelId] = useState("");
   const [gaMeasurementId, setGaMeasurementId] = useState("");
   const [fbPixelError, setFbPixelError] = useState<string | null>(null);
   const [gaMeasurementError, setGaMeasurementError] = useState<string | null>(null);
-  const [utmOpen, setUtmOpen] = useState(true);
+  const [utmOpen, setUtmOpen] = useState(false);
   const [utmSource, setUtmSource] = useState("");
   const [utmMedium, setUtmMedium] = useState("");
   const [utmCampaign, setUtmCampaign] = useState("");
   const [utmTerm, setUtmTerm] = useState("");
   const [utmContent, setUtmContent] = useState("");
-  const [ogOpen, setOgOpen] = useState(true);
+  const [ogOpen, setOgOpen] = useState(false);
   const [ogTitle, setOgTitle] = useState("");
   const [ogDescription, setOgDescription] = useState("");
   const [ogImageUrl, setOgImageUrl] = useState("");
   const [ogOverrides, setOgOverrides] = useState<OgOverrides>({});
   const [rules, setRules] = useState<LinkRedirectRuleDraft[]>([]);
-  const [rulesOpen, setRulesOpen] = useState(true);
-  const [cloakOpen, setCloakOpen] = useState(true);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [cloakOpen, setCloakOpen] = useState(false);
   const [cloakCfg, setCloakCfg] = useState<CloakingConfig>(defaultCloakingConfig);
   const [submitting, setSubmitting] = useState(false);
   const [trackConversions, setTrackConversions] = useState(false);
@@ -663,23 +667,23 @@ function CreateLinkPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14 space-y-8">
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8 space-y-8">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Create a link</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Create a link</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Paste a long URL and optionally pick a custom alias.
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/dashboard" })}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
       </div>
 
       {rateLimit ? (
-        <Alert variant="destructive" className="border-amber-500/40 bg-amber-500/5 text-foreground">
-          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+        <Alert variant="destructive" className="border-warning/40 bg-warning/5 text-foreground">
+          <Clock className="h-4 w-4 text-warning" />
           <AlertTitle>You've hit the link-creation limit</AlertTitle>
           <AlertDescription className="text-muted-foreground">
             You can create another short link in{" "}
@@ -692,10 +696,10 @@ function CreateLinkPage() {
       ) : null}
 
       {duplicate && !lastCreated ? (
-        <Card className="border-amber-500/40 bg-amber-500/5 shadow-sm">
+        <Card className="border-warning/40 bg-warning/5 shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
                 <Info className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -736,7 +740,7 @@ function CreateLinkPage() {
                   }
                 }}
               >
-                <Copy className="mr-2 h-4 w-4" />
+                <Copy className="h-4 w-4" />
                 Use existing link
               </Button>
               <Button
@@ -821,7 +825,7 @@ function CreateLinkPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/5 via-fuchsia-500/5 to-transparent p-3 space-y-3">
+            <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Sparkles className="h-4 w-4 text-primary" />
@@ -985,36 +989,38 @@ function CreateLinkPage() {
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="starts-at">Starts at (optional)</Label>
-              <Input
-                id="starts-at"
-                type="datetime-local"
-                value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
-                aria-invalid={!!startsError}
-                className="h-11 rounded-lg"
-              />
-              {startsError && <p className="text-sm text-destructive">{startsError}</p>}
-              <p className="text-xs text-muted-foreground">
-                The short link won't redirect until this time. Leave blank to activate immediately.
-              </p>
-            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="starts-at">Starts at (optional)</Label>
+                <Input
+                  id="starts-at"
+                  type="datetime-local"
+                  value={startsAt}
+                  onChange={(e) => setStartsAt(e.target.value)}
+                  aria-invalid={!!startsError}
+                  className="h-11 rounded-lg"
+                />
+                {startsError && <p className="text-sm text-destructive">{startsError}</p>}
+                <p className="text-xs text-muted-foreground">
+                  The short link won't redirect until this time. Leave blank to activate immediately.
+                </p>
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="expires-at">Expires at (optional)</Label>
-              <Input
-                id="expires-at"
-                type="datetime-local"
-                value={expiresAt}
-                onChange={(e) => setExpiresAt(e.target.value)}
-                aria-invalid={!!expiryError}
-                className="h-11 rounded-lg"
-              />
-              {expiryError && <p className="text-sm text-destructive">{expiryError}</p>}
-              <p className="text-xs text-muted-foreground">
-                After this time the short link will stop redirecting. Leave blank for no expiry.
-              </p>
+              <div className="space-y-2">
+                <Label htmlFor="expires-at">Expires at (optional)</Label>
+                <Input
+                  id="expires-at"
+                  type="datetime-local"
+                  value={expiresAt}
+                  onChange={(e) => setExpiresAt(e.target.value)}
+                  aria-invalid={!!expiryError}
+                  className="h-11 rounded-lg"
+                />
+                {expiryError && <p className="text-sm text-destructive">{expiryError}</p>}
+                <p className="text-xs text-muted-foreground">
+                  After this time the short link will stop redirecting. Leave blank for no expiry.
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -1023,6 +1029,11 @@ function CreateLinkPage() {
               <p className="text-xs text-muted-foreground">
                 Use tags to organize and filter your links.
               </p>
+            </div>
+
+            <div className="pt-3">
+              <h2 className="font-semibold tracking-tight">More options</h2>
+              <p className="text-sm text-muted-foreground">Open only what this link needs.</p>
             </div>
 
             <div className="rounded-lg border border-border/60">
@@ -1278,12 +1289,12 @@ function CreateLinkPage() {
             <Button type="submit" disabled={submitting || checkingSafety} className="h-11">
               {checkingSafety ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Checking URL safety…
                 </>
               ) : submitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Creating…
                 </>
               ) : (
@@ -1312,7 +1323,7 @@ function CreateLinkPage() {
                   variant="outline"
                   onClick={() => handleCopy(lastCreated.short_code, lastCreated.domain_id)}
                 >
-                  <Copy className="mr-2 h-4 w-4" />
+                  <Copy className="h-4 w-4" />
                   Copy
                 </Button>
               </div>

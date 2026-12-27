@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import {
   Area,
@@ -25,12 +25,9 @@ import {
   chartTooltipLabelStyle,
 } from "@/components/chart-tooltip-style";
 
-// Three zoom levels. Mouse-wheel scrolling on the chart cycles between
-// them: scroll up zooms IN (Year → Quarter → Month), scroll down zooms OUT.
-// The same three levels are exposed as pills for click access + a11y.
+// Three zoom levels, chosen with the pills in the header.
 type Zoom = "month" | "quarter" | "year";
 
-const ZOOM_ORDER: Zoom[] = ["year", "quarter", "month"];
 const ZOOM_LABEL: Record<Zoom, string> = {
   month: "Month",
   quarter: "Quarter",
@@ -130,14 +127,10 @@ function buildScaffold(zoom: Zoom): { scaffold: Bucket[]; since: Date; bucketOf:
  * Monthly / Quarterly / Annually clicks chart with dual "Total" and
  * "Unique" area series. Unique-per-bucket = distinct `ip_hash`; rows with
  * a null ip_hash still count toward Total but not Unique.
- *
- * Mouse-wheel over the chart cycles zoom levels (up = in, down = out).
  */
 export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
   const [zoom, setZoom] = useState<Zoom>("year");
   const [rows, setRows] = useState<Bucket[] | null>(null);
-  const wheelLockRef = useRef(0);
-  const chartRef = useRef<HTMLDivElement | null>(null);
 
   const { scaffold, since, bucketOf } = useMemo(() => buildScaffold(zoom), [zoom]);
 
@@ -203,47 +196,23 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
     return `Total and unique clicks per day for ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}.`;
   }, [zoom]);
 
-  // Attach the wheel listener as non-passive so we can preventDefault the
-  // page scroll while zooming. React's synthetic onWheel is passive by
-  // default in modern React and would fire a console warning.
-  useEffect(() => {
-    const el = chartRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 4) return;
-      e.preventDefault();
-      const now = Date.now();
-      if (now - wheelLockRef.current < 220) return;
-      wheelLockRef.current = now;
-      setZoom((prev) => {
-        const idx = ZOOM_ORDER.indexOf(prev);
-        // deltaY > 0 = scroll down = zoom OUT (toward year)
-        const next = e.deltaY > 0 ? idx - 1 : idx + 1;
-        if (next < 0 || next >= ZOOM_ORDER.length) return prev;
-        return ZOOM_ORDER[next];
-      });
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [rows]);
-
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
                 <BarChart3 className="h-4 w-4" />
               </span>
-              Monthly Clicks
+              Clicks by month
             </CardTitle>
             <CardDescription>{description}</CardDescription>
           </div>
           <div className="flex items-center gap-4">
             <div className="hidden gap-4 text-right sm:flex">
               <Stat label="Total clicks" value={totals.total} accent="text-foreground" />
-              <Stat label="Unique clicks" value={totals.unique} accent="text-primary" />
+              <Stat label="Unique clicks" value={totals.unique} accent="text-foreground" />
             </div>
             <div
               role="group"
@@ -275,21 +244,20 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
           <Skeleton className="h-[300px] w-full" />
         ) : (
           <div
-            ref={chartRef}
             className="h-[300px] w-full select-none"
             role="img"
-            aria-label={`Clicks chart, ${ZOOM_LABEL[zoom]} view. ${totals.total.toLocaleString()} total clicks, ${totals.unique.toLocaleString()} unique. Scroll to change zoom.`}
+            aria-label={`Clicks chart, ${ZOOM_LABEL[zoom]} view. ${totals.total.toLocaleString()} total clicks, ${totals.unique.toLocaleString()} unique.`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={rows} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="mcc-total" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary-glow)" stopOpacity={0.55} />
-                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="var(--color-chart-1)" stopOpacity={0.55} />
+                    <stop offset="100%" stopColor="var(--color-chart-1)" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="mcc-unique" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="var(--color-chart-2)" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid {...chartGridProps} />
@@ -324,7 +292,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
                   type="monotone"
                   dataKey="total"
                   name="Total clicks"
-                  stroke="var(--color-primary-glow)"
+                  stroke="var(--color-chart-1)"
                   strokeWidth={2.5}
                   fill="url(#mcc-total)"
                   activeDot={{ r: 4, strokeWidth: 2 }}
@@ -333,7 +301,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
                   type="monotone"
                   dataKey="unique"
                   name="Unique clicks"
-                  stroke="var(--color-primary)"
+                  stroke="var(--color-chart-2)"
                   strokeWidth={2}
                   fill="url(#mcc-unique)"
                   activeDot={{ r: 4, strokeWidth: 2 }}
@@ -345,9 +313,6 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
         <p className="mt-2 text-[11px] text-muted-foreground sm:hidden">
           Total: {totals.total.toLocaleString()} · Unique: {totals.unique.toLocaleString()}
         </p>
-        <p className="mt-1 hidden text-[11px] text-muted-foreground sm:block">
-          Tip: scroll on the chart to zoom between Month, Quarter and Year.
-        </p>
       </CardContent>
     </Card>
   );
@@ -356,7 +321,7 @@ export function MonthlyClicksChart({ linkIds }: { linkIds: string[] | null }) {
 function Stat({ label, value, accent }: { label: string; value: number; accent: string }) {
   return (
     <div className="flex flex-col items-end">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className={"text-lg font-semibold tabular-nums " + accent}>
         {value.toLocaleString()}
       </span>

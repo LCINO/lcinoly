@@ -372,7 +372,7 @@ export function BulkImportDialog({
                 size="sm"
                 onClick={downloadSample}
               >
-                <Download className="mr-2 h-4 w-4" />
+                <Download className="h-4 w-4" />
                 Download sample CSV
               </Button>
               {fileName && !parseError && (
@@ -482,8 +482,8 @@ export function BulkImportDialog({
 
         {phase === "done" && result && (
           <div className="space-y-3 py-4 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10">
-              <Upload className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+              <Upload className="h-6 w-6 text-success" />
             </div>
             <div>
               <p className="text-lg font-semibold">Import complete</p>
@@ -506,21 +506,21 @@ export function BulkImportDialog({
           {phase === "preview" && (
             <>
               <Button variant="outline" onClick={reset}>
-                <X className="mr-2 h-4 w-4" />
+                <X className="h-4 w-4" />
                 Choose another file
               </Button>
               <Button
                 onClick={handleImport}
                 disabled={validCount === 0}
               >
-                <Upload className="mr-2 h-4 w-4" />
+                <Upload className="h-4 w-4" />
                 Confirm Import ({validCount})
               </Button>
             </>
           )}
           {phase === "importing" && (
             <Button disabled>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               Importing...
             </Button>
           )}

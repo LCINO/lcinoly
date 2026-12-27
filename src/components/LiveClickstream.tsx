@@ -114,11 +114,11 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
   const noLinks = links !== null && links.length === 0;
 
   return (
-    <Card className="premium-card bg-card border-0">
-      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+    <Card className="premium-card">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
               <Radio className="h-4 w-4" />
             </span>
             Live clickstream
@@ -126,9 +126,9 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
               className={cn(
                 "ml-1 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide",
                 connected && !paused
-                  ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300"
+                  ? "border-success/40 bg-success/10 text-success"
                   : paused
-                    ? "border-amber-400/40 bg-amber-500/10 text-amber-300"
+                    ? "border-warning/40 bg-warning/10 text-warning"
                     : "border-border bg-muted/40 text-muted-foreground",
               )}
             >
@@ -136,9 +136,9 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
                   connected && !paused
-                    ? "bg-emerald-400 animate-pulse"
+                    ? "bg-success animate-pulse"
                     : paused
-                      ? "bg-amber-400"
+                      ? "bg-warning"
                       : "bg-muted-foreground/60",
                 )}
               />
@@ -158,7 +158,7 @@ export function LiveClickstream({ links }: { links: LiveLinkMeta[] | null }) {
         >
           {paused ? (
             <>
-              <Play className="mr-2 h-4 w-4" /> Resume
+              <Play className="h-4 w-4" /> Resume
               {bufferRef.current.length > 0 && (
                 <span className="ml-2 rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] text-primary">
                   +{bufferRef.current.length}

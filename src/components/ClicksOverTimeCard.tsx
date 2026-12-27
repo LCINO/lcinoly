@@ -145,11 +145,11 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
   }, [visible, variant, props, title, bucket]);
 
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
               <Icon className="h-4 w-4" />
             </span>
             {title}
@@ -157,7 +157,7 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
         {headerActions ? (
-          <div className="flex flex-wrap items-center gap-2">{headerActions}</div>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 [&>*]:max-w-full">{headerActions}</div>
         ) : null}
       </CardHeader>
       <CardContent>
@@ -182,9 +182,9 @@ export function ClicksOverTimeCard(props: ClicksOverTimeCardProps) {
                   barCategoryGap={BAR_CATEGORY_GAP}
                 >
                   <defs>
-                    <BarGradient id={barGradientId} tone={props.tone ?? "indigo"} />
+                    <BarGradient id={barGradientId} tone={props.tone ?? "coral"} />
                     {props.uniqueBarKey ? (
-                      <BarGradient id={uniqueBarGradientId} tone={props.uniqueTone ?? "teal"} />
+                      <BarGradient id={uniqueBarGradientId} tone={props.uniqueTone ?? "pine"} />
                     ) : null}
                   </defs>
                   <CartesianGrid {...chartGridProps} />
@@ -322,7 +322,7 @@ function AccessibleBar({
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
     return null;
   }
-  const r = Math.min(10, width / 2, height);
+  const r = Math.min(4, width / 2, height);
   const path = roundedTopPath(x, y, width, height, r);
   const clicks = Number(payload?.[dataKey] ?? NaN);
   const uniqueRaw = payload?.uniqueClicks;
@@ -344,7 +344,7 @@ function AccessibleBar({
         rx={r + 1}
         ry={r + 1}
         fill="none"
-        stroke="var(--color-primary-glow)"
+        stroke="var(--color-chart-1)"
         strokeWidth={2}
         className="opacity-0 group-focus-visible:opacity-100 transition-opacity"
       />
@@ -448,7 +448,7 @@ function EmptyState({
     <div
       className={`${CHART_HEIGHT} flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 px-6 text-center`}
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-primary-glow/20">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/12">
         <Icon className="h-6 w-6 text-primary" />
       </div>
       <p className="text-sm text-muted-foreground">{message}</p>

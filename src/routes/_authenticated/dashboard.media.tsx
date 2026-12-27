@@ -451,7 +451,7 @@ function MediaPage() {
             <UsageRing pct={usedPct} />
             <div className="space-y-3">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 className="text-2xl font-semibold tracking-tight">Media Library</h2>
+                <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Media Library</h1>
                 <span className="text-sm text-muted-foreground">
                   {usage ? `${usage.count} files` : "—"}
                 </span>
@@ -495,7 +495,7 @@ function MediaPage() {
         >
           <CardContent className="p-6">
             <div className="flex flex-col items-center gap-4 py-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary-glow/20">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12">
                 <CloudUpload className="h-7 w-7 text-primary" />
               </div>
               <div>
@@ -509,7 +509,7 @@ function MediaPage() {
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button onClick={() => inputRef.current?.click()}>
-                  <CloudUpload className="mr-2 h-4 w-4" />
+                  <CloudUpload className="h-4 w-4" />
                   Choose files
                 </Button>
                 <label className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/40 px-3 py-2 text-sm">
@@ -560,7 +560,7 @@ function MediaPage() {
                       u.status === "error"
                         ? "border-destructive/40 bg-destructive/5"
                         : u.status === "done"
-                          ? "border-emerald-500/40 bg-emerald-500/5"
+                          ? "border-success/40 bg-success/5"
                           : "border-border/60 bg-secondary/40",
                     )}
                     role="status"
@@ -569,7 +569,7 @@ function MediaPage() {
                     {u.status === "uploading" ? (
                       <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
                     ) : u.status === "done" ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                     ) : (
                       <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
                     )}
@@ -680,11 +680,11 @@ function MediaPage() {
           >
             {selectMode ? (
               <>
-                <X className="mr-2 h-4 w-4" /> Done
+                <X className="h-4 w-4" /> Done
               </>
             ) : (
               <>
-                <CheckSquare className="mr-2 h-4 w-4" /> Select
+                <CheckSquare className="h-4 w-4" /> Select
               </>
             )}
           </Button>
@@ -707,7 +707,7 @@ function MediaPage() {
               onClick={() => (allFilteredSelected ? setSelected(new Set()) : selectAllFiltered())}
               disabled={filtered.length === 0}
             >
-              <SquareDashed className="mr-2 h-4 w-4" />
+              <SquareDashed className="h-4 w-4" />
               {allFilteredSelected ? "Clear" : "Select all"}
             </Button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -718,9 +718,9 @@ function MediaPage() {
                 onClick={() => void handleBulkDownload()}
               >
                 {bulkBusy === "download" ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="h-4 w-4" />
                 )}
                 Download
               </Button>
@@ -731,9 +731,9 @@ function MediaPage() {
                 onClick={() => void handleBulkDelete()}
               >
                 {bulkBusy === "delete" ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Trash2 className="mr-2 h-4 w-4" />
+                  <Trash2 className="h-4 w-4" />
                 )}
                 Delete
               </Button>
@@ -802,23 +802,17 @@ function UsageRing({ pct }: { pct: number }) {
   return (
     <div className="relative mx-auto flex h-[180px] w-[180px] items-center justify-center">
       <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
-        <circle cx="80" cy="80" r={r} stroke="oklch(0.35 0.05 265 / 0.35)" strokeWidth="12" fill="none" />
+        <circle cx="80" cy="80" r={r} stroke="var(--muted)" strokeWidth="12" fill="none" />
         <circle
           cx="80"
           cy="80"
           r={r}
-          stroke="url(#usage-grad)"
+          stroke="var(--primary)"
           strokeWidth="12"
           fill="none"
           strokeLinecap="round"
           strokeDasharray={`${dash} ${c}`}
         />
-        <defs>
-          <linearGradient id="usage-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="oklch(0.68 0.22 285)" />
-            <stop offset="100%" stopColor="oklch(0.78 0.22 300)" />
-          </linearGradient>
-        </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-3xl font-semibold tracking-tight">{pct.toFixed(0)}%</span>
@@ -852,7 +846,7 @@ function MediaTile({
         "group relative overflow-hidden rounded-xl border bg-card shadow-sm transition-all",
         selected
           ? "border-primary ring-2 ring-primary/60"
-          : "border-border/60 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_8px_30px_-8px_var(--primary-glow)]",
+          : "border-border/60 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop",
         selectMode && "cursor-pointer",
       )}
       onClick={selectMode ? onToggleSelect : undefined}
@@ -901,7 +895,7 @@ function MediaTile({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
                 <DropdownMenuItem onClick={onCopy}>
-                  <Copy className="mr-2 h-4 w-4" /> Copy URL
+                  <Copy className="h-4 w-4" /> Copy URL
                 </DropdownMenuItem>
                 {row.signed_url && (
                   <DropdownMenuItem asChild>
@@ -911,14 +905,14 @@ function MediaTile({
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem onClick={onRename}>
-                  <Pencil className="mr-2 h-4 w-4" /> Rename
+                  <Pencil className="h-4 w-4" /> Rename
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={onDelete}
                   className="text-destructive focus:text-destructive"
                 >
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                  <Trash2 className="h-4 w-4" /> Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

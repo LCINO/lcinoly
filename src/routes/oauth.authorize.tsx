@@ -155,7 +155,7 @@ function AuthorizePage() {
 
           {app && (
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold tracking-tight">Connect {app.client_name}</h1>
+              <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Connect {app.client_name}</h1>
               <p className="text-sm text-muted-foreground">
                 After you allow it, you will be sent to{" "}
                 <span className="font-semibold text-foreground">{app.redirect_host}</span>. Only

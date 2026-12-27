@@ -1,6 +1,6 @@
 // "Acquisition Channels" — stacked bar chart categorizing clicks by
 // referrer (Direct / Referral / Organic Search / Social) over the selected
-// date range. Uses our shared Midnight Indigo accent palette and the
+// date range. Uses our shared chart tokens and the
 // established gradient-rounded-bar visual conventions.
 //
 // Bucketing: daily columns for ranges ≤ 30 days, monthly columns for
@@ -270,10 +270,10 @@ export function AcquisitionChannelsChart({
       : "Grouped by day";
 
   return (
-    <Card className="premium-card bg-card border-0">
+    <Card className="premium-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/30 to-primary-glow/20 text-primary">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary">
             <Compass className="h-4 w-4" />
           </span>
           Acquisition Channels

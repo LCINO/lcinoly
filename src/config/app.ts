@@ -5,10 +5,10 @@
 //   1. Value from `app_settings.default_short_domain` (admin-editable in-app,
 //      pushed here by `useSyncDefaultShortDomain` on app boot).
 //   2. VITE_DEFAULT_SHORT_DOMAIN build-time env var (last-resort fallback).
-//   3. Hardcoded "lcinoly.lovable.app".
+//   3. Hardcoded "lcinoly.lcino.com".
 export const ENV_DEFAULT_SHORT_DOMAIN =
   (import.meta.env.VITE_DEFAULT_SHORT_DOMAIN as string | undefined) ??
-  "lcinoly.lovable.app";
+  "lcinoly.lcino.com";
 
 let runtimeDefaultShortDomain: string | null = null;
 
