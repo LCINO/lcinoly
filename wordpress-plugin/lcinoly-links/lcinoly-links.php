@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Lcinoly Links
  * Description: Use your domain for Lcinoly short links without moving your website. A link works only where your site has no page of its own.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const LCINOLY_VERSION        = '1.0.0';
+const LCINOLY_VERSION        = '1.0.1';
 const LCINOLY_API            = 'https://gdxmvhehwjpogcopdiwn.supabase.co';
 // Public (anonymous) key: it only reaches what any visitor of a short link can.
 const LCINOLY_KEY            = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkeG12aGVod2pwb2djb3BkaXduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3OTMwMzEsImV4cCI6MjA5OTM2OTAzMX0.JOhYCBtdQD9wacuN3FPBnzUnbDy3P94ASGyBOvLEE4s';
@@ -206,38 +206,38 @@ function lcinoly_go( $url, $status ) {
 	exit;
 }
 
+/**
+ * Tells Lcinoly about a click. The visitor's details are sent in the body:
+ * the receiving server would otherwise see this website's address.
+ */
 function lcinoly_log_click( $slug, $domain_id ) {
-	$headers = lcinoly_headers();
-	$server  = array(
-		'user-agent'      => 'HTTP_USER_AGENT',
-		'accept-language' => 'HTTP_ACCEPT_LANGUAGE',
+	$body   = array( 'short_code' => $slug );
+	$server = array(
+		'user_agent' => 'HTTP_USER_AGENT',
+		'language'   => 'HTTP_ACCEPT_LANGUAGE',
+		'referrer'   => 'HTTP_REFERER',
+		'country'    => 'HTTP_CF_IPCOUNTRY',
 	);
-	foreach ( $server as $header => $name ) {
+	foreach ( $server as $field => $name ) {
 		if ( ! empty( $_SERVER[ $name ] ) ) {
-			$headers[ $header ] = wp_unslash( $_SERVER[ $name ] );
+			$body[ $field ] = wp_unslash( $_SERVER[ $name ] );
 		}
 	}
-	$body = array( 'short_code' => $slug );
 	if ( $domain_id ) {
 		$body['domain_id'] = $domain_id;
-	}
-	if ( ! empty( $_SERVER['HTTP_REFERER'] ) ) {
-		$body['referrer'] = wp_unslash( $_SERVER['HTTP_REFERER'] );
 	}
 	$ip = ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? $_SERVER['HTTP_CF_CONNECTING_IP']
 		: ( $_SERVER['REMOTE_ADDR'] ?? '' );
 	if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-		$headers['x-forwarded-for'] = $ip;
-		// Same salted hash the app stores, so unique visitors are counted once.
-		$body['ip_hash'] = hash( 'sha256', 'lcinoly-ip:' . $ip );
+		// Lcinoly looks up the city from it and stores only a hash.
+		$body['ip'] = $ip;
 	}
 	wp_remote_post(
-		apply_filters( 'lcinoly_api_url', LCINOLY_API ) . '/functions/v1/log-click-advanced',
+		apply_filters( 'lcinoly_app_url', LCINOLY_APP ) . '/api/click',
 		array(
-			'timeout'    => 2,
-			'headers'    => $headers,
-			'user-agent' => $headers['user-agent'] ?? '',
-			'body'       => wp_json_encode( $body ),
+			'timeout' => 4,
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => wp_json_encode( $body ),
 		)
 	);
 }

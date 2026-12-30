@@ -44,7 +44,7 @@ async function tryPermanentRedirect(
   headers: Record<string, string>,
   shortCode: string,
   domainId: string | null,
-  getHeader: ((n: string) => string | undefined) | null,
+  request: Request,
 ): Promise<unknown | null> {
   try {
     const args: Record<string, unknown> = { p_short_code: shortCode };
@@ -76,53 +76,15 @@ async function tryPermanentRedirect(
     const target = typeof row.original_url === "string" ? row.original_url : null;
     if (!target) return null;
 
-    // Log the click server-side so 301 links keep their analytics. Visitor
-    // IP / UA / language are forwarded so geo + device breakdowns stay
-    // accurate, and ip_hash is derived from the visitor IP so unique-visitor
-    // counting works on this path too.
-    //
-    // Await (bounded) rather than fire-and-forget: on serverless runtimes an
-    // unawaited fetch started before the redirect Response is returned can
-    // be cancelled, silently dropping the click. The 1.5s cap keeps 301
-    // redirects fast even if the logger is slow or unreachable.
+    // Log the click here so 301 links keep their analytics. Awaited, with a
+    // 1.5s cap: on Workers an unawaited fetch can be cancelled once the
+    // redirect is returned, which would silently drop the click.
     try {
-      const logHeaders: Record<string, string> = { "Content-Type": "application/json" };
-      const fwd = getHeader?.("x-forwarded-for") ?? getHeader?.("cf-connecting-ip");
-      if (fwd) logHeaders["x-forwarded-for"] = fwd;
-      const vua = getHeader?.("user-agent");
-      if (vua) logHeaders["user-agent"] = vua;
-      const lang = getHeader?.("accept-language");
-      if (lang) logHeaders["accept-language"] = lang;
-
-      let ipHash: string | undefined;
-      const ipForHash = fwd?.split(",")[0]?.trim();
-      if (ipForHash) {
-        try {
-          const digest = await crypto.subtle.digest(
-            "SHA-256",
-            new TextEncoder().encode(`lcinoly-ip:${ipForHash}`),
-          );
-          ipHash = Array.from(new Uint8Array(digest))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
-        } catch {
-          // hashing is best-effort — the click still gets logged
-        }
-      }
-
+      const { recordServerClick, visitorOf } = await import("@/lib/click-log");
       await Promise.race([
-        fetch(`${supabaseUrl}/functions/v1/log-click-advanced`, {
-          method: "POST",
-          headers: logHeaders,
-          body: JSON.stringify({
-            short_code: shortCode,
-            referrer: getHeader?.("referer") ?? undefined,
-            ip_hash: ipHash,
-            domain_id: domainId,
-          }),
-        }),
+        recordServerClick({ shortCode, domainId, ...visitorOf(request) }),
         new Promise((resolve) => setTimeout(resolve, 1500)),
-      ]).catch(() => {});
+      ]);
     } catch {
       // never block the redirect on logging
     }
@@ -153,7 +115,7 @@ export const Route = createFileRoute("/$shortCode")({
     if (typeof document !== "undefined") return null;
     let ua = "";
     let host = "";
-    let getHeader: ((n: string) => string | undefined) | null = null;
+    let request: Request;
     try {
       // Dynamic + string-concat specifier so client import-protection
       // static analysis doesn't flag this SSR-only module.
@@ -161,8 +123,9 @@ export const Route = createFileRoute("/$shortCode")({
       const srv = (await import(/* @vite-ignore */ spec)) as {
         getRequestHeader: (n: string) => string | undefined;
         getRequestHost: () => string;
+        getRequest: () => Request;
       };
-      getHeader = srv.getRequestHeader;
+      request = srv.getRequest();
       ua = srv.getRequestHeader("user-agent") ?? "";
       host = viaHost(srv.getRequestHost(), location?.searchStr);
     } catch {
@@ -212,7 +175,7 @@ export const Route = createFileRoute("/$shortCode")({
         headers,
         params.shortCode,
         domainId,
-        getHeader,
+        request,
       );
       if (permanent) throw permanent;
       return null;

@@ -1,6 +1,7 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { handleAgentRequest } from "./lib/agent/handler";
+import { handleClickRequest } from "./lib/click-log";
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
@@ -24,7 +25,11 @@ const agentMiddleware = createMiddleware().server(async ({ next, request }) => {
   return (await handleAgentRequest(request)) ?? next();
 });
 
+const clickMiddleware = createMiddleware().server(async ({ next, request }) => {
+  return (await handleClickRequest(request)) ?? next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, agentMiddleware],
+  requestMiddleware: [errorMiddleware, clickMiddleware, agentMiddleware],
 }));

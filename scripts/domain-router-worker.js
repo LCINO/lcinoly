@@ -125,23 +125,23 @@ function toApp(slug, url, host) {
   return Response.redirect(target.toString(), 302);
 }
 
+/**
+ * Tells Lcinoly about a click. The visitor's place comes from Cloudflare here:
+ * the receiving server would only see this Worker's address, not the visitor's.
+ */
 async function logClick(request, slug, domainId) {
-  const headers = {
-    "Content-Type": "application/json",
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    "user-agent": request.headers.get("user-agent") || "",
-  };
-  const ip = request.headers.get("cf-connecting-ip");
-  const language = request.headers.get("accept-language");
-  if (language) headers["accept-language"] = language;
+  const { headers, cf } = request;
   const body = {
     short_code: slug,
-    referrer: request.headers.get("referer") || undefined,
     domain_id: domainId || undefined,
+    referrer: headers.get("referer") || undefined,
+    user_agent: headers.get("user-agent") || undefined,
+    language: headers.get("accept-language") || undefined,
+    country: cf?.country || headers.get("cf-ipcountry") || undefined,
+    city: cf?.city || undefined,
   };
+  const ip = headers.get("cf-connecting-ip");
   if (ip) {
-    headers["x-forwarded-for"] = ip;
     // Same salted hash the app stores, so unique visitors are counted once.
     const digest = await crypto.subtle.digest(
       "SHA-256",
@@ -151,11 +151,12 @@ async function logClick(request, slug, domainId) {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
   }
-  await fetch(`${SUPABASE_URL}/functions/v1/log-click-advanced`, {
+  const res = await fetch(`${APP_ORIGIN}/api/click`, {
     method: "POST",
-    headers,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (!res.ok) console.error("[lcinoly-router] click not logged:", res.status);
 }
 
 /** A response for a short link or bio page, or null to show the website. */
